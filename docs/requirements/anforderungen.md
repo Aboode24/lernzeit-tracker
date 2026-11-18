@@ -10,7 +10,7 @@
 - Jedes Akzeptanzkriterium hat eine eigene ID (`AC-xx.y`) und ist als
   *Angenommen – Wenn – Dann* geschrieben. Daraus werden später die Akzeptanztests.
 - Priorität nach MoSCoW (Must, Should, Could, Won't). Alle Prioritäten sind von mir bestätigt.
-- Rolle in allen Stories: **Lernende** (Schüler oder Studierende).
+- Rolle in allen Stories: **Lernende** (Studierende, siehe E8).
 
 ## Entscheidungen (von mir getroffen)
 
@@ -23,6 +23,7 @@
 | E5 | Es gibt genau ein Wochenziel. Es gilt für jede angezeigte Woche, bis es geändert wird. Ein geändertes Ziel gilt damit auch für die Anzeige vergangener Wochen. (vorher Annahme A6) | 13.11.2026 |
 | E6 | Einträge können nicht bearbeitet werden. Korrektur: löschen und neu eintragen. (vorher Annahme A8) | 13.11.2026 |
 | E7 | Module können in der ersten Version nicht gelöscht werden. (vorher Annahme A9) | 13.11.2026 |
+| E8 | Die erste Version richtet sich nur an Studierende; Schüler sind keine Zielgruppe. | 17.11.2026 |
 
 ## Offene Annahmen
 
@@ -165,7 +166,8 @@ der einzige Weg, einen falschen Eintrag zu korrigieren.
 Wochenziel je Modul, eigene Kategorien, Einträge bearbeiten, Module löschen, Timer,
 Diagramme, Notizen, Karteikarten, KI-Funktionen, mehrere Benutzer, Cloud-Speicherung.
 
-## Noch zu erstellen
+## Stand und offene Aufgaben
 
-Stakeholder und Nutzerrollen, Use-Case-Diagramm und Use-Case-Vorlagen,
-nichtfunktionale Anforderungen, Ergebnisse der Nutzerbefragung.
+Der Entwurf zu Stakeholdern und Nutzerrollen liegt vor.
+Offen sind das Use-Case-Diagramm, die Use-Case-Vorlagen,
+die nichtfunktionalen Anforderungen und die Auswertung der geplanten Nutzergespräche.
