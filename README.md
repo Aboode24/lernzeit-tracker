@@ -2,13 +2,17 @@
 
 Einzelprojekt im Modul Software Engineering (HS Flensburg, WS 2026/27).
 
-Der Lernzeit-Tracker hilft Schülern und Studierenden zu sehen, wie viel Zeit sie
-tatsächlich für welches Fach lernen und womit sie ihre übrige erfasste Zeit verbringen.
+Der Lernzeit-Tracker hilft Studierenden, ihre Lernzeiten pro Modul zu erfassen
+und ihren Fortschritt beim Wochenlernziel zu sehen.
 
 ## Stand
 
 **12.11.2026 – Projektstart.** Es gibt noch keinen Programmcode.
 Vorhanden sind die Produktvision und der Mindestumfang als Entwurf.
+
+**18.11.2026 – Anforderungen in Arbeit.** Die funktionalen Anforderungen
+und der Entwurf zu den Stakeholdern liegen vor. Zwei Nutzergespräche
+sind geplant. Interviewleitfaden und Protokollvorlage sind vorbereitet.
 
 ## Dokumente
 
