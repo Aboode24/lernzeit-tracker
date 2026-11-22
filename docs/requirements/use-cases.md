@@ -1,5 +1,7 @@
 # Anwendungsfälle
 
+<img width="800" height="340" alt="lernzeit-tracker-use-case-diagramm" src="https://github.com/user-attachments/assets/aaa9c8c3-4f8c-4d32-94b5-5a541bc000ed" />
+
 ## UC-01 – Aktivität eintragen
 
 **Akteur:** Studierende Person  
