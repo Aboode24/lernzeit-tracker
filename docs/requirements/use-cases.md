@@ -20,3 +20,22 @@
 - Bei Arbeit, Freizeit oder Sonstiges wird der Eintrag ohne Modul gespeichert.
 - Bei ungültiger Dauer oder einem Datum in der Zukunft zeigt die App eine Meldung. Sie speichert den Eintrag erst nach der Korrektur.
 - Fehlt bei „Lernen“ das Modul, fordert die App zur Auswahl auf. Gibt es noch kein Modul, weist sie darauf hin, dass zuerst eines angelegt werden muss.
+
+## UC-02 – Wochenübersicht anzeigen
+
+**Akteur:** Studierende Person  
+**Ziel:** Die erfasste Zeit einer Woche ansehen und die Lernzeit mit dem Wochenziel vergleichen.  
+**Anforderungen:** [REQ-04 und REQ-05](anforderungen.md)  
+**Auslöser:** Die Person öffnet die Wochenübersicht.
+
+### Hauptablauf
+
+1. Die App zeigt die aktuelle Woche an (Annahme A7).
+2. Die App zeigt die Lernzeit je Modul und die erfasste Zeit je Kategorie an.
+3. Wenn ein Wochenziel festgelegt ist, zeigt die App die bisherige Lernzeit und die noch fehlende Zeit an. Sobald das Ziel erreicht ist, zeigt sie „Ziel erreicht“ an.
+
+### Andere Fälle
+
+- Ohne Wochenziel zeigt die App die Summen und einen Hinweis, dass noch kein Ziel festgelegt ist.
+- In einer Woche ohne Einträge zeigt die App alle Summen mit 0 Minuten an.
+- Die Person kann eine andere Woche auswählen. Die App zeigt dann die Summen und den Zielvergleich für diese Woche an (Annahme A7).
