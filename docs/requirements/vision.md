@@ -31,5 +31,4 @@ wie weit sie von ihrem Ziel entfernt sind.
 
 - Problem und Zielgruppe: eigene Erfahrung als Studierender.
 - Grundidee mit dem Lehrenden abgestimmt; sein Hinweis: ein klares Minimal-Set festlegen.
-- Noch nicht durch Gespräche mit anderen Nutzern überprüft. Zwei Gespräche mit Studierenden
-  sind geplant (G-01, G-02 in [stakeholder.md](stakeholder.md)).
+- Am 20.11.2026 wurden zwei Nutzergespräche mit Studierenden geführt. Die Protokolle sind in [stakeholder.md](stakeholder.md#stand-der-erhebung) verlinkt.
