@@ -27,3 +27,19 @@ flowchart TB
 ```
 
 Beim Eintragen einer Aktivität übergibt die Oberfläche das Datum, die Dauer, die Kategorie und bei Lernaktivitäten das Modul. Die Anwendungslogik prüft die Eingaben und veranlasst bei gültigen Daten die Speicherung. Die Oberfläche zeigt anschließend das Ergebnis an.
+
+## Geplante Python-Module
+
+| Datei | Aufgabe |
+|---|---|
+| `main.py` | Startet den Lernzeit-Tracker und verbindet Oberfläche, Anwendungslogik und Speicherung. |
+| `oberflaeche.py` | Zeigt die Tkinter-Fenster für die Eingabe und die Wochenübersicht. Übergibt Eingaben an die Anwendungslogik und zeigt das Ergebnis an. |
+| `anwendungslogik.py` | Prüft die Eingaben und berechnet aus der Lernzeit und dem Wochenziel die noch fehlenden Minuten. |
+| `speicherung.py` | Speichert Module, Aktivitäten und Wochenziel in SQLite. Liefert für die ausgewählte Woche die Summen je Modul und Kategorie. |
+
+### Beispiel für die Aufteilung
+
+Bei UC-01 prüft `anwendungslogik.py`, ob für die Kategorie „Lernen“ ein
+Modul ausgewählt wurde. Fehlt das Modul, zeigt `oberflaeche.py` einen
+Hinweis. Ist der Eintrag gültig, übergibt die Logik ihn an `speicherung.py`.
+So lässt sich die Regel zur Modulpflicht auch ohne geöffnetes Fenster testen.
