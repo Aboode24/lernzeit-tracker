@@ -4,6 +4,14 @@ Alle wichtigen Änderungen an diesem Projekt werden hier je Release festgehalten
 
 ## [Unveröffentlicht]
 
+## v0.2 – Architektur und technischer Entwurf
+
+- Die Wahl von Python mit Tkinter, der Aufbau in drei Schichten und die lokale Speicherung mit SQLite sind in drei Architekturentscheidungen begründet.
+- Das Komponentendiagramm zeigt, wie Oberfläche, Anwendungslogik und Speicherung zusammenarbeiten. Die Aufgaben der geplanten Python-Module sind beschrieben.
+- Das Datenmodell beschreibt Module, Aktivitäten und das Wochenlernziel.
+- Zwei Sequenzdiagramme zeigen die Abläufe für „Aktivität eintragen“ und „Wochenübersicht anzeigen“.
+- Das README verlinkt die Architekturübersicht, das Datenmodell und beide Abläufe.
+
 ## v0.1 – Anforderungsstand
 
 ### Hinzugefügt
