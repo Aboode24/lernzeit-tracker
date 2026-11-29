@@ -1,4 +1,4 @@
-from speicherung import modul_speichern
+from speicherung import modul_speichern, modulname_aendern
 
 def modulname_pruefen(name):
     bereinigter_name = name.strip()
@@ -9,3 +9,7 @@ def modulname_pruefen(name):
 def modul_anlegen(verbindung, name):
     bereinigter_name = modulname_pruefen(name)
     modul_speichern(verbindung, bereinigter_name)
+    
+def modul_umbenennen(verbindung, modul_id, neuer_name):
+    bereinigter_name = modulname_pruefen(neuer_name)
+    modulname_aendern(verbindung, modul_id, bereinigter_name)

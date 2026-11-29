@@ -1,3 +1,4 @@
+import anwendungslogik
 import unittest
 import sqlite3
 from anwendungslogik import modulname_pruefen, modul_anlegen
@@ -38,3 +39,80 @@ class TestModulAnlegen(unittest.TestCase):
         ).fetchall()
 
         self.assertEqual(module, [("Mathematik",)])
+
+class TestModulUmbenennen(unittest.TestCase):
+
+    def test_modul_umbenennen(self):
+        verbindung = sqlite3.connect(":memory:")
+        self.addCleanup(verbindung.close)
+        modultabelle_anlegen(verbindung)
+
+        modul_anlegen(verbindung, "Mathe")
+
+        modul_id = verbindung.execute(
+            "SELECT modul_id FROM modul"
+        ).fetchone()[0]
+
+        anwendungslogik.modul_umbenennen(
+            verbindung, modul_id, "Mathematik 1"
+        )
+
+        module = verbindung.execute(
+            "SELECT name FROM modul"
+        ).fetchall()
+
+        self.assertEqual(module, [("Mathematik 1",)])
+
+
+    def test_umbenennen_doppelter_name(self):
+        verbindung = sqlite3.connect(":memory:")
+        self.addCleanup(verbindung.close)
+        modultabelle_anlegen(verbindung)
+
+        modul_anlegen(verbindung, "Mathematik")
+        modul_anlegen(verbindung, "BWL")
+
+        modul_id = verbindung.execute(
+            "SELECT modul_id FROM modul WHERE name = ?",
+            ("BWL",)
+        ).fetchone()[0]
+
+        with self.assertRaisesRegex(
+            ValueError, "Dieses Modul gibt es bereits."
+        ):
+            anwendungslogik.modul_umbenennen(
+                verbindung, modul_id, "Mathematik"
+            )
+
+        module = verbindung.execute(
+            "SELECT name FROM modul ORDER BY modul_id"
+        ).fetchall()
+
+        self.assertEqual(
+            module, [("Mathematik",), ("BWL",)]
+        )
+
+
+    def test_umbenennen_leerer_name(self):
+        verbindung = sqlite3.connect(":memory:")
+        self.addCleanup(verbindung.close)
+        modultabelle_anlegen(verbindung)
+
+        modul_anlegen(verbindung, "BWL")
+
+        modul_id = verbindung.execute(
+            "SELECT modul_id FROM modul"
+        ).fetchone()[0]
+
+        for name in ("", "   "):
+            with self.subTest(name=name):
+                with self.assertRaises(ValueError):
+                    anwendungslogik.modul_umbenennen(
+                        verbindung, modul_id, name
+                    )
+
+        module = verbindung.execute(
+            "SELECT name FROM modul"
+        ).fetchall()
+
+        self.assertEqual(module, [("BWL",)])

@@ -7,12 +7,28 @@ def modultabelle_anlegen(verbindung):
     """)
 
 
+def _modulname_verfuegbar_pruefen(verbindung, name, eigene_modul_id=None):
+    for modul_id, vorhandener_name in verbindung.execute(
+        "SELECT modul_id, name FROM modul"
+    ):
+        if modul_id != eigene_modul_id and vorhandener_name.casefold() == name.casefold():
+            raise ValueError("Dieses Modul gibt es bereits.")
+
+
 def modul_speichern(verbindung, name):
     with verbindung:
         verbindung.execute("BEGIN IMMEDIATE")
-        for zeile in verbindung.execute("SELECT name FROM modul"):
-            vorhandener_name = zeile[0]
-            if vorhandener_name.casefold() == name.casefold():
-                raise ValueError("Dieses Modul gibt es bereits.")
-
+        _modulname_verfuegbar_pruefen(verbindung, name)
         verbindung.execute("INSERT INTO modul (name) VALUES (?)", (name,))
+
+
+def modulname_aendern(verbindung, modul_id, neuer_name):
+    with verbindung:
+        verbindung.execute("BEGIN IMMEDIATE")
+        _modulname_verfuegbar_pruefen(verbindung, neuer_name, modul_id)
+        ergebnis = verbindung.execute(
+            "UPDATE modul SET name = ? WHERE modul_id = ?",
+            (neuer_name, modul_id),
+        )
+        if ergebnis.rowcount == 0:
+            raise ValueError("Dieses Modul wurde nicht gefunden.")
