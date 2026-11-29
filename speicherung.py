@@ -32,3 +32,8 @@ def modulname_aendern(verbindung, modul_id, neuer_name):
         )
         if ergebnis.rowcount == 0:
             raise ValueError("Dieses Modul wurde nicht gefunden.")
+
+def module_laden(verbindung):
+    return verbindung.execute(
+        "SELECT modul_id, name FROM modul ORDER BY modul_id"
+    ).fetchall()

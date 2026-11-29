@@ -116,3 +116,20 @@ class TestModulUmbenennen(unittest.TestCase):
         ).fetchall()
 
         self.assertEqual(module, [("BWL",)])
+
+
+class TestModulliste(unittest.TestCase):
+
+    def test_module_laden(self):
+        verbindung = sqlite3.connect(":memory:")
+        self.addCleanup(verbindung.close)
+        modultabelle_anlegen(verbindung)
+
+        modul_anlegen(verbindung, "Mathematik")
+        modul_anlegen(verbindung, "BWL")
+
+        module = anwendungslogik.module_laden(verbindung)
+
+        self.assertEqual(
+            module, [(1, "Mathematik"), (2, "BWL")]
+        )
