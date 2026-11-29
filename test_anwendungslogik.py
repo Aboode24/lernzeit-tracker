@@ -1,5 +1,7 @@
 import unittest
-from anwendungslogik import modulname_pruefen
+import sqlite3
+from anwendungslogik import modulname_pruefen, modul_anlegen
+from speicherung import modultabelle_anlegen
 
 
 class TestModulname(unittest.TestCase):
@@ -16,3 +18,23 @@ class TestModulname(unittest.TestCase):
             modulname_pruefen("  Mathematik  "),
             "Mathematik"
         )
+        
+class TestModulAnlegen(unittest.TestCase):
+
+    def test_doppelter_modulname(self):
+        verbindung = sqlite3.connect(":memory:")
+        self.addCleanup(verbindung.close)
+        modultabelle_anlegen(verbindung)
+
+        modul_anlegen(verbindung, "Mathematik")
+
+        with self.assertRaisesRegex(
+            ValueError, "Dieses Modul gibt es bereits."
+        ):
+            modul_anlegen(verbindung, "mathematik")
+
+        module = verbindung.execute(
+            "SELECT name FROM modul"
+        ).fetchall()
+
+        self.assertEqual(module, [("Mathematik",)])
