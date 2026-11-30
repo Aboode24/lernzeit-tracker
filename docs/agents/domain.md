@@ -1,0 +1,58 @@
+# Domain Docs
+
+How the engineering skills should consume this repo's domain documentation when exploring the codebase.
+
+## Before exploring, read these
+
+### Required documents
+
+Read the ones relevant to the topic:
+
+- **Requirements** (`docs/requirements/`):
+  - `anforderungen.md`: requirements (REQ-xx), acceptance criteria (AC-xx.y), decisions (E*) and open assumptions (A*)
+  - `use-cases.md`
+  - `qualitaetsanforderungen.md`
+- **Architecture** (`docs/architecture/`):
+  - `uebersicht.md`
+  - ADRs named `adr-NNN-<slug>.md` (currently `adr-001-technologiewahl.md`, `adr-002-schichtenarchitektur.md`, `adr-003-datenspeicherung.md`). Read the ADRs that touch the area you're about to work in. New ADRs go into the same folder with the same naming scheme (next: `adr-004-...`). This repo does **not** use `docs/adr/`.
+- **Design** (`docs/architecture/`):
+  - `datenmodell.md`: tables, fields and rules of the data model
+  - `ablauf-uc-01.md` and `ablauf-uc-02.md`: sequence diagrams
+
+If a required document is missing, or a reference in it points to a file that doesn't exist, **tell the user explicitly** before continuing. Name the missing path and what it affects. Don't create or rewrite the document without the user's consent (see the project rules in `CLAUDE.md`).
+
+### Optional
+
+- **`GLOSSARY.md`** at the repo root. If it doesn't exist, **proceed silently**. Don't flag its absence and don't suggest creating it upfront. The `/domain-modeling` skill (reached via `/grill-with-docs` and `/improve-codebase-architecture`) creates it lazily when terms actually get resolved, and only after the user consents.
+
+## File structure
+
+Single-context repo:
+
+```
+/
+├── GLOSSARY.md
+├── anwendungslogik.py
+├── speicherung.py
+└── docs/
+    ├── architecture/
+    │   ├── adr-001-technologiewahl.md
+    │   ├── adr-002-schichtenarchitektur.md
+    │   ├── adr-003-datenspeicherung.md
+    │   ├── datenmodell.md
+    │   └── uebersicht.md
+    └── requirements/
+        └── anforderungen.md
+```
+
+## Use the glossary's vocabulary
+
+When your output names a domain concept (in an issue title, a refactor proposal, a hypothesis, a test name), use the term as defined in `GLOSSARY.md`. Don't drift to synonyms the glossary explicitly avoids.
+
+If the concept you need isn't in the glossary yet, that's a signal: either you're inventing language the project doesn't use (reconsider) or there's a real gap (note it for `/domain-modeling`).
+
+## Flag ADR conflicts
+
+If your output contradicts an existing ADR, surface it explicitly rather than silently overriding:
+
+> _Contradicts ADR-002 (Schichtenarchitektur), but worth reopening because…_
