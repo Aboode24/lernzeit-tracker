@@ -1,6 +1,5 @@
-from speicherung import modul_speichern, modulname_aendern
-from speicherung import module_laden as gespeicherte_module_laden
-
+from .speicherung import modul_speichern, modulname_aendern
+from .speicherung import module_laden as gespeicherte_module_laden
 def modulname_pruefen(name):
     bereinigter_name = name.strip()
     if bereinigter_name == "":

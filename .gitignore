@@ -1,0 +1,13 @@
+# Python-Cache
+__pycache__/
+*.pyc
+
+# Lokale Datenbanken
+*.db
+
+# Lokale Entwicklungsumgebung
+.vscode/
+Claude outputs/
+
+# Temporäre Editor-Dateien
+*.swp
