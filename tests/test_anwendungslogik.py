@@ -1,8 +1,8 @@
-import anwendungslogik
+from src import anwendungslogik
 import unittest
 import sqlite3
-from anwendungslogik import modulname_pruefen, modul_anlegen
-from speicherung import modultabelle_anlegen
+from src.anwendungslogik import modulname_pruefen, modul_anlegen
+from src.speicherung import modultabelle_anlegen
 
 
 class TestModulname(unittest.TestCase):

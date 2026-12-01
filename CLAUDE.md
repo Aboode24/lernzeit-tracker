@@ -26,8 +26,14 @@ Diese Regeln sind verbindlich und gehen den Empfehlungen der Skills vor.
   Anforderungen.
 - Weise auf notwendige Ergänzungen in `docs/ki-nutzung.md` hin.
 - Vermeide unnötige Erweiterungen und komplexe Lösungen. Beachte den bestehenden
-  Projektfahrplan (GitHub-Meilensteine v0.3 am 03.12., v0.9 am 10.12., v1.0 am 17.12.2026)
+  Projektfahrplan (geplante Meilensteine v0.3 am 05.12., v0.9 am 12.12., v1.0 am 16.12.2026)
   und die Abgabefrist am 18.12.2026.
+
+- Der Programmcode liegt in `src/`, die automatisierten Tests in `tests/`.
+  Testbefehl: `py -3.9 -m unittest discover -s tests -t . -v`.
+- Laut Professorenvorgabe vom 01.12.2026 entfällt die Änderungsanforderung.
+  Sie ist nicht Bestandteil der Bewertung. Git-Evolution und Traceability
+  bleiben erforderlich.
 
 ## Agent skills
 

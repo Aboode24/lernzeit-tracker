@@ -31,9 +31,15 @@ Single-context repo:
 
 ```
 /
-├── GLOSSARY.md
-├── anwendungslogik.py
-├── speicherung.py
+├── .gitignore
+├── GLOSSARY.md (optional)
+├── src/
+│   ├── __init__.py
+│   ├── anwendungslogik.py
+│   └── speicherung.py
+├── tests/
+│   ├── __init__.py
+│   └── test_anwendungslogik.py
 └── docs/
     ├── architecture/
     │   ├── adr-001-technologiewahl.md
