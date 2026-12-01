@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="340" viewBox="0 0 800 340" role="img" aria-labelledby="title description">
+  <title id="title">Anwendungsfälle des Lernzeit-Trackers</title>
+  <desc id="description">Eine studierende Person kann mit dem Lernzeit-Tracker eine Aktivität eintragen und die Wochenübersicht anzeigen.</desc>
+
+  <rect width="800" height="340" fill="#fff"/>
+  <rect x="233" y="25" width="539" height="288" fill="#f8fafc" stroke="#334155" stroke-width="2"/>
+  <text x="254" y="61" font-family="DejaVu Sans, sans-serif" font-weight="700" font-size="21" fill="#0f172a">Lernzeit-Tracker</text>
+
+  <g fill="none" stroke="#334155" stroke-width="2.5" stroke-linecap="round">
+    <circle cx="110" cy="114" r="13"/>
+    <path d="M110 127 V175 M86 147 H134 M110 175 L91 201 M110 175 L129 201"/>
+    <path d="M134 147 L327 124 M134 147 L316 238"/>
+  </g>
+  <text x="110" y="234" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-weight="700" font-size="16" fill="#0f172a">Studierende Person</text>
+
+  <g fill="#fff" stroke="#334155" stroke-width="2.5">
+    <ellipse cx="517" cy="124" rx="190" ry="40"/>
+    <ellipse cx="517" cy="238" rx="201" ry="40"/>
+  </g>
+  <g text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#0f172a">
+    <text x="517" y="130">UC-01 · Aktivität eintragen</text>
+    <text x="517" y="244">UC-02 · Wochenübersicht anzeigen</text>
+  </g>
+</svg>
