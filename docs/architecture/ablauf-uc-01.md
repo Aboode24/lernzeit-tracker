@@ -1,11 +1,11 @@
 # UC-01 – Aktivität eintragen
 
-Die studierende Person hat Datum, Dauer und Kategorie eingegeben.
+Die Person in der Rolle „Lernende“ hat Datum, Dauer und Kategorie eingegeben.
 Bei „Lernen“ gehört auch die Auswahl eines vorhandenen Moduls dazu.
 
 ```mermaid
 sequenceDiagram
-    actor Person as Studierende Person
+    actor Person as Lernende
     participant UI as Oberfläche
     participant Logik as Anwendungslogik
     participant DB as SQLite-Datenspeicherung

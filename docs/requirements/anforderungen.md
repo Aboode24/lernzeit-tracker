@@ -8,7 +8,7 @@ Rangfolge ergänzt. Laut Professorenvorgabe vom 01.12.2026 entfällt die Änderu
 *Ergänzt am 03.12.2026: Die Unterschiede zwischen G-01 und G-02 sind im Abschnitt
 „Unterschiede zwischen den Gesprächen (Konfliktanalyse)“ eingeordnet. Damit sind die
 Ergebnisse der Gespräche zu den funktionalen Anforderungen eingearbeitet (siehe „Stand und
-offene Aufgaben“).*
+offene Aufgaben“).* *Ergänzt am 03.12.2026: Glossar.*
 
 ## Aufbau
 
@@ -20,6 +20,22 @@ offene Aufgaben“).*
   Rangfolge nach fachlicher Bedeutung (siehe Abschnitt „Priorisierung“). Alle Prioritäten
   sind von mir bestätigt.
 - Rolle in allen Stories: **Lernende** (Studierende, siehe E8).
+
+## Glossar
+
+Die Begriffe gelten für alle Anforderungsdokumente. Sie fassen nur zusammen, was in den
+Entscheidungen E1 bis E17 und den Anforderungen bereits festgelegt ist.
+
+| Begriff | Bedeutung im Lernzeit-Tracker | Grundlage |
+|---|---|---|
+| Aktivität | Eine abgeschlossene Tätigkeit mit Datum, Dauer und Kategorie. Erfasst werden Lernzeiten und andere Aktivitäten. Die Dauer wird in ganzen Minuten angegeben (1 bis 1440); das Datum ist heute oder ein vergangener Tag. Eine Aktivität der Kategorie Lernen heißt Lernaktivität. | E1, E3, E12, E13 |
+| Eintrag | Eine gespeicherte Aktivität. Ein Eintrag kann nicht bearbeitet werden; zur Korrektur wird er gelöscht und neu eingetragen. | E6 |
+| Kategorie | Die Art einer Aktivität. Es gibt vier feste Kategorien: Lernen, Arbeit, Freizeit, Sonstiges. | E3 |
+| Modul | Ein Modul des Studiums, für das gelernt wird. Jede Lernaktivität ist einem Modul zugeordnet. Der Name hat nach Entfernen der Leerzeichen am Anfang und Ende 1 bis 50 Zeichen und ist unabhängig von Groß- und Kleinschreibung eindeutig. Module können in der ersten Version nicht gelöscht werden. | E4, E7, E14 |
+| Lernwoche | Eine Kalenderwoche nach ISO 8601 von Montag bis Sonntag. Sie wird durch das Datum ihres Montags bezeichnet; auch die KW-Nummer folgt ISO 8601. In den Anforderungen auch „Woche“ oder „Kalenderwoche“. | E10 |
+| Wochenziel | Das Lernziel für eine Lernwoche in ganzen Stunden (1 bis 168), insgesamt und nicht je Modul. Jede Lernwoche hat höchstens ein eigenes Ziel; es wird nicht automatisch in eine neue Woche übernommen. Was in vergangenen, aktueller und künftigen Wochen möglich ist, regeln E11 und E16. Gelöscht wird nur nach bestätigter Sicherheitsabfrage. Auch „Wochenlernziel“. | E2, E9, E11, E15, E16, E17 |
+| Lernende | Die einzige Nutzerrolle: Studierende, die die Anwendung bedienen. Sie ist die Rolle in allen User Stories und der Akteur der Use Cases. | E8; [Nutzerrollen](stakeholder.md#nutzerrollen) |
+| Fortschritt | Die erfasste Lernzeit einer Lernwoche im Vergleich zu ihrem Wochenziel. Es zählen nur Einträge der Kategorie Lernen. Erledigter oder offener Lernstoff ist nicht gemeint (V-2). | E2, E9; REQ-04 |
 
 ## Entscheidungen (von mir getroffen)
 
