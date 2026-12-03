@@ -64,3 +64,9 @@ py -3.9 docs/design/diagramme_erzeugen.py
 ```
 
 Ändert sich eine Signatur, werden `schnittstellen.md` und das Skript gemeinsam angepasst.
+
+## Änderungen
+
+- **03.12.2026 (Paket 6):** Rückgabetyp von `aktivitaet_eintragen` von `None` auf `date`
+  geändert (Entscheidung L-2 im [Schnittstellenentwurf](schnittstellen.md#entwurfsänderungen-nach-paket-6-entschieden-am-03122026)).
+  Skript und Bild sind neu erzeugt; sonst ist das Diagramm unverändert.

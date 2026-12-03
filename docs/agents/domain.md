@@ -18,8 +18,10 @@ Read the ones relevant to the topic:
 - **Design** (`docs/design/`):
   - `schnittstellen.md`: public functions of all modules with types, exceptions and REQ mapping
   - `moduldiagramm.md`: UML module diagram (source: `diagramme_erzeugen.py`)
-  - `datenmodell.md`: tables, fields and rules of the data model (outdated until package 6, see the note in the file)
-  - `ablauf-uc-01.md` and `ablauf-uc-02.md`: sequence diagrams
+  - `datenmodell.md`: SQLite tables, columns, constraints, ER diagram and which rules SQLite or the Python code checks
+  - `ablauf-uc-01.md` and `ablauf-uc-02.md`: sequence diagrams using the functions from `schnittstellen.md`
+  - `entwurfsprinzipien.md`: design principles and the three-layer pattern, with code references
+- **Coding standard** (`docs/coding-standard.md`): PEP 8 based rules for `src/` and `tests/`; follow it when writing code
 
 If a required document is missing, or a reference in it points to a file that doesn't exist, **tell the user explicitly** before continuing. Name the missing path and what it affects. Don't create or rewrite the document without the user's consent (see the project rules in `CLAUDE.md`).
 
@@ -54,7 +56,9 @@ Single-context repo:
     │   ├── moduldiagramm.md
     │   ├── datenmodell.md
     │   ├── ablauf-uc-01.md
-    │   └── ablauf-uc-02.md
+    │   ├── ablauf-uc-02.md
+    │   └── entwurfsprinzipien.md
+    ├── coding-standard.md
     └── requirements/
         └── anforderungen.md
 ```
