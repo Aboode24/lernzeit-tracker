@@ -1,8 +1,9 @@
 # Coding-Standard
 
 **Stand:** 03.12.2026 (Paket 6; am selben Tag nach Prüfung mit ChatGPT korrigiert: Tests,
-SQL in Tests, Kopfkommentar, Entscheidung für Ruff). Festgelegt für den gesamten
-Python-Code in `src/` und `tests/`.
+SQL in Tests, Kopfkommentar, Entscheidung für Ruff; Ruff am 03.12.2026 eingerichtet und
+vorhandener Code angepasst). Festgelegt für den gesamten Python-Code in `src/` und
+`tests/`.
 
 Die Aufgabenstellung verlangt einen festgelegten Coding-Standard, der dokumentiert und nach
 Möglichkeit per Linter geprüft wird. Nach Kursbuch Kap. 10.2.12 übernehme ich dafür einen
@@ -10,7 +11,7 @@ bestehenden Standard, PEP 8, und lege hier nur ergänzend fest, was ein Werkzeug
 prüfen kann, z. B. fachliche Namen und Kommentare.
 
 **Geltung:** Neue Funktionen schreibe ich ab sofort nach diesem Standard. Der vorhandene
-Code wird in einem eigenen Schritt angepasst (siehe
+Code ist am 03.12.2026 auf dem Branch `codequalitaet-und-ruff` angepasst worden (siehe
 [Abweichungen im vorhandenen Code](#abweichungen-im-vorhandenen-code)).
 
 ## 1. Grundlage
@@ -210,11 +211,55 @@ Testmethoden brauchen keinen Docstring; der Name beschreibt das erwartete Verhal
 - Für Tests gelten Formatierung, Importe und Namen dieses Standards; Docstrings und
   Typangaben sind in Tests nicht verlangt.
 
-## 11. Prüfung mit Ruff (entschieden, noch nicht eingerichtet)
+## 11. Prüfung mit Ruff
 
-**Entscheidung CS-1 vom 03.12.2026:** Als Linter wird Ruff verwendet. Installation und
-Einrichtung folgen im nächsten Arbeitsschritt. Am 03.12.2026 ist **kein Linter installiert
-und kein Linter-Lauf im Projekt erfolgt.**
+**Entscheidung CS-1 vom 03.12.2026:** Als Linter wird Ruff verwendet. Ruff ist
+ausschließlich ein Entwicklungswerkzeug. Die Anwendung braucht Ruff nicht zum Laufen; es
+ist keine Laufzeitabhängigkeit.
+
+### Installation und Prüfbefehl
+
+Ich verwende Ruff 0.17.6 mit Python 3.9. Aus dem Projektordner:
+
+```powershell
+py -3.9 -m pip install ruff==0.17.6
+py -3.9 -m ruff check src tests
+```
+
+Die feste Versionsnummer sorgt dafür, dass ein späterer Lauf dieselben Regeln verwendet.
+Ruff legt beim Prüfen den Ordner `.ruff_cache/` an. Er enthält eine eigene `.gitignore`
+und wird deshalb nicht versioniert.
+
+### Einstellungsdatei `ruff.toml`
+
+Die Einstellungen stehen in `ruff.toml` im Projektstammverzeichnis. Eine weitere
+Ruff-Konfiguration, z. B. in einer `pyproject.toml`, gibt es nicht.
+
+```toml
+target-version = "py39"
+line-length = 79
+include = ["src/**/*.py", "tests/**/*.py"]
+
+[lint]
+select = ["E", "F", "I", "W"]
+```
+
+| Einstellung | Bedeutung | Abschnitt |
+|---|---|---|
+| `target-version = "py39"` | Ruff geht von Python 3.9 aus. | 1 |
+| `line-length = 79` | Höchstlänge einer Codezeile | 2 |
+| `include` | Geprüft werden nur `src/` und `tests/`, nicht der Diagrammgenerator. | 6 |
+| `E`, `W` | PEP 8: Zeilenlänge, Leerzeichen, z. B. am Zeilenende oder in Leerzeilen | 2 |
+| `F` | undefinierte Namen, ungenutzte Importe und Variablen | 3 |
+| `I` | Reihenfolge und Gruppen der Importe | 3 |
+
+**Was Ruff mit diesen Einstellungen nicht prüft:** Namen (Abschnitt 4), Typangaben
+(Abschnitt 5), Kopfkommentare und Docstrings (Abschnitt 6), die Länge von Kommentaren und
+Docstrings (72 Zeichen), die Zahl der Leerzeilen zwischen Funktionen und Methoden sowie
+Kommentare, Fehlerbehandlung, parametrisiertes SQL und Testaufbau (Abschnitte 7 bis 10).
+Diese Regeln prüfe ich im Code-Review.
+
+### Vergleich mit Pylint
 
 Die Folien nennen für Python Ruff und Pylint (Folie 46, Statische Qualitätssicherung). Der
 Vergleich, auf dem die Entscheidung beruht:
@@ -225,51 +270,17 @@ Vergleich, auf dem die Entscheidung beruht:
 | Korrigiert automatisch | Formatierungsfehler wie Leerzeilen und Leerzeichen (`--fix`) | nein |
 | Einrichtung | ein Paket, Einstellungen in einer Datei `ruff.toml` | ein Paket, Einstellungen in `.pylintrc` oder `pyproject.toml` |
 
-**Begründung:** Ruff deckt die Regeln dieses Standards (Abschnitte 2 bis 6) mit einer
-kurzen Einstellungsdatei ab und korrigiert einfache Formatierungsfehler selbst.
+**Begründung:** Ruff prüft die Formatierung und die Importe mit einer kurzen
+Einstellungsdatei und korrigiert einfache Formatierungsfehler selbst.
 
-Entwurf der Einstellungsdatei `ruff.toml` im Projektordner. Die Datei ist noch nicht
-angelegt; die Einstellungen werden im nächsten Arbeitsschritt geprüft:
+*Historie:* Ein früherer Entwurf dieses Abschnitts (03.12.2026, Paket 6) sah zusätzlich die
+Regelgruppen `N`, `D` und `ANN`, eine Höchstlänge von 72 Zeichen für Docstrings und den
+Vorschau-Modus vor. Eingerichtet ist die schlankere Konfiguration oben.
 
-```toml
-line-length = 79
-target-version = "py39"
+### Prüfläufe
 
-[lint]
-preview = true
-select = ["E", "W", "F", "I", "N", "D", "ANN"]
-
-[lint.pycodestyle]
-max-doc-length = 72
-
-[lint.pydocstyle]
-convention = "pep257"
-
-[lint.per-file-ignores]
-"__init__.py" = ["D104"]
-"tests/*" = ["D", "ANN"]
-```
-
-| Regelgruppe | prüft | Abschnitt |
-|---|---|---|
-| `E`, `W` | PEP 8: Zeilenlänge, Leerzeilen, Leerzeichen | 2 |
-| `F` | undefinierte Namen, ungenutzte Importe und Variablen | 3 |
-| `I` | Reihenfolge und Gruppen der Importe | 3 |
-| `N` | Namen nach PEP 8 | 4 |
-| `ANN` | fehlende Typangaben (nicht in Tests) | 5 |
-| `D` | Docstrings nach PEP 257 (nicht in Tests und leeren `__init__.py`) | 6 |
-
-`preview = true` ist nötig, weil Ruff die Prüfung der Leerzeilen (z. B. zwei Leerzeilen vor
-einer Funktion) nur in diesem Modus enthält. Regeln dieses Standards, die Ruff nicht prüft
-(deutsche Fachbegriffe, Inhalt der Kommentare, parametrisiertes SQL, Testaufbau), prüfe
-ich im Code-Review.
-
-Voraussichtliche Befehle für den nächsten Arbeitsschritt, die ich selbst ausführe:
-
-```powershell
-py -3.9 -m pip install ruff
-py -3.9 -m ruff check src tests
-```
+Die tatsächlich ausgeführten Ruff-Läufe stehen im
+[Testbericht](testing/testlaeufe.md#statische-prüfung-mit-ruff).
 
 ## Abweichungen im vorhandenen Code
 
@@ -293,8 +304,28 @@ Datenbank im Arbeitsspeicher und `addCleanup` in den Integrationstests.
 
 Die Anpassung des Codes ist ein eigener Schritt und erfolgt erst nach meiner Zustimmung.
 
+*Ergänzt am 03.12.2026:* Mein erster Ruff-Lauf auf dem Windows-PC hat fünf dieser
+Abweichungen gemeldet (I001, W293 und E501; siehe
+[Testbericht](testing/testlaeufe.md#ruff-lauf-1--erster-lauf-auf-dem-vorhandenen-code)).
+Auf dem Branch `codequalitaet-und-ruff` sind alle Abweichungen der Tabelle behoben:
+
+- Kopfkommentare in `src/anwendungslogik.py` und `src/speicherung.py`;
+- Docstrings an allen öffentlichen Funktionen und an `_modulname_verfuegbar_pruefen`;
+- Typangaben nach dem Schnittstellenentwurf;
+- Importe, Leerzeilen und Zeilenlänge;
+- in der Testdatei einheitliche Importe über `from src.anwendungslogik import ...` und
+  AC-IDs als Kommentare über den Tests.
+
+Das Verhalten des Codes und die Testfälle sind unverändert. Ob Ruff danach keine Befunde
+mehr meldet und die Tests weiter bestehen, wird mit einem zweiten Lauf auf meinem PC
+nachgewiesen.
+
+*Ergänzt am 03.12.2026:* Nachgewiesen vor dem Commit auf meinem Windows-PC (Python 3.9.1,
+Ruff 0.17.6): Ruff-Lauf 2 meldet keine Befunde, und alle acht Tests bestehen
+([Testbericht](testing/testlaeufe.md#ruff-lauf-2--lokale-prüfung-nach-den-korrekturen)).
+
 ## Entscheidung
 
 | Nr. | Frage | Entscheidung vom 03.12.2026 |
 |---|---|---|
-| CS-1 | Welcher Linter wird verwendet? | Ruff. Installation, Anlegen und Prüfen von `ruff.toml` und der erste Lauf folgen im nächsten Arbeitsschritt; das Ergebnis wird dann dokumentiert. |
+| CS-1 | Welcher Linter wird verwendet? | Ruff. Installation, Anlegen und Prüfen von `ruff.toml` und der erste Lauf folgen im nächsten Arbeitsschritt; das Ergebnis wird dann dokumentiert. *Umgesetzt am 03.12.2026:* Ruff 0.17.6 installiert, `ruff.toml` angelegt, erster Lauf im Testbericht. |

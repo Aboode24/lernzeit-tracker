@@ -40,6 +40,12 @@ dokumentiert.
   ER-Diagramm, Sequenzdiagramme zu UC-01 und UC-02 mit den geplanten Funktionen,
   Entwurfsprinzipien, Zuordnung zu den 4+1-Sichten und ein Coding-Standard. Ein Linter
   ist noch nicht eingerichtet.
+- *Ergänzt am 03.12.2026:* Der Linter Ruff ist eingerichtet (`ruff.toml`). Der erste
+  Ruff-Lauf hat fünf Formatierungsbefunde gemeldet
+  ([Testläufe](docs/testing/testlaeufe.md#statische-prüfung-mit-ruff)). Der vorhandene
+  Code ist nach dem Coding-Standard überarbeitet (Kopfkommentare, Docstrings,
+  Typangaben). Danach meldet Ruff keine Befunde mehr, und alle acht Tests bestehen
+  weiterhin (lokale Prüfung auf meinem PC vor dem Commit).
 
 ## Technischer Entwurf
 
@@ -69,4 +75,24 @@ und die Wochenziele werden lokal in SQLite gespeichert.
 ## Installation, Start, Bedienung
 
 Folgt, sobald lauffähiger Code existiert.
+
+## Entwicklung: Tests und Codeprüfung
+
+Die Befehle werden im Projektordner mit Python 3.9 ausgeführt.
+
+Automatisierte Tests:
+
+```powershell
+py -3.9 -m unittest discover -s tests -t . -v
+```
+
+Codeprüfung mit dem Linter Ruff ([Coding-Standard](docs/coding-standard.md)):
+
+```powershell
+py -3.9 -m pip install ruff==0.17.6
+py -3.9 -m ruff check src tests
+```
+
+Ruff ist nur ein Werkzeug für die Entwicklung. Zum Ausführen der Anwendung wird es nicht
+gebraucht. Die Einstellungen stehen in `ruff.toml`.
 

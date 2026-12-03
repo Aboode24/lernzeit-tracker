@@ -31,6 +31,7 @@ Diese Regeln sind verbindlich und gehen den Empfehlungen der Skills vor.
 
 - Der Programmcode liegt in `src/`, die automatisierten Tests in `tests/`.
   Testbefehl: `py -3.9 -m unittest discover -s tests -t . -v`.
+  Linter: `py -3.9 -m ruff check src tests` (Ruff 0.17.6, Einstellungen in `ruff.toml`).
 - Laut Professorenvorgabe vom 01.12.2026 entfällt die Änderungsanforderung.
   Sie ist nicht Bestandteil der Bewertung. Git-Evolution und Traceability
   bleiben erforderlich.
