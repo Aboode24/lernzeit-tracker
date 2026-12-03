@@ -5,6 +5,10 @@ und Wochenwechsel nach den Gesprächen G-01 und G-02 (E9 bis E11). Die übrigen 
 der Gespräche werden noch eingearbeitet. Am 03.12.2026 wurden die Annahmen A2 bis A5 und
 die Fragen OF-1 und OF-2 entschieden (E12 bis E17) und die Priorisierung mit Kriterien und
 Rangfolge ergänzt. Laut Professorenvorgabe vom 01.12.2026 entfällt die Änderungsanforderung.
+*Ergänzt am 03.12.2026: Die Unterschiede zwischen G-01 und G-02 sind im Abschnitt
+„Unterschiede zwischen den Gesprächen (Konfliktanalyse)“ eingeordnet. Damit sind die
+Ergebnisse der Gespräche zu den funktionalen Anforderungen eingearbeitet (siehe „Stand und
+offene Aufgaben“).*
 
 ## Aufbau
 
@@ -63,6 +67,47 @@ Derzeit gibt es keine offenen fachlichen Fragen. OF-1 und OF-2 sind entschieden
 | A7 | In der Übersicht kann zwischen Wochen gewechselt werden. Beim Start wird die aktuelle Woche gezeigt. | bestätigt und erweitert (vergangene, aktuelle und künftige Wochen; Ziele je Wochenart) → E11 | 02.12.2026 |
 | OF-1 | Darf für eine vergangene Woche, für die aktuell kein Ziel gespeichert ist, ein neues Ziel angelegt werden? Die Frage gilt für beide Fälle: In der Woche wurde nie ein Ziel festgelegt, oder ein früheres Ziel wurde gelöscht. | ja → E16 | 03.12.2026 |
 | OF-2 | Muss das Löschen eines Wochenziels vor der Ausführung bestätigt werden? | ja → E17 | 03.12.2026 |
+
+## Unterschiede zwischen den Gesprächen (Konfliktanalyse)
+
+Grundlage: Kursbuch Kap. 2.7.2, Abschnitt „Conflict resolution“ mit Tab. 2.4 (S. 72–73).
+Das Kursbuch unterscheidet drei Konfliktebenen: Sachkonflikt (*Structural/Objective*:
+fehlende, unklare oder falsche Information), Interessenkonflikt (*Conflict of Interests*:
+unterschiedliche Ziele oder Wünsche) und Wertkonflikt (*Value Conflict*). Als Strategien
+nennt es Verhandlung (*Negotiation*), kreative Lösung (*Creative solution*) und
+Entscheidung durch eine dafür zuständige Person (*Using authority to decide*). Nach
+Tab. 2.4 werden Sachkonflikte durch Klärung im Gespräch gelöst; bei Interessenkonflikten
+sind alle drei Strategien geeignet; bei Wertkonflikten ist eine Entscheidung durch eine
+zuständige Person nicht geeignet.
+
+Nach dem Kursbuch entsteht ein Interessenkonflikt schon dann, wenn Stakeholder
+unterschiedliche Interessen, Ziele oder Präferenzen zum Ergebnis haben, etwa zu
+Prioritäten oder Funktionen. Ein Konflikt setzt also nicht voraus, dass sich Anforderungen
+gegenseitig ausschließen. Ich unterscheide deshalb:
+
+- **Unterschiedliche Bedürfnisse:** Nur eine Person wünscht etwas und die andere sagt
+  nichts Gegenteiliges, oder eine Lösung erfüllt beide Wünsche ohne Abstriche.
+- **Potenzieller Konflikt:** Die Interessen unterscheiden sich und konkurrieren zum
+  Beispiel um Umfang, Priorität oder Entwicklungszeit, schließen sich aber nicht
+  grundsätzlich aus (Interessenkonflikt im Sinn des Kursbuchs).
+- **Unvereinbare Anforderungen:** Beide Anforderungen können nicht gleichzeitig erfüllt
+  werden.
+
+| Thema | G-01 | G-02 | Unterschied bzw. Konflikttyp | Lösungsstrategie und Begründung | Entscheidung |
+|---|---|---|---|---|---|
+| Wochenbeginn | Die Woche beginnt am Montag (F11). | Kein fester Wochenbeginn; am effektivsten lernt er am Wochenende (F11). | Kein Konflikt. G-02 nennt keinen anderen Wochenbeginn und stellt damit keine gegenteilige Anforderung. Offen war nur eine Festlegung. | Keine Konfliktlösung nötig. Den Wochenbeginn habe ich festgelegt: Kalenderwoche nach ISO 8601, Montag bis Sonntag. Das entspricht G-01 und widerspricht G-02 nicht. | E10 |
+| Aktuelle und frühere Wochen | Die aktuelle Woche ist am wichtigsten, frühere Wochen möchte er auch sehen (F10). | Er möchte ausschließlich die aktuelle Woche sehen (F10). | Unterschiedliche, vereinbare Bedürfnisse, kein unvereinbarer Konflikt. Beiden ist die aktuelle Woche wichtig. G-01 braucht zusätzlich frühere Wochen; die Möglichkeit, die Woche zu wechseln, zwingt G-02 nicht, sie zu nutzen. | Eine Lösung erfüllt beide Bedürfnisse: Beim Start wird die aktuelle Woche gezeigt, zu anderen Wochen kann gewechselt werden. Inhaltlich entspricht das einer Lösung, die den Gegensatz auflöst (*Creative solution*). Sie wurde aber von mir festgelegt und nicht gemeinsam mit G-01 und G-02 erarbeitet. | E11 |
+| Minuten oder Viertelstunden | Er gibt die Dauer in Minuten an (F6). | Viertelstunden reichen ihm (F6). | Kein Konflikt. „Reichen“ beschreibt die mindestens nötige Genauigkeit. Jede Viertelstunde lässt sich in Minuten angeben (15, 30, 45, 60). | Keine Konfliktlösung nötig. Die Eingabe in ganzen Minuten erfüllt beide Angaben. | E12 |
+| Dauer eines Eintrags | Einträge zwischen 25 und 50 Minuten (F6a). | Einträge zwischen 15 und 60 Minuten (F6a). | Kein Konflikt. Die Bereiche überschneiden sich: 25–50 Minuten liegen innerhalb von 15–60 Minuten. Beide beschreiben übliche Längen, keine Grenzen, die andere Längen ausschließen. | Keine Konfliktlösung nötig. Aus den Gesprächen folgt nur, dass 15 bis 60 Minuten zulässig sein müssen. Die Grenzen 1 und 1440 Minuten sind meine eigene Entscheidung und nicht aus den Gesprächen abgeleitet; beide Bereiche liegen darin. | E12 |
+| Verständnis von Fortschritt | Soll-Ist-Vergleich der Lernzeit mit dem Ziel und ein deutlicher Hinweis bei zu wenig Lernzeit (F9). | Er möchte sehen, welcher Lernstoff offen ist und wie er ihn einplanen kann (F9), und welchen Lernstoff er erledigt hat (weitere Punkte). | Potenzieller Konflikt, keine unvereinbaren Anforderungen. G-01 interessiert sich für den zeitbasierten Zielvergleich, G-02 für offenen und erledigten Lernstoff. Beide verstehen unter „Fortschritt“ also Unterschiedliches. Die beiden Bedürfnisse sind nicht grundsätzlich unvereinbar. | Umfangsentscheidung durch mich als Entwickler (*Using authority to decide*; nach Tab. 2.4 bei Interessenkonflikten geeignet). Lernstoffplanung liegt bewusst außerhalb der Produktvision und des MVP (V-2). Was Fortschritt im Lernzeit-Tracker bedeutet, legt REQ-04 fest: erfasste Lernzeit im Vergleich zum Wochenziel. Eine zusätzliche Klärung mit G-02 ist nicht dokumentiert. Die Abgrenzung ist deshalb meine Entscheidung über den Umfang, kein Nachweis für die Lösung eines Sachkonflikts. | REQ-04, V-2 |
+| Weitere Tätigkeiten | Fitness; außerdem Ernährung und Gewicht (F7). | Keine weiteren Tätigkeiten (F7). | Kein Konflikt. G-02 braucht keine weiteren Tätigkeiten; das schließt die Erfassung für andere nicht aus. | Keine Konfliktlösung nötig. Fitness passt in die festen Kategorien. Ernährung und Gewicht sind keine Zeiterfassung. | E1, E3, V-3 |
+
+**Ergebnis:** Zwischen G-01 und G-02 gibt es keine unvereinbaren Anforderungen. Die
+meisten Unterschiede sind unterschiedliche Bedürfnisse, die sich gemeinsam erfüllen lassen.
+Beim Fortschritt besteht ein potenzieller Konflikt; ihn habe ich durch eine
+Umfangsentscheidung abgegrenzt (V-2). Eine Verhandlung zwischen beiden fand nicht statt.
+Alle Festlegungen habe ich als Entwickler getroffen. Sie wurden nicht mit G-01 und G-02 abgestimmt (siehe
+[Methodische Grenzen der Erhebung](stakeholder.md#methodische-grenzen-der-erhebung)).
 
 ## Priorisierung
 
@@ -285,5 +330,11 @@ Anforderungen an den Lernzeit-Tracker:
 
 Die Gespräche G-01 und G-02 sind geführt und für Wochenziel, Kalenderwoche und
 Wochenwechsel ausgewertet (E9 bis E11). Die bisherigen Annahmen und offenen Fragen sind
-entschieden (E10 bis E17). Offen sind die übrigen Ergebnisse der Gespräche, die
-Use-Case-Vorlagen und die Prioritäten der Qualitätsanforderungen.
+entschieden (E10 bis E17). ~~Offen sind die übrigen Ergebnisse der Gespräche, die
+Use-Case-Vorlagen und die Prioritäten der Qualitätsanforderungen.~~
+
+*Aktualisiert am 03.12.2026:* Die Ergebnisse der Gespräche zu den funktionalen
+Anforderungen sind eingearbeitet: E9 bis E12, Priorisierung, V-1 bis V-3 und die
+Konfliktanalyse. Offen sind die Use-Case-Vorlagen und die Prioritäten der
+Qualitätsanforderungen. Dabei sind die Hinweise aus den Gesprächen zu Qualitätsanforderungen
+zu berücksichtigen, z. B. Eintragen mit wenig Aufwand direkt nach dem Lernen (G-02 F3–F5).

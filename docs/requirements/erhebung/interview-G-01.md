@@ -1,6 +1,7 @@
 # Interviewprotokoll G-01
 
-**Status:** Geführt am 20.11.2026
+**Status:** Geführt am 20.11.2026. *Ergänzt am 03.12.2026: Stand der Entscheidungen zu den
+damals offenen Punkten in Abschnitt 7.*
 
 ## 1. Rahmendaten
 
@@ -130,3 +131,21 @@ Die Erhebung bestand aus zwei Teilen, die methodisch unterschieden werden:
 Entscheidungen begründen und plausibel machen, sie aber nicht allgemein belegen. Die
 übergreifenden Grenzen beider Gespräche stehen in
 [stakeholder.md](../stakeholder.md#methodische-grenzen-der-erhebung).
+
+## 7. Stand der Entscheidungen (ergänzt am 03.12.2026)
+
+Die Auswertung in Abschnitt 5 und ihre Zusammenfassung zeigen den Stand vor den
+Entscheidungen und bleiben unverändert. Was aus den damals offenen Punkten geworden ist:
+
+| Aussage in Abschnitt 5 | Damaliger Stand | Stand am 03.12.2026 |
+|---|---|---|
+| F2: Lernzeit schwankt stark | Hinweis zum Wochenziel, noch zu prüfen | entschieden: Jede Kalenderwoche hat höchstens ein eigenes Wochenziel, ohne automatische Übernahme (E9) |
+| F6, F6a: Minuten, Einträge zwischen 25 und 50 Minuten | A2 offen | entschieden: ganze Minuten, 1 bis 1440 je Eintrag (E12). Die Grenzen sind meine eigene Festlegung; 25 bis 50 Minuten liegen darin |
+| F7: Ernährung und Gewicht | außerhalb des Projektumfangs | nicht in der ersten Version (V-3, Won't) |
+| F9: Warnung bei zu wenig Lernzeit | Gestaltungskandidat | optionaler Kandidat (V-1, Could), nicht Teil des MVP |
+| F10: frühere Wochen | Anforderungskandidat, noch zu prüfen | entschieden: Wechsel zu vergangenen, zur aktuellen und zu künftigen Wochen; beim Start die aktuelle Woche (E11) |
+| F11: Wochenbeginn Montag | noch zu prüfen | entschieden: Kalenderwoche nach ISO 8601, Montag bis Sonntag (E10) |
+
+Die Unterschiede zu G-02 sind in
+[anforderungen.md](../anforderungen.md#unterschiede-zwischen-den-gesprächen-konfliktanalyse)
+eingeordnet.

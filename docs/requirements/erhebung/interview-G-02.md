@@ -1,6 +1,7 @@
 # Interviewprotokoll G-02
 
-**Status:** Geführt am 20.11.2026
+**Status:** Geführt am 20.11.2026. *Ergänzt am 03.12.2026: Stand der Entscheidungen zu den
+damals offenen Punkten in Abschnitt 7.*
 
 ## 1. Rahmendaten
 
@@ -119,5 +120,21 @@ Entscheidungen begründen und plausibel machen, sie aber nicht allgemein belegen
 übergreifenden Grenzen beider Gespräche stehen in
 [stakeholder.md](../stakeholder.md#methodische-grenzen-der-erhebung).
 
+## 7. Stand der Entscheidungen (ergänzt am 03.12.2026)
+
+Die Auswertung in Abschnitt 5 und ihre Zusammenfassung zeigen den Stand vor den
+Entscheidungen und bleiben unverändert. Was aus den damals offenen Punkten geworden ist:
+
+| Aussage in Abschnitt 5 | Damaliger Stand | Stand am 03.12.2026 |
+|---|---|---|
+| F6, F6a: Viertelstunden reichen, Einträge zwischen 15 und 60 Minuten | A2 offen | entschieden: ganze Minuten, 1 bis 1440 je Eintrag (E12). Die Grenzen sind meine eigene Festlegung; 15 bis 60 Minuten liegen darin |
+| F9, weitere Punkte: offener und erledigter Lernstoff | außerhalb des Umfangs der ersten Version | nicht in der ersten Version (V-2, Won't) |
+| F10: nur die aktuelle Woche | Hinweis zur Ausgestaltung | entschieden: beim Start die aktuelle Woche; Wechsel zu anderen Wochen möglich (E11) |
+| F11: kein fester Wochenbeginn | noch zu prüfen | entschieden: Kalenderwoche nach ISO 8601, Montag bis Sonntag (E10) |
+
 ## Vergleich mit G-01
 G-01 möchte die Lernzeit in Minuten angeben, G-02 reichen Viertelstunden. Eine Eingabe in Minuten ermöglicht beides. Für die Wochenübersicht ist beiden die aktuelle Woche wichtig; G-02 möchte ausschließlich die aktuelle Woche sehen. G-01 möchte zusätzlich frühere Wochen ansehen und seine Zeit mit dem Wochenziel vergleichen. G-02 möchte vor allem erkennen, welchen Lernstoff er schon erledigt hat. Dieser Wunsch geht über die geplante Zeiterfassung hinaus.
+
+*Ergänzt am 03.12.2026:* Die Einordnung dieser Unterschiede als Konflikt oder vereinbare
+Bedürfnisse steht in
+[anforderungen.md](../anforderungen.md#unterschiede-zwischen-den-gesprächen-konfliktanalyse).
