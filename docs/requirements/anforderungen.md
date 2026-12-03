@@ -2,8 +2,9 @@
 
 **Status:** Entwurf vom 13.11.2026, überarbeitet am 02.12.2026: Wochenziel, Kalenderwoche
 und Wochenwechsel nach den Gesprächen G-01 und G-02 (E9 bis E11). Die übrigen Ergebnisse
-der Gespräche werden noch eingearbeitet. Laut Professorenvorgabe vom 01.12.2026 entfällt
-die Änderungsanforderung.
+der Gespräche werden noch eingearbeitet. Am 03.12.2026 wurden die Annahmen A2 bis A5 und
+die Fragen OF-1 und OF-2 entschieden (E12 bis E17). Laut Professorenvorgabe vom 01.12.2026
+entfällt die Änderungsanforderung.
 
 ## Aufbau
 
@@ -26,40 +27,40 @@ die Änderungsanforderung.
 | E6 | Einträge können nicht bearbeitet werden. Korrektur: löschen und neu eintragen. (vorher Annahme A8) | 13.11.2026 |
 | E7 | Module können in der ersten Version nicht gelöscht werden. (vorher Annahme A9) | 13.11.2026 |
 | E8 | Die erste Version richtet sich nur an Studierende; Schüler sind keine Zielgruppe. | 17.11.2026 |
-| E9 | Jede Kalenderwoche (E10) kann höchstens ein eigenes Wochenlernziel haben. Es gilt nur für diese Woche. Ein vorhandenes Ziel kann geändert und gelöscht werden. Festlegen, Ändern und Löschen wirken ausschließlich auf die ausgewählte Woche; die Ziele anderer Wochen bleiben unverändert. Nach dem Löschen hat die Woche kein Ziel; die erfassten Aktivitäten bleiben erhalten. Eine neue Kalenderwoche erhält kein automatisch übernommenes Wochenziel. Ein Ziel ist zu Wochenbeginn nur dann vorhanden, wenn es vorher manuell für diese Woche festgelegt wurde (E11). Ersetzt E5. Grund: G-01 lernt in der Vorlesungszeit 3–4 Stunden pro Woche, in der Prüfungsphase mindestens 4 Stunden pro Tag (F2); ein festes Ziel passt nicht zu beiden Phasen. | 02.12.2026 |
+| E9 | Jede Kalenderwoche (E10) kann höchstens ein eigenes Wochenlernziel haben. Es gilt nur für diese Woche. Ein vorhandenes Ziel kann geändert und gelöscht werden. Festlegen, Ändern und Löschen wirken ausschließlich auf die ausgewählte Woche; die Ziele anderer Wochen bleiben unverändert. Nach dem Löschen hat die Woche kein Ziel; die erfassten Aktivitäten bleiben erhalten. Eine neue Kalenderwoche erhält kein automatisch übernommenes Wochenziel. Ein Ziel ist zu Wochenbeginn nur dann vorhanden, wenn es vorher manuell für diese Woche festgelegt wurde (E11). Ersetzt E5. Grund: G-01 lernt in der Vorlesungszeit 3–4 Stunden pro Woche, in der Prüfungsphase mindestens 4 Stunden pro Tag (F2); ein festes Ziel passt nicht zu beiden Phasen. *Ergänzt am 03.12.2026: Gelöscht wird erst nach einer bestätigten Sicherheitsabfrage (E17). Nach dem Löschen kann für die Woche wieder ein Ziel angelegt werden (E11, E16).* | 02.12.2026 |
 | E10 | Eine Woche ist eine Kalenderwoche nach ISO 8601: Sie beginnt am Montag und endet am Sonntag, z. B. KW 49 = 30.11.–06.12.2026. Jede Kalenderwoche wird eindeutig durch das Datum ihres Montags bezeichnet. Auch die KW-Nummer folgt ISO 8601; die Woche 28.12.2026–03.01.2027 ist KW 53 des Jahres 2026. (vorher Annahme A1) Grund: G-01 nennt Montag als Wochenbeginn (F11); G-02 nennt keinen festen Wochenbeginn (F11). | 02.12.2026 |
-| E11 | **Anzeigen:** In der Wochenübersicht kann zu vergangenen, zur aktuellen und zu künftigen Kalenderwochen gewechselt werden. Beim Start wird die aktuelle Woche gezeigt. Die Übersicht nennt die KW-Nummer und den Datumsbereich. **Ziele je Wochenart:** Aktuelle Woche – festlegen, ändern, löschen. Künftige Wochen – Ziel im Voraus festlegen, ändern, löschen. Vergangene Wochen – ein vorhandenes Ziel ändern oder löschen; ob ein neues Ziel angelegt werden darf, wenn aktuell keins gespeichert ist, ist offen (OF-1). Aktivitäten für künftige Tage bleiben ausgeschlossen (A3). (vorher Annahme A7) Grund: G-01 möchte frühere Wochen sehen (F10); für G-02 ist die aktuelle Woche wichtig (F10), sie ist die Startansicht; künftige Wochen werden zum Festlegen von Zielen im Voraus benötigt (E9). | 02.12.2026 |
+| E11 | **Anzeigen:** In der Wochenübersicht kann zu vergangenen, zur aktuellen und zu künftigen Kalenderwochen gewechselt werden. Beim Start wird die aktuelle Woche gezeigt. Die Übersicht nennt die KW-Nummer und den Datumsbereich. **Ziele je Wochenart:** Aktuelle Woche – festlegen, ändern, löschen. Künftige Wochen – Ziel im Voraus festlegen, ändern, löschen. Vergangene Wochen – ein Ziel neu anlegen, wenn aktuell keins gespeichert ist (E16), sowie ein vorhandenes Ziel ändern oder löschen. Aktivitäten für künftige Tage bleiben ausgeschlossen (E13). (vorher Annahme A7; aktualisiert am 03.12.2026 nach E13 und E16) Grund: G-01 möchte frühere Wochen sehen (F10); für G-02 ist die aktuelle Woche wichtig (F10), sie ist die Startansicht; künftige Wochen werden zum Festlegen von Zielen im Voraus benötigt (E9). | 02.12.2026 |
+| E12 | Die Dauer einer Aktivität wird in ganzen Minuten eingegeben, mindestens 1, höchstens 1440 (ein Tag) je Eintrag. (vorher Annahme A2) | 03.12.2026 |
+| E13 | Aktivitäten dürfen nur für heute oder vergangene Tage eingetragen werden. (vorher Annahme A3) | 03.12.2026 |
+| E14 | Modulnamen haben nach Entfernen der Leerzeichen am Anfang und Ende 1 bis 50 Zeichen. Doppelte Namen werden unabhängig von Groß- und Kleinschreibung abgelehnt. (vorher Annahme A4) | 03.12.2026 |
+| E15 | Ein Wochenziel besteht aus 1 bis 168 ganzen Stunden. Leerzeichen am Anfang und Ende werden entfernt. Dezimalzahlen, Text und leere Eingaben werden abgelehnt. (vorher Annahme A5) | 03.12.2026 |
+| E16 | Für eine vergangene Woche, für die aktuell kein Ziel gespeichert ist, darf ein neues Wochenziel angelegt werden. Das gilt auch, wenn dort zuvor ein Ziel gelöscht wurde. (vorher offene Frage OF-1) | 03.12.2026 |
+| E17 | Vor dem Löschen eines Wochenziels muss eine Sicherheitsabfrage bestätigt werden. Wird sie abgebrochen, bleibt das Ziel unverändert. (vorher offene Frage OF-2) | 03.12.2026 |
 
 ## Offene Annahmen
 
-Diese Punkte habe ich noch nicht entschieden. Die Akzeptanzkriterien verwenden sie
-vorläufig. Ändert sich eine Annahme, müssen die genannten Kriterien angepasst werden.
-Die Nummern A6, A8 und A9 sind entschieden (siehe E5 bis E7; E5 ist inzwischen durch
-E9 abgelöst). Entschiedene Nummern werden nicht neu vergeben.
-
-| Nr. | Annahme | Betrifft |
-|---|---|---|
-| A2 | Die Dauer wird in ganzen Minuten eingegeben, mindestens 1, höchstens 1440 (ein Tag). | REQ-02 |
-| A3 | Das Datum darf nicht in der Zukunft liegen, weil Zeiten nachgetragen werden. | REQ-02 |
-| A4 | Modulnamen haben 1 bis 50 Zeichen. Leerzeichen am Anfang und Ende zählen nicht. Groß- und Kleinschreibung unterscheidet keine Namen. | REQ-01 |
-| A5 | Das Wochenziel wird in ganzen Stunden eingegeben, mindestens 1, höchstens 168. | REQ-04 |
+Derzeit gibt es keine offenen Annahmen. Alle bisherigen Annahmen sind entschieden; ihr
+ursprünglicher Wortlaut steht in der Historie unten. Entschiedene Nummern werden nicht
+neu vergeben. Die Nummern A6, A8 und A9 sind entschieden (siehe E5 bis E7; E5 ist
+inzwischen durch E9 abgelöst).
 
 ## Offene fachliche Fragen
 
-Diese Fragen sind bewusst noch nicht entschieden. Bis zur Entscheidung gibt es dazu
-kein Akzeptanzkriterium.
+Derzeit gibt es keine offenen fachlichen Fragen. OF-1 und OF-2 sind entschieden
+(siehe Historie).
 
-| Nr. | Frage | Betrifft |
-|---|---|---|
-| OF-1 | Darf für eine vergangene Woche, für die aktuell kein Ziel gespeichert ist, ein neues Ziel angelegt werden? Die Frage gilt für beide Fälle: In der Woche wurde nie ein Ziel festgelegt, oder ein früheres Ziel wurde gelöscht. | E11, REQ-04 |
-| OF-2 | Muss das Löschen eines Wochenziels vor der Ausführung bestätigt werden? | E9, REQ-04 |
+## Entschiedene Annahmen und Fragen (Historie)
 
-## Entschiedene Annahmen (Historie)
-
-| Nr. | Ursprüngliche Annahme | Entschieden als | Datum |
+| Nr. | Ursprünglicher Wortlaut | Entschieden als | Datum |
 |---|---|---|---|
 | A1 | Eine Woche geht von Montag bis Sonntag. | bestätigt → E10 | 02.12.2026 |
+| A2 | Die Dauer wird in ganzen Minuten eingegeben, mindestens 1, höchstens 1440 (ein Tag). | bestätigt → E12 | 03.12.2026 |
+| A3 | Das Datum darf nicht in der Zukunft liegen, weil Zeiten nachgetragen werden. | bestätigt → E13 | 03.12.2026 |
+| A4 | Modulnamen haben 1 bis 50 Zeichen. Leerzeichen am Anfang und Ende zählen nicht. Groß- und Kleinschreibung unterscheidet keine Namen. | bestätigt → E14 | 03.12.2026 |
+| A5 | Das Wochenziel wird in ganzen Stunden eingegeben, mindestens 1, höchstens 168. | bestätigt und präzisiert (Leerzeichen, Dezimalzahlen, Text, leere Eingabe) → E15 | 03.12.2026 |
 | A7 | In der Übersicht kann zwischen Wochen gewechselt werden. Beim Start wird die aktuelle Woche gezeigt. | bestätigt und erweitert (vergangene, aktuelle und künftige Wochen; Ziele je Wochenart) → E11 | 02.12.2026 |
+| OF-1 | Darf für eine vergangene Woche, für die aktuell kein Ziel gespeichert ist, ein neues Ziel angelegt werden? Die Frage gilt für beide Fälle: In der Woche wurde nie ein Ziel festgelegt, oder ein früheres Ziel wurde gelöscht. | ja → E16 | 03.12.2026 |
+| OF-2 | Muss das Löschen eines Wochenziels vor der Ausführung bestätigt werden? | ja → E17 | 03.12.2026 |
 
 ---
 
@@ -70,7 +71,7 @@ nach Fächern ordnen zu können.
 
 **Priorität:** Must – ohne Module kann keine Lernzeit eingetragen werden (E4).
 
-**Regeln:** Jeder Modulname ist eindeutig (A4). Module können nicht gelöscht werden (E7).
+**Regeln:** Länge und Eindeutigkeit der Modulnamen nach E14. Module können nicht gelöscht werden (E7).
 
 | ID | Angenommen | Wenn | Dann |
 |---|---|---|---|
@@ -79,6 +80,11 @@ nach Fächern ordnen zu können.
 | AC-01.3 | Das Modul „Mathematik“ existiert. | Ich lege ein Modul „mathematik“ an. | Es erscheint eine Meldung, dass der Name schon vergeben ist. Die Modulliste bleibt unverändert. |
 | AC-01.4 | Das Modul „Mathe“ hat Lernaktivitäten mit zusammen 75 Minuten. | Ich benenne „Mathe“ in „Mathematik 1“ um. | Die Liste zeigt „Mathematik 1“. Die bisherigen Einträge erscheinen unter dem neuen Namen. Die Summe bleibt 75 Minuten. |
 | AC-01.5 | Die Module „Mathematik“ und „BWL“ existieren. | Ich benenne „BWL“ in „Mathematik“ um. | Es erscheint eine Meldung. „BWL“ behält seinen Namen. |
+| AC-01.6 | – | Ich lege ein Modul mit einem Namen aus genau 50 Zeichen an. | Das Modul wird mit diesem Namen angelegt. |
+| AC-01.7 | – | Ich lege ein Modul mit einem Namen aus 51 Zeichen an. | Es erscheint eine verständliche Meldung. Es wird kein Modul angelegt. |
+| AC-01.8 | Das Modul „BWL“ existiert. | Ich benenne „BWL“ in einen Namen aus genau 50 Zeichen um. | Das Modul trägt den neuen Namen. |
+| AC-01.9 | Das Modul „BWL“ existiert. | Ich benenne „BWL“ in einen Namen aus 51 Zeichen um. | Es erscheint eine verständliche Meldung. „BWL“ behält seinen Namen. |
+| AC-01.10 | Es gibt kein Modul „Statistik“. | Ich lege ein Modul mit dem Namen „  Statistik  “ (Leerzeichen am Anfang und Ende) an. | Das Modul wird als „Statistik“ ohne diese Leerzeichen angelegt. |
 
 ## REQ-02 Aktivität eintragen
 
@@ -87,7 +93,7 @@ Kategorie nachtragen, um zu sehen, wofür ich meine Zeit verwendet habe.
 
 **Priorität:** Must – die Einträge sind die Datengrundlage für alle Auswertungen.
 
-**Regeln:** Kategorien nach E3. Dauer nach A2. Datum nach A3.
+**Regeln:** Kategorien nach E3. Dauer nach E12. Datum nach E13.
 
 | ID | Angenommen | Wenn | Dann |
 |---|---|---|---|
@@ -97,6 +103,9 @@ Kategorie nachtragen, um zu sehen, wofür ich meine Zeit verwendet habe.
 | AC-02.4 | – | Ich gebe als Dauer 1441 Minuten ein. | Es erscheint eine Meldung. Es wird kein Eintrag gespeichert. |
 | AC-02.5 | Heute ist der 13.11.2026. | Ich wähle als Datum den 14.11.2026. | Es erscheint eine Meldung. Es wird kein Eintrag gespeichert. |
 | AC-02.6 | – | Ich öffne die Auswahl der Kategorie. | Es werden genau vier Kategorien angeboten: Lernen, Arbeit, Freizeit, Sonstiges. |
+| AC-02.7 | – | Ich gebe als Dauer 1 Minute ein. | Der Eintrag wird gespeichert. |
+| AC-02.8 | – | Ich gebe als Dauer 2,5 oder 2.5 ein. | Es erscheint eine verständliche Meldung. Es wird kein Eintrag gespeichert. |
+| AC-02.9 | Heute ist der 13.11.2026. | Ich wähle als Datum den 13.11.2026. | Der Eintrag wird gespeichert. |
 
 ## REQ-03 Lernaktivität einem Modul zuordnen
 
@@ -125,9 +134,9 @@ erkennen, ob ich in dieser Woche genug gelernt habe.
 
 **Regeln:** Je Kalenderwoche höchstens ein Gesamtziel, nicht je Modul (E2, E9).
 Festlegen, Ändern und Löschen wirken nur auf die ausgewählte Woche (E9). Woche nach E10.
-Was in vergangenen, aktueller und künftigen Wochen möglich ist: E11 und OF-1.
-Bestätigung beim Löschen: OF-2. Eingabe nach A5. Für das Ziel zählen nur Einträge der
-Kategorie Lernen.
+Was in vergangenen, aktueller und künftigen Wochen möglich ist: E11 und E16.
+Löschen nur nach bestätigter Sicherheitsabfrage (E17). Eingabe nach E15. Für das Ziel
+zählen nur Einträge der Kategorie Lernen.
 
 | ID | Angenommen | Wenn | Dann |
 |---|---|---|---|
@@ -141,11 +150,17 @@ Kategorie Lernen.
 | AC-04.8 | Heute ist der 02.12.2026. KW 49 hat das Ziel 25 Stunden. Für KW 50 ist kein Ziel festgelegt. | Ich wechsle zu KW 50 (07.–13.12.2026) und lege 30 Stunden fest. | KW 50 zeigt 30 Stunden. KW 49 zeigt weiterhin 25 Stunden. |
 | AC-04.9 | Am 02.12.2026 wurde für KW 50 das Ziel 30 Stunden festgelegt. KW 49 hat das Ziel 25 Stunden. Heute ist der 07.12.2026. | Ich starte die App. | Die Übersicht zeigt KW 50 mit dem Ziel 30 Stunden. |
 | AC-04.10 | Heute ist der 02.12.2026. KW 48 hat das Ziel 20 Stunden, KW 49 das Ziel 25 Stunden. | Ich wechsle zu KW 48 und ändere deren Ziel auf 15 Stunden. | KW 48 zeigt 15 Stunden. KW 49 zeigt weiterhin 25 Stunden. |
-| AC-04.11 | KW 49 hat das Ziel 25 Stunden. In KW 49 sind erfasst: Lernen im Modul Mathematik 45 Minuten und Arbeit 120 Minuten. KW 48 hat das Ziel 20 Stunden, KW 50 das Ziel 30 Stunden. | Ich lösche das Wochenziel von KW 49. | Für KW 49 erscheint der Hinweis, dass kein Wochenziel festgelegt ist. Beide Einträge sind weiterhin vorhanden. Die Übersicht von KW 49 zeigt unverändert: Modul Mathematik 45 Minuten, Kategorie Lernen 45 Minuten, Kategorie Arbeit 120 Minuten. KW 48 zeigt weiterhin 20 Stunden, KW 50 weiterhin 30 Stunden. |
-| AC-04.12 | Heute ist der 02.12.2026. KW 48 hat das Ziel 20 Stunden, KW 49 das Ziel 25 Stunden. | Ich wechsle zu KW 48 und lösche deren Ziel. | Für KW 48 erscheint der Hinweis, dass kein Wochenziel festgelegt ist. KW 49 zeigt weiterhin 25 Stunden. |
+| AC-04.11 | KW 49 hat das Ziel 25 Stunden. In KW 49 sind erfasst: Lernen im Modul Mathematik 45 Minuten und Arbeit 120 Minuten. KW 48 hat das Ziel 20 Stunden, KW 50 das Ziel 30 Stunden. | Ich lösche das Wochenziel von KW 49 und bestätige die Sicherheitsabfrage. | Für KW 49 erscheint der Hinweis, dass kein Wochenziel festgelegt ist. Beide Einträge sind weiterhin vorhanden. Die Übersicht von KW 49 zeigt unverändert: Modul Mathematik 45 Minuten, Kategorie Lernen 45 Minuten, Kategorie Arbeit 120 Minuten. KW 48 zeigt weiterhin 20 Stunden, KW 50 weiterhin 30 Stunden. |
+| AC-04.12 | Heute ist der 02.12.2026. KW 48 hat das Ziel 20 Stunden, KW 49 das Ziel 25 Stunden. | Ich wechsle zu KW 48, lösche deren Ziel und bestätige die Sicherheitsabfrage. | Für KW 48 erscheint der Hinweis, dass kein Wochenziel festgelegt ist. KW 49 zeigt weiterhin 25 Stunden. |
 | AC-04.13 | Heute ist der 02.12.2026. KW 49 hat das Ziel 25 Stunden, KW 50 das Ziel 30 Stunden. | Ich wechsle zu KW 50 und ändere deren Ziel auf 35 Stunden. | KW 50 zeigt 35 Stunden. KW 49 zeigt weiterhin 25 Stunden. |
-| AC-04.14 | Heute ist der 02.12.2026. KW 49 hat das Ziel 25 Stunden, KW 50 das Ziel 30 Stunden. | Ich wechsle zu KW 50 und lösche deren Ziel. | Für KW 50 erscheint der Hinweis, dass kein Wochenziel festgelegt ist. KW 49 zeigt weiterhin 25 Stunden. |
-| AC-04.15 | Die Module Mathematik und BWL existieren. In KW 49 sind 45 Minuten Lernen in Mathematik und 30 Minuten Lernen in BWL erfasst. | Ich lege für KW 49 ein Wochenziel von 5 Stunden fest. | Es gibt genau ein gemeinsames Wochenziel für KW 49. Der Zielvergleich berücksichtigt die gesamte Lernzeit beider Module (75 Minuten). Separate Wochenziele je Modul sind nicht möglich. |
+| AC-04.14 | Heute ist der 02.12.2026. KW 49 hat das Ziel 25 Stunden, KW 50 das Ziel 30 Stunden. | Ich wechsle zu KW 50, lösche deren Ziel und bestätige die Sicherheitsabfrage. | Für KW 50 erscheint der Hinweis, dass kein Wochenziel festgelegt ist. KW 49 zeigt weiterhin 25 Stunden. |
+| AC-04.15 | Die Module Mathematik und BWL existieren. In KW 49 sind 45 Minuten Lernen in Mathematik und 30 Minuten Lernen in BWL erfasst. | Ich lege für KW 49 ein Wochenziel von 5 Stunden fest. | Der Zielvergleich zeigt: gelernt 1:15 Stunden von 5:00 Stunden, noch offen 3:45 Stunden. Die Lernzeit beider Module wird also gemeinsam gezählt. Ein eigenes Wochenziel je Modul wird nicht angeboten. |
+| AC-04.16 | Für die angezeigte Woche ist kein Ziel festgelegt. | Ich lege als Wochenziel 1 Stunde fest. | Das Ziel „1 Stunde“ wird für diese Woche angezeigt. |
+| AC-04.17 | Für die angezeigte Woche ist kein Ziel festgelegt. | Ich lege als Wochenziel 168 Stunden fest. | Das Ziel „168 Stunden“ wird für diese Woche angezeigt. |
+| AC-04.18 | Für die angezeigte Woche ist kein Ziel festgelegt. | Ich gebe als Wochenziel „ 20 “ (mit Leerzeichen am Anfang und Ende) ein. | Das Ziel „20 Stunden“ wird für diese Woche angezeigt. |
+| AC-04.19 | Heute ist der 02.12.2026. Für KW 47 (16.–22.11.2026) wurde nie ein Ziel festgelegt. KW 48 hat das Ziel 20 Stunden. | Ich wechsle zu KW 47 und lege 10 Stunden fest. | KW 47 zeigt 10 Stunden. KW 48 zeigt weiterhin 20 Stunden. |
+| AC-04.20 | Heute ist der 02.12.2026. Das Ziel von KW 48 wurde gelöscht; für KW 48 ist aktuell kein Ziel gespeichert. KW 49 hat das Ziel 25 Stunden. | Ich wechsle zu KW 48 und lege 18 Stunden fest. | KW 48 zeigt 18 Stunden. KW 49 zeigt weiterhin 25 Stunden. |
+| AC-04.21 | KW 49 hat das Ziel 25 Stunden. | Ich wähle für KW 49 Löschen und breche die Sicherheitsabfrage ab. | KW 49 zeigt weiterhin das Ziel 25 Stunden. |
 
 ## REQ-05 Wochenübersicht anzeigen
 
@@ -206,6 +221,6 @@ Karteikarten, KI-Funktionen, mehrere Benutzer, Cloud-Speicherung.
 ## Stand und offene Aufgaben
 
 Die Gespräche G-01 und G-02 sind geführt und für Wochenziel, Kalenderwoche und
-Wochenwechsel ausgewertet (E9 bis E11). Offen sind die Annahmen A2 bis A5, die Fragen
-OF-1 und OF-2, die übrigen Ergebnisse der Gespräche, die Use-Case-Vorlagen und die
-Prioritäten der Qualitätsanforderungen.
+Wochenwechsel ausgewertet (E9 bis E11). Die bisherigen Annahmen und offenen Fragen sind
+entschieden (E10 bis E17). Offen sind die übrigen Ergebnisse der Gespräche, die
+Use-Case-Vorlagen und die Prioritäten der Qualitätsanforderungen.
