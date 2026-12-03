@@ -9,7 +9,7 @@
 | Gesprächspartner | G-02 |
 | Datum | 20.11.2026 |
 | Dauer (Minuten) | 14 |
-| Form | Telefonat  |
+| Form | Telefonat (Interview ohne Aufzeichnung, siehe Abschnitt 6) |
 | Studiengang, Semester | Wirtschaftsinformatik, 3. Semester |
 | Aufzeichnung | Nein |
 | Leitfaden-Version | interviewleitfaden.md vom 17.11.2026 (überarbeitet: F2, F6a) |
@@ -48,6 +48,9 @@ Keine Beobachtungen festgehalten.
 | Von der befragten Person bestätigt | nicht festgehalten |
 | Korrekturen | nicht festgehalten |
 
+Eine Prüfung oder Bestätigung durch die befragte Person ist nicht dokumentiert. Die
+Auswertung ist daher nicht durch ein dokumentiertes Member Checking abgesichert.
+
 ## 5. Auswertung
 
 | Aussage (Frage-Nr.) | Abgeleitetes Bedürfnis | Betroffene ID | Ergebnis |
@@ -78,11 +81,11 @@ G-02 nennt Einträge zwischen 15 und 60 Minuten. Die Grenzen aus A2 dürfen dies
 
 **Wochenübersicht und Fortschritt**
 
-G-02 versteht Fortschritt vor allem als erledigten Lernstoff, nicht als gelernte Zeit. Die Planung von Lernstoff liegt außerhalb des Projektumfangs. Daraus folgt aber: Die App muss klar zeigen, dass sie Lernzeit misst. Die Fortschrittsanzeige zum Wochenziel deckt den Wunsch nach sichtbarem Fortschritt teilweise ab. G-02 interessiert sich nur für die aktuelle Woche. Sie sollte daher die Startansicht sein.
+G-02 versteht Fortschritt vor allem als erledigten Lernstoff, nicht als gelernte Zeit. Die Planung von Lernstoff liegt außerhalb des Projektumfangs. Daraus folgt aber: Die App muss klar zeigen, dass sie Lernzeit misst. Die Fortschrittsanzeige zum Wochenziel deckt den Wunsch nach sichtbarem Fortschritt teilweise ab. G-02 möchte ausschließlich die aktuelle Woche sehen (F10). Sie sollte daher die Startansicht sein.
 
 **Wochenbeginn**
 
-G-02 möchte sehen, welcher Lernstoff offen ist und welchen er bereits erledigt hat. Die Planung und das Abhaken von Lernstoff liegen außerhalb der ersten Version. Die geplante Wochenübersicht zeigt die erfasste Lernzeit und den Fortschritt zum Wochenziel. G-02 interessiert sich für die aktuelle Woche. Das spricht dafür, sie als Startansicht zu verwenden.
+G-02 hat keinen festen Wochenbeginn. Für ihn ist jeder Tag ein Lerntag; am effektivsten lernt er am Wochenende (F11). Der Wochenbeginn ist deshalb eine eigene Festlegung (E10).
 
 **Speicherung**
 
@@ -102,5 +105,19 @@ G-02 möchte seine Lernzeit direkt nach dem Lernen mit wenig Aufwand eintragen. 
 
 Neue Anforderungskandidaten werden nicht automatisch übernommen. Die Entscheidung und Begründung stehen in [anforderungen.md](../anforderungen.md).
 
+## 6. Grenzen dieser Erhebung
+
+| Punkt | Sachverhalt | Auswirkung auf die Aussagekraft |
+|---|---|---|
+| Form | Telefonisches Gespräch, also ein Interview im eigentlichen Sinn: Nachfragen waren möglich. Ob und welche Nachfragen gestellt wurden, ist nicht dokumentiert. | Im Unterschied zur Fragenliste von G-01 bestand die Möglichkeit, Missverständnisse im Gespräch zu klären. |
+| Keine Aufzeichnung | Das Protokoll beruht nicht auf einer Aufnahme, sondern auf meiner eigenen Zusammenfassung des Telefonats. Die Antworten sind sinngemäß wiedergegeben. | Der genaue Wortlaut ist nicht überprüfbar. Es besteht die Gefahr, dass meine eigene Deutung in die Zusammenfassung einfließt. |
+| Dauer | 14 Minuten statt der im Leitfaden geplanten 25–30 Minuten. | Die kürzere Dauer kann die Möglichkeit eingeschränkt haben, einzelne Themen zu vertiefen. |
+| Member Checking | nicht dokumentiert (Abschnitt 4). | Eine Prüfung oder Bestätigung durch G-02 ist nicht dokumentiert. Die Auswertung ist daher nicht durch ein dokumentiertes Member Checking abgesichert. Das betrifft besonders die Deutung von „Fortschritt“ als erledigten Lernstoff (F9, weitere Punkte). |
+
+**Folgerung:** Die Aussagen von G-02 sind Hinweise einer einzelnen Person. Sie können
+Entscheidungen begründen und plausibel machen, sie aber nicht allgemein belegen. Die
+übergreifenden Grenzen beider Gespräche stehen in
+[stakeholder.md](../stakeholder.md#methodische-grenzen-der-erhebung).
+
 ## Vergleich mit G-01
-G-01 möchte die Lernzeit in Minuten angeben, G-02 reichen Viertelstunden. Eine Eingabe in Minuten ermöglicht beides. Für die Wochenübersicht ist beiden die aktuelle Woche wichtig. G-01 möchte zusätzlich frühere Wochen ansehen und seine Zeit mit dem Wochenziel vergleichen. G-02 möchte vor allem erkennen, welchen Lernstoff er schon erledigt hat. Dieser Wunsch geht über die geplante Zeiterfassung hinaus.
+G-01 möchte die Lernzeit in Minuten angeben, G-02 reichen Viertelstunden. Eine Eingabe in Minuten ermöglicht beides. Für die Wochenübersicht ist beiden die aktuelle Woche wichtig; G-02 möchte ausschließlich die aktuelle Woche sehen. G-01 möchte zusätzlich frühere Wochen ansehen und seine Zeit mit dem Wochenziel vergleichen. G-02 möchte vor allem erkennen, welchen Lernstoff er schon erledigt hat. Dieser Wunsch geht über die geplante Zeiterfassung hinaus.

@@ -8,8 +8,8 @@
 |---|---|
 | Gesprächspartner | G-01 |
 | Datum | 20.11.2026 |
-| Dauer (Minuten) | 11 Minuten |
-| Form | Beantwortung der Fragenliste als Sprachaufnahme |
+| Dauer (Minuten) | Ursprüngliche Sprachaufnahme: 11 Minuten; zusätzliches Gespräch zu F6a: Dauer nicht dokumentiert |
+| Form | Beantwortung der Fragenliste als Sprachaufnahme; F6a wurde später in einem zusätzlichen Gespräch beantwortet. |
 | Studiengang, Semester | Wirtschaftsinformatik, 3. Semester |
 | Aufzeichnung | ja, Sprachaufnahme |
 | Leitfaden-Version | interviewleitfaden.md vom 17.11.2026 (überarbeitet: F2, F6a) |
@@ -47,6 +47,9 @@ Keine Beobachtungen festgehalten.
 | Zusammenfassung vorgelesen | nicht festgehalten |
 | Von der befragten Person bestätigt | nicht festgehalten |
 | Korrekturen | nicht festgehalten |
+
+Eine Prüfung oder Bestätigung durch die befragte Person ist nicht dokumentiert. Die
+Auswertung ist daher nicht durch ein dokumentiertes Member Checking abgesichert.
 
 ## 5. Auswertung
 
@@ -105,4 +108,25 @@ F3, F4, F5 und F8 wurden anders verstanden als beabsichtigt. Für weitere Gespr�
 Das Gespräch bestätigt vor allem die geplante Wochenübersicht mit Fortschrittsanzeige, die Zuordnung der Lernzeit zu Modulen und die dauerhafte Speicherung. Neue Anforderungskandidaten sind die Warnung bei Rückstand und die Anzeige früherer Wochen.
 
 Neue Anforderungskandidaten werden nicht automatisch übernommen. Die Entscheidung und Begründung stehen in [anforderungen.md](../anforderungen.md).
-Begründung stehen in [anforderungen.md](../anforderungen.md).
+
+## 6. Grenzen dieser Erhebung
+
+Die Erhebung bestand aus zwei Teilen, die methodisch unterschieden werden:
+
+| Teil | Form | Fragen |
+|---|---|---|
+| Ursprüngliche Erhebung (20.11.2026) | Die Fragenliste wurde selbstständig als Sprachaufnahme beantwortet. Nachfragen sind für diesen Teil nicht dokumentiert. | alle Fragen außer F6a |
+| Zusätzliches Gespräch (später) | Gespräch; Datum und genaue Umstände sind nicht dokumentiert | F6a |
+
+| Punkt | Sachverhalt | Auswirkung auf die Aussagekraft |
+|---|---|---|
+| Ursprüngliche Erhebung als Sprachaufnahme | Die Fragenliste wurde selbstständig als Sprachaufnahme beantwortet. Nachfragen sind für diesen Teil nicht dokumentiert. Das ist kein Interview im engeren Sinn, sondern eine mündlich beantwortete Befragung. | Für diesen Teil ist nicht belegt, dass unklare oder missverstandene Antworten vertieft oder richtiggestellt wurden. |
+| Missverstandene Fragen | F3, F4, F5 und F8 wurden anders verstanden als beabsichtigt (siehe Abschnitt 2). | Zur bisherigen Erfassung der Lernzeit, zu Problemen damit, zum Zeitpunkt des Eintragens und zu eigenen Lernzielen liefert G-01 keine Aussagen. |
+| Zusätzliches Gespräch zu F6a | F6a wurde später in einem zusätzlichen Gespräch beantwortet. Ob dabei Rückfragen gestellt wurden, ist nicht dokumentiert. Ob dabei auch andere Fragen besprochen wurden, ist ebenfalls nicht dokumentiert. | Die Einschränkung zu F3, F4, F5 und F8 bleibt bestehen. |
+| Dauer | Die ursprüngliche Sprachaufnahme dauerte 11 Minuten statt der geplanten 25–30 Minuten. Die Dauer des zusätzlichen Gesprächs zu F6a ist nicht dokumentiert. | Die kürzere Dauer kann die Möglichkeit eingeschränkt haben, einzelne Themen zu vertiefen. |
+| Member Checking | nicht dokumentiert (Abschnitt 4). | Eine Prüfung oder Bestätigung durch G-01 ist nicht dokumentiert. Die Auswertung ist daher nicht durch ein dokumentiertes Member Checking abgesichert. |
+
+**Folgerung:** Die Aussagen von G-01 sind Hinweise einer einzelnen Person. Sie können
+Entscheidungen begründen und plausibel machen, sie aber nicht allgemein belegen. Die
+übergreifenden Grenzen beider Gespräche stehen in
+[stakeholder.md](../stakeholder.md#methodische-grenzen-der-erhebung).

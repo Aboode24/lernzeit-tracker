@@ -56,3 +56,35 @@ Am 20.11.2026 wurden zwei Nutzergespräche mit Studierenden geführt.
 | G-02 | [Interviewprotokoll G-02](erhebung/interview-G-02.md) |
 
 Der Vergleich beider Gespräche steht am Ende des Protokolls von G-02.
+
+### Methodische Grenzen der Erhebung
+
+In den Anforderungen heißen beide Erhebungen zusammenfassend „Gespräche G-01 und G-02“.
+Methodisch unterscheiden sie sich:
+
+| | G-01 | G-02 |
+|---|---|---|
+| Form | Die Fragenliste wurde selbstständig als Sprachaufnahme beantwortet. Nachfragen sind für diesen Teil nicht dokumentiert. F6a wurde später in einem zusätzlichen Gespräch beantwortet. | Telefoninterview ohne Aufzeichnung |
+| Dauer | ursprüngliche Sprachaufnahme 11 Minuten; Dauer des zusätzlichen Gesprächs zu F6a nicht dokumentiert | 14 Minuten |
+| Missverstandene Fragen | F3, F4, F5, F8 | keine dokumentiert |
+| Member Checking | nicht dokumentiert | nicht dokumentiert |
+
+Übergreifende Grenzen:
+
+- **Kleine, einheitliche Stichprobe:** zwei Personen, beide Wirtschaftsinformatik im
+  3. Semester. Studierende anderer Studiengänge und Semester sind nicht vertreten.
+- **Erhebung durch den Entwickler selbst:** Ich habe die Erhebung allein durchgeführt und
+  entwickle die App selbst. Dadurch besteht die Gefahr, Antworten im Sinn der eigenen Idee
+  zu deuten. Der [Leitfaden](erhebung/interviewleitfaden.md) sah als Gegenmaßnahme vor,
+  zuerst offene Fragen zu stellen und die App-Idee erst am Ende vorzustellen.
+- **Member Checking nicht dokumentiert:** Ob die befragten Personen die Zusammenfassungen
+  und Auswertungen geprüft oder bestätigt haben, ist nicht dokumentiert.
+- **Kürzer als geplant:** Die ursprüngliche Sprachaufnahme von G-01 dauerte 11 Minuten,
+  das Telefoninterview mit G-02 14 Minuten, statt der geplanten 25–30 Minuten. Die Dauer
+  des zusätzlichen Gesprächs zu F6a ist nicht dokumentiert. Das kann die Möglichkeit
+  eingeschränkt haben, einzelne Themen zu vertiefen.
+
+**Aussagekraft:** Die Ergebnisse sind qualitative, erkundende Hinweise. Sie sind nicht
+repräsentativ und erlauben keine Aussagen über „die Studierenden“ allgemein. Die
+Entscheidungen in [anforderungen.md](anforderungen.md) sind meine eigenen Entscheidungen;
+die Gespräche liefern dafür Begründungshinweise, keinen Nachweis.
