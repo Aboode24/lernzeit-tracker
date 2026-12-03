@@ -6,7 +6,7 @@ frühere Woche, lädt die App die Übersicht für diese Woche erneut
 
 ```mermaid
 sequenceDiagram
-    actor Person as Studierende Person
+    actor Person as Lernende
     participant UI as Oberfläche
     participant Logik as Anwendungslogik
     participant DB as SQLite-Datenspeicherung

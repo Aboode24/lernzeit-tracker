@@ -1,6 +1,7 @@
 # Interviewprotokoll G-01
 
-**Status:** Geführt am 20.11.2026
+**Status:** Geführt am 20.11.2026. *Ergänzt am 03.12.2026: Stand der Entscheidungen zu den
+damals offenen Punkten in Abschnitt 7.*
 
 ## 1. Rahmendaten
 
@@ -8,8 +9,8 @@
 |---|---|
 | Gesprächspartner | G-01 |
 | Datum | 20.11.2026 |
-| Dauer (Minuten) | 11 Minuten |
-| Form | Beantwortung der Fragenliste als Sprachaufnahme |
+| Dauer (Minuten) | Ursprüngliche Sprachaufnahme: 11 Minuten; zusätzliches Gespräch zu F6a: Dauer nicht dokumentiert |
+| Form | Beantwortung der Fragenliste als Sprachaufnahme; F6a wurde später in einem zusätzlichen Gespräch beantwortet. |
 | Studiengang, Semester | Wirtschaftsinformatik, 3. Semester |
 | Aufzeichnung | ja, Sprachaufnahme |
 | Leitfaden-Version | interviewleitfaden.md vom 17.11.2026 (überarbeitet: F2, F6a) |
@@ -47,6 +48,9 @@ Keine Beobachtungen festgehalten.
 | Zusammenfassung vorgelesen | nicht festgehalten |
 | Von der befragten Person bestätigt | nicht festgehalten |
 | Korrekturen | nicht festgehalten |
+
+Eine Prüfung oder Bestätigung durch die befragte Person ist nicht dokumentiert. Die
+Auswertung ist daher nicht durch ein dokumentiertes Member Checking abgesichert.
 
 ## 5. Auswertung
 
@@ -105,4 +109,43 @@ F3, F4, F5 und F8 wurden anders verstanden als beabsichtigt. Für weitere Gespr�
 Das Gespräch bestätigt vor allem die geplante Wochenübersicht mit Fortschrittsanzeige, die Zuordnung der Lernzeit zu Modulen und die dauerhafte Speicherung. Neue Anforderungskandidaten sind die Warnung bei Rückstand und die Anzeige früherer Wochen.
 
 Neue Anforderungskandidaten werden nicht automatisch übernommen. Die Entscheidung und Begründung stehen in [anforderungen.md](../anforderungen.md).
-Begründung stehen in [anforderungen.md](../anforderungen.md).
+
+## 6. Grenzen dieser Erhebung
+
+Die Erhebung bestand aus zwei Teilen, die methodisch unterschieden werden:
+
+| Teil | Form | Fragen |
+|---|---|---|
+| Ursprüngliche Erhebung (20.11.2026) | Die Fragenliste wurde selbstständig als Sprachaufnahme beantwortet. Nachfragen sind für diesen Teil nicht dokumentiert. | alle Fragen außer F6a |
+| Zusätzliches Gespräch (später) | Gespräch; Datum und genaue Umstände sind nicht dokumentiert | F6a |
+
+| Punkt | Sachverhalt | Auswirkung auf die Aussagekraft |
+|---|---|---|
+| Ursprüngliche Erhebung als Sprachaufnahme | Die Fragenliste wurde selbstständig als Sprachaufnahme beantwortet. Nachfragen sind für diesen Teil nicht dokumentiert. Das ist kein Interview im engeren Sinn, sondern eine mündlich beantwortete Befragung. | Für diesen Teil ist nicht belegt, dass unklare oder missverstandene Antworten vertieft oder richtiggestellt wurden. |
+| Missverstandene Fragen | F3, F4, F5 und F8 wurden anders verstanden als beabsichtigt (siehe Abschnitt 2). | Zur bisherigen Erfassung der Lernzeit, zu Problemen damit, zum Zeitpunkt des Eintragens und zu eigenen Lernzielen liefert G-01 keine Aussagen. |
+| Zusätzliches Gespräch zu F6a | F6a wurde später in einem zusätzlichen Gespräch beantwortet. Ob dabei Rückfragen gestellt wurden, ist nicht dokumentiert. Ob dabei auch andere Fragen besprochen wurden, ist ebenfalls nicht dokumentiert. | Die Einschränkung zu F3, F4, F5 und F8 bleibt bestehen. |
+| Dauer | Die ursprüngliche Sprachaufnahme dauerte 11 Minuten statt der geplanten 25–30 Minuten. Die Dauer des zusätzlichen Gesprächs zu F6a ist nicht dokumentiert. | Die kürzere Dauer kann die Möglichkeit eingeschränkt haben, einzelne Themen zu vertiefen. |
+| Member Checking | nicht dokumentiert (Abschnitt 4). | Eine Prüfung oder Bestätigung durch G-01 ist nicht dokumentiert. Die Auswertung ist daher nicht durch ein dokumentiertes Member Checking abgesichert. |
+
+**Folgerung:** Die Aussagen von G-01 sind Hinweise einer einzelnen Person. Sie können
+Entscheidungen begründen und plausibel machen, sie aber nicht allgemein belegen. Die
+übergreifenden Grenzen beider Gespräche stehen in
+[stakeholder.md](../stakeholder.md#methodische-grenzen-der-erhebung).
+
+## 7. Stand der Entscheidungen (ergänzt am 03.12.2026)
+
+Die Auswertung in Abschnitt 5 und ihre Zusammenfassung zeigen den Stand vor den
+Entscheidungen und bleiben unverändert. Was aus den damals offenen Punkten geworden ist:
+
+| Aussage in Abschnitt 5 | Damaliger Stand | Stand am 03.12.2026 |
+|---|---|---|
+| F2: Lernzeit schwankt stark | Hinweis zum Wochenziel, noch zu prüfen | entschieden: Jede Kalenderwoche hat höchstens ein eigenes Wochenziel, ohne automatische Übernahme (E9) |
+| F6, F6a: Minuten, Einträge zwischen 25 und 50 Minuten | A2 offen | entschieden: ganze Minuten, 1 bis 1440 je Eintrag (E12). Die Grenzen sind meine eigene Festlegung; 25 bis 50 Minuten liegen darin |
+| F7: Ernährung und Gewicht | außerhalb des Projektumfangs | nicht in der ersten Version (V-3, Won't) |
+| F9: Warnung bei zu wenig Lernzeit | Gestaltungskandidat | optionaler Kandidat (V-1, Could), nicht Teil des MVP |
+| F10: frühere Wochen | Anforderungskandidat, noch zu prüfen | entschieden: Wechsel zu vergangenen, zur aktuellen und zu künftigen Wochen; beim Start die aktuelle Woche (E11) |
+| F11: Wochenbeginn Montag | noch zu prüfen | entschieden: Kalenderwoche nach ISO 8601, Montag bis Sonntag (E10) |
+
+Die Unterschiede zu G-02 sind in
+[anforderungen.md](../anforderungen.md#unterschiede-zwischen-den-gesprächen-konfliktanalyse)
+eingeordnet.

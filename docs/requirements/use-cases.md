@@ -4,7 +4,7 @@
 
 ## UC-01 – Aktivität eintragen
 
-**Akteur:** Studierende Person  
+**Akteur:** Lernende  
 **Ziel:** Eine abgeschlossene Aktivität nachtragen.  
 **Anforderungen:** [REQ-02 und REQ-03](anforderungen.md)  
 **Auslöser:** Die Person möchte eine abgeschlossene Aktivität erfassen.
@@ -25,7 +25,7 @@
 
 ## UC-02 – Wochenübersicht anzeigen
 
-**Akteur:** Studierende Person  
+**Akteur:** Lernende  
 **Ziel:** Die erfasste Zeit einer Woche ansehen und die Lernzeit mit dem Wochenziel vergleichen.  
 **Anforderungen:** [REQ-04 und REQ-05](anforderungen.md)  
 **Auslöser:** Die Person öffnet die Wochenübersicht.

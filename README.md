@@ -19,11 +19,29 @@ vom 20.11.2026 sind ausgewertet. Die Architekturentscheidungen, das Datenmodell
 und die Abläufe für das Eintragen einer Aktivität und die Wochenübersicht sind
 dokumentiert.
 
+**03.12.2026 – Anforderungen überarbeitet, Modulverwaltung teilweise umgesetzt.**
+
+- Die Anforderungen REQ-01 bis REQ-07 mit 56 Akzeptanzkriterien sind nach den
+  Nutzergesprächen überarbeitet. Die früheren Annahmen sind entschieden (E10 bis E17).
+  Für jede Kalenderwoche kann optional ein eigenes Wochenziel festgelegt werden (E9). Priorisierung, Vergleich der
+  beiden Gespräche, Grenzen der Erhebung und ein Glossar sind dokumentiert
+  ([anforderungen.md](docs/requirements/anforderungen.md),
+  [stakeholder.md](docs/requirements/stakeholder.md)).
+- Programmcode gibt es bisher nur für einen Teil der Modulverwaltung (REQ-01) in `src/`:
+  Modulnamen prüfen, Module anlegen, umbenennen und laden sowie doppelte Namen ablehnen,
+  mit Speicherung in SQLite. Eine Oberfläche gibt es noch nicht, und die Längengrenze für
+  Modulnamen (E14) ist noch nicht umgesetzt. REQ-02 bis REQ-07 sind noch nicht
+  implementiert.
+- In `tests/` gibt es acht automatisierte Tests (drei Unit- und fünf Integrationstests).
+  Sie bestanden zuletzt am 01.12.2026 unter Python 3.9
+  ([Testläufe](docs/testing/testlaeufe.md)). REQ-01 ist damit noch nicht vollständig
+  nachgewiesen.
+
 ## Technischer Entwurf
 
 Der Lernzeit-Tracker ist als lokale Windows-App für Studierende geplant.
 Für die Oberfläche ist Python mit Tkinter vorgesehen. Module, Aktivitäten
-und das Wochenziel werden lokal in SQLite gespeichert.
+und die Wochenziele werden lokal in SQLite gespeichert.
 
 - [Architekturübersicht und geplante Python-Module](docs/architecture/uebersicht.md)
 - [Datenmodell](docs/architecture/datenmodell.md)

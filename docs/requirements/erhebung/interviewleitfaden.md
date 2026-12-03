@@ -1,9 +1,17 @@
 # Interviewleitfaden: Nutzergespräche zum Lernzeit-Tracker
 
 **Status:** Entwurf vom 17.11.2026, am selben Tag überarbeitet (F2 neutraler, F6a ergänzt).
-Noch kein Gespräch geführt.
+~~Noch kein Gespräch geführt.~~
 
-**Bezug:** Kursbuch Kap. 2.7.1 „Elicitation“, Abschnitt „Interviews“ (S. 25–28);
+*Ergänzt am 03.12.2026:* Am 20.11.2026 wurden mit diesem Leitfaden die Gespräche G-01 und
+G-02 geführt ([Protokoll G-01](interview-G-01.md), [Protokoll G-02](interview-G-02.md)).
+Beide Protokolle nennen als verwendete Fassung den Leitfaden vom 17.11.2026 (überarbeitet:
+F2, F6a). Bei dieser Aktualisierung wurden Ziele und Fragen nicht verändert. Die in
+Abschnitt 2 genannten offenen Annahmen sind inzwischen entschieden: A1 → E10, A2 → E12,
+A3 → E13, A5 → E15, A7 → E11 (siehe [anforderungen.md](../anforderungen.md)).
+
+**Bezug:** Kursbuch Kap. 2.7.1 „Elicitation“, Abschnitt „Interviews“ (S. 58–63;
+*Seitenangabe am 03.12.2026 korrigiert, vorher S. 25–28*);
 Folien Woche 2 „Requirements“, Abschnitt Erhebung.
 
 ## 1. Vorbereitung (sechs Schritte nach Kursbuch)
