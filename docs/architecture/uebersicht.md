@@ -2,7 +2,8 @@
 
 **Stand:** zuletzt aktualisiert am 03.12.2026 (Wochenziele je Kalenderwoche,
 Aufrufrichtung, Tabelle ADR → NFR; UML-Komponentendiagramm mit Schnittstellen statt
-des bisherigen Flussdiagramms)
+des bisherigen Flussdiagramms; Zuordnung der Artefakte zu den 4+1-Sichten, Prozesssicht
+am selben Tag präzisiert)
 
 Der Lernzeit-Tracker ist als lokale Windows-App geplant. Der Entwurf teilt die App in drei Bereiche auf:
 
@@ -55,7 +56,9 @@ Durch diese Aufteilung kann die Anwendungslogik unabhängig von der Oberfläche 
 Beim Eintragen einer Aktivität übergibt die Oberfläche das Datum, die Dauer, die Kategorie und bei Lernaktivitäten das Modul. Die Anwendungslogik prüft die Eingaben und veranlasst bei gültigen Daten die Speicherung. Die Oberfläche zeigt anschließend das Ergebnis an.
 
 Weitere Diagramme: [Verteilungsdiagramm](verteilung.md) und
-[UML-Moduldiagramm](../design/moduldiagramm.md) mit allen Funktionssignaturen.
+[UML-Moduldiagramm](../design/moduldiagramm.md) mit allen Funktionssignaturen. Welche
+Sicht welches Diagramm abdeckt, zeigt der Abschnitt
+[Einordnung in das 4+1-Sichtenmodell](#einordnung-in-das-41-sichtenmodell-ergänzt-am-03122026).
 
 ## Geplante Python-Module
 
@@ -87,3 +90,18 @@ Anforderung erfüllt ist, zeigt erst ihre Prüfung.
 | [ADR-001](adr-001-technologiewahl.md) Python und Tkinter | NFR-03 direkt, NFR-01 indirekt | Die App läuft lokal ohne Server und Netzwerk. Tkinter ermöglicht ein einfaches lokales Eingabeformular. | NFR-03: Start und Eintrag ohne Netzwerk; NFR-01: Test mit drei Personen. Beide noch nicht durchgeführt. |
 | [ADR-002](adr-002-schichtenarchitektur.md) Drei Schichten | NFR-01 und NFR-02 nur indirekt | Die Oberfläche lässt sich ändern, ohne die Logik anzufassen. Zielvergleich und Wochenabfragen sind einzeln testbar. Die Trennung dient vor allem der Testbarkeit. | NFR-02 misst die gesamte Antwortzeit; der Mehraufwand der Schichten wird nicht einzeln gemessen. Messung noch nicht durchgeführt. |
 | [ADR-003](adr-003-datenspeicherung.md) SQLite | NFR-02 und NFR-03 direkt | Die Einträge einer Woche lassen sich in der Datenbank effizient filtern und summieren. Die Datenbank ist eine lokale Datei; es ist kein Netzwerk nötig. | NFR-02: Messung mit 1.000 Einträgen; NFR-03: Prüfung ohne Netzwerk. Beide noch nicht durchgeführt; die Zwei-Sekunden-Grenze ist nicht nachgewiesen. |
+
+## Einordnung in das 4+1-Sichtenmodell (ergänzt am 03.12.2026)
+
+Das 4+1-Sichtenmodell nach Kruchten ordnet die Architekturbeschreibung in vier Sichten,
+die durch Szenarien verbunden sind (Kursbuch Kap. 3.4.2, S. 113–116). Die Tabelle ordnet
+die vorhandenen Dokumente den Sichten zu. Sie beschreibt nur, was es gibt; fehlende oder
+eingeschränkte Teile sind ausdrücklich genannt.
+
+| Sicht | Inhalt nach Kursbuch | Dokumente im Projekt | Begründung und Stand |
+|---|---|---|---|
+| Logische Sicht | Funktionale Anforderungen; Klassen, Objekte und ihre Beziehungen; für Endnutzer und Fachexperten | [Datenmodell](../design/datenmodell.md) mit ER-Diagramm der fachlichen Begriffe Modul, Aktivität und Wochenziel; [Glossar](../requirements/anforderungen.md#glossar); fachliche Wertemenge «enumeration» Kategorie im [Moduldiagramm](../design/moduldiagramm.md) | **Eingeschränkt:** Der Lernzeit-Tracker hat keine Klassen (ADR-002). Es gibt deshalb kein Klassen- oder Objektdiagramm der Fachobjekte. Die fachlichen Begriffe und ihre Beziehungen zeigt stattdessen das ER-Diagramm. |
+| Entwicklungssicht | Statische Softwarestruktur: Module, Schichten, Komponenten und ihre Schnittstellen; für Entwickler | [Komponentendiagramm](#komponentendiagramm) und [geplante Python-Module](#geplante-python-module) in diesem Dokument; [UML-Moduldiagramm](../design/moduldiagramm.md); [Schnittstellenentwurf](../design/schnittstellen.md); [ADR-002](adr-002-schichtenarchitektur.md); [Entwurfsprinzipien](../design/entwurfsprinzipien.md); [Coding-Standard](../coding-standard.md) | Am vollständigsten dokumentierte Sicht. Entworfen sind alle vier Module; im Code vorhanden sind `anwendungslogik.py` und `speicherung.py` mit einem Teil der Modulverwaltung. |
+| Prozesssicht | Verhalten zur Laufzeit: Nebenläufigkeit, Synchronisation, Performance; Prozesse und Threads | [Ablauf UC-01](../design/ablauf-uc-01.md) und [Ablauf UC-02](../design/ablauf-uc-02.md) als Sequenzdiagramme; NFR-02 in den [Qualitätsanforderungen](../requirements/qualitaetsanforderungen.md) | **Eingeschränkt relevant:** Die App läuft als ein Python-Prozess mit der Tkinter-Ereignisschleife. Der Entwurf sieht keine zusätzlichen Threads oder Prozesse vor; ein eigenes Prozess- oder Thread-Diagramm gibt es deshalb nicht. Die Sequenzdiagramme zeigen den Ablauf der Aufrufe zur Laufzeit. Die Transaktion `BEGIN IMMEDIATE` beim Speichern und Umbenennen von Modulen sichert Schreibtransaktionen in der Datenbank ab: Die Prüfung auf Doppelnamen und das Schreiben laufen ohne Schreibzugriffe anderer Verbindungen dazwischen. Sie ist kein Nachweis einer implementierten parallelen Prozessarchitektur; eine solche gibt es nicht. Die Antwortzeit (NFR-02) ist noch nicht gemessen. |
+| Physische Sicht | Verteilung der Software auf Hardware: Knoten und darauf installierte Artefakte | [Verteilungsdiagramm](verteilung.md); [ADR-001](adr-001-technologiewahl.md); [ADR-003](adr-003-datenspeicherung.md) | Ein einziger Knoten (Windows-PC) mit Python 3.9 und der Datei `lernzeit.db`. Es gibt keine Kommunikationspfade, weil kein Server beteiligt ist (NFR-03). |
+| Szenarien (+1) | Use Cases und Abläufe, die die anderen Sichten verbinden; für alle Stakeholder | [Anwendungsfälle](../requirements/use-cases.md) mit [Use-Case-Diagramm](../requirements/use-case-diagramm.svg); Akzeptanzkriterien in den [Anforderungen](../requirements/anforderungen.md); die beiden Sequenzdiagramme | Die Sequenzdiagramme verbinden die Szenarien UC-01 und UC-02 mit den Modulen der Entwicklungssicht. In `use-cases.md` verweist UC-02 noch auf die frühere Annahme A7; sie ist inzwischen als E11 entschieden. |

@@ -2,7 +2,8 @@
 
 **Stand:** 03.12.2026 (Paket 3, Issues #15 und #16). Entwurf vor der Umsetzung von REQ-02
 bis REQ-07. Die Entwurfsentscheidungen S-1 bis S-7 sind am 03.12.2026 bestätigt (siehe
-letzter Abschnitt).
+Abschnitt „Entwurfsentscheidungen“). *Geändert am 03.12.2026 (Paket 6):* Rückgabetyp von
+`aktivitaet_eintragen` und Anzeige nach dem Speichern (L-1, L-2, siehe letzter Abschnitt).
 
 Dieses Dokument legt die öffentlichen Funktionen der vier Python-Module fest. Es folgt der
 Schichtenarchitektur aus [ADR-002](../architecture/adr-002-schichtenarchitektur.md) und der
@@ -70,7 +71,7 @@ rufen ausschließlich Funktionen der Anwendungslogik auf:
 |---|---|---|---|---|---|---|
 | `_modul_anlegen_klicken` | – | `None` | Liest den eingegebenen Modulnamen und legt das Modul an. | `modul_anlegen`, `module_laden` | REQ-01 | geplant |
 | `_modul_umbenennen_klicken` | – | `None` | Benennt das ausgewählte Modul um. | `modul_umbenennen`, `module_laden` | REQ-01 | geplant |
-| `_aktivitaet_speichern_klicken` | – | `None` | Liest Datum, Dauer, Kategorie und Modul und speichert die Aktivität. Danach wird die Übersicht neu angezeigt (AC-05.5). | `aktivitaet_eintragen` | REQ-02, REQ-03 | geplant |
+| `_aktivitaet_speichern_klicken` | – | `None` | Liest Datum, Dauer, Kategorie und Modul und speichert die Aktivität. Danach zeigt sie die Kalenderwoche des gespeicherten Eintrags an: Montag mit `wochenbeginn_bestimmen` bestimmen, `_angezeigter_montag` setzen, Übersicht neu anzeigen (L-2, AC-05.5). Bei einem Fehler bleibt die angezeigte Woche unverändert. | `aktivitaet_eintragen`, `wochenbeginn_bestimmen` | REQ-02, REQ-03 | geplant |
 | `_aktivitaet_loeschen_klicken` | – | `None` | Zeigt die Sicherheitsabfrage; nur nach Bestätigung wird die ausgewählte Aktivität gelöscht (AC-07.1, AC-07.2). | `aktivitaet_loeschen` | REQ-07 | geplant |
 | `_wochenziel_speichern_klicken` | – | `None` | Legt das Wochenziel der angezeigten Woche fest oder ändert es. | `wochenziel_festlegen` | REQ-04; E9, E11, E16 | geplant |
 | `_wochenziel_loeschen_klicken` | – | `None` | Zeigt die Sicherheitsabfrage; nur nach Bestätigung wird das Wochenziel der angezeigten Woche gelöscht (AC-04.11, AC-04.21). | `wochenziel_loeschen` | REQ-04; E17 | geplant |
@@ -94,7 +95,7 @@ rufen ausschließlich Funktionen der Anwendungslogik auf:
 | `module_laden` | `verbindung: Connection` | `List[Tuple[int, str]]` | Liefert alle Module als `(modul_id, name)` in der Reihenfolge des Anlegens. | – | REQ-01, REQ-03 | implementiert |
 | `dauer_pruefen` | `eingabe: str` | `int` | Wandelt die Eingabe in ganze Minuten um und prüft den Bereich 1 bis 1440. | `ValueError` bei leerer Eingabe, Text, Dezimalzahl, Wert unter 1 oder über 1440 | REQ-02; E12 | geplant |
 | `datum_pruefen` | `eingabe: str`, `heute: date` | `date` | Wandelt die Eingabe im Format `TT.MM.JJJJ` in ein Datum um und lehnt Tage nach `heute` ab. | `ValueError` bei ungültigem Datum oder künftigem Tag | REQ-02; E13 | geplant |
-| `aktivitaet_eintragen` | `verbindung: Connection`, `datum_eingabe: str`, `dauer_eingabe: str`, `kategorie: str`, `modul_id: Optional[int]`, `heute: date` | `None` | Prüft Datum, Dauer und Kategorie. Bei „Lernen“ ist ein Modul Pflicht, bei anderen Kategorien ist kein Modul erlaubt. Speichert die Aktivität. | `ValueError` (Datum, Dauer, Kategorie, fehlendes oder unzulässiges Modul, kein Modul vorhanden) | REQ-02, REQ-03; E3, E4, E12, E13 | geplant |
+| `aktivitaet_eintragen` | `verbindung: Connection`, `datum_eingabe: str`, `dauer_eingabe: str`, `kategorie: str`, `modul_id: Optional[int]`, `heute: date` | `date` | Prüft Datum, Dauer und Kategorie. Bei „Lernen“ ist ein Modul Pflicht, bei anderen Kategorien ist kein Modul erlaubt. Fehlt bei „Lernen“ die Modul-ID, unterscheidet die Funktion mit `module_laden` aus der Speicherung zwischen fehlender Auswahl und leerer Modulliste (L-1). Speichert die Aktivität und gibt danach das geprüfte Datum zurück (L-2). | `ValueError` (Datum, Dauer, Kategorie, fehlendes oder unzulässiges Modul, kein Modul vorhanden) | REQ-02, REQ-03; E3, E4, E12, E13 | geplant |
 | `aktivitaet_loeschen` | `verbindung: Connection`, `aktivitaet_id: int` | `None` | Löscht eine Aktivität. Die Oberfläche ruft die Funktion erst nach der Bestätigung auf. | `ValueError`, wenn die Aktivität nicht existiert | REQ-07; E6 | geplant |
 | `wochenbeginn_bestimmen` | `datum: date` | `date` | Liefert den Montag der Kalenderwoche nach ISO 8601, zu der `datum` gehört. | – | REQ-04, REQ-05; E10 | geplant |
 | `woche_wechseln` | `montag: date`, `anzahl_wochen: int` | `date` | Liefert den Montag der Woche, die `anzahl_wochen` vor (negativ) oder nach (positiv) der gegebenen Woche liegt. | – | REQ-05; E11 | geplant |
@@ -144,7 +145,13 @@ rufen ausschließlich Funktionen der Anwendungslogik auf:
 | `wochenziel_loeschen` | `verbindung: Connection`, `montag: date` | `None` | Löscht das Ziel der Woche. Ist kein Ziel gespeichert, ändert sich nichts. | – | REQ-04; E9 | geplant |
 
 Die Tabellendefinitionen, das Speicherformat des Datums und die Absicherung der
-Eindeutigkeit je Woche legt das Datenmodell fest (Paket 6).
+Eindeutigkeit je Woche legt das [Datenmodell](datenmodell.md) fest (Paket 6).
+Erwartete, fachlich erklärbare Verletzungen von Datenbankbedingungen, z. B. ein nicht
+vorhandenes Modul in `aktivitaet_speichern`, übersetzt `speicherung.py` gezielt in einen
+`ValueError` mit verständlicher Meldung. Unerwartete Datenbankfehler werden nicht als
+Eingabefehler behandelt (Entscheidung T-4 im Datenmodell).
+Wie die Funktionen bei UC-01 und UC-02 zusammenwirken, zeigen die Sequenzdiagramme
+[Ablauf UC-01](ablauf-uc-01.md) und [Ablauf UC-02](ablauf-uc-02.md).
 
 ## Schnittstellen im Komponentendiagramm
 
@@ -179,7 +186,7 @@ vorhandenen Tests verwenden.
 | REQ | Anwendungslogik | Speicherung | Oberfläche |
 |---|---|---|---|
 | REQ-01 Modul anlegen und umbenennen | `modulname_pruefen`, `modul_anlegen`, `modul_umbenennen`, `module_laden` | `modul_speichern`, `modulname_aendern`, `module_laden`, `_modulname_verfuegbar_pruefen` | `_modul_anlegen_klicken`, `_modul_umbenennen_klicken` |
-| REQ-02 Aktivität eintragen | `aktivitaet_eintragen`, `dauer_pruefen`, `datum_pruefen`, `KATEGORIEN` | `aktivitaet_speichern`, `aktivitaeten_laden` | `_aktivitaet_speichern_klicken` |
+| REQ-02 Aktivität eintragen | `aktivitaet_eintragen`, `dauer_pruefen`, `datum_pruefen`, `KATEGORIEN`, `wochenbeginn_bestimmen` | `aktivitaet_speichern`, `aktivitaeten_laden` | `_aktivitaet_speichern_klicken` |
 | REQ-03 Lernaktivität einem Modul zuordnen | `aktivitaet_eintragen` (Modulpflicht), `module_laden` | `aktivitaet_speichern` | `_aktivitaet_speichern_klicken` |
 | REQ-04 Wochenlernziel festlegen und vergleichen | `wochenziel_pruefen`, `wochenziel_festlegen`, `wochenziel_loeschen`, `fehlende_minuten_berechnen`, `wochenuebersicht_berechnen`, `stunden_text_erzeugen` | `wochenziel_speichern`, `wochenziel_laden`, `wochenziel_loeschen`, `zeit_je_kategorie_laden` | `_wochenziel_speichern_klicken`, `_wochenziel_loeschen_klicken`, `_sicherheitsabfrage_zeigen` |
 | REQ-05 Wochenübersicht anzeigen | `wochenuebersicht_berechnen`, `wochenbeginn_bestimmen`, `woche_wechseln` | `lernzeit_je_modul_laden`, `zeit_je_kategorie_laden` | `starten`, `_woche_wechseln_klicken`, `_wochenuebersicht_anzeigen` |
@@ -204,3 +211,19 @@ Die folgenden Entscheidungen gingen aus Vorschlägen dieses Entwurfs hervor. Ich
 | S-5 | Die Datenbankdatei heißt `lernzeit.db` und liegt im Projektstammverzeichnis, also in dem Ordner, der `src/` und `tests/` enthält. Der Pfad hängt nicht vom aktuellen Arbeitsverzeichnis ab: `src/main.py` bestimmt ihn aus seinem eigenen Speicherort, z. B. mit `pathlib.Path(__file__).resolve().parent.parent / DATENBANKDATEI`. Programmcode dafür wird erst bei der Umsetzung geschrieben. | Der Speicherort ist eindeutig, auch wenn das Programm aus einem anderen Ordner gestartet wird. `*.db` ist bereits in `.gitignore` ausgeschlossen. |
 | S-6 | Die Oberfläche hält den notwendigen Zustand (Verbindung und angezeigte Woche) in zwei Modulvariablen. | Tkinter-Ereignisfunktionen erhalten keine eigenen Parameter; ohne Klassen ist das der einfachste Weg. |
 | S-7 | `main.py` ruft die Speicherfunktionen `verbindung_oeffnen` und `tabellen_anlegen` direkt zur Initialisierung auf. Die Benutzeroberfläche greift weiterhin nicht direkt auf die Speicherung zu. | `main.py` gehört zu keiner der drei Schichten; die Aufrufrichtung zwischen Oberfläche, Logik und Speicherung bleibt erhalten (ADR-002). |
+
+## Entwurfsänderungen nach Paket 6 (entschieden am 03.12.2026)
+
+Beim Erstellen der Sequenzdiagramme ([Ablauf UC-01](ablauf-uc-01.md)) sind zwei Lücken
+aufgefallen. Ich habe sie am 03.12.2026 nach Prüfung mit ChatGPT entschieden. Die Zahl der
+Funktionen bleibt gleich; die übrigen Signaturen bleiben unverändert.
+
+| Nr. | Entscheidung | Begründung | Geänderte Stellen |
+|---|---|---|---|
+| L-1 | Fehlt bei „Lernen“ die Modul-ID, ruft `aktivitaet_eintragen` die vorhandene Funktion `module_laden` der Speicherung auf. So unterscheidet sie zwischen fehlender Auswahl (AC-03.2) und leerer Modulliste (AC-03.3). | Die Funktion gehört schon zur Schnittstelle „Moduldaten“; es ist keine zusätzliche öffentliche Funktion nötig. Die Regel bleibt in der Anwendungslogik (ADR-002). | Beschreibung von `aktivitaet_eintragen` |
+| L-2 | `aktivitaet_eintragen` gibt nach erfolgreicher Speicherung das geprüfte Datum zurück (`date` statt bisher `None`). Die Oberfläche bestimmt daraus mit `wochenbeginn_bestimmen` den Montag, setzt `_angezeigter_montag` und zeigt die Wochenübersicht dieser Woche an. Bei einem Fehler bleibt die angezeigte Woche unverändert. | Liegt das Datum des Eintrags nicht in der angezeigten Woche, wäre der neue Eintrag sonst erst nach einem Wochenwechsel sichtbar. Die Oberfläche kennt das geprüfte Datum nicht, weil die Eingabe erst in der Anwendungslogik geprüft wird (S-2). | Rückgabe von `aktivitaet_eintragen`; `_aktivitaet_speichern_klicken`; Zuordnung REQ-02; [Moduldiagramm](moduldiagramm.md) und Generator; [Ablauf UC-01](ablauf-uc-01.md) |
+
+Die Akzeptanzkriterien sind dadurch nicht geändert. Dass die App nach dem Speichern zur
+Woche des Eintrags wechselt, ist bisher nur im Entwurf festgelegt. Bei der späteren
+Prüfung von Use Cases und Anforderungen (Paket 8) wird geprüft, ob UC-01 oder AC-02.1
+diesen Anzeigeablauf nennen sollen.

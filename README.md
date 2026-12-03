@@ -36,6 +36,10 @@ dokumentiert.
   Sie bestanden zuletzt am 03.12.2026 unter Python 3.9
   ([Testläufe](docs/testing/testlaeufe.md)). REQ-01 ist damit noch nicht vollständig
   nachgewiesen.
+- Der Detailentwurf ist vervollständigt: Datenmodell mit SQLite-Tabellen und
+  ER-Diagramm, Sequenzdiagramme zu UC-01 und UC-02 mit den geplanten Funktionen,
+  Entwurfsprinzipien, Zuordnung zu den 4+1-Sichten und ein Coding-Standard. Ein Linter
+  ist noch nicht eingerichtet.
 
 ## Technischer Entwurf
 
@@ -47,9 +51,11 @@ und die Wochenziele werden lokal in SQLite gespeichert.
 - [Verteilungsdiagramm](docs/architecture/verteilung.md)
 - [Schnittstellenentwurf](docs/design/schnittstellen.md)
 - [UML-Moduldiagramm](docs/design/moduldiagramm.md)
-- [Datenmodell](docs/design/datenmodell.md) (Stand vor E9 bis E17, Überarbeitung in Paket 6)
+- [Datenmodell](docs/design/datenmodell.md)
 - [Ablauf beim Eintragen einer Aktivität](docs/design/ablauf-uc-01.md)
 - [Ablauf beim Anzeigen der Wochenübersicht](docs/design/ablauf-uc-02.md)
+- [Entwurfsprinzipien und Muster](docs/design/entwurfsprinzipien.md)
+- [Coding-Standard](docs/coding-standard.md)
 
 ## Dokumente
 

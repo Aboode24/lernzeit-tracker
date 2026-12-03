@@ -152,7 +152,7 @@ MODULE = {
             "+dauer_pruefen(eingabe: str): int",
             "+datum_pruefen(eingabe: str, heute: date): date",
             "+aktivitaet_eintragen(verbindung: Connection, datum_eingabe: str, "
-            "dauer_eingabe: str, kategorie: str, modul_id: Optional[int], heute: date): None",
+            "dauer_eingabe: str, kategorie: str, modul_id: Optional[int], heute: date): date",
             "+aktivitaet_loeschen(verbindung: Connection, aktivitaet_id: int): None",
             "+wochenbeginn_bestimmen(datum: date): date",
             "+woche_wechseln(montag: date, anzahl_wochen: int): date",
