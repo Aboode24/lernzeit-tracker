@@ -2,6 +2,9 @@
 
 Dieses Dokument protokolliert tatsächlich ausgeführte automatisierte Tests mit dem jeweiligen Git-Stand und der Konsolenausgabe.
 
+*Ergänzt am 03.12.2026:* Zusätzlich protokolliert es die tatsächlich ausgeführten Prüfungen
+mit dem Linter Ruff (Abschnitt [Statische Prüfung mit Ruff](#statische-prüfung-mit-ruff)).
+
 ## Lauf 1 – Projektstruktur nach dem Merge
 
 | Merkmal | Wert |
@@ -110,3 +113,136 @@ Ausgeführt wurden damit die acht Testmethoden aus `tests/test_anwendungslogik.p
 Alle acht vorhandenen Tests bestehen auf dem Stand nach dem Merge von PR #43. Es sind
 dieselben acht Tests wie in Lauf 1 (drei Unit-, fünf Integrationstests). Neue Tests sind
 nicht hinzugekommen; REQ-01 ist weiterhin nicht vollständig nachgewiesen (siehe Lauf 1).
+
+## Lauf 3 – lokaler Testlauf nach der Überarbeitung des Codes
+
+| Merkmal | Wert |
+|---|---|
+| Datum | 03.12.2026 |
+| Geprüfter Stand | Arbeitsstand auf Branch `codequalitaet-und-ruff` **vor dem Commit** (Kopfkommentare, Docstrings, Typangaben, Importe; siehe [Coding-Standard](../coding-standard.md#abweichungen-im-vorhandenen-code)) |
+| Art des Laufs | lokaler Testlauf auf meinem Windows-PC vor dem Commit |
+| Umgebung | Windows-PC, Python 3.9.1, SQLite 3.33.0 |
+| Bezug | REQ-01; Schritte P-17, K-11 und Q-03 |
+| Gesamtergebnis | 8 von 8 bestanden, Ausgabe `OK` |
+| Laufzeit | 0,022 Sekunden |
+
+### Testbefehl
+
+```powershell
+py -3.9 -m unittest discover -s tests -t . -v
+```
+
+### Tatsächliche Konsolenausgabe
+
+```text
+test_doppelter_modulname (tests.test_anwendungslogik.TestModulAnlegen) ... ok
+test_modul_umbenennen (tests.test_anwendungslogik.TestModulUmbenennen) ... ok
+test_umbenennen_doppelter_name (tests.test_anwendungslogik.TestModulUmbenennen) ... ok
+test_umbenennen_leerer_name (tests.test_anwendungslogik.TestModulUmbenennen) ... ok
+test_module_laden (tests.test_anwendungslogik.TestModulliste) ... ok
+test_leerer_name (tests.test_anwendungslogik.TestModulname) ... ok
+test_leerzeichen_entfernen (tests.test_anwendungslogik.TestModulname) ... ok
+test_nur_leerzeichen (tests.test_anwendungslogik.TestModulname) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.022s
+
+OK
+```
+
+### Auswertung
+
+Nach der Überarbeitung von `src/anwendungslogik.py`, `src/speicherung.py` und
+`tests/test_anwendungslogik.py` bestehen dieselben acht Tests wie in Lauf 1 und Lauf 2.
+Für die vorhandenen Testfälle ist damit keine Verhaltensänderung durch die Überarbeitung
+feststellbar. Neue Tests sind nicht hinzugekommen; REQ-01 ist weiterhin nicht vollständig
+nachgewiesen (siehe Lauf 1).
+
+Die Tabellen `aktivitaet` und `wochenziel` und die geänderte Tabelle `modul` aus dem
+[Datenmodell](../design/datenmodell.md) sind noch nicht implementiert. Ihre Prüfung mit
+SQLite 3.33.0 bleibt ausdrücklich offen.
+
+## Statische Prüfung mit Ruff
+
+### Ruff-Lauf 1 – erster Lauf auf dem vorhandenen Code
+
+| Merkmal | Wert |
+|---|---|
+| Datum | 03.12.2026 |
+| Branch | `codequalitaet-und-ruff` |
+| Geprüfter Stand | `src/` und `tests/` vor den Korrekturen: dieselben Dateien wie in Lauf 2; Commit-Hash nicht erfasst |
+| Umgebung | Windows-PC, Python 3.9.1, SQLite 3.33.0 |
+| Werkzeug | Ruff 0.17.6 |
+| Einstellungsdatei | noch keine; alle Einstellungen im Befehl |
+| Ergebnis | 5 Befunde, davon 4 mit `--fix` automatisch behebbar |
+
+#### Befehl
+
+```powershell
+py -3.9 -m ruff check src tests --target-version py39 --line-length 79 --select E,F,I,W
+```
+
+#### Befunde
+
+Die Befunde habe ich aus der Konsolenausgabe übertragen:
+
+| Datei | Zeile | Regel | Bedeutung |
+|---|---|---|---|
+| `src/anwendungslogik.py` | 1 | I001 | Importblock nicht sortiert oder nicht formatiert |
+| `src/anwendungslogik.py` | 8 | W293 | Leerzeile enthält Leerzeichen |
+| `src/speicherung.py` | 14 | E501 | Zeile zu lang (90 statt 79 Zeichen) |
+| `tests/test_anwendungslogik.py` | 1 | I001 | Importblock nicht sortiert oder nicht formatiert |
+| `tests/test_anwendungslogik.py` | 22 | W293 | Leerzeile enthält Leerzeichen |
+
+Zusammenfassung von Ruff: `Found 5 errors.` und `[*] 4 fixable with --fix.`
+
+#### Auswertung
+
+Die Befunde betreffen nur Formatierung und Importe, nicht das Verhalten. Sie entsprechen
+den Abweichungen, die im [Coding-Standard](../coding-standard.md#abweichungen-im-vorhandenen-code)
+vorab festgehalten sind. Die Korrekturen erfolgen auf dem Branch `codequalitaet-und-ruff`.
+Ein zweiter Ruff-Lauf und ein Testlauf nach den Korrekturen auf meinem PC stehen noch aus.
+
+*Ergänzt am 03.12.2026:* Ruff-Lauf 2 und Lauf 3 sind erfolgt; beide waren erfolgreich.
+
+### Ruff-Lauf 2 – lokale Prüfung nach den Korrekturen
+
+| Merkmal | Wert |
+|---|---|
+| Datum | 03.12.2026 |
+| Branch | `codequalitaet-und-ruff` |
+| Geprüfter Stand | Arbeitsstand **vor dem Commit**, derselbe Stand wie in Lauf 3 |
+| Art des Laufs | lokale Prüfung auf meinem Windows-PC vor dem Commit |
+| Umgebung | Windows-PC, Python 3.9.1, SQLite 3.33.0 |
+| Werkzeug | Ruff 0.17.6 |
+| Einstellungsdatei | `ruff.toml` im Projektstammverzeichnis |
+| Ergebnis | keine Befunde |
+
+#### Befehl
+
+```powershell
+py -3.9 -m ruff check src tests
+```
+
+#### Tatsächliche Ausgabe
+
+```text
+All checks passed!
+```
+
+#### Geprüfte Dateien
+
+Zusätzlich habe ich mit `py -3.9 -m ruff check src tests --show-files` angezeigt, welche
+Dateien Ruff prüft. Ergebnis: fünf Dateien.
+
+- `src/__init__.py`
+- `src/anwendungslogik.py`
+- `src/speicherung.py`
+- `tests/__init__.py`
+- `tests/test_anwendungslogik.py`
+
+#### Auswertung
+
+Alle fünf Befunde aus Ruff-Lauf 1 sind behoben. Ruff prüft genau die Python-Dateien in
+`src/` und `tests/`; der Diagrammgenerator `docs/design/diagramme_erzeugen.py` gehört
+nicht dazu. Damit ist der in `ruff.toml` vorgesehene Geltungsbereich bestätigt.

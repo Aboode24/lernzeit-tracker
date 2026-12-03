@@ -1,0 +1,6 @@
+target-version = "py39"
+line-length = 79
+include = ["src/**/*.py", "tests/**/*.py"]
+
+[lint]
+select = ["E", "F", "I", "W"]

@@ -267,6 +267,11 @@ festgestellt; sie lässt sich mit
 `py -3.9 -c "import sqlite3; print(sqlite3.sqlite_version)"` anzeigen. Die automatisierten
 Tests für die Tabellen entstehen mit der Umsetzung.
 
+*Ergänzt am 03.12.2026:* Auf meinem Windows-PC nutzt Python 3.9.1 die SQLite-Version
+3.33.0. Sie ist älter als die beiden von Claude geprüften Versionen 3.45.1 und 3.53.1. In
+3.33.0 ist die Tabellendefinition noch nicht geprüft; das geschieht mit den
+automatisierten Tests bei der Umsetzung.
+
 ## Abfragen für die Wochenübersicht
 
 Die Anwendungslogik übergibt den Montag und den Sonntag der Woche (E10). Die geplanten
