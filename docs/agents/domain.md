@@ -15,8 +15,10 @@ Read the ones relevant to the topic:
 - **Architecture** (`docs/architecture/`):
   - `uebersicht.md`
   - ADRs named `adr-NNN-<slug>.md` (currently `adr-001-technologiewahl.md`, `adr-002-schichtenarchitektur.md`, `adr-003-datenspeicherung.md`). Read the ADRs that touch the area you're about to work in. New ADRs go into the same folder with the same naming scheme (next: `adr-004-...`). This repo does **not** use `docs/adr/`.
-- **Design** (`docs/architecture/`):
-  - `datenmodell.md`: tables, fields and rules of the data model
+- **Design** (`docs/design/`):
+  - `schnittstellen.md`: public functions of all modules with types, exceptions and REQ mapping
+  - `moduldiagramm.md`: UML module diagram (source: `diagramme_erzeugen.py`)
+  - `datenmodell.md`: tables, fields and rules of the data model (outdated until package 6, see the note in the file)
   - `ablauf-uc-01.md` and `ablauf-uc-02.md`: sequence diagrams
 
 If a required document is missing, or a reference in it points to a file that doesn't exist, **tell the user explicitly** before continuing. Name the missing path and what it affects. Don't create or rewrite the document without the user's consent (see the project rules in `CLAUDE.md`).
@@ -45,8 +47,14 @@ Single-context repo:
     │   ├── adr-001-technologiewahl.md
     │   ├── adr-002-schichtenarchitektur.md
     │   ├── adr-003-datenspeicherung.md
+    │   ├── uebersicht.md
+    │   └── verteilung.md
+    ├── design/
+    │   ├── schnittstellen.md
+    │   ├── moduldiagramm.md
     │   ├── datenmodell.md
-    │   └── uebersicht.md
+    │   ├── ablauf-uc-01.md
+    │   └── ablauf-uc-02.md
     └── requirements/
         └── anforderungen.md
 ```

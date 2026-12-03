@@ -33,7 +33,7 @@ dokumentiert.
   Modulnamen (E14) ist noch nicht umgesetzt. REQ-02 bis REQ-07 sind noch nicht
   implementiert.
 - In `tests/` gibt es acht automatisierte Tests (drei Unit- und fünf Integrationstests).
-  Sie bestanden zuletzt am 01.12.2026 unter Python 3.9
+  Sie bestanden zuletzt am 03.12.2026 unter Python 3.9
   ([Testläufe](docs/testing/testlaeufe.md)). REQ-01 ist damit noch nicht vollständig
   nachgewiesen.
 
@@ -43,10 +43,13 @@ Der Lernzeit-Tracker ist als lokale Windows-App für Studierende geplant.
 Für die Oberfläche ist Python mit Tkinter vorgesehen. Module, Aktivitäten
 und die Wochenziele werden lokal in SQLite gespeichert.
 
-- [Architekturübersicht und geplante Python-Module](docs/architecture/uebersicht.md)
-- [Datenmodell](docs/architecture/datenmodell.md)
-- [Ablauf beim Eintragen einer Aktivität](docs/architecture/ablauf-uc-01.md)
-- [Ablauf beim Anzeigen der Wochenübersicht](docs/architecture/ablauf-uc-02.md)
+- [Architekturübersicht, Komponentendiagramm und geplante Python-Module](docs/architecture/uebersicht.md)
+- [Verteilungsdiagramm](docs/architecture/verteilung.md)
+- [Schnittstellenentwurf](docs/design/schnittstellen.md)
+- [UML-Moduldiagramm](docs/design/moduldiagramm.md)
+- [Datenmodell](docs/design/datenmodell.md) (Stand vor E9 bis E17, Überarbeitung in Paket 6)
+- [Ablauf beim Eintragen einer Aktivität](docs/design/ablauf-uc-01.md)
+- [Ablauf beim Anzeigen der Wochenübersicht](docs/design/ablauf-uc-02.md)
 
 ## Dokumente
 

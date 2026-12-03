@@ -1,5 +1,18 @@
 # UC-02 – Wochenübersicht anzeigen
 
+> **Hinweis (03.12.2026):** Diese Datei wurde aus `docs/architecture/` nach `docs/design/`
+> verschoben; der Inhalt ist unverändert und in diesen Punkten **überholt**:
+>
+> - „Annahme A7“ ist inzwischen als E11 entschieden: Gewechselt werden kann zu
+>   vergangenen, zur aktuellen und zu künftigen Wochen.
+> - Die Wochenziele gelten je Kalenderwoche (E9); „das festgelegte Wochenziel“ meint das
+>   Ziel der gewählten Woche.
+> - Die Nachrichten verwenden noch nicht die Funktionsnamen aus dem
+>   [Schnittstellenentwurf](schnittstellen.md) (z. B. `wochenuebersicht_berechnen`,
+>   `lernzeit_je_modul_laden`, `zeit_je_kategorie_laden`, `wochenziel_laden`).
+>
+> Die Überarbeitung folgt in Paket 6.
+
 Beim Öffnen zeigt die App die aktuelle Woche. Wählt die Person eine
 frühere Woche, lädt die App die Übersicht für diese Woche erneut
 (Annahme A7).

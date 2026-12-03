@@ -1,7 +1,8 @@
 # Architekturübersicht
 
 **Stand:** zuletzt aktualisiert am 03.12.2026 (Wochenziele je Kalenderwoche,
-Aufrufrichtung, Tabelle ADR → NFR)
+Aufrufrichtung, Tabelle ADR → NFR; UML-Komponentendiagramm mit Schnittstellen statt
+des bisherigen Flussdiagramms)
 
 Der Lernzeit-Tracker ist als lokale Windows-App geplant. Der Entwurf teilt die App in drei Bereiche auf:
 
@@ -23,23 +24,44 @@ Durch diese Aufteilung kann die Anwendungslogik unabhängig von der Oberfläche 
 
 ## Komponentendiagramm
 
-```mermaid
-flowchart TB
-    UI["Benutzeroberfläche"]
-    LOGIK["Anwendungslogik"]
-    DATEN["Lokale Datenspeicherung"]
+*Am 03.12.2026 ersetzt dieses UML-Komponentendiagramm das bisherige Mermaid-Flussdiagramm.*
 
-    UI -->|"Eintrag übergeben · Woche wählen · Wochenübersicht abrufen"| LOGIK
-    LOGIK -->|"Module, Aktivitäten und Wochenziele laden oder speichern"| DATEN
-```
+![UML-Komponentendiagramm des Lernzeit-Trackers](komponentendiagramm.svg)
+
+- Die drei Komponenten entsprechen den drei Schichten aus
+  [ADR-002](adr-002-schichtenarchitektur.md) und je einer Python-Datei.
+- **Angebotene Schnittstelle (Lollipop):** Kreis an der anbietenden Komponente.
+  **Benötigte Schnittstelle (Socket):** Halbkreis an der nutzenden Komponente. Wo eine
+  Komponente die Schnittstelle der anderen nutzt, steckt der Socket auf dem Lollipop
+  (Kursbuch Kap. 3.4.1).
+- Die gestrichelten Pfeile «use» zeigen von der nutzenden zur genutzten Komponente. Es
+  gibt nur Abhängigkeiten von oben nach unten.
+- Welche Funktionen zu jeder Schnittstelle gehören, steht im
+  [Schnittstellenentwurf](../design/schnittstellen.md#schnittstellen-im-komponentendiagramm).
+- Nicht im Diagramm: Das Startmodul `main.py` gehört zu keiner der drei Schichten und ist
+  deshalb keine Komponente. Es ruft beim Start direkt die Datenbankfunktionen
+  `verbindung_oeffnen` und `tabellen_anlegen` aus `speicherung.py` auf und startet danach
+  die Oberfläche. Das zeigt das [UML-Moduldiagramm](../design/moduldiagramm.md).
+- **Kein Port:** Nach Kursbuch Kap. 3.4.1 ist ein Port ein ausdrücklicher
+  Interaktionspunkt am Rand einer Komponente. Dort werden angebotene und benötigte
+  Schnittstellen gebündelt. In der Musterlösung zu Übung 3, Aufgabe 4a sitzt der Port am
+  Rand des Backends, für die Verbindung zu einem externen System (Zahlungsdienstleister
+  oder App). Der Lernzeit-Tracker hat keine solche Systemgrenze: Alle drei Komponenten
+  laufen in einem Python-Prozess auf einem Rechner. Es gibt weder ein externes System noch
+  eine umschließende Komponente. Die acht Schnittstellen sind direkt als Lollipop und
+  Socket verbunden. Ein Port würde deshalb keine zusätzliche Information zeigen.
+- Quelle des Bildes: [`diagramme_erzeugen.py`](../design/diagramme_erzeugen.py).
 
 Beim Eintragen einer Aktivität übergibt die Oberfläche das Datum, die Dauer, die Kategorie und bei Lernaktivitäten das Modul. Die Anwendungslogik prüft die Eingaben und veranlasst bei gültigen Daten die Speicherung. Die Oberfläche zeigt anschließend das Ergebnis an.
+
+Weitere Diagramme: [Verteilungsdiagramm](verteilung.md) und
+[UML-Moduldiagramm](../design/moduldiagramm.md) mit allen Funktionssignaturen.
 
 ## Geplante Python-Module
 
 | Datei | Aufgabe |
 |---|---|
-| `main.py` | Startet den Lernzeit-Tracker und verbindet Oberfläche, Anwendungslogik und Speicherung. |
+| `main.py` | Startet den Lernzeit-Tracker: öffnet über `speicherung.py` die Datenbank `lernzeit.db` im Projektstammverzeichnis, legt fehlende Tabellen an und startet `oberflaeche.py`. |
 | `oberflaeche.py` | Zeigt die Tkinter-Fenster für die Eingabe und die Wochenübersicht. Übergibt Eingaben an die Anwendungslogik und zeigt das Ergebnis an. Zeigt vor dem Löschen eine Sicherheitsabfrage. |
 | `anwendungslogik.py` | Prüft die Eingaben, bestimmt die Kalenderwoche eines Datums, rechnet das Wochenziel von Stunden in Minuten um und berechnet aus der Lernzeit und dem Wochenziel der gewählten Woche die noch fehlenden Minuten. |
 | `speicherung.py` | Speichert Module, Aktivitäten und die Wochenziele je Kalenderwoche in SQLite. Liefert für die ausgewählte Woche die Summen je Modul und Kategorie. |
