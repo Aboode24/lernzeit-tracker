@@ -162,6 +162,56 @@ Die Tabellen `aktivitaet` und `wochenziel` und die geänderte Tabelle `modul` au
 [Datenmodell](../design/datenmodell.md) sind noch nicht implementiert. Ihre Prüfung mit
 SQLite 3.33.0 bleibt ausdrücklich offen.
 
+## Lauf 4 – Kontrolllauf auf dem Stand von `main` nach PR #46
+
+| Merkmal | Wert |
+|---|---|
+| Datum | 03.12.2026 |
+| Branch | `konsistenzrunde-v0-3` |
+| Geprüfter Stand | Commit `c3de902` (Merge von PR #46; derselbe Commit wie `main` und `origin/main`), unveränderter Ausgangsstand vor den Dokumentationskorrekturen der Konsistenzrunde. Seit diesem Lauf wurden ausschließlich Dokumentationsdateien geändert; `src/` und `tests/` entsprechen weiterhin `c3de902`. |
+| Art des Laufs | lokaler Testlauf auf meinem Windows-PC |
+| Umgebung | Windows-PC, Python 3.9 (`py -3.9`); die genaue Version zeigt diese Ausgabe nicht an |
+| Bezug | REQ-01; Testnachweis für `v0.3` |
+| Gesamtergebnis | 8 von 8 bestanden, Ausgabe `OK` |
+| Laufzeit | 0,032 Sekunden |
+
+### Befehle
+
+```powershell
+git --no-pager log -1 --oneline
+py -3.9 -m unittest discover -s tests -t . -v
+```
+
+### Tatsächliche Konsolenausgabe
+
+```text
+c3de902 (HEAD -> konsistenzrunde-v0-3, origin/main, origin/HEAD, main) Merge pull request #46 from Aboode24/codequalitaet-und-ruff
+```
+
+```text
+test_doppelter_modulname (tests.test_anwendungslogik.TestModulAnlegen) ... ok
+test_modul_umbenennen (tests.test_anwendungslogik.TestModulUmbenennen) ... ok
+test_umbenennen_doppelter_name (tests.test_anwendungslogik.TestModulUmbenennen) ... ok
+test_umbenennen_leerer_name (tests.test_anwendungslogik.TestModulUmbenennen) ... ok
+test_module_laden (tests.test_anwendungslogik.TestModulliste) ... ok
+test_leerer_name (tests.test_anwendungslogik.TestModulname) ... ok
+test_leerzeichen_entfernen (tests.test_anwendungslogik.TestModulname) ... ok
+test_nur_leerzeichen (tests.test_anwendungslogik.TestModulname) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.032s
+
+OK
+```
+
+### Auswertung
+
+Die acht Tests bestehen auch auf dem zusammengeführten Stand `c3de902`. Damit ist das
+Ergebnis von Lauf 3 (lokal vor dem Commit) für den Commit auf `main` bestätigt. Neue
+Tests sind nicht hinzugekommen; REQ-01 ist weiterhin nicht vollständig nachgewiesen
+(siehe [Traceability-Matrix](../traceability.md#req-01--modul-anlegen-und-umbenennen)).
+Die Prüfung der Tabellendefinition aus dem Datenmodell mit SQLite 3.33.0 bleibt offen.
+
 ## Statische Prüfung mit Ruff
 
 ### Ruff-Lauf 1 – erster Lauf auf dem vorhandenen Code
@@ -246,3 +296,33 @@ Dateien Ruff prüft. Ergebnis: fünf Dateien.
 Alle fünf Befunde aus Ruff-Lauf 1 sind behoben. Ruff prüft genau die Python-Dateien in
 `src/` und `tests/`; der Diagrammgenerator `docs/design/diagramme_erzeugen.py` gehört
 nicht dazu. Damit ist der in `ruff.toml` vorgesehene Geltungsbereich bestätigt.
+
+### Ruff-Lauf 3 – Kontrolllauf auf dem Stand von `main` nach PR #46
+
+| Merkmal | Wert |
+|---|---|
+| Datum | 03.12.2026 |
+| Branch | `konsistenzrunde-v0-3` |
+| Geprüfter Stand | Commit `c3de902`, derselbe Stand wie in Lauf 4 |
+| Art des Laufs | lokale Prüfung auf meinem Windows-PC, vor Lauf 4 und vor den Dokumentationskorrekturen der Konsistenzrunde ausgeführt |
+| Umgebung | Windows-PC, Python 3.9 (`py -3.9`) |
+| Werkzeug | Ruff; die Version zeigt diese Ausgabe nicht an (installiert ist laut Ruff-Lauf 1 die Version 0.17.6) |
+| Einstellungsdatei | `ruff.toml` im Projektstammverzeichnis |
+| Ergebnis | keine Befunde |
+
+#### Befehl
+
+```powershell
+py -3.9 -m ruff check src tests
+```
+
+#### Tatsächliche Ausgabe
+
+```text
+All checks passed!
+```
+
+#### Auswertung
+
+Auch nach dem Merge von PR #46 meldet Ruff für `src/` und `tests/` keine Befunde. Das
+Ergebnis von Ruff-Lauf 2 (vor dem Commit) ist damit für `c3de902` bestätigt.

@@ -22,7 +22,8 @@ SQLite-Datenbank. Die Python-App greift über das Modul `sqlite3` darauf zu.
 - Ein Wochenziel gehört zu genau einer Kalenderwoche. Die Woche wird durch das Datum
   ihres Montags bezeichnet (E10). Dieses Montagsdatum ist der vorgesehene Schlüssel.
   Die Datenbank soll absichern, dass es je Kalenderwoche höchstens ein Wochenziel gibt
-  (E9). Die konkrete Tabellendefinition folgt im Datenmodell.
+  (E9). Die Tabellendefinition steht im
+  [Datenmodell](../design/datenmodell.md#wochenziel).
 - Ein Wochenziel wird nur gespeichert, wenn es für diese Woche festgelegt wird. Für eine
   neue Woche wird kein Ziel automatisch angelegt und keins aus der vorherigen Woche
   übernommen (E9). Ein im Voraus festgelegtes Ziel einer künftigen Woche bleibt
@@ -43,9 +44,8 @@ Summen je Modul und je Kategorie als Datenbankabfrage. Die Anwendungslogik besti
 Woche, ruft die Abfragen auf und berechnet den Zielvergleich
 ([ADR-002](adr-002-schichtenarchitektur.md)).
 
-Stand am 03.12.2026: Vorhanden ist in `speicherung.py` bisher nur die Tabelle für
-Module. Die Tabellen für Aktivitäten und Wochenziele sowie die Wochenabfragen sind
-geplant.
+Welche Tabellen und Abfragen bereits umgesetzt sind, steht im Datenmodell unter
+[Stand der Umsetzung](../design/datenmodell.md#stand-der-umsetzung).
 
 ## Alternative und Begründung
 
@@ -95,3 +95,11 @@ mit 30 Minuten zur Lernzeit des Moduls beitragen.
 Wochenziele fest und lösche das Ziel einer dritten Woche. Nach dem Neustart sind beide
 Ziele unverändert vorhanden; die dritte Woche hat kein Ziel (AC-06.1, AC-06.4). Beide
 Prüfungen sind noch nicht durchgeführt.
+
+## Änderungen
+
+- **03.12.2026 (Konsistenzrunde vor `v0.3`):** Den Hinweis „Die konkrete
+  Tabellendefinition folgt im Datenmodell“ durch einen Verweis auf das inzwischen
+  vorhandene Datenmodell ersetzt. Den Umsetzungsstand vom 03.12.2026 („bisher nur die
+  Tabelle für Module“) durch einen Verweis auf den Stand der Umsetzung im Datenmodell
+  ersetzt, damit er nur an einer Stelle gepflegt wird. Die Entscheidung ist unverändert.
