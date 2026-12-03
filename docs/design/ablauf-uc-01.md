@@ -1,5 +1,10 @@
 # UC-01 – Aktivität eintragen
 
+> **Hinweis (03.12.2026):** Diese Datei wurde aus `docs/architecture/` nach `docs/design/`
+> verschoben; der Inhalt ist unverändert. Die Nachrichten verwenden noch nicht die
+> Funktionsnamen aus dem [Schnittstellenentwurf](schnittstellen.md) (z. B.
+> `aktivitaet_eintragen`, `aktivitaet_speichern`). Der Abgleich folgt in Paket 6.
+
 Die Person in der Rolle „Lernende“ hat Datum, Dauer und Kategorie eingegeben.
 Bei „Lernen“ gehört auch die Auswahl eines vorhandenen Moduls dazu.
 

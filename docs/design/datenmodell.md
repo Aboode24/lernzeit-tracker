@@ -1,5 +1,18 @@
 # Datenmodell des Lernzeit-Trackers
 
+> **Hinweis (03.12.2026):** Diese Datei wurde aus `docs/architecture/` nach `docs/design/`
+> verschoben; der Inhalt ist unverändert. Er entspricht noch dem Stand vor den
+> Entscheidungen E9 bis E17 und ist in diesen Punkten **überholt**:
+>
+> - Die Tabelle „Wochenziel“ mit „Ziel-ID“ und die Sätze „Speichert das aktuell
+>   festgelegte Wochenlernziel“ und „Es gibt höchstens ein Wochenziel“ widersprechen E9.
+>   Es gilt: ein optionales Ziel je Kalenderwoche, Schlüssel ist das Datum ihres Montags,
+>   Speicherung in Minuten ([ADR-003](../architecture/adr-003-datenspeicherung.md)).
+> - Die Regeln E12 bis E15 (Dauer, Datum, Modulnamen, Wochenziel) fehlen noch.
+>
+> Die Tabellendefinition wird in Paket 6 überarbeitet. Bis dahin gelten E9 bis E17,
+> ADR-003 und der [Schnittstellenentwurf](schnittstellen.md).
+
 | Tabelle | Felder | Zweck |
 |---|---|---|
 | Modul | Modul-ID, Name | Speichert die Module, für die Lernzeit erfasst wird. |
