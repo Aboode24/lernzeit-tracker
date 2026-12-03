@@ -3,8 +3,8 @@
 **Status:** Entwurf vom 13.11.2026, überarbeitet am 02.12.2026: Wochenziel, Kalenderwoche
 und Wochenwechsel nach den Gesprächen G-01 und G-02 (E9 bis E11). Die übrigen Ergebnisse
 der Gespräche werden noch eingearbeitet. Am 03.12.2026 wurden die Annahmen A2 bis A5 und
-die Fragen OF-1 und OF-2 entschieden (E12 bis E17). Laut Professorenvorgabe vom 01.12.2026
-entfällt die Änderungsanforderung.
+die Fragen OF-1 und OF-2 entschieden (E12 bis E17) und die Priorisierung mit Kriterien und
+Rangfolge ergänzt. Laut Professorenvorgabe vom 01.12.2026 entfällt die Änderungsanforderung.
 
 ## Aufbau
 
@@ -12,7 +12,9 @@ entfällt die Änderungsanforderung.
   des Kursbuchs formuliert: *Als ROLLE möchte ich FUNKTION, um NUTZEN zu erreichen.*
 - Jedes Akzeptanzkriterium hat eine eigene ID (`AC-xx.y`) und ist als
   *Angenommen – Wenn – Dann* geschrieben. Daraus werden später die Akzeptanztests.
-- Priorität nach MoSCoW (Must, Should, Could, Won't). Alle Prioritäten sind von mir bestätigt.
+- Priorität nach MoSCoW (Must, Should, Could, Won't). Innerhalb von Must gibt es eine
+  Rangfolge nach fachlicher Bedeutung (siehe Abschnitt „Priorisierung“). Alle Prioritäten
+  sind von mir bestätigt.
 - Rolle in allen Stories: **Lernende** (Studierende, siehe E8).
 
 ## Entscheidungen (von mir getroffen)
@@ -62,6 +64,38 @@ Derzeit gibt es keine offenen fachlichen Fragen. OF-1 und OF-2 sind entschieden
 | OF-1 | Darf für eine vergangene Woche, für die aktuell kein Ziel gespeichert ist, ein neues Ziel angelegt werden? Die Frage gilt für beide Fälle: In der Woche wurde nie ein Ziel festgelegt, oder ein früheres Ziel wurde gelöscht. | ja → E16 | 03.12.2026 |
 | OF-2 | Muss das Löschen eines Wochenziels vor der Ausführung bestätigt werden? | ja → E17 | 03.12.2026 |
 
+## Priorisierung
+
+Alle sieben Anforderungen sind Must. Jede ist ein notwendiger Teil des Nutzens aus der
+Produktvision: Module anlegen, Zeiten eintragen und speichern, die Woche auswerten, mit
+dem Ziel vergleichen und falsche Einträge korrigieren. Weil eine Einteilung in Gruppen
+allein keine Abwägung erzwingt, gibt es innerhalb von Must eine Rangfolge nach
+fachlicher Bedeutung. Should-Anforderungen gibt es nicht. Ein optionaler Could-Kandidat
+und die Ausschlüsse stehen am Ende der Datei.
+
+| Kriterium | Leitfrage |
+|---|---|
+| Nutzen für die Zielgruppe | Wie stark hilft die Anforderung Studierenden? Belege aus den Gesprächen G-01 und G-02. |
+| Bedeutung für die Produktvision | Wie direkt trägt sie zum Nutzen bei, der in der Produktvision beschrieben ist? |
+| Abhängigkeiten | Welche Anforderungen setzt sie voraus, welche bauen auf ihr auf? |
+| Entwicklungsaufwand | Vorläufige eigene Einschätzung vor der Umsetzung: gering, mittel oder hoch. |
+
+| Rang | Anforderung | Nutzen für die Zielgruppe | Bedeutung für die Vision | Abhängigkeiten | Aufwand (vorläufig) |
+|---|---|---|---|---|---|
+| 1 | REQ-04 Wochenlernziel | G-01 möchte sehen, wie viel Lernzeit er sich vorgenommen hat und ob er sein Ziel erreicht hat (F9). G-02 versteht Fortschritt dagegen als erledigten Lernstoff (F9, weitere Punkte); das ist kein Beleg für einen zeitbasierten Zielvergleich (siehe V-2). | zentral: „wie weit sie von ihrem Ziel entfernt sind“ | braucht REQ-02, REQ-03, REQ-05 und REQ-06 | hoch |
+| 2 | REQ-05 Wochenübersicht | G-01 möchte sehen, was und wie viel er gelernt hat (F9). Für beide ist die aktuelle Woche am wichtigsten (F10). | zentral: „wie sich ihre Zeit verteilt“ | braucht REQ-02 und REQ-03 | mittel bis hoch |
+| 3 | REQ-02 Aktivität eintragen | G-02 erfasst bisher nichts, weil es ihm zu aufwendig ist, und möchte direkt nach dem Lernen eintragen (F3–F5). G-01 gibt die Dauer in Minuten an (F6). | Datengrundlage aller Auswertungen | keine; für Lernaktivitäten REQ-03 | mittel |
+| 4 | REQ-06 Daten speichern | G-01 möchte, dass seine Daten nicht verloren gehen (F12). Auch G-02 nennt den Speicherort wichtig (F12). | ohne Speicherung kein Vergleich über Wochen | Grundlage aller anderen Anforderungen | gering bis mittel |
+| 5 | REQ-03 Modulzuordnung | Beide lernen für mehrere Module (G-01 F1, G-02 F1). | beantwortet „für welches Fach“ aus dem Problem | braucht REQ-01 und REQ-02 | gering bis mittel |
+| 6 | REQ-01 Module | kein eigener Wunsch in den Gesprächen; Voraussetzung für REQ-03 | unterstützende Funktion: Voraussetzung für die Zuordnung der Lernzeit zu Modulen | Voraussetzung für REQ-03 (E4) | gering (Logik bereits umgesetzt) |
+| 7 | REQ-07 Eintrag löschen | in den Gesprächen nicht angesprochen | sichert korrekte Summen | braucht REQ-02 | gering |
+
+**Fachliche Priorität und Umsetzungsreihenfolge sind verschieden.** Die Rangfolge zeigt,
+was für die Zielgruppe am wichtigsten ist. Umgesetzt wird nach den Abhängigkeiten:
+REQ-01 → REQ-02 → REQ-03 → REQ-05 → REQ-04 → REQ-07. REQ-06 entsteht dabei mit jeder
+Funktion, weil alle Daten direkt in der Datenbank gespeichert werden (ADR-003); ihre
+Akzeptanzkriterien werden gesondert nachgewiesen.
+
 ---
 
 ## REQ-01 Modul anlegen und umbenennen
@@ -69,7 +103,9 @@ Derzeit gibt es keine offenen fachlichen Fragen. OF-1 und OF-2 sind entschieden
 **Story:** Als Lernende möchte ich Module anlegen und umbenennen, um meine Lernzeiten
 nach Fächern ordnen zu können.
 
-**Priorität:** Must – ohne Module kann keine Lernzeit eingetragen werden (E4).
+**Priorität:** Must, Rang 6 – ohne Module kann keine Lernzeit eingetragen werden (E4).
+REQ-01 ist eine unterstützende Funktion; ihr Nutzen entsteht zusammen mit REQ-03. Deshalb
+steht REQ-01 fachlich weit hinten, wird aber zuerst umgesetzt.
 
 **Regeln:** Länge und Eindeutigkeit der Modulnamen nach E14. Module können nicht gelöscht werden (E7).
 
@@ -91,7 +127,9 @@ nach Fächern ordnen zu können.
 **Story:** Als Lernende möchte ich eine abgeschlossene Aktivität mit Datum, Dauer und
 Kategorie nachtragen, um zu sehen, wofür ich meine Zeit verwendet habe.
 
-**Priorität:** Must – die Einträge sind die Datengrundlage für alle Auswertungen.
+**Priorität:** Must, Rang 3 – die Einträge sind die Datengrundlage für alle Auswertungen.
+G-02 erfasst seine Lernzeit bisher nicht, weil es ihm zu aufwendig ist, und möchte direkt
+nach dem Lernen eintragen (F3–F5).
 
 **Regeln:** Kategorien nach E3. Dauer nach E12. Datum nach E13.
 
@@ -112,7 +150,8 @@ Kategorie nachtragen, um zu sehen, wofür ich meine Zeit verwendet habe.
 **Story:** Als Lernende möchte ich jede Lernaktivität einem Modul zuordnen, um zu sehen,
 wie viel ich für welches Fach gelernt habe.
 
-**Priorität:** Must – nur so sind die Summen je Modul vollständig (E4).
+**Priorität:** Must, Rang 5 – nur so sind die Summen je Modul vollständig (E4). Beide
+Befragten lernen für mehrere Module (G-01 F1, G-02 F1).
 
 **Regeln:** Kategorie Lernen: genau ein vorhandenes Modul ist Pflicht.
 Andere Kategorien: kein Modul.
@@ -130,7 +169,9 @@ Andere Kategorien: kein Modul.
 oder löschen und es mit meiner erfassten Lernzeit dieser Woche vergleichen, um zu
 erkennen, ob ich in dieser Woche genug gelernt habe.
 
-**Priorität:** Must – der Zielvergleich ist der zentrale Nutzen aus der Produktvision.
+**Priorität:** Must, Rang 1 – der Zielvergleich ist der zentrale Nutzen aus der
+Produktvision. G-01 möchte sehen, wie viel Lernzeit er sich vorgenommen hat und ob er
+sein Ziel erreicht hat (F9).
 
 **Regeln:** Je Kalenderwoche höchstens ein Gesamtziel, nicht je Modul (E2, E9).
 Festlegen, Ändern und Löschen wirken nur auf die ausgewählte Woche (E9). Woche nach E10.
@@ -167,7 +208,9 @@ zählen nur Einträge der Kategorie Lernen.
 **Story:** Als Lernende möchte ich für eine Woche die Lernzeit je Modul und die Zeit je
 Kategorie sehen, um zu verstehen, wie sich meine erfasste Zeit verteilt.
 
-**Priorität:** Must – beantwortet die Ausgangsfrage „Wo geht meine Zeit hin?“.
+**Priorität:** Must, Rang 2 – beantwortet die Ausgangsfrage „Wo geht meine Zeit hin?“.
+G-01 möchte sehen, was und wie viel er gelernt hat (F9). Für beide Befragten ist die
+aktuelle Woche am wichtigsten (G-01 F10, G-02 F10).
 
 **Regeln:** Woche nach E10. Wochenwechsel zu vergangenen, aktueller und künftigen Wochen
 nach E11. Beispielwoche: KW 46, Montag 09.11.2026 bis Sonntag 15.11.2026.
@@ -186,7 +229,9 @@ nach E11. Beispielwoche: KW 46, Montag 09.11.2026 bis Sonntag 15.11.2026.
 **Story:** Als Lernende möchte ich, dass meine Module, Einträge und Wochenziele nach dem
 Schließen erhalten bleiben, um die App über mehrere Wochen nutzen zu können.
 
-**Priorität:** Must – ohne Speicherung ist kein Wochenvergleich möglich.
+**Priorität:** Must, Rang 4 – ohne Speicherung ist kein Wochenvergleich möglich. G-01
+möchte, dass seine Daten nicht verloren gehen (F12); auch G-02 nennt den Speicherort
+wichtig (F12).
 
 | ID | Angenommen | Wenn | Dann |
 |---|---|---|---|
@@ -200,8 +245,9 @@ Schließen erhalten bleiben, um die App über mehrere Wochen nutzen zu können.
 **Story:** Als Lernende möchte ich einen falschen Eintrag löschen, um Tippfehler aus
 meinen Summen zu entfernen.
 
-**Priorität:** Must – Einträge können nicht bearbeitet werden (E6). Löschen ist deshalb
-der einzige Weg, einen falschen Eintrag zu korrigieren.
+**Priorität:** Must, Rang 7 – Einträge können nicht bearbeitet werden (E6). Löschen ist
+deshalb der einzige Weg, einen falschen Eintrag zu korrigieren. In den Gesprächen wurde
+das Korrigieren von Einträgen nicht angesprochen; deshalb der letzte Rang.
 
 **Regeln:** Löschen nur nach Bestätigung. Kein Bearbeiten (E6).
 
@@ -212,11 +258,28 @@ der einzige Weg, einen falschen Eintrag zu korrigieren.
 
 ---
 
+## Optionaler Kandidat (Could)
+
+Nicht Teil des MVP. Wird nur umgesetzt, wenn nach allen Must-Anforderungen Zeit bleibt.
+Dafür gibt es kein Akzeptanzkriterium.
+
+| Nr. | Kandidat | Herkunft | Entscheidung |
+|---|---|---|---|
+| V-1 | Optionale visuelle Hervorhebung eines noch nicht erreichten Wochenziels, z. B. in Rot | G-01 wünscht sich bei zu wenig Lernzeit einen deutlich sichtbaren Hinweis (F9). Die Information „noch offen“ liefert bereits REQ-04 (AC-04.3). | Could, 03.12.2026 |
+
 ## Nicht in der ersten Version (Won't)
 
 Wochenziel je Modul, automatische Übernahme des Wochenziels aus der Vorwoche (E9),
 eigene Kategorien, Einträge bearbeiten, Module löschen, Timer, Diagramme, Notizen,
 Karteikarten, KI-Funktionen, mehrere Benutzer, Cloud-Speicherung.
+
+Außerhalb des MVP liegen außerdem diese Themen aus den Gesprächen. Sie sind keine
+Anforderungen an den Lernzeit-Tracker:
+
+| Nr. | Thema | Herkunft | Entscheidung |
+|---|---|---|---|
+| V-2 | Lernstoffplanung, Aufgaben abhaken und Lernstoffhistorie | G-02 beschreibt Fortschritt als erledigten Lernstoff (F9, weitere Punkte). Die App erfasst Zeit, keinen Lernstoff. | Won't, 03.12.2026 |
+| V-3 | Ernährung und Gewicht | G-01 nennt sie als weitere Themen (F7). Das sind keine Zeiterfassungsdaten. | Won't, 03.12.2026 |
 
 ## Stand und offene Aufgaben
 
