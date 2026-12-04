@@ -1,6 +1,6 @@
 # ADR-003 – Lokale Datenspeicherung mit SQLite
 
-**Status:** Angenommen; zuletzt aktualisiert am 03.12.2026 (Wochenziele je
+**Status:** Angenommen; zuletzt aktualisiert am 04.12.2026 (Bezug zu NFR-04; Verweis NFR-03 → REQ-06.3); davor am 03.12.2026 (Wochenziele je
 Kalenderwoche nach E9, E10 und E16; vorher ein einziges Wochenziel nach dem
 abgelösten E5)
 
@@ -9,7 +9,7 @@ abgelösten E5)
 Die App speichert Module, Aktivitäten und Wochenziele dauerhaft (REQ-06). Für die
 Wochenübersicht werden die Zeiten einer Kalenderwoche je Modul und je Kategorie
 summiert (REQ-05). Jedes Wochenziel gilt für genau eine Kalenderwoche (E9, E10). Die
-App läuft ohne Netzwerk (NFR-03).
+App läuft ohne Netzwerk (REQ-06.3; bis 04.12.2026 NFR-03).
 
 ## Entscheidung
 
@@ -63,7 +63,7 @@ Beziehungen vor der Umsetzung festlegen.
   Kategorie zu summieren (REQ-05). Das unterstützt NFR-02. Ob die Grenze von zwei
   Sekunden eingehalten wird, ist damit noch nicht nachgewiesen.
 - Die Daten bleiben nach einem Neustart erhalten (REQ-06). Es ist kein Server und kein
-  Netzwerk nötig (NFR-03).
+  Netzwerk nötig (REQ-06.3; bis 04.12.2026 NFR-03).
 - `sqlite3` gehört zur Python-Standardbibliothek; es ist kein zusätzliches Paket nötig.
 - Die Datenbank kann absichern, dass es je Kalenderwoche höchstens ein Wochenziel gibt.
 
@@ -79,10 +79,14 @@ Beziehungen vor der Umsetzung festlegen.
 
 REQ-06 verlangt, dass gespeicherte Daten nach einem Neustart erhalten
 bleiben. Die lokale Datenbank unterstützt außerdem den Offline-Betrieb
-aus NFR-03.
+aus REQ-06.3 (bis 04.12.2026 NFR-03).
 
 *Ergänzt am 03.12.2026:* Weitere Bezüge: REQ-04 und REQ-05 sowie E9, E10, E15 und E16.
 NFR-02 wird durch die Datenbankabfragen unterstützt; der Nachweis steht noch aus.
+
+*Ergänzt am 04.12.2026:* NFR-04 (Wiederherstellbarkeit) wird direkt unterstützt: Jede
+Änderung wird als abgeschlossene SQLite-Transaktion in die Datenbankdatei geschrieben
+(Coding-Standard, Abschnitt 8). Der Nachweis steht noch aus.
 
 ## Geplante Prüfung
 
@@ -103,3 +107,6 @@ Prüfungen sind noch nicht durchgeführt.
   vorhandene Datenmodell ersetzt. Den Umsetzungsstand vom 03.12.2026 („bisher nur die
   Tabelle für Module“) durch einen Verweis auf den Stand der Umsetzung im Datenmodell
   ersetzt, damit er nur an einer Stelle gepflegt wird. Die Entscheidung ist unverändert.
+- **04.12.2026:** Die Offline-Nutzung ist nach dem Professorenfeedback REQ-06.3 mit
+  AC-06.5; die Verweise auf NFR-03 sind angepasst. Bezug zu NFR-04 ergänzt. Die
+  Entscheidung ist unverändert.

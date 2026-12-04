@@ -25,11 +25,12 @@ Es gibt noch keine TC-IDs; bis zu ihrer Vergabe (#18) dienen die Namen der Testm
 | REQ-03 Lernaktivität einem Modul zuordnen | Must, Rang 5 | AC-03.1 bis AC-03.4 | UC-01 | offen (nur `module_laden` aus REQ-01 vorhanden) | keine eigenen | offen |
 | REQ-04 Wochenlernziel festlegen und vergleichen | Must, Rang 1 | AC-04.1 bis AC-04.21 | UC-02 (nur Vergleich) | offen | keine | offen |
 | REQ-05 Wochenübersicht anzeigen | Must, Rang 2 | AC-05.1 bis AC-05.6 | UC-02 | offen | keine | offen |
-| REQ-06 Daten dauerhaft speichern | Must, Rang 4 | AC-06.1 bis AC-06.4 | kein Use Case (Systemeigenschaft) | teilweise (nur Tabelle `modul`) | keine eigenen | offen |
+| REQ-06 Daten dauerhaft speichern | Must, Rang 4 | AC-06.1 bis AC-06.5 (AC-06.5 Offline-Nutzung, bis 04.12.2026 NFR-03) | kein Use Case (Systemeigenschaft) | teilweise (nur Tabelle `modul`) | keine eigenen | offen |
 | REQ-07 Eintrag löschen | Must, Rang 7 | AC-07.1 bis AC-07.2 | kein eigener (siehe unten) | offen | keine | offen |
-| NFR-01 Bedienbarkeit | noch nicht festgelegt (#13) | – | – | – | – | offen |
-| NFR-02 Antwortzeit | noch nicht festgelegt (#13) | – | – | – | – | offen |
-| NFR-03 Offline-Nutzung | noch nicht festgelegt (#13) | – | – | – | – | offen |
+| NFR-01 Bedienbarkeit | Must | – | – | – | – | offen |
+| NFR-02 Antwortzeit | Should | – | – | – | – | offen |
+| NFR-04 Wiederherstellbarkeit | Should | – | – | – | – | offen |
+| NFR-05 Modularität | Must | – | – | – | automatisierte Importprüfung (geplant) | offen |
 
 Quellen: [anforderungen.md](requirements/anforderungen.md) (Prioritäten und Akzeptanzkriterien), [qualitaetsanforderungen.md](requirements/qualitaetsanforderungen.md), [use-cases.md](requirements/use-cases.md).
 
@@ -83,13 +84,14 @@ Die Zeilen je Akzeptanzkriterium werden mit der jeweiligen Implementierung und i
 
 ## Qualitätsanforderungen – Übersicht
 
-Die Anforderungen und ihre Prüfmethoden stehen in [qualitaetsanforderungen.md](requirements/qualitaetsanforderungen.md). Priorität und Begründung werden in #13 ergänzt. Die Zuordnung zu den Architekturentscheidungen steht in der [Architekturübersicht](architecture/uebersicht.md#architekturentscheidungen-und-qualitätsanforderungen-ergänzt-am-03122026).
+Die Anforderungen und ihre Prüfmethoden stehen in [qualitaetsanforderungen.md](requirements/qualitaetsanforderungen.md). Priorität und Begründung stehen dort (ergänzt am 04.12.2026, #13). Die Offline-Nutzung, bis 04.12.2026 NFR-03, ist jetzt die funktionale Anforderung REQ-06.3 mit AC-06.5. Die Zuordnung zu den Architekturentscheidungen steht in der [Architekturübersicht](architecture/uebersicht.md#architekturentscheidungen-und-qualitätsanforderungen-ergänzt-am-03122026).
 
 | NFR | Unterstützt durch | Geplante Prüfung | Ergebnis | Status |
 |---|---|---|---|---|
 | NFR-01 Bedienbarkeit | ADR-001 (indirekt), ADR-002 (indirekt) | Test mit drei Personen (#29) | noch nicht durchgeführt | offen |
 | NFR-02 Antwortzeit | ADR-003 (direkt), ADR-002 (indirekt) | Messung mit 1.000 Einträgen (#29) | noch nicht durchgeführt | offen |
-| NFR-03 Offline-Nutzung | ADR-001 und ADR-003 (direkt) | Start, Eintrag und Wochenübersicht ohne Netzwerk (#29) | noch nicht durchgeführt | offen |
+| NFR-04 Wiederherstellbarkeit | ADR-003 (direkt) | 5 Versuche: Prozess nach dem Speichern beenden, neu starten (#29) | noch nicht durchgeführt | offen |
+| NFR-05 Modularität | ADR-002 (direkt) | automatisierte Prüfung der Importe in `src/` | noch nicht durchgeführt | offen |
 
 ## Testnachweis und offene Zuordnungen
 
@@ -106,3 +108,4 @@ Die Anforderungen und ihre Prüfmethoden stehen in [qualitaetsanforderungen.md](
 - **01.12.2026:** Erste Fassung mit AC-01.1 bis AC-01.5 von REQ-01 (Ausgangsstand `fa3aefd`).
 - **03.12.2026 (Konsistenzrunde vor `v0.3`):** A4 durch E14 ersetzt; AC-01.6 bis AC-01.10 ergänzt; `test_leerzeichen_entfernen` AC-01.10 zugeordnet; teilweise geprüfte Akzeptanzkriterien gekennzeichnet; Verweise auf Schnittstellenentwurf, Moduldiagramm und Datenmodell ergänzt; Übersichtszeilen für REQ-02 bis REQ-07 und NFR-01 bis NFR-03 ergänzt; Testnachweis auf Lauf 4 und Ruff-Lauf 3 (`c3de902`) aktualisiert.
 - **03.12.2026 (abends):** Ergebnis der Schemaprüfung des Datenbankentwurfs ergänzt und von den automatisierten Tests abgegrenzt.
+- **04.12.2026:** NFR-03 als REQ-06.3 mit AC-06.5 in die funktionalen Anforderungen verschoben; NFR-04 und NFR-05 ergänzt; Prioritäten der NFR eingetragen.
