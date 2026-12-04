@@ -1,7 +1,7 @@
 # Datenmodell des Lernzeit-Trackers
 
-**Stand:** 03.12.2026 (Paket 6; Entscheidungen T-1 bis T-4 und robustere Datumsprüfung am
-selben Tag ergänzt). Grundlage sind die Entscheidungen E1 bis E17 in den
+**Stand:** 03.12.2026 (Paket 6; Entscheidungen T-1 bis T-4, robustere Datumsprüfung und
+Schemaprüfung mit SQLite 3.33.0 am selben Tag ergänzt). Grundlage sind die Entscheidungen E1 bis E17 in den
 [Anforderungen](../requirements/anforderungen.md), die Datenspeicherung aus
 [ADR-003](../architecture/adr-003-datenspeicherung.md) und der
 [Schnittstellenentwurf](schnittstellen.md).
@@ -272,6 +272,33 @@ Tests für die Tabellen entstehen mit der Umsetzung.
 3.33.0 ist die Tabellendefinition noch nicht geprüft; das geschieht mit den
 automatisierten Tests bei der Umsetzung.
 
+**Dritte Prüfung auf meinem Windows-PC (03.12.2026, abends):** Ich habe die
+Tabellendefinition oben mit Python 3.9.1 und SQLite 3.33.0 geprüft (Branch
+`konsistenzrunde-v0-3`, Commit `f81e6da`). Das Prüfskript
+[`schema_pruefung.py`](../testing/schema_pruefung.py) liest den SQL-Block unter
+„Tabellendefinition (Entwurf)“ unverändert aus dieser Datei und fügt in 75 Prüffällen
+Datensätze in jeweils neue Datenbanken im Arbeitsspeicher (`:memory:`) ein. Es umfasst die
+39 Fälle der zweiten Prüfung und weitere Grenz- und Formatfälle.
+
+| Prüfpunkt | Ergebnis |
+|---|---|
+| Tabellen | alle drei angelegt; `PRAGMA foreign_keys` = 1; kein Index (T-3) |
+| Prüffälle | 75 von 75 wie erwartet: 26 erwartete Annahmen, 49 erwartete Ablehnungen, 0 Abweichungen |
+| Fremdschlüssel | nicht vorhandenes Modul mit `foreign_keys = ON` abgelehnt, mit `OFF` angenommen |
+| Datei `lernzeit.db` | nicht geöffnet; Git-Arbeitsverzeichnis nach der Prüfung unverändert |
+
+Damit verhalten sich die CHECK-Bedingungen, Schlüssel und der Fremdschlüssel auch in der
+SQLite-Version meines PCs wie entworfen. Einzelheiten, Befehl und Grenzen stehen in den
+[Testläufen](../testing/testlaeufe.md#schemaprüfung-1--tabellendefinition-mit-sqlite-3330-auf-dem-windows-pc).
+
+**Grenzen:** Geprüft ist der Entwurf, nicht der Code. Die Tabellen `aktivitaet` und
+`wochenziel` sind weiterhin **nicht implementiert**, und die implementierte Tabelle `modul`
+hat die CHECK-Bedingung für die Länge noch nicht (T-1). Regeln, die nur der Python-Code
+prüft (Spalte „Prüfung im Python-Code“ oben), sind damit nicht nachgewiesen. Beim Löschen
+eines Wochenziels wurde nur die Anzahl der Aktivitäten verglichen; AC-04.11 ist dadurch
+nicht vollständig getestet. Die automatisierten Tests für die Tabellen entstehen weiterhin
+mit der Umsetzung.
+
 ## Abfragen für die Wochenübersicht
 
 Die Anwendungslogik übergibt den Montag und den Sonntag der Woche (E10). Die geplanten
@@ -347,3 +374,5 @@ Die Fragen T-1 bis T-4 habe ich als Vorschläge dieses Entwurfs gestellt. Ich ha
 - **03.12.2026 (Paket 6, Korrektur):** Entscheidungen T-1 bis T-4 eingetragen; Datumsprüfung
   in SQLite auf `date(..., '+0 days')` mit Ausschluss des Jahres 0000 umgestellt und mit
   zwei SQLite-Versionen geprüft; L-1 in der Regeltabelle ergänzt.
+- **03.12.2026 (abends):** Ergebnis der Schemaprüfung mit SQLite 3.33.0 auf meinem
+  Windows-PC ergänzt. Die SQL-Definitionen sind unverändert.
