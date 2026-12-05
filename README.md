@@ -23,8 +23,9 @@ dokumentiert.
 
 - Die Anforderungen REQ-01 bis REQ-07 mit 56 Akzeptanzkriterien sind nach den
   Nutzergesprächen überarbeitet. Die früheren Annahmen sind entschieden (E10 bis E17).
-  Für jede Kalenderwoche kann optional ein eigenes Wochenziel festgelegt werden (E9). Priorisierung, Vergleich der
-  beiden Gespräche, Grenzen der Erhebung und ein Glossar sind dokumentiert
+  Für jede Kalenderwoche kann optional ein eigenes Wochenziel festgelegt werden (E9).
+  Priorisierung, Vergleich der beiden Gespräche, Grenzen der Erhebung und ein Glossar
+  sind dokumentiert
   ([anforderungen.md](docs/requirements/anforderungen.md),
   [stakeholder.md](docs/requirements/stakeholder.md)).
 - Programmcode gibt es bisher nur für einen Teil der Modulverwaltung (REQ-01) in `src/`:
@@ -33,48 +34,93 @@ dokumentiert.
   Modulnamen (E14) ist noch nicht umgesetzt. REQ-02 bis REQ-07 sind noch nicht
   implementiert.
 - In `tests/` gibt es acht automatisierte Tests (drei Unit- und fünf Integrationstests).
-  Sie bestanden zuletzt am 03.12.2026 unter Python 3.9
-  ([Testläufe](docs/testing/testlaeufe.md)). REQ-01 ist damit noch nicht vollständig
-  nachgewiesen.
+  Sie bestanden zuletzt am 03.12.2026 unter Python 3.9 auf dem Stand `c3de902`
+  ([Testläufe, Lauf 4](docs/testing/testlaeufe.md#lauf-4--kontrolllauf-auf-dem-stand-von-main-nach-pr-46)).
+  REQ-01 ist damit noch nicht vollständig nachgewiesen.
 - Der Detailentwurf ist vervollständigt: Datenmodell mit SQLite-Tabellen und
   ER-Diagramm, Sequenzdiagramme zu UC-01 und UC-02 mit den geplanten Funktionen,
-  Entwurfsprinzipien, Zuordnung zu den 4+1-Sichten und ein Coding-Standard. Ein Linter
-  ist noch nicht eingerichtet.
-- *Ergänzt am 03.12.2026:* Der Linter Ruff ist eingerichtet (`ruff.toml`). Der erste
-  Ruff-Lauf hat fünf Formatierungsbefunde gemeldet
-  ([Testläufe](docs/testing/testlaeufe.md#statische-prüfung-mit-ruff)). Der vorhandene
-  Code ist nach dem Coding-Standard überarbeitet (Kopfkommentare, Docstrings,
-  Typangaben). Danach meldet Ruff keine Befunde mehr, und alle acht Tests bestehen
-  weiterhin (lokale Prüfung auf meinem PC vor dem Commit).
+  Entwurfsprinzipien, Zuordnung zu den 4+1-Sichten und ein Coding-Standard.
+- Der Code wird mit dem Linter Ruff geprüft (Einstellungen in `ruff.toml`). Der erste
+  Ruff-Lauf meldete fünf Formatierungsbefunde. Danach wurde der vorhandene Code nach dem
+  Coding-Standard überarbeitet (Kopfkommentare, Docstrings, Typangaben). Seitdem meldet
+  Ruff keine Befunde mehr, und alle acht Tests bestehen weiterhin. Beides wurde auf meinem
+  PC zuerst vor dem Commit und danach erneut auf `c3de902` geprüft (siehe
+  [Testläufe](docs/testing/testlaeufe.md#statische-prüfung-mit-ruff)).
 
 ## Technischer Entwurf
 
 Der Lernzeit-Tracker ist als lokale Windows-App für Studierende geplant.
 Für die Oberfläche ist Python mit Tkinter vorgesehen. Module, Aktivitäten
-und die Wochenziele werden lokal in SQLite gespeichert.
-
-- [Architekturübersicht, Komponentendiagramm und geplante Python-Module](docs/architecture/uebersicht.md)
-- [Verteilungsdiagramm](docs/architecture/verteilung.md)
-- [Schnittstellenentwurf](docs/design/schnittstellen.md)
-- [UML-Moduldiagramm](docs/design/moduldiagramm.md)
-- [Datenmodell](docs/design/datenmodell.md)
-- [Ablauf beim Eintragen einer Aktivität](docs/design/ablauf-uc-01.md)
-- [Ablauf beim Anzeigen der Wochenübersicht](docs/design/ablauf-uc-02.md)
-- [Entwurfsprinzipien und Muster](docs/design/entwurfsprinzipien.md)
-- [Coding-Standard](docs/coding-standard.md)
+und die Wochenziele werden lokal in SQLite gespeichert. Die Anwendung ist in drei
+Schichten aufgebaut: Oberfläche, Anwendungslogik und Datenspeicherung (ADR-002). Alle
+Entwurfsdokumente stehen unter „Dokumente“.
 
 ## Dokumente
 
+Die Dokumente sind nach den Artefakten der Projektaufgabe gegliedert.
+
+### Anforderungen (`docs/requirements/`)
+
 | Datei | Inhalt |
 |---|---|
-| [docs/requirements/vision.md](docs/requirements/vision.md) | Produktvision |
-| [docs/requirements/mindestumfang.md](docs/requirements/mindestumfang.md) | Mindestumfang der ersten Version |
-| [docs/ki-nutzung.md](docs/ki-nutzung.md) | Offenlegung der KI-Unterstützung |
+| [vision.md](docs/requirements/vision.md) | Produktvision |
+| [mindestumfang.md](docs/requirements/mindestumfang.md) | Mindestumfang der ersten Version |
+| [stakeholder.md](docs/requirements/stakeholder.md) | Stakeholder, Nutzerrolle, Grenzen der Erhebung |
+| [interviewleitfaden.md](docs/requirements/erhebung/interviewleitfaden.md), [interview-G-01.md](docs/requirements/erhebung/interview-G-01.md), [interview-G-02.md](docs/requirements/erhebung/interview-G-02.md) | Leitfaden und Protokolle der beiden Nutzergespräche |
+| [anforderungen.md](docs/requirements/anforderungen.md) | Funktionale Anforderungen REQ-01 bis REQ-07 als User Stories mit Akzeptanzkriterien, Entscheidungen E1 bis E17, Priorisierung, Glossar |
+| [use-cases.md](docs/requirements/use-cases.md) | Use-Case-Diagramm, UC-01 und UC-02 |
+| [qualitaetsanforderungen.md](docs/requirements/qualitaetsanforderungen.md) | Qualitätsanforderungen NFR-01, NFR-02, NFR-04 und NFR-05 mit Priorität und Begründung (NFR-03 seit 04.12.2026 als REQ-06.3 in den funktionalen Anforderungen) |
+
+### Architektur (`docs/architecture/`)
+
+| Datei | Inhalt |
+|---|---|
+| [uebersicht.md](docs/architecture/uebersicht.md) | Architekturübersicht, Komponentendiagramm, Zuordnung ADR → NFR, 4+1-Sichten |
+| [adr-001-technologiewahl.md](docs/architecture/adr-001-technologiewahl.md) | ADR-001: Python und Tkinter |
+| [adr-002-schichtenarchitektur.md](docs/architecture/adr-002-schichtenarchitektur.md) | ADR-002: Schichtenarchitektur |
+| [adr-003-datenspeicherung.md](docs/architecture/adr-003-datenspeicherung.md) | ADR-003: Datenspeicherung mit SQLite |
+| [verteilung.md](docs/architecture/verteilung.md) | Verteilungsdiagramm |
+
+### Detailentwurf (`docs/design/`)
+
+| Datei | Inhalt |
+|---|---|
+| [schnittstellen.md](docs/design/schnittstellen.md) | Funktionen der Module mit Parametern, Rückgaben und Status |
+| [moduldiagramm.md](docs/design/moduldiagramm.md) | UML-Moduldiagramm |
+| [datenmodell.md](docs/design/datenmodell.md) | Datenmodell mit SQLite-Tabellen und ER-Diagramm |
+| [ablauf-uc-01.md](docs/design/ablauf-uc-01.md) | Sequenzdiagramm „Aktivität eintragen“ |
+| [ablauf-uc-02.md](docs/design/ablauf-uc-02.md) | Sequenzdiagramme „Wochenübersicht anzeigen“ |
+| [entwurfsprinzipien.md](docs/design/entwurfsprinzipien.md) | Entwurfsprinzipien und Muster |
+
+### Implementierung
+
+| Datei | Inhalt |
+|---|---|
+| `src/` | Programmcode (bisher Anwendungslogik und Speicherung für einen Teil von REQ-01) |
+| [coding-standard.md](docs/coding-standard.md) | Coding-Standard und Prüfung mit Ruff |
+
+### Tests
+
+| Datei | Inhalt |
+|---|---|
+| `tests/` | Automatisierte Tests |
+| [testlaeufe.md](docs/testing/testlaeufe.md) | Protokolle der Testläufe und der Ruff-Prüfungen |
+
+### Traceability, Versionen und KI-Nutzung
+
+| Datei | Inhalt |
+|---|---|
+| [traceability.md](docs/traceability.md) | Traceability-Matrix |
 | [CHANGELOG.md](CHANGELOG.md) | Änderungen je Release |
+| [ki-nutzung.md](docs/ki-nutzung.md) | Offenlegung der KI-Unterstützung |
+| [CLAUDE.md](CLAUDE.md), `docs/agents/` | Projektregeln und Konfiguration für die KI-Werkzeuge |
 
 ## Installation, Start, Bedienung
 
-Folgt, sobald lauffähiger Code existiert.
+Die Anwendung ist noch nicht startbar: Es gibt noch keine Oberfläche und kein Startmodul
+(`src/main.py`, geplant für `v0.9`). Ausführen lassen sich bisher nur die automatisierten
+Tests (siehe unten). Installation, Start und Bedienung werden beschrieben, sobald die
+Anwendung startbar ist.
 
 ## Entwicklung: Tests und Codeprüfung
 
@@ -95,4 +141,12 @@ py -3.9 -m ruff check src tests
 
 Ruff ist nur ein Werkzeug für die Entwicklung. Zum Ausführen der Anwendung wird es nicht
 gebraucht. Die Einstellungen stehen in `ruff.toml`.
+
+## Änderungen an diesem README
+
+- **03.12.2026 (Konsistenzrunde vor `v0.3`):** Zwei widersprüchliche Aussagen zum Linter
+  („noch nicht eingerichtet“ und „ist eingerichtet“) zu einer aktuellen Beschreibung
+  zusammengefasst. Dokumentenübersicht vervollständigt und nach den Artefakten gegliedert;
+  die Linkliste unter „Technischer Entwurf“ ist darin aufgegangen. Hinweis ergänzt, dass
+  die Anwendung noch nicht startbar ist. Teststand auf Lauf 4 (`c3de902`) aktualisiert.
 

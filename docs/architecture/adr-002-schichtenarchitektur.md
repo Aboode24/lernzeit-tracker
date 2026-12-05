@@ -1,6 +1,6 @@
 # ADR-002 – Schichtenarchitektur für den Lernzeit-Tracker
 
-**Status:** Angenommen; zuletzt aktualisiert am 03.12.2026
+**Status:** Angenommen; zuletzt aktualisiert am 04.12.2026 (Bezug zu NFR-05; Verweis NFR-03 → REQ-06.3)
 
 ## Ausgangslage (ergänzt am 03.12.2026)
 
@@ -68,7 +68,7 @@ betrachtet.
 | Nachteile | Anzeige, Regeln und Speicherung sind eng verbunden; eine Änderung wirkt leicht auf andere Teile. Automatisierte Tests der Regeln sind aufwendiger, weil sie zusammen mit Fenster- und Datenbankcode laufen. | Automatisierte Tests der Regeln sind aufwendiger, weil die Regeln an die Oberfläche gebunden sind. | Mehr Dateien und Funktionsaufrufe; die Schnittstellen müssen vor der Umsetzung entworfen werden |
 | NFR-01 Bedienbarkeit | Kein Unterschied in der Bedienung zu erwarten | Kein Unterschied in der Bedienung zu erwarten | Kein Unterschied in der Bedienung zu erwarten; die Oberfläche lässt sich ändern, ohne die Logik anzufassen |
 | NFR-02 Antwortzeit | Keine Aufrufe zwischen Schichten | Aufrufe zwischen zwei Schichten | Aufrufe zwischen drei Schichten; das Kursbuch nennt dafür einen gewissen Mehraufwand (Kap. 3.3.3, S. 97) |
-| NFR-03 Offline | Gleich: alles lokal | Gleich: alles lokal | Gleich: alles lokal |
+| Offline-Nutzung REQ-06.3 (bis 04.12.2026 NFR-03) | Gleich: alles lokal | Gleich: alles lokal | Gleich: alles lokal |
 
 NFR-02 misst die gesamte Antwortzeit vom Öffnen der Wochenübersicht bis zur Anzeige der
 Summen. Der Mehraufwand der Schichten wird dadurch nicht einzeln gemessen.
@@ -111,3 +111,7 @@ die Bestimmung der Woche und der Zielvergleich in der Anwendungslogik (Unit-Test
 die Abfragen der Datenspeicherung (Integrationstests). Die Schichtentrennung dient vor
 allem der Testbarkeit; NFR-01 bis NFR-03 unterstützt sie nur indirekt. Der Nachweis von
 NFR-02 steht noch aus.
+
+*Ergänzt am 04.12.2026:* NFR-03 ist seitdem die funktionale Anforderung REQ-06.3. Direkt
+unterstützt die Schichtentrennung die neue Qualitätsanforderung NFR-05 (Modularität):
+Abhängigkeiten verlaufen nur von oben nach unten. Der Nachweis steht noch aus.

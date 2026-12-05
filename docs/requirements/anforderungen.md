@@ -9,6 +9,10 @@ Rangfolge ergänzt. Laut Professorenvorgabe vom 01.12.2026 entfällt die Änderu
 „Unterschiede zwischen den Gesprächen (Konfliktanalyse)“ eingeordnet. Damit sind die
 Ergebnisse der Gespräche zu den funktionalen Anforderungen eingearbeitet (siehe „Stand und
 offene Aufgaben“).* *Ergänzt am 03.12.2026: Glossar.*
+*Ergänzt am 04.12.2026 nach dem Professorenfeedback: Teilanforderungen, Vor- und
+Nachbedingungen, Eingaberegeln mit Äquivalenzklassen, E18 bis E23 und acht neue
+Akzeptanzkriterien (AC-01.11, AC-01.12, AC-02.10 bis AC-02.12, AC-04.22, AC-05.7, AC-05.8).
+Die Offline-Nutzung (bisher NFR-03) ist als REQ-06.3 mit AC-06.5 aufgenommen.*
 
 ## Aufbau
 
@@ -20,6 +24,12 @@ offene Aufgaben“).* *Ergänzt am 03.12.2026: Glossar.*
   Rangfolge nach fachlicher Bedeutung (siehe Abschnitt „Priorisierung“). Alle Prioritäten
   sind von mir bestätigt.
 - Rolle in allen Stories: **Lernende** (Studierende, siehe E8).
+- *Ergänzt am 04.12.2026:* Jede Story ist in **Teilanforderungen** `REQ-xx.y` unterteilt
+  („Das System muss …“). Jede Teilanforderung nennt ihre Akzeptanzkriterien.
+- Jede Story nennt **Vorbedingungen** und **Nachbedingungen** bei Erfolg sowie bei Fehler
+  oder Abbruch.
+- Der Abschnitt „Eingaberegeln und Äquivalenzklassen“ legt fest, wie das System auf
+  gültige und ungültige Eingaben reagiert. Er ist die Grundlage der Testfälle.
 
 ## Glossar
 
@@ -58,6 +68,12 @@ Entscheidungen E1 bis E17 und den Anforderungen bereits festgelegt ist.
 | E15 | Ein Wochenziel besteht aus 1 bis 168 ganzen Stunden. Leerzeichen am Anfang und Ende werden entfernt. Dezimalzahlen, Text und leere Eingaben werden abgelehnt. (vorher Annahme A5) | 03.12.2026 |
 | E16 | Für eine vergangene Woche, für die aktuell kein Ziel gespeichert ist, darf ein neues Wochenziel angelegt werden. Das gilt auch, wenn dort zuvor ein Ziel gelöscht wurde. (vorher offene Frage OF-1) | 03.12.2026 |
 | E17 | Vor dem Löschen eines Wochenziels muss eine Sicherheitsabfrage bestätigt werden. Wird sie abgebrochen, bleibt das Ziel unverändert. (vorher offene Frage OF-2) | 03.12.2026 |
+| E18 | Das Datum wird im Format TT.MM.JJJJ mit zwei Stellen für Tag und Monat eingegeben, z. B. 01.02.2026. Leere Eingaben, andere Formate (z. B. 2026-11-12 oder 1.2.2026) und Tage, die es nicht gibt (z. B. 31.02.2026), werden abgelehnt. | 04.12.2026 |
+| E19 | In allen Eingabefeldern werden Leerzeichen am Anfang und Ende entfernt. Dauer und Wochenziel sind ganze Zahlen, die nur aus den Ziffern 0 bis 9 bestehen; Vorzeichen, Dezimal- und Tausendertrennzeichen werden abgelehnt. Führende Nullen sind erlaubt, z. B. 045 = 45. | 04.12.2026 |
+| E20 | Ein Wochenziel ist erreicht, sobald die Lernzeit der Woche mindestens so groß ist wie das Ziel. Die offene Zeit ist dann 0. | 04.12.2026 |
+| E21 | Die Liste der Einträge zeigt die Einträge der angezeigten Woche mit Datum, Dauer, Kategorie und Modul. Sie ist nach Datum aufsteigend sortiert, bei gleichem Datum in der Reihenfolge des Eintragens. | 04.12.2026 |
+| E22 | Die Modulliste zeigt die Module in der Reihenfolge des Anlegens. Unter „Lernzeit je Modul“ erscheinen nur Module mit Lernzeit in der angezeigten Woche. | 04.12.2026 |
+| E23 | Nach dem Speichern eines Eintrags zeigt die Übersicht die Woche dieses Eintrags. | 04.12.2026 |
 
 ## Offene Annahmen
 
@@ -157,6 +173,23 @@ REQ-01 → REQ-02 → REQ-03 → REQ-05 → REQ-04 → REQ-07. REQ-06 entsteht d
 Funktion, weil alle Daten direkt in der Datenbank gespeichert werden (ADR-003); ihre
 Akzeptanzkriterien werden gesondert nachgewiesen.
 
+## Eingaberegeln und Äquivalenzklassen
+
+*Ergänzt am 04.12.2026.* Die Tabelle legt für jede Eingabe fest, welche Werte gültig und
+welche ungültig sind. Alle Werte einer Klasse führen zum gleichen Verhalten. Grenzwerte
+werden zusammen mit ihren direkten Nachbarn getestet; jeder Testfall enthält höchstens eine
+ungültige Klasse (Folien Qualitätssicherung II, Folien 10–17). Geprüft wird jeweils die
+Eingabe ohne Leerzeichen am Anfang und Ende (E19).
+
+| Eingabe | Gültige Klassen | Ungültige Klassen (Verhalten: Meldung, nichts gespeichert) | Grenzwerte | Regel |
+|---|---|---|---|---|
+| Modulname | NAME-G1: 1 bis 50 Zeichen, kein anderes Modul trägt den Namen (ohne Rücksicht auf Groß- und Kleinschreibung) | NAME-U1: leer oder nur Leerzeichen; NAME-U2: mehr als 50 Zeichen; NAME-U3: Name eines anderen Moduls | 0, 1, 2, 49, 50, 51 Zeichen | E14 |
+| Dauer | DAU-G1: ganze Zahl von 1 bis 1440, führende Nullen erlaubt (045 = 45) | DAU-U1: leer; DAU-U2: keine ganze Zahl aus Ziffern (z. B. abc, 2,5, 2.5, −5, +45); DAU-U3: 0; DAU-U4: mehr als 1440 | 0, 1, 2, 1439, 1440, 1441 | E12, E19 |
+| Datum | DAT-G1: vergangener Tag; DAT-G2: heute | DAT-U1: leer; DAT-U2: nicht im Format TT.MM.JJJJ; DAT-U3: Tag existiert nicht; DAT-U4: Tag nach heute | gestern, heute, morgen; 28.02. und 29.02. in einem Jahr ohne Schalttag | E13, E18 |
+| Kategorie und Modul | MOD-G1: Lernen mit vorhandenem Modul; MOD-G2: Arbeit, Freizeit oder Sonstiges ohne Modul | MOD-U1: Lernen ohne Modul, obwohl Module existieren; MOD-U2: Lernen, es existiert kein Modul | – | E3, E4 |
+| Wochenziel (Stunden) | ZIEL-G1: ganze Zahl von 1 bis 168, führende Nullen erlaubt | ZIEL-U1: leer; ZIEL-U2: keine ganze Zahl aus Ziffern (z. B. abc, 2,5, −3); ZIEL-U3: 0; ZIEL-U4: mehr als 168 | 0, 1, 2, 167, 168, 169 | E15, E19 |
+| Lernzeit gegen Wochenziel | VGL-1: weniger als das Ziel; VGL-2: genau das Ziel; VGL-3: mehr als das Ziel; VGL-4: kein Ziel festgelegt | – | Ziel − 1, Ziel, Ziel + 1 Minute | REQ-04, E20 |
+
 ---
 
 ## REQ-01 Modul anlegen und umbenennen
@@ -169,6 +202,19 @@ REQ-01 ist eine unterstützende Funktion; ihr Nutzen entsteht zusammen mit REQ-0
 steht REQ-01 fachlich weit hinten, wird aber zuerst umgesetzt.
 
 **Regeln:** Länge und Eindeutigkeit der Modulnamen nach E14. Module können nicht gelöscht werden (E7).
+*Ergänzt am 04.12.2026:* Reihenfolge der Modulliste nach E22. Ein Modul darf beim
+Umbenennen die Schreibweise seines eigenen Namens ändern; E14 betrifft nur andere Module.
+
+**Vorbedingung:** Die App ist gestartet. Für das Umbenennen existiert das Modul.
+
+**Nachbedingungen:** Erfolg: Das Modul ist mit dem bereinigten Namen gespeichert und
+erscheint in der Modulliste und in der Modulauswahl. Fehler: Es erscheint eine Meldung; die
+Modulliste bleibt unverändert.
+
+| ID | Teilanforderung | AC |
+|---|---|---|
+| REQ-01.1 | Das System muss der Lernenden ermöglichen, ein Modul mit einem Namen nach E14 anzulegen. | AC-01.1, AC-01.2, AC-01.3, AC-01.6, AC-01.7, AC-01.10 |
+| REQ-01.2 | Das System muss der Lernenden ermöglichen, ein vorhandenes Modul nach E14 umzubenennen. Die Einträge bleiben dem Modul zugeordnet. | AC-01.4, AC-01.5, AC-01.8, AC-01.9, AC-01.11, AC-01.12 |
 
 | ID | Angenommen | Wenn | Dann |
 |---|---|---|---|
@@ -182,6 +228,8 @@ steht REQ-01 fachlich weit hinten, wird aber zuerst umgesetzt.
 | AC-01.8 | Das Modul „BWL“ existiert. | Ich benenne „BWL“ in einen Namen aus genau 50 Zeichen um. | Das Modul trägt den neuen Namen. |
 | AC-01.9 | Das Modul „BWL“ existiert. | Ich benenne „BWL“ in einen Namen aus 51 Zeichen um. | Es erscheint eine verständliche Meldung. „BWL“ behält seinen Namen. |
 | AC-01.10 | Es gibt kein Modul „Statistik“. | Ich lege ein Modul mit dem Namen „  Statistik  “ (Leerzeichen am Anfang und Ende) an. | Das Modul wird als „Statistik“ ohne diese Leerzeichen angelegt. |
+| AC-01.11 | Das Modul „BWL“ existiert. | Ich benenne „BWL“ in einen leeren Namen oder einen Namen nur aus Leerzeichen um. | Es erscheint eine verständliche Meldung. „BWL“ behält seinen Namen. |
+| AC-01.12 | Das Modul „Mathe“ existiert. | Ich benenne „Mathe“ in „MATHE“ um. | Das Modul heißt „MATHE“. |
 
 ## REQ-02 Aktivität eintragen
 
@@ -193,6 +241,21 @@ G-02 erfasst seine Lernzeit bisher nicht, weil es ihm zu aufwendig ist, und möc
 nach dem Lernen eintragen (F3–F5).
 
 **Regeln:** Kategorien nach E3. Dauer nach E12. Datum nach E13.
+*Ergänzt am 04.12.2026:* Datumsformat nach E18, Eingaben nach E19, Anzeige nach dem
+Speichern nach E23.
+
+**Vorbedingung:** Die App ist gestartet. Für Lernaktivitäten gilt zusätzlich REQ-03.
+
+**Nachbedingungen:** Erfolg: Der Eintrag ist gespeichert; die Übersicht zeigt die Woche
+des Eintrags mit aktualisierten Summen. Fehler: Es erscheint eine Meldung; es wird nichts
+gespeichert; die angezeigte Woche bleibt unverändert.
+
+| ID | Teilanforderung | AC |
+|---|---|---|
+| REQ-02.1 | Das System muss der Lernenden ermöglichen, eine abgeschlossene Aktivität mit Datum, Dauer und einer der vier Kategorien einzutragen. | AC-02.1, AC-02.6 |
+| REQ-02.2 | Das System muss die Dauer nach E12 und E19 prüfen und eine ungültige Dauer mit einer Meldung ablehnen. | AC-02.2, AC-02.3, AC-02.4, AC-02.7, AC-02.8, AC-02.11 |
+| REQ-02.3 | Das System muss das Datum nach E13 und E18 prüfen und ein ungültiges Datum mit einer Meldung ablehnen. | AC-02.5, AC-02.9, AC-02.10 |
+| REQ-02.4 | Nach dem Speichern muss das System die Woche des Eintrags anzeigen (E23). | AC-02.12, AC-05.5 |
 
 | ID | Angenommen | Wenn | Dann |
 |---|---|---|---|
@@ -205,6 +268,9 @@ nach dem Lernen eintragen (F3–F5).
 | AC-02.7 | – | Ich gebe als Dauer 1 Minute ein. | Der Eintrag wird gespeichert. |
 | AC-02.8 | – | Ich gebe als Dauer 2,5 oder 2.5 ein. | Es erscheint eine verständliche Meldung. Es wird kein Eintrag gespeichert. |
 | AC-02.9 | Heute ist der 13.11.2026. | Ich wähle als Datum den 13.11.2026. | Der Eintrag wird gespeichert. |
+| AC-02.10 | Heute ist der 13.11.2026. | Ich gebe als Datum nichts, „31.02.2026“, „2026-11-12“ oder „1.2.2026“ ein. | Es erscheint eine verständliche Meldung mit dem erwarteten Format TT.MM.JJJJ. Es wird kein Eintrag gespeichert. |
+| AC-02.11 | – | Ich gebe als Dauer „ 45 “ (mit Leerzeichen am Anfang und Ende) ein. | Der Eintrag wird mit 45 Minuten gespeichert. |
+| AC-02.12 | Heute ist der 02.12.2026. Die Übersicht zeigt KW 49 (30.11.–06.12.2026). | Ich trage eine Aktivität mit dem Datum 20.11.2026 ein. | Die Übersicht zeigt KW 47 (16.–22.11.2026) mit dem neuen Eintrag. |
 
 ## REQ-03 Lernaktivität einem Modul zuordnen
 
@@ -216,6 +282,16 @@ Befragten lernen für mehrere Module (G-01 F1, G-02 F1).
 
 **Regeln:** Kategorie Lernen: genau ein vorhandenes Modul ist Pflicht.
 Andere Kategorien: kein Modul.
+
+**Vorbedingung:** Die App ist gestartet.
+
+**Nachbedingungen:** Erfolg: Ein Lerneintrag ist mit genau einem Modul gespeichert, ein
+Eintrag einer anderen Kategorie ohne Modul. Fehler: Es erscheint eine Meldung; es wird
+nichts gespeichert.
+
+| ID | Teilanforderung | AC |
+|---|---|---|
+| REQ-03.1 | Das System muss bei der Kategorie Lernen genau ein vorhandenes Modul verlangen und bei den anderen Kategorien keine Modulauswahl zulassen. | AC-03.1, AC-03.2, AC-03.3, AC-03.4 |
 
 | ID | Angenommen | Wenn | Dann |
 |---|---|---|---|
@@ -239,6 +315,20 @@ Festlegen, Ändern und Löschen wirken nur auf die ausgewählte Woche (E9). Woch
 Was in vergangenen, aktueller und künftigen Wochen möglich ist: E11 und E16.
 Löschen nur nach bestätigter Sicherheitsabfrage (E17). Eingabe nach E15. Für das Ziel
 zählen nur Einträge der Kategorie Lernen.
+*Ergänzt am 04.12.2026:* Eingaben nach E19; „Ziel erreicht“ nach E20.
+
+**Vorbedingung:** Die Übersicht zeigt die gewünschte Woche. Zum Ändern und Löschen hat
+diese Woche ein Ziel.
+
+**Nachbedingungen:** Erfolg: Nur die ausgewählte Woche hat das neue Ziel bzw. kein Ziel
+mehr; Ziele anderer Wochen und alle Einträge sind unverändert. Fehler oder Abbruch der
+Sicherheitsabfrage: Das bisherige Ziel bleibt unverändert.
+
+| ID | Teilanforderung | AC |
+|---|---|---|
+| REQ-04.1 | Das System muss der Lernenden ermöglichen, für die angezeigte Woche ein Ziel nach E15 festzulegen oder zu ändern (E9, E11, E16). | AC-04.1, AC-04.2, AC-04.7, AC-04.8, AC-04.10, AC-04.13, AC-04.16 bis AC-04.20 |
+| REQ-04.2 | Das System muss das Ziel der angezeigten Woche erst nach bestätigter Sicherheitsabfrage löschen (E17). | AC-04.11, AC-04.12, AC-04.14, AC-04.21 |
+| REQ-04.3 | Das System muss die Lernzeit der Woche mit ihrem Ziel vergleichen und gelernte Zeit, Ziel und offene Zeit oder „Ziel erreicht“ anzeigen; ohne Ziel einen Hinweis (E20). | AC-04.3 bis AC-04.6, AC-04.9, AC-04.15, AC-04.22 |
 
 | ID | Angenommen | Wenn | Dann |
 |---|---|---|---|
@@ -263,6 +353,7 @@ zählen nur Einträge der Kategorie Lernen.
 | AC-04.19 | Heute ist der 02.12.2026. Für KW 47 (16.–22.11.2026) wurde nie ein Ziel festgelegt. KW 48 hat das Ziel 20 Stunden. | Ich wechsle zu KW 47 und lege 10 Stunden fest. | KW 47 zeigt 10 Stunden. KW 48 zeigt weiterhin 20 Stunden. |
 | AC-04.20 | Heute ist der 02.12.2026. Das Ziel von KW 48 wurde gelöscht; für KW 48 ist aktuell kein Ziel gespeichert. KW 49 hat das Ziel 25 Stunden. | Ich wechsle zu KW 48 und lege 18 Stunden fest. | KW 48 zeigt 18 Stunden. KW 49 zeigt weiterhin 25 Stunden. |
 | AC-04.21 | KW 49 hat das Ziel 25 Stunden. | Ich wähle für KW 49 Löschen und breche die Sicherheitsabfrage ab. | KW 49 zeigt weiterhin das Ziel 25 Stunden. |
+| AC-04.22 | Für die angezeigte Woche ist das Ziel 3 Stunden festgelegt. In dieser Woche sind genau 180 Minuten Lernen erfasst. | Ich öffne die Wochenübersicht dieser Woche. | Angezeigt wird „Ziel erreicht“. Die offene Zeit ist 0. |
 
 ## REQ-05 Wochenübersicht anzeigen
 
@@ -275,6 +366,18 @@ aktuelle Woche am wichtigsten (G-01 F10, G-02 F10).
 
 **Regeln:** Woche nach E10. Wochenwechsel zu vergangenen, aktueller und künftigen Wochen
 nach E11. Beispielwoche: KW 46, Montag 09.11.2026 bis Sonntag 15.11.2026.
+*Ergänzt am 04.12.2026:* Liste der Einträge nach E21, Module nach E22.
+
+**Vorbedingung:** Die App ist gestartet.
+
+**Nachbedingungen:** Die gewählte Woche wird angezeigt; gespeicherte Daten bleiben
+unverändert.
+
+| ID | Teilanforderung | AC |
+|---|---|---|
+| REQ-05.1 | Das System muss beim Start die aktuelle Woche anzeigen, KW-Nummer und Datumsbereich nennen und den Wechsel zur vorherigen und nächsten Woche ermöglichen, auch über einen Jahreswechsel (E10, E11). | AC-04.9, AC-05.6, AC-05.7 |
+| REQ-05.2 | Das System muss für die angezeigte Woche die Lernzeit je Modul und die Zeit je Kategorie anzeigen (E22). | AC-05.1 bis AC-05.5 |
+| REQ-05.3 | Das System muss die Einträge der angezeigten Woche nach E21 auflisten. | AC-02.1, AC-05.8 |
 
 | ID | Angenommen | Wenn | Dann |
 |---|---|---|---|
@@ -284,6 +387,8 @@ nach E11. Beispielwoche: KW 46, Montag 09.11.2026 bis Sonntag 15.11.2026.
 | AC-05.4 | In einer Woche gibt es keine Einträge. | Ich öffne die Übersicht dieser Woche. | Alle Summen sind 0. Es tritt kein Fehler auf. |
 | AC-05.5 | Die Übersicht der aktuellen Woche zeigt Mathematik 75 Minuten. | Ich trage für heute 20 Minuten Mathematik ein. | Die Übersicht zeigt ohne Neustart Mathematik 95 Minuten. |
 | AC-05.6 | – | Ich wechsle zu der Woche, die den 31.12.2026 enthält. | Angezeigt wird KW 53 mit dem Datumsbereich 28.12.2026–03.01.2027. |
+| AC-05.7 | Die Übersicht zeigt KW 53 (28.12.2026–03.01.2027). | Ich wechsle zur nächsten Woche und danach zwei Wochen zurück. | Zuerst wird KW 1 (04.–10.01.2027) angezeigt, danach KW 52 (21.–27.12.2026). |
+| AC-05.8 | In der Beispielwoche wurden nacheinander eingetragen: 12.11. Lernen Mathematik 30 Minuten, 10.11. Arbeit 60 Minuten, 12.11. Freizeit 45 Minuten. | Ich öffne die Übersicht dieser Woche. | Die Liste zeigt in dieser Reihenfolge: 10.11. Arbeit 60 Minuten; 12.11. Lernen Mathematik 30 Minuten; 12.11. Freizeit 45 Minuten. |
 
 ## REQ-06 Daten dauerhaft speichern
 
@@ -294,12 +399,26 @@ Schließen erhalten bleiben, um die App über mehrere Wochen nutzen zu können.
 möchte, dass seine Daten nicht verloren gehen (F12); auch G-02 nennt den Speicherort
 wichtig (F12).
 
+*Ergänzt am 04.12.2026:* REQ-06 ist eine Eigenschaft des Systems und keine eigene
+Bedienhandlung; sie hat deshalb keine Vorbedingung. **Nachbedingung:** Nach jedem
+erfolgreichen Speichern, Ändern oder Löschen und einem Neustart sind die Daten unverändert
+vorhanden. Die Daten liegen nur lokal auf dem Rechner; die App braucht keine
+Netzwerkverbindung. *Die Offline-Nutzung war bisher als NFR-03 geführt; sie beschreibt
+Systemverhalten und ist deshalb seit dem 04.12.2026 Teil von REQ-06 (REQ-06.3, AC-06.5).*
+
+| ID | Teilanforderung | AC |
+|---|---|---|
+| REQ-06.1 | Das System muss jede gespeicherte Änderung an Modulen, Einträgen und Wochenzielen sofort dauerhaft speichern. | AC-06.1, AC-06.3, AC-06.4 |
+| REQ-06.2 | Das System muss beim ersten Start ohne gespeicherte Daten fehlerfrei mit leeren Listen starten. | AC-06.2 |
+| REQ-06.3 | Das System muss ohne Netzwerkverbindung vollständig nutzbar sein und alle Daten lokal speichern. | AC-06.5 |
+
 | ID | Angenommen | Wenn | Dann |
 |---|---|---|---|
 | AC-06.1 | Es gibt 2 Module, 3 Einträge sowie die Wochenziele 20 Stunden für KW 48 und 30 Stunden für KW 50. | Ich schließe die App normal und starte sie neu. | Module, Einträge und beide Wochenziele sind unverändert vorhanden. |
 | AC-06.2 | Die App wurde noch nie benutzt, es gibt keine gespeicherten Daten. | Ich starte die App. | Die App startet ohne Fehler mit leeren Listen. |
 | AC-06.3 | Ich habe einen Eintrag gelöscht. | Ich schließe die App normal und starte sie neu. | Der gelöschte Eintrag ist weiterhin nicht vorhanden. |
 | AC-06.4 | Ich habe das Wochenziel von KW 49 gelöscht. | Ich schließe die App normal und starte sie neu. | Für KW 49 ist weiterhin kein Wochenziel festgelegt. |
+| AC-06.5 | Die Netzwerkverbindung des Rechners ist deaktiviert. Das Modul „Mathematik“ existiert. | Ich starte die App, trage für heute 30 Minuten Lernen im Modul Mathematik ein und öffne die Übersicht der aktuellen Woche. | Die App startet ohne Fehlermeldung, der Eintrag wird gespeichert und erscheint in der Übersicht. |
 
 ## REQ-07 Eintrag löschen
 
@@ -311,6 +430,15 @@ deshalb der einzige Weg, einen falschen Eintrag zu korrigieren. In den Gespräch
 das Korrigieren von Einträgen nicht angesprochen; deshalb der letzte Rang.
 
 **Regeln:** Löschen nur nach Bestätigung. Kein Bearbeiten (E6).
+
+**Vorbedingung:** Die angezeigte Woche enthält den Eintrag.
+
+**Nachbedingungen:** Erfolg: Der Eintrag ist gelöscht; Liste, Summen und Zielvergleich sind
+aktualisiert. Abbruch der Bestätigung: Alle Einträge und Summen sind unverändert.
+
+| ID | Teilanforderung | AC |
+|---|---|---|
+| REQ-07.1 | Das System muss einen ausgewählten Eintrag erst nach bestätigter Sicherheitsabfrage löschen. | AC-07.1, AC-07.2 |
 
 | ID | Angenommen | Wenn | Dann |
 |---|---|---|---|
@@ -333,6 +461,7 @@ Dafür gibt es kein Akzeptanzkriterium.
 Wochenziel je Modul, automatische Übernahme des Wochenziels aus der Vorwoche (E9),
 eigene Kategorien, Einträge bearbeiten, Module löschen, Timer, Diagramme, Notizen,
 Karteikarten, KI-Funktionen, mehrere Benutzer, Cloud-Speicherung.
+*Ergänzt am 04.12.2026:* Datum mit dem heutigen Tag vorbelegen.
 
 Außerhalb des MVP liegen außerdem diese Themen aus den Gesprächen. Sie sind keine
 Anforderungen an den Lernzeit-Tracker:
@@ -354,3 +483,10 @@ Anforderungen sind eingearbeitet: E9 bis E12, Priorisierung, V-1 bis V-3 und die
 Konfliktanalyse. Offen sind die Use-Case-Vorlagen und die Prioritäten der
 Qualitätsanforderungen. Dabei sind die Hinweise aus den Gesprächen zu Qualitätsanforderungen
 zu berücksichtigen, z. B. Eintragen mit wenig Aufwand direkt nach dem Lernen (G-02 F3–F5).
+
+*Aktualisiert am 04.12.2026:* Nach dem Professorenfeedback sind die Stories in
+Teilanforderungen unterteilt und um Vor- und Nachbedingungen, Eingaberegeln mit
+Äquivalenzklassen und Grenzwerten sowie E18 bis E23 ergänzt. Die Offline-Nutzung (bisher
+NFR-03) ist in REQ-06 aufgenommen; NFR-03 wird im nächsten Schritt aus den
+Qualitätsanforderungen entfernt. Offen sind weiterhin die
+Use-Case-Vorlagen und die Prioritäten der Qualitätsanforderungen.

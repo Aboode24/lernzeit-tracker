@@ -5,6 +5,12 @@ Dieses Dokument protokolliert tatsächlich ausgeführte automatisierte Tests mit
 *Ergänzt am 03.12.2026:* Zusätzlich protokolliert es die tatsächlich ausgeführten Prüfungen
 mit dem Linter Ruff (Abschnitt [Statische Prüfung mit Ruff](#statische-prüfung-mit-ruff)).
 
+*Ergänzt am 03.12.2026 (abends):* Außerdem protokolliert es die Prüfung des
+Datenbankentwurfs mit SQLite (Abschnitt
+[Schemaprüfung des Datenbankentwurfs](#schemaprüfung-des-datenbankentwurfs)). Die
+Prüffälle dieser Schemaprüfung sind **keine** automatisierten Anwendungstests und werden
+nicht zu den acht Tests in `tests/` gezählt.
+
 ## Lauf 1 – Projektstruktur nach dem Merge
 
 | Merkmal | Wert |
@@ -162,6 +168,63 @@ Die Tabellen `aktivitaet` und `wochenziel` und die geänderte Tabelle `modul` au
 [Datenmodell](../design/datenmodell.md) sind noch nicht implementiert. Ihre Prüfung mit
 SQLite 3.33.0 bleibt ausdrücklich offen.
 
+*Ergänzt am 03.12.2026 (abends):* Die Tabellendefinition aus dem Datenmodell ist inzwischen
+mit SQLite 3.33.0 geprüft (siehe [Schemaprüfung 1](#schemaprüfung-1--tabellendefinition-mit-sqlite-3330-auf-dem-windows-pc)).
+Implementiert sind die Tabellen `aktivitaet` und `wochenziel` weiterhin nicht.
+
+## Lauf 4 – Kontrolllauf auf dem Stand von `main` nach PR #46
+
+| Merkmal | Wert |
+|---|---|
+| Datum | 03.12.2026 |
+| Branch | `konsistenzrunde-v0-3` |
+| Geprüfter Stand | Commit `c3de902` (Merge von PR #46; derselbe Commit wie `main` und `origin/main`), unveränderter Ausgangsstand vor den Dokumentationskorrekturen der Konsistenzrunde. Seit diesem Lauf wurden ausschließlich Dokumentationsdateien geändert; `src/` und `tests/` entsprechen weiterhin `c3de902`. |
+| Art des Laufs | lokaler Testlauf auf meinem Windows-PC |
+| Umgebung | Windows-PC, Python 3.9 (`py -3.9`); die genaue Version zeigt diese Ausgabe nicht an |
+| Bezug | REQ-01; Testnachweis für `v0.3` |
+| Gesamtergebnis | 8 von 8 bestanden, Ausgabe `OK` |
+| Laufzeit | 0,032 Sekunden |
+
+### Befehle
+
+```powershell
+git --no-pager log -1 --oneline
+py -3.9 -m unittest discover -s tests -t . -v
+```
+
+### Tatsächliche Konsolenausgabe
+
+```text
+c3de902 (HEAD -> konsistenzrunde-v0-3, origin/main, origin/HEAD, main) Merge pull request #46 from Aboode24/codequalitaet-und-ruff
+```
+
+```text
+test_doppelter_modulname (tests.test_anwendungslogik.TestModulAnlegen) ... ok
+test_modul_umbenennen (tests.test_anwendungslogik.TestModulUmbenennen) ... ok
+test_umbenennen_doppelter_name (tests.test_anwendungslogik.TestModulUmbenennen) ... ok
+test_umbenennen_leerer_name (tests.test_anwendungslogik.TestModulUmbenennen) ... ok
+test_module_laden (tests.test_anwendungslogik.TestModulliste) ... ok
+test_leerer_name (tests.test_anwendungslogik.TestModulname) ... ok
+test_leerzeichen_entfernen (tests.test_anwendungslogik.TestModulname) ... ok
+test_nur_leerzeichen (tests.test_anwendungslogik.TestModulname) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.032s
+
+OK
+```
+
+### Auswertung
+
+Die acht Tests bestehen auch auf dem zusammengeführten Stand `c3de902`. Damit ist das
+Ergebnis von Lauf 3 (lokal vor dem Commit) für den Commit auf `main` bestätigt. Neue
+Tests sind nicht hinzugekommen; REQ-01 ist weiterhin nicht vollständig nachgewiesen
+(siehe [Traceability-Matrix](../traceability.md#req-01--modul-anlegen-und-umbenennen)).
+Die Prüfung der Tabellendefinition aus dem Datenmodell mit SQLite 3.33.0 bleibt offen.
+
+*Ergänzt am 03.12.2026 (abends):* Diese Prüfung ist inzwischen erfolgt (siehe
+[Schemaprüfung 1](#schemaprüfung-1--tabellendefinition-mit-sqlite-3330-auf-dem-windows-pc)).
+
 ## Statische Prüfung mit Ruff
 
 ### Ruff-Lauf 1 – erster Lauf auf dem vorhandenen Code
@@ -246,3 +309,138 @@ Dateien Ruff prüft. Ergebnis: fünf Dateien.
 Alle fünf Befunde aus Ruff-Lauf 1 sind behoben. Ruff prüft genau die Python-Dateien in
 `src/` und `tests/`; der Diagrammgenerator `docs/design/diagramme_erzeugen.py` gehört
 nicht dazu. Damit ist der in `ruff.toml` vorgesehene Geltungsbereich bestätigt.
+
+### Ruff-Lauf 3 – Kontrolllauf auf dem Stand von `main` nach PR #46
+
+| Merkmal | Wert |
+|---|---|
+| Datum | 03.12.2026 |
+| Branch | `konsistenzrunde-v0-3` |
+| Geprüfter Stand | Commit `c3de902`, derselbe Stand wie in Lauf 4 |
+| Art des Laufs | lokale Prüfung auf meinem Windows-PC, vor Lauf 4 und vor den Dokumentationskorrekturen der Konsistenzrunde ausgeführt |
+| Umgebung | Windows-PC, Python 3.9 (`py -3.9`) |
+| Werkzeug | Ruff; die Version zeigt diese Ausgabe nicht an (installiert ist laut Ruff-Lauf 1 die Version 0.17.6) |
+| Einstellungsdatei | `ruff.toml` im Projektstammverzeichnis |
+| Ergebnis | keine Befunde |
+
+#### Befehl
+
+```powershell
+py -3.9 -m ruff check src tests
+```
+
+#### Tatsächliche Ausgabe
+
+```text
+All checks passed!
+```
+
+#### Auswertung
+
+Auch nach dem Merge von PR #46 meldet Ruff für `src/` und `tests/` keine Befunde. Das
+Ergebnis von Ruff-Lauf 2 (vor dem Commit) ist damit für `c3de902` bestätigt.
+
+## Schemaprüfung des Datenbankentwurfs
+
+Die Schemaprüfung prüft die **entworfene** Tabellendefinition aus dem
+[Datenmodell](../design/datenmodell.md#tabellendefinition-entwurf) mit SQLite. Sie ist von
+den automatisierten Anwendungstests getrennt:
+
+| | Schemaprüfung | Automatisierte Anwendungstests |
+|---|---|---|
+| Gegenstand | SQL-Block „Tabellendefinition (Entwurf)“ in `docs/design/datenmodell.md` | Code in `src/` (Anwendungslogik und Speicherung) |
+| Umfang | 75 Prüffälle (Einfügen und Löschen von Datensätzen) | 8 Tests in `tests/test_anwendungslogik.py` |
+| Werkzeug | Prüfskript [`schema_pruefung.py`](schema_pruefung.py) | `unittest` |
+| Nachweis für | Bedingungen von Tabellen, Schlüsseln und CHECK-Bedingungen im Entwurf | Verhalten der implementierten Funktionen |
+
+Die Schemaprüfung ist kein Nachweis eines Akzeptanzkriteriums: Die Funktionen, die diese
+Tabellen nutzen sollen, sind noch nicht implementiert, und die implementierte Tabelle
+`modul` hat die CHECK-Bedingung für die Länge des Namens noch nicht (Entscheidung T-1).
+
+### Schemaprüfung 1 – Tabellendefinition mit SQLite 3.33.0 auf dem Windows-PC
+
+| Merkmal | Wert |
+|---|---|
+| Datum | 03.12.2026 |
+| Branch | `konsistenzrunde-v0-3` |
+| Geprüfter Stand | Commit `f81e6da`; `docs/design/datenmodell.md` in diesem Stand |
+| Art des Laufs | lokale Prüfung auf meinem Windows-PC |
+| Umgebung | Windows-PC, Python 3.9.1, SQLite 3.33.0 |
+| Prüfskript | `schema_pruefung.py`, beim Lauf im Ordner `Downloads` gespeichert; unverändert übernommen nach [`docs/testing/schema_pruefung.py`](schema_pruefung.py) (SHA-256 `908454c926bc8609287a89555b6b5e6c9b4cef90f3754dfd971657a397d6633b`) |
+| Datenbank | ausschließlich `:memory:`; jeder Prüffall in einer neuen, leeren Datenbank. `lernzeit.db` wurde nicht geöffnet. |
+| Ergebnis | 75 von 75 Prüffällen wie erwartet (26 erwartete Annahmen, 49 erwartete Ablehnungen), 0 Abweichungen, Rückgabewert 0 |
+
+#### Tatsächlich ausgeführter Befehl
+
+Im Projektstammverzeichnis, laut meiner PowerShell-Ausgabe:
+
+```powershell
+py -3.9 "$HOME\Downloads\schema_pruefung.py" docs\design\datenmodell.md
+```
+
+#### Befehl zum Wiederholen
+
+Im Projektstammverzeichnis:
+
+```powershell
+py -3.9 docs\testing\schema_pruefung.py docs\design\datenmodell.md
+```
+
+Das Skript liest das Datenmodell nur und legt keine Datei an. Der Rückgabewert ist 0, wenn
+alle Fälle wie erwartet ausgehen, sonst 1.
+
+#### Ergebnis
+
+Die vollständige Konsolenausgabe hat ChatGPT mit mir geprüft. Abschließender Ausschnitt der
+tatsächlichen Ausgabe (die 75 Zeilen der einzelnen Prüffälle sind hier nicht wiedergegeben):
+
+```text
+Fälle: 75, wie erwartet: 75, Abweichungen: 0
+ERGEBNIS: ALLE FÄLLE WIE ERWARTET
+Rückgabewert: 0
+```
+
+Die anschließende Ausführung von `git status --short` lieferte keine Ausgabe.
+
+Die folgenden Werte habe ich aus der Ausgabe übertragen:
+
+| Prüfpunkt | Ergebnis |
+|---|---|
+| SQL-Block | 30 Zeilen, 3 `CREATE TABLE`-Befehle |
+| Umgebung | 3 Tabellen angelegt; `PRAGMA foreign_keys` = 1 im normalen Prüfbetrieb; kein Index `aktivitaet_datum_idx` (T-3) |
+| Prüffälle | 75, davon 26 erwartete Annahmen und 49 erwartete Ablehnungen |
+| Abweichungen | 0 |
+| Rückgabewert | 0 |
+| Git-Arbeitsverzeichnis | nach der Prüfung unverändert |
+
+#### Geprüfte Bereiche
+
+| Bereich | Prüffälle | Inhalt |
+|---|---|---|
+| Modul | 1–7 | Namen mit 1, 50 und 51 Zeichen, leer, `NULL`; Leerzeichen am Rand und Doppelnamen werden angenommen, weil nur der Python-Code sie prüft (E14, T-2) |
+| Datum | 8–33 | gültige Tage, Schaltjahre, Jahre 0001 und 9999; nicht existierende Tage, Monat 00 und 13, Tag 00 und 32, Jahr 0000, falsche Formate, Uhrzeit, Leerzeichen, julianisches Datum, leerer Text, `NULL`; ein Datum in der Zukunft wird angenommen, weil nur der Python-Code E13 prüft |
+| Dauer | 34–41 | 1 und 1440 Minuten; 0, −5, 1441, Dezimalzahl, Text, `NULL` |
+| Kategorie und Modul | 42–50 | alle vier Kategorien; unbekannte Kategorie, Kleinschreibung, `NULL`; Lernen ohne Modul, Arbeit mit Modul |
+| Fremdschlüssel | 51–53 | nicht vorhandenes Modul mit `foreign_keys = ON` (abgelehnt) und `OFF` (angenommen); Löschen eines Moduls, das eine Lernaktivität hat (abgelehnt) |
+| Wochenziel | 54–73 | Montage in vergangenen, aktuellen und künftigen Wochen; Dienstag, Sonntag, ungültiger Tag, Jahr 0000, falsches Format, `NULL`, zweites Ziel für denselben Montag; 60, 180 und 10.080 Minuten; 0, 59, 90, 10.140, Dezimalzahl, `NULL` |
+| Beispiel | 74–75 | Beispielwoche KW 46 aus dem Datenmodell; Löschen eines Wochenziels |
+
+#### Grenzen der Prüfung
+
+- Geprüft ist der **Entwurf** der Tabellen, nicht der Code. `aktivitaet` und `wochenziel`
+  sind nicht implementiert; `modul` ist ohne die CHECK-Bedingung für die Länge
+  implementiert.
+- Regeln, die nur der Python-Code prüft (Leerzeichen am Rand, Eindeutigkeit der
+  Modulnamen mit `casefold()`, Datum nicht in der Zukunft, Umwandlung von `TT.MM.JJJJ`),
+  sind hier nicht nachgewiesen. Die Prüffälle zeigen nur, dass SQLite sie nicht abfängt.
+- Prüffall 75 (Wochenziel löschen) vergleicht nur die **Anzahl** der Aktivitäten vor und
+  nach dem Löschen. Ob die Aktivitäten inhaltlich unverändert bleiben und die
+  Wochenübersicht danach richtig angezeigt wird, ist nicht geprüft. **AC-04.11 ist dadurch
+  nicht vollständig getestet.**
+- Der Fall mit `foreign_keys = OFF` zeigt nur, warum `PRAGMA foreign_keys = ON` nötig ist.
+  Ob die geplante Funktion `verbindung_oeffnen` den Befehl setzt, ist erst nach ihrer
+  Umsetzung prüfbar.
+- Die Abfragen für die Wochenübersicht (Summen je Modul und Kategorie) sind nicht geprüft.
+- Das Prüfskript ist ein Hilfsskript und gehört nicht zum Geltungsbereich des
+  Coding-Standards und der Ruff-Prüfung (`src/` und `tests/`), ebenso wie
+  `docs/design/diagramme_erzeugen.py`.

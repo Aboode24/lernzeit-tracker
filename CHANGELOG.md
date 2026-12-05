@@ -4,6 +4,55 @@ Alle wichtigen Änderungen an diesem Projekt werden hier je Release festgehalten
 
 ## [Unveröffentlicht]
 
+Vorgesehen für `v0.3`. Versionsüberschrift und Datum werden beim Release eingetragen.
+
+### Hinzugefügt
+
+- Anforderungen nach den beiden Nutzergesprächen überarbeitet: Entscheidungen E9 bis E17
+  (unter anderem Wochenziel je Kalenderwoche, Dauer, Datum, Modulnamen, Löschen des
+  Wochenziels), Priorisierung mit Kriterien und Rangfolge, Vergleich der Gespräche
+  (Konfliktanalyse), methodische Grenzen der Erhebung und Glossar (#10).
+- Use-Case-Diagramm als Datei im Repository (#12) und eine Übersicht, welche Anforderungen
+  noch keinen Use Case haben.
+- Architekturentscheidungen ergänzt: positive und negative Konsequenzen, Vergleich der
+  Alternativen in ADR-002, Zuordnung ADR → NFR und Einordnung in die 4+1-Sichten (#14).
+- Verteilungsdiagramm (#14).
+- Detailentwurf in `docs/design/`: Schnittstellenentwurf, UML-Moduldiagramm, Datenmodell
+  mit SQLite-Tabellen und ER-Diagramm, Sequenzdiagramme zu UC-01 und UC-02 mit den
+  geplanten Funktionsaufrufen, Entwurfsprinzipien (#15, #16).
+- Coding-Standard und Prüfung mit dem Linter Ruff (`ruff.toml`) (#17).
+- Erster Programmcode für einen **Teil** von REQ-01: Modulnamen prüfen, Module anlegen,
+  umbenennen und laden, doppelte Namen unabhängig von Groß- und Kleinschreibung ablehnen,
+  Speicherung in SQLite (#8).
+- Acht automatisierte Tests (drei Unit- und fünf Integrationstests) und Protokolle der
+  Testläufe und Ruff-Prüfungen (#18, #30).
+- Traceability-Matrix: REQ-01 je Akzeptanzkriterium, REQ-02 bis REQ-07 und NFR-01 bis
+  NFR-03 als Übersicht (#31).
+- Offenlegung der KI-Nutzung fortgeschrieben; Projektregeln und Konfiguration der
+  KI-Werkzeuge in `CLAUDE.md` und `docs/agents/` (#33).
+
+### Geändert
+
+- Projektstruktur mit `src/`, `tests/` und `.gitignore` (#11); Dateinamen für Windows
+  korrigiert.
+- Wochenziel: je Kalenderwoche ein eigenes, optionales Ziel statt eines einzigen Ziels
+  (E9 löst E5 ab).
+- Komponentendiagramm in UML mit angebotenen und benötigten Schnittstellen.
+- Datenmodell und Sequenzdiagramme von `docs/architecture/` nach `docs/design/` verschoben.
+- README: Dokumentenübersicht nach den Artefakten gegliedert.
+
+### Entfallen
+
+- Änderungsanforderung: entfällt laut Mitteilung des Professors vom 01.12.2026.
+
+### Noch nicht umgesetzt
+
+- REQ-01 ist nur teilweise umgesetzt: Die Längengrenze für Modulnamen (E14, AC-01.6 bis
+  AC-01.9), der Erhalt der Einträge beim Umbenennen (AC-01.4) und die Oberfläche fehlen.
+- REQ-02 bis REQ-07 sind nur entworfen, nicht implementiert.
+- Die Anwendung ist noch nicht startbar (keine Oberfläche, kein Startmodul).
+- Testkonzept, Akzeptanztests, Messung der Qualitätsanforderungen und Testbericht fehlen.
+
 ## v0.2 – Architektur und technischer Entwurf
 
 - Die Wahl von Python mit Tkinter, der Aufbau in drei Schichten und die lokale Speicherung mit SQLite sind in drei Architekturentscheidungen begründet.
