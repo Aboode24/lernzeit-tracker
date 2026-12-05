@@ -1,14 +1,16 @@
-"""Erzeugt die drei UML-Diagramme des Lernzeit-Trackers als SVG-Dateien.
+"""Erzeugt drei UML-Diagramme des Lernzeit-Trackers als SVG-Dateien.
 
 Bearbeitbare Quelle für:
-- docs/design/moduldiagramm.svg               (UML-Moduldiagramm, P-10)
+- docs/design/klassendiagramm.svg             (UML-Klassendiagramm, P-10; ab 05.12.2026 nach
+                                               ADR-004, ersetzt moduldiagramm.svg)
 - docs/architecture/komponentendiagramm.svg   (UML-Komponentendiagramm, P-06; ab 05.12.2026 nach ADR-004)
 - docs/architecture/verteilungsdiagramm.svg   (UML-Verteilungsdiagramm, P-07; ab 05.12.2026 nach ADR-004)
 
 Aufruf aus dem Projektordner:  py -3.9 docs/design/diagramme_erzeugen.py
 
 Das Skript nutzt nur die Python-Standardbibliothek. Es gehört nicht zur Anwendung.
-Die Signaturen müssen mit docs/design/schnittstellen.md übereinstimmen.
+Die Signaturen müssen mit docs/design/klassendiagramm.md und schnittstellen.md
+übereinstimmen.
 """
 
 from pathlib import Path
@@ -20,7 +22,6 @@ GROESSE = 13            # Schriftgröße in Pixel
 ZEICHENBREITE = 7.9     # obere Grenze für eine Monospace-Schrift bei 13 px
 ZEILE = 18              # Zeilenhöhe in Pixel
 RAND = 10               # Innenabstand in Pixel
-MAX_ZEICHEN = 74        # längere Signaturen werden umbrochen
 
 HIER = Path(__file__).resolve().parent
 ARCHITEKTUR = HIER.parent / "architecture"
@@ -93,16 +94,175 @@ def teile_auf_ebene_null(zeile: str) -> List[str]:
     return teile
 
 
-def umbrechen(zeile: str) -> List[str]:
-    """Bricht eine lange Signatur nach Parametern um (Einrückung 4 Zeichen)."""
-    if len(zeile) <= MAX_ZEICHEN:
+# ---------------------------------------------------------------------------
+# 1. Klassendiagramm (ab 05.12.2026 nach ADR-004; ersetzt das Moduldiagramm)
+# ---------------------------------------------------------------------------
+
+KLASSEN_ZEICHEN = 50     # Umbruchbreite in den Klassenkästen
+
+# Je Element: (Stereotyp oder "", Name, Attribute, Operationen).
+# «utility» = Python-Modul mit Funktionen, «dataclass» = unveränderliches Datenobjekt.
+ELEMENTE = {
+    "main": ("«utility»", "main",
+             ['+DATENBANKDATEI: str = "lernzeit.db"'],
+             ["+main(): None"]),
+    # --- oberflaeche ---
+    "Hauptfenster": ("", "Hauptfenster",
+                     ["-_wurzel: Tk",
+                      "-_modul_ansicht: ModulAnsicht",
+                      "-_aktivitaet_ansicht: AktivitaetAnsicht",
+                      "-_wochenziel_ansicht: WochenzielAnsicht",
+                      "-_uebersicht_ansicht: WochenuebersichtAnsicht",
+                      "-_wochenuebersicht_service: WochenuebersichtService",
+                      "-_heute_liefern: Callable[[], date]",
+                      "-_angezeigter_montag: date"],
+                     ["+__init__(wurzel: Tk, modul_service: ModulService, "
+                      "aktivitaet_service: AktivitaetService, "
+                      "wochenziel_service: WochenzielService, "
+                      "wochenuebersicht_service: WochenuebersichtService, "
+                      "heute_liefern: Callable[[], date])",
+                      "+starten(): None",
+                      "+woche_anzeigen(datum: date): None",
+                      "+module_geaendert(): None",
+                      "-_woche_wechseln_klicken(anzahl_wochen: int): None"]),
+    "ModulAnsicht": ("", "ModulAnsicht",
+                     ["-_modul_service: ModulService",
+                      "-_bei_aenderung: Callable[[], None]"],
+                     ["+__init__(eltern: Widget, modul_service: ModulService, "
+                      "bei_aenderung: Callable[[], None])",
+                      "+aktualisieren(): None",
+                      "-_anlegen_klicken(): None",
+                      "-_umbenennen_klicken(): None"]),
+    "AktivitaetAnsicht": ("", "AktivitaetAnsicht",
+                          ["-_aktivitaet_service: AktivitaetService",
+                           "-_modul_service: ModulService",
+                           "-_heute_liefern: Callable[[], date]",
+                           "-_woche_anzeigen: Callable[[date], None]"],
+                          ["+__init__(eltern: Widget, aktivitaet_service: AktivitaetService, "
+                           "modul_service: ModulService, heute_liefern: Callable[[], date], "
+                           "woche_anzeigen: Callable[[date], None])",
+                           "+module_aktualisieren(): None",
+                           "+eintraege_anzeigen(eintraege: Tuple[Aktivitaet, ...]): None",
+                           "-_speichern_klicken(): None",
+                           "-_loeschen_klicken(): None"]),
+    "WochenzielAnsicht": ("", "WochenzielAnsicht",
+                          ["-_wochenziel_service: WochenzielService",
+                           "-_woche_anzeigen: Callable[[date], None]",
+                           "-_montag: Optional[date]"],
+                          ["+__init__(eltern: Widget, wochenziel_service: WochenzielService, "
+                           "woche_anzeigen: Callable[[date], None])",
+                           "+anzeigen(montag: date, ziel_minuten: Optional[int]): None",
+                           "-_speichern_klicken(): None",
+                           "-_loeschen_klicken(): None"]),
+    "WochenuebersichtAnsicht": ("", "WochenuebersichtAnsicht",
+                                ["-_rahmen: Frame"],
+                                ["+__init__(eltern: Widget)",
+                                 "+anzeigen(uebersicht: Wochenuebersicht): None"]),
+    "dialoge": ("«utility»", "dialoge", [],
+                ["+meldung_zeigen(text: str): None",
+                 "+loeschen_bestaetigen(frage: str): bool"]),
+    "formatierung": ("«utility»", "formatierung", [],
+                     ["+stunden_text_erzeugen(minuten: int): str",
+                      "+datum_text_erzeugen(datum: date): str"]),
+    # --- logik ---
+    "WochenuebersichtService": ("", "WochenuebersichtService",
+                                ["-_aktivitaet_repository: AktivitaetRepository",
+                                 "-_wochenziel_repository: WochenzielRepository"],
+                                ["+__init__(aktivitaet_repository: AktivitaetRepository, "
+                                 "wochenziel_repository: WochenzielRepository)",
+                                 "+berechnen(montag: date): Wochenuebersicht"]),
+    "wochenauswertung": ("«utility»", "wochenauswertung", [],
+                         ["+fehlende_minuten_berechnen(lernzeit_minuten: int, "
+                          "ziel_minuten: int): int"]),
+    "kalenderwoche": ("«utility»", "kalenderwoche", [],
+                      ["+wochenbeginn_bestimmen(datum: date): date",
+                       "+woche_wechseln(montag: date, anzahl_wochen: int): date",
+                       "+kalenderwoche_bestimmen(montag: date): Tuple[int, int]"]),
+    "ModulService": ("", "ModulService",
+                     ["-_modul_repository: ModulRepository"],
+                     ["+__init__(modul_repository: ModulRepository)",
+                      "+anlegen(name: str): None",
+                      "+umbenennen(modul_id: int, neuer_name: str): None",
+                      "+alle_laden(): List[Modul]"]),
+    "module": ("«utility»", "module", [],
+               ["+modulname_pruefen(name: str): str"]),
+    "AktivitaetService": ("", "AktivitaetService",
+                          ["-_aktivitaet_repository: AktivitaetRepository",
+                           "-_modul_repository: ModulRepository"],
+                          ["+__init__(aktivitaet_repository: AktivitaetRepository, "
+                           "modul_repository: ModulRepository)",
+                           "+eintragen(datum_eingabe: str, dauer_eingabe: str, "
+                           "kategorie: str, modul_id: Optional[int], heute: date): date",
+                           "+loeschen(aktivitaet_id: int): None"]),
+    "aktivitaeten": ("«utility»", "aktivitaeten",
+                     ["+KATEGORIEN: Tuple[str, ...]"],
+                     ["+dauer_pruefen(eingabe: str): int",
+                      "+datum_pruefen(eingabe: str, heute: date): date"]),
+    "WochenzielService": ("", "WochenzielService",
+                          ["-_wochenziel_repository: WochenzielRepository"],
+                          ["+__init__(wochenziel_repository: WochenzielRepository)",
+                           "+festlegen(montag: date, stunden_eingabe: str): None",
+                           "+loeschen(montag: date): None"]),
+    "wochenziele": ("«utility»", "wochenziele", [],
+                    ["+stunden_pruefen(eingabe: str): int"]),
+    # --- speicherung ---
+    "ModulRepository": ("", "ModulRepository",
+                        ["-_verbindung: Connection"],
+                        ["+__init__(verbindung: Connection)",
+                         "+speichern(name: str): None",
+                         "+umbenennen(modul_id: int, neuer_name: str): None",
+                         "+alle_laden(): List[Modul]",
+                         "-_name_verfuegbar_pruefen(name: str, "
+                         "eigene_modul_id: Optional[int] = None): None"]),
+    "AktivitaetRepository": ("", "AktivitaetRepository",
+                             ["-_verbindung: Connection"],
+                             ["+__init__(verbindung: Connection)",
+                              "+speichern(datum: date, dauer_minuten: int, kategorie: str, "
+                              "modul_id: Optional[int]): None",
+                              "+loeschen(aktivitaet_id: int): None",
+                              "+im_zeitraum_laden(von: date, bis: date): List[Aktivitaet]",
+                              "+lernzeit_je_modul(von: date, bis: date): "
+                              "List[Tuple[str, int]]",
+                              "+zeit_je_kategorie(von: date, bis: date): Dict[str, int]"]),
+    "WochenzielRepository": ("", "WochenzielRepository",
+                             ["-_verbindung: Connection"],
+                             ["+__init__(verbindung: Connection)",
+                              "+speichern(montag: date, ziel_minuten: int): None",
+                              "+laden(montag: date): Optional[int]",
+                              "+loeschen(montag: date): None"]),
+    "datenbank": ("«utility»", "datenbank", [],
+                  ["+verbindung_oeffnen(dateipfad: str): Connection",
+                   "+tabellen_anlegen(verbindung: Connection): None"]),
+    # --- datenobjekte ---
+    "Modul": ("«dataclass»", "Modul",
+              ["+modul_id: int", "+name: str"], []),
+    "Aktivitaet": ("«dataclass»", "Aktivitaet",
+                   ["+aktivitaet_id: int", "+datum: date", "+dauer_minuten: int",
+                    "+kategorie: str", "+modul_id: Optional[int]",
+                    "+modulname: Optional[str]"], []),
+    "Wochenuebersicht": ("«dataclass»", "Wochenuebersicht",
+                         ["+montag: date", "+sonntag: date",
+                          "+kw_jahr: int", "+kw_nummer: int",
+                          "+lernzeit_je_modul: Tuple[Tuple[str, int], ...]",
+                          "+zeit_je_kategorie: Tuple[Tuple[str, int], ...]",
+                          "+lernzeit_minuten: int",
+                          "+eintraege: Tuple[Aktivitaet, ...]",
+                          "+ziel_minuten: Optional[int]",
+                          "+fehlende_minuten: Optional[int]",
+                          "+ziel_erreicht: Optional[bool]"], []),
+}
+
+
+def klassen_umbrechen(zeile: str) -> List[str]:
+    """Bricht eine Signatur nach Parametern um (Einrückung 4 Zeichen)."""
+    if len(zeile) <= KLASSEN_ZEICHEN:
         return [zeile]
     teile = teile_auf_ebene_null(zeile)
     zeilen: List[str] = []
     aktuell = ""
     for i, teil in enumerate(teile):
         stueck = teil + ("," if i < len(teile) - 1 else "")
-        if aktuell and len(aktuell) + 1 + len(stueck) > MAX_ZEICHEN:
+        if aktuell and len(aktuell) + 1 + len(stueck) > KLASSEN_ZEICHEN:
             zeilen.append(aktuell)
             aktuell = "    " + stueck
         else:
@@ -111,190 +271,285 @@ def umbrechen(zeile: str) -> List[str]:
     return zeilen
 
 
-# ---------------------------------------------------------------------------
-# 1. Moduldiagramm
-# ---------------------------------------------------------------------------
-
-MODULE = {
-    "main": {
-        "stereotyp": "«module»",
-        "attribute": ['+DATENBANKDATEI: str = "lernzeit.db"'],
-        "operationen": ["+main(): None"],
-    },
-    "oberflaeche": {
-        "stereotyp": "«module»",
-        "attribute": [
-            "-_verbindung: Optional[Connection]",
-            "-_angezeigter_montag: Optional[date]",
-        ],
-        "operationen": [
-            "+starten(verbindung: Connection): None",
-            "-_modul_anlegen_klicken(): None",
-            "-_modul_umbenennen_klicken(): None",
-            "-_aktivitaet_speichern_klicken(): None",
-            "-_aktivitaet_loeschen_klicken(): None",
-            "-_wochenziel_speichern_klicken(): None",
-            "-_wochenziel_loeschen_klicken(): None",
-            "-_woche_wechseln_klicken(anzahl_wochen: int): None",
-            "-_wochenuebersicht_anzeigen(): None",
-            "-_sicherheitsabfrage_zeigen(frage: str): bool",
-            "-_meldung_zeigen(text: str): None",
-        ],
-    },
-    "anwendungslogik": {
-        "stereotyp": "«module»",
-        "attribute": ["+KATEGORIEN: Tuple[str, str, str, str]"],
-        "operationen": [
-            "+modulname_pruefen(name: str): str",
-            "+modul_anlegen(verbindung: Connection, name: str): None",
-            "+modul_umbenennen(verbindung: Connection, modul_id: int, neuer_name: str): None",
-            "+module_laden(verbindung: Connection): List[Tuple[int, str]]",
-            "+dauer_pruefen(eingabe: str): int",
-            "+datum_pruefen(eingabe: str, heute: date): date",
-            "+aktivitaet_eintragen(verbindung: Connection, datum_eingabe: str, "
-            "dauer_eingabe: str, kategorie: str, modul_id: Optional[int], heute: date): date",
-            "+aktivitaet_loeschen(verbindung: Connection, aktivitaet_id: int): None",
-            "+wochenbeginn_bestimmen(datum: date): date",
-            "+woche_wechseln(montag: date, anzahl_wochen: int): date",
-            "+wochenziel_pruefen(eingabe: str): int",
-            "+wochenziel_festlegen(verbindung: Connection, montag: date, eingabe: str): None",
-            "+wochenziel_loeschen(verbindung: Connection, montag: date): None",
-            "+fehlende_minuten_berechnen(lernzeit_minuten: int, ziel_minuten: int): int",
-            "+wochenuebersicht_berechnen(verbindung: Connection, montag: date): Dict[str, Any]",
-            "+stunden_text_erzeugen(minuten: int): str",
-        ],
-    },
-    "speicherung": {
-        "stereotyp": "«module»",
-        "attribute": [],
-        "operationen": [
-            "+verbindung_oeffnen(dateipfad: str): Connection",
-            "+tabellen_anlegen(verbindung: Connection): None",
-            "+modultabelle_anlegen(verbindung: Connection): None",
-            "-_modulname_verfuegbar_pruefen(verbindung: Connection, name: str, "
-            "eigene_modul_id: Optional[int] = None): None",
-            "+modul_speichern(verbindung: Connection, name: str): None",
-            "+modulname_aendern(verbindung: Connection, modul_id: int, neuer_name: str): None",
-            "+module_laden(verbindung: Connection): List[Tuple[int, str]]",
-            "+aktivitaet_speichern(verbindung: Connection, datum: date, dauer_minuten: int, "
-            "kategorie: str, modul_id: Optional[int]): None",
-            "+aktivitaet_loeschen(verbindung: Connection, aktivitaet_id: int): None",
-            "+aktivitaeten_laden(verbindung: Connection, von: date, bis: date): "
-            "List[Tuple[int, date, int, str, Optional[str]]]",
-            "+lernzeit_je_modul_laden(verbindung: Connection, von: date, bis: date): "
-            "List[Tuple[str, int]]",
-            "+zeit_je_kategorie_laden(verbindung: Connection, von: date, bis: date): "
-            "Dict[str, int]",
-            "+wochenziel_speichern(verbindung: Connection, montag: date, ziel_minuten: int): None",
-            "+wochenziel_laden(verbindung: Connection, montag: date): Optional[int]",
-            "+wochenziel_loeschen(verbindung: Connection, montag: date): None",
-        ],
-    },
-    "Kategorie": {
-        "stereotyp": "«enumeration»",
-        "attribute": ["Lernen", "Arbeit", "Freizeit", "Sonstiges"],
-        "operationen": None,  # Aufzählung ohne Operationsabschnitt
-    },
-}
+def element_zeilen(name: str) -> Tuple[List[str], List[str], List[str]]:
+    stereotyp, titel, attribute, operationen = ELEMENTE[name]
+    kopf = ([stereotyp] if stereotyp else []) + [titel]
+    a: List[str] = []
+    for zeile in attribute:
+        a.extend(klassen_umbrechen(zeile))
+    o: List[str] = []
+    for zeile in operationen:
+        o.extend(klassen_umbrechen(zeile))
+    return kopf, a, o
 
 
-def kasten_zeilen(name: str) -> Tuple[List[str], List[str], List[str]]:
-    daten = MODULE[name]
-    kopf = [daten["stereotyp"], name]
-    attribute: List[str] = []
-    for zeile in daten["attribute"]:
-        attribute.extend(umbrechen(zeile))
-    operationen: List[str] = []
-    for zeile in daten["operationen"] or []:
-        operationen.extend(umbrechen(zeile))
-    return kopf, attribute, operationen
+def element_hoehe(name: str) -> float:
+    kopf, a, o = element_zeilen(name)
+    return (len(kopf) * ZEILE + 2 * RAND + max(len(a), 1) * ZEILE + 2 * RAND
+            + max(len(o), 1) * ZEILE + 2 * RAND)
 
 
-def kasten_hoehe(name: str) -> float:
-    kopf, attribute, operationen = kasten_zeilen(name)
-    hoehe = len(kopf) * ZEILE + 2 * RAND
-    hoehe += max(len(attribute), 1) * ZEILE + 2 * RAND
-    if MODULE[name]["operationen"] is not None:
-        hoehe += max(len(operationen), 1) * ZEILE + 2 * RAND
-    return hoehe
+def element_breite(name: str) -> float:
+    kopf, a, o = element_zeilen(name)
+    return max(breite(z) for z in kopf + a + o) + 2 * RAND
 
 
-def kasten_breite(name: str) -> float:
-    kopf, attribute, operationen = kasten_zeilen(name)
-    return max(breite(z) for z in kopf + attribute + operationen) + 2 * RAND
-
-
-def kasten(name: str, x: float, y: float, b: float) -> List[str]:
-    kopf, attribute, operationen = kasten_zeilen(name)
-    h = kasten_hoehe(name)
+def element(name: str, x: float, y: float, b: float) -> List[str]:
+    """Klassenkasten mit Namens-, Attribut- und Operationsabschnitt."""
+    kopf, a, o = element_zeilen(name)
+    stereotyp = ELEMENTE[name][0]
+    fuellung = "#ffffff" if stereotyp in ("", "«dataclass»") else "#f2f2f2"
+    h = element_hoehe(name)
     teile = [f'<rect x="{x:.1f}" y="{y:.1f}" width="{b:.1f}" height="{h:.1f}" '
-             f'fill="#f7f7f7" stroke="#000" stroke-width="1.3"/>']
+             f'fill="{fuellung}" stroke="#000" stroke-width="1.3"/>']
     yy = y + RAND + GROESSE
-    teile.append(text(x + b / 2, yy, kopf[0], "middle"))
-    teile.append(text(x + b / 2, yy + ZEILE, kopf[1], "middle", fett=True))
+    for i, zeile in enumerate(kopf):
+        teile.append(text(x + b / 2, yy + i * ZEILE, zeile, "middle",
+                          fett=(i == len(kopf) - 1)))
     yy = y + len(kopf) * ZEILE + 2 * RAND
     teile.append(f'<line x1="{x:.1f}" y1="{yy:.1f}" x2="{x + b:.1f}" y2="{yy:.1f}" stroke="#000"/>')
-    for i, zeile in enumerate(attribute):
+    for i, zeile in enumerate(a):
         teile.append(text(x + RAND, yy + RAND + GROESSE + i * ZEILE, zeile))
-    yy += max(len(attribute), 1) * ZEILE + 2 * RAND
-    if MODULE[name]["operationen"] is not None:
-        teile.append(f'<line x1="{x:.1f}" y1="{yy:.1f}" x2="{x + b:.1f}" y2="{yy:.1f}" stroke="#000"/>')
-        for i, zeile in enumerate(operationen):
-            teile.append(text(x + RAND, yy + RAND + GROESSE + i * ZEILE, zeile))
+    yy += max(len(a), 1) * ZEILE + 2 * RAND
+    teile.append(f'<line x1="{x:.1f}" y1="{yy:.1f}" x2="{x + b:.1f}" y2="{yy:.1f}" stroke="#000"/>')
+    for i, zeile in enumerate(o):
+        teile.append(text(x + RAND, yy + RAND + GROESSE + i * ZEILE, zeile))
     return teile
 
 
-def moduldiagramm() -> str:
-    links = 90.0           # Platz links für den Pfeil main -> speicherung
-    abstand = 70.0
-    b = max(kasten_breite(n) for n in ("oberflaeche", "anwendungslogik", "speicherung"))
-    b_kat = kasten_breite("Kategorie") + 20
-    b_main = kasten_breite("main") + 20
+def assoziation(punkte: List[Tuple[float, float]]) -> List[str]:
+    """Gerichtete Assoziation: durchgezogene Linie mit offener Pfeilspitze."""
+    pfad = " ".join(f"{x:.1f},{y:.1f}" for x, y in punkte)
+    return [f'<polyline points="{pfad}" fill="none" stroke="#000" '
+            f'stroke-width="1.2" marker-end="url(#offen)"/>']
 
-    y_main = 40.0
-    x_main = links + (b - b_main) / 2
-    y_ober = y_main + kasten_hoehe("main") + abstand
-    y_logik = y_ober + kasten_hoehe("oberflaeche") + abstand
-    y_speicher = y_logik + kasten_hoehe("anwendungslogik") + abstand
-    x_kat = links + b + 90
-    y_kat = y_logik + 40
 
-    gesamt_b = x_kat + max(b_kat, breite("Connection = sqlite3.Connection")) + 30
-    gesamt_h = y_speicher + kasten_hoehe("speicherung") + 30
+def komposition_raute(x: float, y: float) -> str:
+    """Gefüllte Raute an der Seite des Ganzen (zeigt nach rechts in das Ganze)."""
+    return (f'<polygon points="{x:.1f},{y:.1f} {x - 9:.1f},{y - 5:.1f} '
+            f'{x - 18:.1f},{y:.1f} {x - 9:.1f},{y + 5:.1f}" fill="#000" stroke="#000"/>')
+
+
+def paket_rahmen(x: float, y: float, b: float, h: float, name: str) -> List[str]:
+    """UML-Paket: Rechteck mit Reiter oben links."""
+    reiter_b = breite(name) + 2 * RAND
+    return [
+        f'<rect x="{x:.1f}" y="{y - 24:.1f}" width="{reiter_b:.1f}" height="24" '
+        f'fill="#e9e9e9" stroke="#000" stroke-width="1.2"/>',
+        text(x + RAND, y - 7, name, fett=True),
+        f'<rect x="{x:.1f}" y="{y:.1f}" width="{b:.1f}" height="{h:.1f}" '
+        f'fill="none" stroke="#000" stroke-width="1.2"/>',
+    ]
+
+
+# Zeilen des Diagramms: (Oberfläche, [Logik untereinander], Speicherung)
+KLASSEN_ZEILEN = [
+    ("Hauptfenster", ["WochenuebersichtService", "wochenauswertung", "kalenderwoche"], None),
+    ("ModulAnsicht", ["ModulService", "module"], "ModulRepository"),
+    ("AktivitaetAnsicht", ["AktivitaetService", "aktivitaeten"], "AktivitaetRepository"),
+    ("WochenzielAnsicht", ["WochenzielService", "wochenziele"], "WochenzielRepository"),
+    ("WochenuebersichtAnsicht", [], "datenbank"),
+    ("dialoge", [], None),
+    ("formatierung", [], None),
+]
+
+
+def klassendiagramm() -> str:
+    abstand_zeile = 46.0      # senkrechter Abstand zwischen zwei Zeilen
+    abstand_stapel = 30.0     # Abstand zwischen Service und Funktionsmodul
+    luecke = 150.0            # waagerechter Abstand zwischen den Spalten
+    innen = 60.0              # Rand im Paket links (Platz für die Komposition)
+    rechts_bus = 80.0         # Platz rechts im Paket speicherung (Leitungen)
+
+    spalte_a = [z[0] for z in KLASSEN_ZEILEN if z[0]]
+    spalte_b = [n for z in KLASSEN_ZEILEN for n in z[1]]
+    spalte_d = [z[2] for z in KLASSEN_ZEILEN if z[2]]
+    b_a = max(element_breite(n) for n in spalte_a)
+    b_b = max(element_breite(n) for n in spalte_b)
+    b_d = max(element_breite(n) for n in spalte_d)
+
+    y_start = 70.0 + element_hoehe("main") + 100.0
+    x_paket_a = 30.0
+    x_a = x_paket_a + innen
+    x_paket_b = x_a + b_a + luecke / 2
+    x_b = x_a + b_a + luecke
+    x_paket_d = x_b + b_b + luecke / 2
+    x_d = x_b + b_b + luecke
+
+    # Lage jedes Elements bestimmen
+    lage = {}          # name -> (x, y, b)
+    y = y_start
+    zeilen_y = []
+    for ober, logik, speicher in KLASSEN_ZEILEN:
+        zeilen_y.append(y)
+        hoehen = [element_hoehe(ober)] if ober else []
+        if ober:
+            lage[ober] = (x_a, y, b_a)
+        yy = y
+        for n in logik:
+            lage[n] = (x_b, yy, b_b)
+            yy += element_hoehe(n) + abstand_stapel
+        if logik:
+            hoehen.append(yy - abstand_stapel - y)
+        if speicher:
+            lage[speicher] = (x_d, y, b_d)
+            hoehen.append(element_hoehe(speicher))
+        y += max(hoehen) + abstand_zeile
+    y_ende = y - abstand_zeile
+
+    def unten(n: str) -> float:
+        return lage[n][1] + element_hoehe(n)
+
+    def rechts(n: str) -> float:
+        return lage[n][0] + lage[n][2]
 
     teile: List[str] = []
-    teile += kasten("main", x_main, y_main, b_main)
-    teile += kasten("oberflaeche", links, y_ober, b)
-    teile += kasten("anwendungslogik", links, y_logik, b)
-    teile += kasten("speicherung", links, y_speicher, b)
-    teile += kasten("Kategorie", x_kat, y_kat, b_kat)
+    # Pakete
+    oben = y_start - 30
+    h_paket = y_ende - oben + 30
+    teile += paket_rahmen(x_paket_a, oben, x_paket_b - x_paket_a - 15, h_paket, "oberflaeche")
+    teile += paket_rahmen(x_paket_b + 15, oben, x_paket_d - x_paket_b - 30, h_paket, "logik")
+    b_paket_d = b_d + luecke / 2 + rechts_bus
+    teile += paket_rahmen(x_paket_d + 15, oben, b_paket_d - 15, h_paket, "speicherung")
 
-    mitte = links + b / 2
-    # main -> oberflaeche
-    teile += abhaengigkeit([(mitte, y_main + kasten_hoehe("main")), (mitte, y_ober)],
-                           "«use»", mitte + 8, y_ober - abstand / 2 + 4)
-    # oberflaeche -> anwendungslogik
-    teile += abhaengigkeit([(mitte, y_ober + kasten_hoehe("oberflaeche")), (mitte, y_logik)],
-                           "«use»", mitte + 8, y_logik - abstand / 2 + 4)
-    # anwendungslogik -> speicherung
-    teile += abhaengigkeit([(mitte, y_logik + kasten_hoehe("anwendungslogik")), (mitte, y_speicher)],
-                           "«use»", mitte + 8, y_speicher - abstand / 2 + 4)
-    # main -> speicherung (links außen herum)
-    y_m = y_main + kasten_hoehe("main") / 2
-    teile += abhaengigkeit([(x_main, y_m), (40, y_m), (40, y_speicher + 30), (links, y_speicher + 30)],
-                           "«use»", 46, y_speicher - 20)
-    # anwendungslogik -> Kategorie
-    y_k = y_kat + 30
-    teile += abhaengigkeit([(links + b, y_k), (x_kat, y_k)], "«use»", links + b + 22, y_k - 8)
+    for name, (x, y, b) in lage.items():
+        teile += element(name, x, y, b)
 
-    # Legende
-    teile.append(text(x_kat, y_kat + kasten_hoehe("Kategorie") + 40,
-                      "Typen: date = datetime.date,"))
-    teile.append(text(x_kat, y_kat + kasten_hoehe("Kategorie") + 40 + ZEILE,
-                      "Connection = sqlite3.Connection"))
-    teile.append(text(x_kat, y_kat + kasten_hoehe("Kategorie") + 40 + 2 * ZEILE,
-                      "+ öffentlich, - intern (_name)"))
-    return svg_datei(gesamt_b, gesamt_h, "UML-Moduldiagramm Lernzeit-Tracker", teile)
+    # Komposition Hauptfenster -> Ansichten (gemeinsame Raute, Baum links)
+    hf_x, hf_y, _ = lage["Hauptfenster"]
+    rumpf_x = x_paket_a + 25
+    raute_y = hf_y + 40
+    teile.append(komposition_raute(hf_x, raute_y))
+    ansichten = ["ModulAnsicht", "AktivitaetAnsicht", "WochenzielAnsicht",
+                 "WochenuebersichtAnsicht"]
+    letzte_y = lage[ansichten[-1]][1] + 30
+    teile.append(f'<polyline points="{hf_x - 18:.1f},{raute_y:.1f} {rumpf_x:.1f},{raute_y:.1f} '
+                 f'{rumpf_x:.1f},{letzte_y:.1f}" fill="none" stroke="#000" stroke-width="1.2"/>')
+    for n in ansichten:
+        yy = lage[n][1] + 30
+        teile.append(f'<line x1="{rumpf_x:.1f}" y1="{yy:.1f}" x2="{x_a:.1f}" y2="{yy:.1f}" '
+                     f'stroke="#000" stroke-width="1.2"/>')
+        teile.append(text(x_a - 12, yy - 5, "1", "end"))
+
+    # Assoziationen Ansicht -> Service und Service -> Repository (gleiche Zeile)
+    paare = [("Hauptfenster", "WochenuebersichtService"),
+             ("ModulAnsicht", "ModulService"), ("ModulService", "ModulRepository"),
+             ("AktivitaetAnsicht", "AktivitaetService"),
+             ("AktivitaetService", "AktivitaetRepository"),
+             ("WochenzielAnsicht", "WochenzielService"),
+             ("WochenzielService", "WochenzielRepository")]
+    for von, nach in paare:
+        yy = lage[von][1] + 30
+        teile += assoziation([(rechts(von), yy), (lage[nach][0], yy)])
+
+    mitte_ab = x_a + b_a + luecke / 2
+    mitte_bd = x_b + b_b + luecke / 2
+
+    # Nutzung über Zeilen: AktivitaetAnsicht -> ModulService, AktivitaetService -> ModulRepository
+    for von, nach, x_mitte in (("AktivitaetAnsicht", "ModulService", mitte_ab - 20),
+                               ("AktivitaetService", "ModulRepository", mitte_bd - 20)):
+        y_von = lage[von][1] + 14
+        y_nach = lage[nach][1] + element_hoehe(nach) - 16
+        teile += assoziation([(rechts(von), y_von), (x_mitte, y_von), (x_mitte, y_nach),
+                              (lage[nach][0], y_nach)])
+
+    # Abhängigkeiten auf Funktionsmodule (gestrichelt, «use»)
+    for dienst, modul in (("WochenuebersichtService", "wochenauswertung"),
+                          ("ModulService", "module"), ("AktivitaetService", "aktivitaeten"),
+                          ("WochenzielService", "wochenziele")):
+        xm = lage[dienst][0] + b_b / 2
+        teile += abhaengigkeit([(xm, unten(dienst)), (xm, lage[modul][1])], "«use»",
+                               xm + 8, (unten(dienst) + lage[modul][1]) / 2 + 4)
+    # WochenuebersichtService -> kalenderwoche (rechts am Stapel vorbei)
+    xs = rechts("WochenuebersichtService") + 24
+    y1 = unten("WochenuebersichtService") - 14
+    y2 = lage["kalenderwoche"][1] + 30
+    teile += abhaengigkeit([(rechts("WochenuebersichtService"), y1), (xs, y1), (xs, y2),
+                            (rechts("kalenderwoche"), y2)], "«use»", xs + 6, (y1 + y2) / 2)
+    # Hauptfenster -> kalenderwoche
+    y_hf = lage["kalenderwoche"][1] + element_hoehe("kalenderwoche") - 16
+    y_hf_start = min(y_hf, unten("Hauptfenster") - 16)
+    teile += abhaengigkeit([(rechts("Hauptfenster"), y_hf_start), (mitte_ab, y_hf_start),
+                            (mitte_ab, y_hf), (lage["kalenderwoche"][0], y_hf)],
+                           "«use»", rechts("Hauptfenster") + 8, y_hf_start - 6)
+    # AktivitaetAnsicht -> aktivitaeten (KATEGORIEN)
+    y_k = lage["aktivitaeten"][1] + 30
+    y_k_start = min(y_k, unten("AktivitaetAnsicht") - 16)
+    teile += abhaengigkeit([(rechts("AktivitaetAnsicht"), y_k_start), (mitte_ab + 20, y_k_start),
+                            (mitte_ab + 20, y_k), (lage["aktivitaeten"][0], y_k)],
+                           "«use»", mitte_ab + 26, y_k_start - 6)
+
+    # WochenuebersichtService -> beide Repositories (rechts außen herum)
+    x_aussen1 = x_d + b_d + 30
+    x_aussen2 = x_d + b_d + 55
+    ws_y = lage["WochenuebersichtService"][1]
+    teile += assoziation([(rechts("WochenuebersichtService"), ws_y + 50), (x_aussen2, ws_y + 50),
+                          (x_aussen2, lage["WochenzielRepository"][1] + 30),
+                          (rechts("WochenzielRepository"), lage["WochenzielRepository"][1] + 30)])
+    teile += assoziation([(rechts("WochenuebersichtService"), ws_y + 66), (x_aussen1, ws_y + 66),
+                          (x_aussen1, lage["AktivitaetRepository"][1] + 30),
+                          (rechts("AktivitaetRepository"), lage["AktivitaetRepository"][1] + 30)])
+
+    # Paket datenobjekte unten
+    y_daten = y_ende + 110
+    namen = ["Modul", "Aktivitaet", "Wochenuebersicht"]
+    b_daten = x_paket_d + b_paket_d - x_paket_a
+    summe = sum(element_breite(n) for n in namen) + 2 * 90
+    x = x_paket_a + (b_daten - summe) / 2
+    lage_daten = {}
+    for n in namen:
+        b = element_breite(n)
+        lage_daten[n] = (x, y_daten, b)
+        x += b + 90
+    h_daten = max(element_hoehe(n) for n in namen) + 50
+    teile += paket_rahmen(x_paket_a, y_daten - 25, b_daten, h_daten, "datenobjekte (src/datenobjekte.py)")
+    for n, (x, y, b) in lage_daten.items():
+        teile += element(n, x, y, b)
+    # Wochenuebersicht -> Aktivitaet (eintraege)
+    xw, yw, _ = lage_daten["Wochenuebersicht"]
+    xa, ya, ba = lage_daten["Aktivitaet"]
+    teile += assoziation([(xw, yw + 40), (xa + ba, yw + 40)])
+    teile.append(text(xw - 8, yw + 34, "0..*", "end"))
+    # Pakete -> datenobjekte
+    y_paket_unten = oben + h_paket
+    for xm in (x_paket_a + 140, (x_paket_b + x_paket_d) / 2, x_paket_d + 15 + b_paket_d / 2):
+        teile += abhaengigkeit([(xm, y_paket_unten), (xm, y_daten - 49)], "«use»",
+                               xm + 8, y_paket_unten + 24)
+
+    # main oben: nutzt alle drei Pakete
+    teile += element("main", x_paket_a, 70, element_breite("main"))
+    y_main = 70 + element_hoehe("main") / 2
+    x_main = x_paket_a + element_breite("main")
+    for xm in (x_paket_b + 60, x_paket_d + 60):
+        teile += abhaengigkeit([(x_main, y_main), (xm, y_main), (xm, oben - 24)])
+    xo = x_paket_a + element_breite("main") / 2
+    teile += abhaengigkeit([(xo, 70 + element_hoehe("main")), (xo, oben - 24)], "«use»",
+                           xo + 8, (70 + element_hoehe("main") + oben - 24) / 2 + 4)
+    teile.append(text(x_paket_b + 68, y_main - 6, "«use»"))
+    teile.append(text(x_paket_d + 68, y_main - 6, "«use»"))
+
+    gesamt_b = x_paket_d + 15 + b_paket_d + 30
+    y_legende = y_daten - 25 + h_daten + 40
+    teile.append(text(30, 30, "UML-Klassendiagramm – Lernzeit-Tracker (nach ADR-004; "
+                              "geplant, noch nicht implementiert)", fett=True))
+    teile.append(text(30, 50, "Pakete = Schichten; je Zeile eine fachliche Aufgabe: "
+                              "Ansicht -> Service -> Repository"))
+    legende = [
+        "+ öffentlich, - intern (_name). Durchgezogener Pfeil = gerichtete Assoziation "
+        "(Attribut der Klasse),",
+        "gefüllte Raute = Komposition (Hauptfenster erzeugt und besitzt die Ansichten), "
+        "gestrichelter Pfeil «use» = Abhängigkeit.",
+        "«utility» = Python-Modul mit Funktionen, keine Klasse. "
+        "«dataclass» = @dataclass(frozen=True) ohne Verhalten.",
+        "Nicht gezeichnet: Ansichten -> dialoge und formatierung; Hauptfenster -> Services "
+        "nur im Konstruktor (siehe klassendiagramm.md).",
+        "Typen: date = datetime.date, Connection = sqlite3.Connection, "
+        "Tk/Widget/Frame = tkinter.",
+    ]
+    for i, zeile in enumerate(legende):
+        teile.append(text(30, y_legende + i * ZEILE, zeile))
+    gesamt_h = y_legende + len(legende) * ZEILE + 10
+    return svg_datei(gesamt_b, gesamt_h, "UML-Klassendiagramm Lernzeit-Tracker", teile)
 
 
 # ---------------------------------------------------------------------------
@@ -560,7 +815,7 @@ def verteilungsdiagramm() -> str:
 
 def main() -> None:
     ziele = {
-        HIER / "moduldiagramm.svg": moduldiagramm(),
+        HIER / "klassendiagramm.svg": klassendiagramm(),
         ARCHITEKTUR / "komponentendiagramm.svg": komponentendiagramm(),
         ARCHITEKTUR / "verteilungsdiagramm.svg": verteilungsdiagramm(),
     }
