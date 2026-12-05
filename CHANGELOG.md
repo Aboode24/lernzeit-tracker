@@ -38,6 +38,14 @@ Vorgesehen für `v0.3`. Versionsüberschrift und Datum werden beim Release einge
 - Qualitätsanforderungen NFR-04 (Wiederherstellbarkeit) und NFR-05 (Modularität) (#13).
 - UML-Klassendiagramm nach ADR-004 (geplant, noch nicht implementiert) mit Klassen,
   Funktionsmodulen und Datenobjekten; ersetzt das Moduldiagramm (#15).
+- Detailentwurf an ADR-004 und das Klassendiagramm angepasst (#16): Schnittstellenentwurf
+  nach Ansichten, Services, Repositories, Funktionsmodulen und Datenobjekten mit
+  Umbenennungstabelle; Entscheidungen S-1, S-4 und S-6 als ersetzt markiert;
+  Sequenzdiagramme UC-01 und UC-02 mit Objekten als Lebenslinien und Methodenaufrufen,
+  UC-01 mit sofortigem Abbruch je Prüfung; Entwurfsprinzipien mit eigenem Abschnitt SRP,
+  getrennt nach Entwurf und heutigem Code; Funktionsnamen im Datenmodell (Schema
+  unverändert); Spalte „Entwurf“ der Traceability-Matrix; im Komponentendiagramm nutzt
+  das `Hauptfenster` die Schnittstelle Wochenuebersicht.
 - ADR-004: Verfeinerung der drei Schichten in Ansichten, Services und Repositories mit
   neutralem Modul `datenobjekte.py`; Vermerk in ADR-002 (#47).
 

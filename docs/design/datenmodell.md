@@ -1,24 +1,27 @@
 # Datenmodell des Lernzeit-Trackers
 
 **Stand:** 03.12.2026 (Paket 6; Entscheidungen T-1 bis T-4, robustere Datumsprüfung und
-Schemaprüfung mit SQLite 3.33.0 am selben Tag ergänzt). Grundlage sind die Entscheidungen E1 bis E17 in den
+Schemaprüfung mit SQLite 3.33.0 am selben Tag ergänzt; Funktions- und Methodennamen am
+05.12.2026 an das [Klassendiagramm](klassendiagramm.md) angepasst, Issue #16). Grundlage sind die Entscheidungen E1 bis E17 in den
 [Anforderungen](../requirements/anforderungen.md), die Datenspeicherung aus
 [ADR-003](../architecture/adr-003-datenspeicherung.md) und der
 [Schnittstellenentwurf](schnittstellen.md).
 
-Das Datenmodell beschreibt die drei SQLite-Tabellen der Datei `lernzeit.db`. Nur
-`speicherung.py` greift auf diese Tabellen zu ([ADR-002](../architecture/adr-002-schichtenarchitektur.md)).
+Das Datenmodell beschreibt die drei SQLite-Tabellen der Datei `lernzeit.db`. Nur die
+Repositories und `datenbank` im Paket `speicherung` greifen auf diese Tabellen zu (heute im
+Code: `src/speicherung.py`) ([ADR-002](../architecture/adr-002-schichtenarchitektur.md)).
 
 ## Stand der Umsetzung
 
 | Tabelle | Fachlicher Begriff | Status am 03.12.2026 |
 |---|---|---|
-| `modul` | Modul | **implementiert** in `src/speicherung.py`, Funktion `modultabelle_anlegen` (Spalten `modul_id` und `name`, `name` mit NOT NULL). Die CHECK-Bedingung für die Länge des Namens ist **nur entworfen**; sie wird zusammen mit der Längengrenze in der Anwendungslogik umgesetzt (Entscheidung T-1). |
+| `modul` | Modul | **implementiert** in `src/speicherung.py`, Funktion `modultabelle_anlegen` (nach ADR-004 geplant als Teil von `datenbank.tabellen_anlegen`, Umbau in #49; Spalten `modul_id` und `name`, `name` mit NOT NULL). Die CHECK-Bedingung für die Länge des Namens ist **nur entworfen**; sie wird zusammen mit der Längengrenze in der Anwendungslogik umgesetzt (Entscheidung T-1). |
 | `aktivitaet` | Aktivität | **nur entworfen** |
 | `wochenziel` | Wochenziel | **nur entworfen** |
 
-Angelegt werden sollen alle Tabellen über die geplante Funktion `tabellen_anlegen`, die
-dafür auch `modultabelle_anlegen` nutzt (Schnittstellenentwurf).
+Angelegt werden sollen alle Tabellen über die geplante Funktion
+`datenbank.tabellen_anlegen`. Sie übernimmt beim Umbau (#49) die Aufgabe der heutigen
+Funktion `modultabelle_anlegen` ([Schnittstellenentwurf](schnittstellen.md)).
 
 ## ER-Diagramm
 
@@ -165,7 +168,7 @@ Erläuterungen zu einzelnen Bedingungen:
   für ungültige Kalendertage. In den beiden von Claude geprüften Versionen hat sie
   ungültige Tage zwar ebenfalls abgelehnt, das Jahr 0000 aber angenommen (siehe
   [Geprüft am Entwurf](#geprüft-am-entwurf)). Ältere SQLite-Versionen sind nicht geprüft.
-  Die fachliche Prüfung des Datums bleibt in `datum_pruefen`.
+  Die fachliche Prüfung des Datums bleibt in `aktivitaeten.datum_pruefen`.
 - `typeof(...) = 'integer'`: Wegen der Typaffinität von SQLite würde eine Spalte vom Typ
   `INTEGER` sonst auch eine Dezimalzahl wie 2,5 speichern.
 - `strftime('%w', montag) = '1'`: `%w` liefert den Wochentag; `1` ist Montag.
@@ -173,9 +176,9 @@ Erläuterungen zu einzelnen Bedingungen:
 ## Speicherformat des Datums
 
 - **In der Datenbank:** Text im Format `YYYY-MM-DD` nach ISO 8601, z. B. `2026-11-30`.
-  `speicherung.py` wandelt ein `date` mit `date.isoformat()` in diesen Text um und beim
+  Die Repositories wandeln ein `date` mit `date.isoformat()` in diesen Text um und beim
   Laden mit `date.fromisoformat()` zurück.
-- **In der Oberfläche:** Eingabe als Text `TT.MM.JJJJ` (S-2). `datum_pruefen` wandelt sie
+- **In der Oberfläche:** Eingabe als Text `TT.MM.JJJJ` (S-2). `aktivitaeten.datum_pruefen` wandelt sie
   in ein `date` um. Das Eingabeformat erreicht die Datenbank nie.
 - **Gründe:** Texte im Format `YYYY-MM-DD` sind alphabetisch in derselben Reihenfolge wie
   zeitlich. Die Aktivitäten einer Woche lassen sich deshalb mit
@@ -192,19 +195,19 @@ Meldung ist nicht für die Lernenden gedacht.
 
 | Regel | REQ / E | Prüfung im Python-Code | Absicherung in SQLite |
 |---|---|---|---|
-| Modulname 1 bis 50 Zeichen nach Entfernen der Leerzeichen am Anfang und Ende | REQ-01; E14 | `modulname_pruefen`: Leerzeichen entfernen und leeren Namen ablehnen ist implementiert; die Grenze von 50 Zeichen ist geplant. | `NOT NULL` implementiert; `CHECK (length(name) BETWEEN 1 AND 50)` entworfen (T-1). Leerzeichen am Rand erkennt SQLite nicht. |
-| Modulname eindeutig, unabhängig von Groß- und Kleinschreibung | REQ-01; E14 | `speicherung._modulname_verfuegbar_pruefen` vergleicht mit `casefold()`, innerhalb einer Transaktion `BEGIN IMMEDIATE` in `modul_speichern` und `modulname_aendern` (implementiert). | Keine (bewusst, siehe unten und T-2) |
-| Dauer: ganze Minuten, 1 bis 1440 | REQ-02; E12 | `dauer_pruefen` (geplant) | `typeof` und `BETWEEN` (entworfen) |
-| Datum gültig | REQ-02 | `datum_pruefen` (geplant), Eingabe `TT.MM.JJJJ` | `date(datum, '+0 days') IS datum` und Jahr nicht `0000` (entworfen) |
-| Datum nicht in der Zukunft | REQ-02; E13 | `datum_pruefen` mit `heute: date` (geplant, S-3) | **Keine.** SQLite erlaubt `date('now')` nicht in einer CHECK-Bedingung, weil das Ergebnis vom Tag abhängt. |
-| Vier feste Kategorien | REQ-02; E3 | `aktivitaet_eintragen` prüft gegen `KATEGORIEN` (geplant) | `kategorie IN (...)` (entworfen) |
-| Bei „Lernen“ genau ein Modul, sonst keins | REQ-03; E4 | `aktivitaet_eintragen` (geplant) | Tabellenbedingung (entworfen) |
-| Das gewählte Modul existiert | REQ-03 | `aktivitaet_speichern` übersetzt die Verletzung des Fremdschlüssels in einen `ValueError` (geplant, T-4) | Fremdschlüssel; wirkt nur mit `PRAGMA foreign_keys = ON` |
-| Es gibt noch kein Modul (AC-03.3) | REQ-03 | `aktivitaet_eintragen` lädt bei „Lernen“ ohne Modul-ID die Module mit `module_laden` und unterscheidet so fehlende Auswahl und leere Modulliste (geplant, Entscheidung L-1, [Ablauf UC-01](ablauf-uc-01.md)) | Keine |
-| Wochenziel: ganze Stunden 1 bis 168 | REQ-04; E15 | `wochenziel_pruefen` (geplant); `wochenziel_festlegen` rechnet in Minuten um | 60 bis 10.080 Minuten, ganze Zahl, durch 60 teilbar (entworfen) |
-| Wochenziel gehört zu einem Montag | REQ-04; E10 | `wochenziel_festlegen`, `wochenziel_loeschen` und `wochenuebersicht_berechnen` lösen `ValueError` aus, wenn `montag` kein Montag ist (geplant) | gültiger Kalendertag, Jahr nicht `0000` und `strftime('%w', montag) = '1'` (entworfen) |
-| Höchstens ein Wochenziel je Woche; Ändern ersetzt das Ziel | REQ-04; E9 | `wochenziel_speichern` legt an oder ersetzt (geplant) | Primärschlüssel `montag` (entworfen) |
-| Kein Ziel bedeutet keine Zeile | REQ-04; E9 | `wochenziel_laden` liefert `None`; `wochenziel_loeschen` löscht die Zeile (geplant) | – |
+| Modulname 1 bis 50 Zeichen nach Entfernen der Leerzeichen am Anfang und Ende | REQ-01; E14 | `module.modulname_pruefen` (geplant). Heute im Code `anwendungslogik.modulname_pruefen`: Leerzeichen entfernen und leeren Namen ablehnen ist implementiert; die Grenze von 50 Zeichen ist geplant. | `NOT NULL` implementiert; `CHECK (length(name) BETWEEN 1 AND 50)` entworfen (T-1). Leerzeichen am Rand erkennt SQLite nicht. |
+| Modulname eindeutig, unabhängig von Groß- und Kleinschreibung | REQ-01; E14 | `ModulRepository._name_verfuegbar_pruefen` vergleicht mit `casefold()`, innerhalb einer Transaktion `BEGIN IMMEDIATE` in `ModulRepository.speichern` und `ModulRepository.umbenennen` (geplant). Heute im Code implementiert als `speicherung._modulname_verfuegbar_pruefen` in `modul_speichern` und `modulname_aendern`. | Keine (bewusst, siehe unten und T-2) |
+| Dauer: ganze Minuten, 1 bis 1440 | REQ-02; E12 | `aktivitaeten.dauer_pruefen` (geplant) | `typeof` und `BETWEEN` (entworfen) |
+| Datum gültig | REQ-02 | `aktivitaeten.datum_pruefen` (geplant), Eingabe `TT.MM.JJJJ` | `date(datum, '+0 days') IS datum` und Jahr nicht `0000` (entworfen) |
+| Datum nicht in der Zukunft | REQ-02; E13 | `aktivitaeten.datum_pruefen` mit `heute: date` (geplant, S-3) | **Keine.** SQLite erlaubt `date('now')` nicht in einer CHECK-Bedingung, weil das Ergebnis vom Tag abhängt. |
+| Vier feste Kategorien | REQ-02; E3 | `AktivitaetService.eintragen` prüft gegen `aktivitaeten.KATEGORIEN` (geplant) | `kategorie IN (...)` (entworfen) |
+| Bei „Lernen“ genau ein Modul, sonst keins | REQ-03; E4 | `AktivitaetService.eintragen` (geplant) | Tabellenbedingung (entworfen) |
+| Das gewählte Modul existiert | REQ-03 | `AktivitaetRepository.speichern` übersetzt die Verletzung des Fremdschlüssels in einen `ValueError` (geplant, T-4) | Fremdschlüssel; wirkt nur mit `PRAGMA foreign_keys = ON` |
+| Es gibt noch kein Modul (AC-03.3) | REQ-03 | `AktivitaetService.eintragen` lädt bei „Lernen“ ohne Modul-ID die Module mit `ModulRepository.alle_laden` und unterscheidet so fehlende Auswahl und leere Modulliste (geplant, Entscheidung L-1, [Ablauf UC-01](ablauf-uc-01.md)) | Keine |
+| Wochenziel: ganze Stunden 1 bis 168 | REQ-04; E15 | `wochenziele.stunden_pruefen` (geplant); `WochenzielService.festlegen` rechnet in Minuten um | 60 bis 10.080 Minuten, ganze Zahl, durch 60 teilbar (entworfen) |
+| Wochenziel gehört zu einem Montag | REQ-04; E10 | `WochenzielService.festlegen`, `WochenzielService.loeschen` und `WochenuebersichtService.berechnen` lösen `ValueError` aus, wenn `montag` kein Montag ist (geplant) | gültiger Kalendertag, Jahr nicht `0000` und `strftime('%w', montag) = '1'` (entworfen) |
+| Höchstens ein Wochenziel je Woche; Ändern ersetzt das Ziel | REQ-04; E9 | `WochenzielRepository.speichern` legt an oder ersetzt (geplant) | Primärschlüssel `montag` (entworfen) |
+| Kein Ziel bedeutet keine Zeile | REQ-04; E9 | `WochenzielRepository.laden` liefert `None`; `WochenzielRepository.loeschen` löscht die Zeile (geplant) | – |
 
 ### Eindeutigkeit der Modulnamen
 
@@ -224,10 +227,10 @@ wird. Ohne diesen Befehl speichert SQLite auch eine Lernaktivität mit einer `mo
 zu der es kein Modul gibt.
 
 - Der Befehl `PRAGMA foreign_keys = ON` gehört deshalb in die geplante Funktion
-  `verbindung_oeffnen`, direkt nach dem Öffnen der Datei. Innerhalb einer offenen
+  `datenbank.verbindung_oeffnen`, direkt nach dem Öffnen der Datei. Innerhalb einer offenen
   Transaktion wirkt er nicht.
 - Tests, die Aktivitäten speichern, sollen ihre Verbindung ebenfalls über
-  `verbindung_oeffnen(":memory:")` öffnen. Die vorhandenen Integrationstests öffnen die
+  `datenbank.verbindung_oeffnen(":memory:")` öffnen. Die vorhandenen Integrationstests öffnen die
   Verbindung direkt mit `sqlite3.connect(":memory:")`; für die Modulverwaltung ist das
   ausreichend, weil die Tabelle `modul` keinen Fremdschlüssel hat.
 
@@ -302,15 +305,15 @@ mit der Umsetzung.
 ## Abfragen für die Wochenübersicht
 
 Die Anwendungslogik übergibt den Montag und den Sonntag der Woche (E10). Die geplanten
-Funktionen von `speicherung.py` filtern mit `datum BETWEEN ? AND ?` und summieren in
-SQLite (ADR-003):
+Methoden von `AktivitaetRepository` und `WochenzielRepository` filtern mit
+`datum BETWEEN ? AND ?` und summieren in SQLite (ADR-003):
 
-| Funktion | Inhalt der Abfrage |
+| Methode | Inhalt der Abfrage |
 |---|---|
-| `lernzeit_je_modul_laden` | Summe von `dauer_minuten` je Modul, nur Kategorie „Lernen“, Verknüpfung mit `modul` für den Namen |
-| `zeit_je_kategorie_laden` | Summe von `dauer_minuten` je Kategorie; Kategorien ohne Eintrag fehlen und werden in der Anwendungslogik mit 0 ergänzt |
-| `aktivitaeten_laden` | Alle Aktivitäten der Woche mit aktuellem Modulnamen (Verknüpfung mit `modul`, bei anderen Kategorien ohne Modul), sortiert nach Datum |
-| `wochenziel_laden` | `ziel_minuten` der Zeile mit diesem Montag oder `None` |
+| `AktivitaetRepository.lernzeit_je_modul` | Summe von `dauer_minuten` je Modul, nur Kategorie „Lernen“, Verknüpfung mit `modul` für den Namen |
+| `AktivitaetRepository.zeit_je_kategorie` | Summe von `dauer_minuten` je Kategorie; Kategorien ohne Eintrag fehlen und werden in der Anwendungslogik mit 0 ergänzt |
+| `AktivitaetRepository.im_zeitraum_laden` | Alle Aktivitäten der Woche mit aktuellem Modulnamen (Verknüpfung mit `modul`, bei anderen Kategorien ohne Modul), sortiert nach Datum |
+| `WochenzielRepository.laden` | `ziel_minuten` der Zeile mit diesem Montag oder `None` |
 
 Platzhalter `?` übergeben die Werte als Parameter; Werte werden nie in den SQL-Text
 eingesetzt.
@@ -357,10 +360,10 @@ Die Fragen T-1 bis T-4 habe ich als Vorschläge dieses Entwurfs gestellt. Ich ha
 
 | Nr. | Frage | Entscheidung vom 03.12.2026 | Folge |
 |---|---|---|---|
-| T-1 | Soll die implementierte Tabelle `modul` die CHECK-Bedingung `length(name) BETWEEN 1 AND 50` erhalten? | **Ja.** Umgesetzt wird sie später zusammen mit der Längengrenze in `modulname_pruefen` (E14). | Änderung an `modultabelle_anlegen` in `src/speicherung.py` bei der Umsetzung. `CREATE TABLE IF NOT EXISTS` verändert eine schon vorhandene Tabelle nicht: Eine bereits angelegte Datenbankdatei behielte die Tabelle `modul` ohne die neue Bedingung. Vorhandene Datenbankdateien werden nicht ungeprüft gelöscht; wie mit ihnen umgegangen wird, lege ich bei der Umsetzung fest. |
+| T-1 | Soll die implementierte Tabelle `modul` die CHECK-Bedingung `length(name) BETWEEN 1 AND 50` erhalten? | **Ja.** Umgesetzt wird sie später zusammen mit der Längengrenze in `modulname_pruefen` (E14). | Änderung an der Tabellendefinition von `modul` bei der Umsetzung (heute `modultabelle_anlegen` in `src/speicherung.py`, nach ADR-004 `datenbank.tabellen_anlegen`). `CREATE TABLE IF NOT EXISTS` verändert eine schon vorhandene Tabelle nicht: Eine bereits angelegte Datenbankdatei behielte die Tabelle `modul` ohne die neue Bedingung. Vorhandene Datenbankdateien werden nicht ungeprüft gelöscht; wie mit ihnen umgegangen wird, lege ich bei der Umsetzung fest. |
 | T-2 | Soll SQLite die Eindeutigkeit der Modulnamen zusätzlich absichern (`UNIQUE COLLATE NOCASE`)? | **Nein.** Die Prüfung mit `casefold()` und die Transaktion `BEGIN IMMEDIATE` bleiben maßgeblich. | Keine Codeänderung |
-| T-3 | Wird ein Index auf `aktivitaet.datum` angelegt? | **Bewusst verschoben.** Der Index wird nur ergänzt, wenn die spätere Messung von NFR-02 mit 1.000 Einträgen den Bedarf zeigt. | Gegebenenfalls eine zusätzliche Zeile in `tabellen_anlegen` |
-| T-4 | Wie werden Verletzungen von Datenbankbedingungen behandelt? | **Gezielt übersetzen.** Erwartete, fachlich erklärbare Verletzungen, z. B. ein nicht vorhandenes Modul, übersetzt `speicherung.py` in einen `ValueError` mit verständlicher Meldung. Unerwartete Datenbankfehler werden weder als Eingabefehler behandelt noch verschluckt. | Betrifft die Umsetzung von `aktivitaet_speichern`; die Signaturen bleiben gleich |
+| T-3 | Wird ein Index auf `aktivitaet.datum` angelegt? | **Bewusst verschoben.** Der Index wird nur ergänzt, wenn die spätere Messung von NFR-02 mit 1.000 Einträgen den Bedarf zeigt. | Gegebenenfalls eine zusätzliche Zeile in `datenbank.tabellen_anlegen` |
+| T-4 | Wie werden Verletzungen von Datenbankbedingungen behandelt? | **Gezielt übersetzen.** Erwartete, fachlich erklärbare Verletzungen, z. B. ein nicht vorhandenes Modul, übersetzt das zuständige Repository in einen `ValueError` mit verständlicher Meldung. Unerwartete Datenbankfehler werden weder als Eingabefehler behandelt noch verschluckt. | Betrifft die Umsetzung von `AktivitaetRepository.speichern`; die Signaturen bleiben gleich |
 
 ## Änderungen
 
@@ -376,3 +379,8 @@ Die Fragen T-1 bis T-4 habe ich als Vorschläge dieses Entwurfs gestellt. Ich ha
   zwei SQLite-Versionen geprüft; L-1 in der Regeltabelle ergänzt.
 - **03.12.2026 (abends):** Ergebnis der Schemaprüfung mit SQLite 3.33.0 auf meinem
   Windows-PC ergänzt. Die SQL-Definitionen sind unverändert.
+- **05.12.2026 (Issue #16):** Funktions- und Methodennamen an das
+  [Klassendiagramm](klassendiagramm.md) nach ADR-004 angepasst, z. B. `aktivitaet_speichern`
+  → `AktivitaetRepository.speichern` und `wochenziel_pruefen` → `wochenziele.stunden_pruefen`.
+  Wo es heute Code gibt, steht zusätzlich der heutige Name. Tabellen, Spalten, Schlüssel,
+  SQL-Definitionen und fachliche Regeln sind unverändert.

@@ -146,10 +146,7 @@
 <rect x="529.0" y="358.0" width="10" height="10" fill="#fff" stroke="#000" stroke-width="1.1"/>
 <line x1="556.0" y1="455.0" x2="449.0" y2="455.0" stroke="#000" stroke-width="1.2"/>
 <circle cx="441.0" cy="455.0" r="8.0" fill="#fff" stroke="#000" stroke-width="1.2"/>
-<line x1="302.0" y1="455.0" x2="428.0" y2="455.0" stroke="#000" stroke-width="1.2"/>
-<path d="M 441.0,442.0 A 13.0,13.0 0 0 0 441.0,468.0" fill="none" stroke="#000" stroke-width="1.2"/>
 <text x="441.0" y="437.0" text-anchor="middle">Wochenuebersicht</text>
-<rect x="319.0" y="450.0" width="10" height="10" fill="#fff" stroke="#000" stroke-width="1.1"/>
 <rect x="529.0" y="450.0" width="10" height="10" fill="#fff" stroke="#000" stroke-width="1.1"/>
 <line x1="556.0" y1="547.0" x2="449.0" y2="547.0" stroke="#000" stroke-width="1.2"/>
 <circle cx="441.0" cy="547.0" r="8.0" fill="#fff" stroke="#000" stroke-width="1.2"/>
@@ -191,6 +188,9 @@
 <polyline points="766.0,482.0 766.0,501.0 963.0,501.0 963.0,529.0 950.7,541.3" fill="none" stroke="#000" stroke-width="1.2" stroke-dasharray="6,4" marker-end="url(#offen)"/>
 <rect x="823.0" y="496.0" width="10" height="10" fill="#fff" stroke="#000" stroke-width="1.1"/>
 <text x="840.0" y="495.0" text-anchor="start">«use»</text>
+<polyline points="52.0,179.0 41.0,179.0 41.0,501.0 459.0,501.0 459.0,473.0 446.7,460.7" fill="none" stroke="#000" stroke-width="1.2" stroke-dasharray="6,4" marker-end="url(#offen)"/>
+<rect x="319.0" y="496.0" width="10" height="10" fill="#fff" stroke="#000" stroke-width="1.1"/>
+<text x="336.0" y="495.0" text-anchor="start">«use»</text>
 <text x="30.0" y="30.0" text-anchor="start" font-weight="bold">UML-Komponentendiagramm – Lernzeit-Tracker (nach ADR-004)</text>
 <text x="30.0" y="50.0" text-anchor="start">Drei Schichten als Komponenten; innen je eine Ansicht, ein Service oder ein Repository pro Aufgabe.</text>
 <text x="30.0" y="816.0" text-anchor="start">Lollipop = angebotene Schnittstelle, Halbkreis = benötigte Schnittstelle, Quadrat am Rand = Port,</text>
