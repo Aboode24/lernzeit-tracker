@@ -1,6 +1,6 @@
 # Anwendungsfälle
 
-![Use-Case-Diagramm](use-case-diagramm-vorschau.png)
+![Use-Case-Diagramm des Lernzeit-Trackers](use-case-diagramm-vorschau.png)
 
 *Überarbeitet am 04.12.2026 nach dem Professorenfeedback:* Die Use Cases decken jetzt alle
 Bedienhandlungen der Anforderungen ab. Jeder Use Case ist nach der Vorlage des Kursbuchs
