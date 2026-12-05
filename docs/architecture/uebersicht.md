@@ -1,6 +1,7 @@
 # Architekturübersicht
 
-**Stand:** zuletzt aktualisiert am 03.12.2026 (Wochenziele je Kalenderwoche,
+**Stand:** zuletzt aktualisiert am 05.12.2026 (Verfeinerung der Schichten nach
+[ADR-004](adr-004-verfeinerung-der-schichten.md), Issue #47); davor am 03.12.2026 (Wochenziele je Kalenderwoche,
 Aufrufrichtung, Tabelle ADR → NFR; UML-Komponentendiagramm mit Schnittstellen statt
 des bisherigen Flussdiagramms; Zuordnung der Artefakte zu den 4+1-Sichten, Prozesssicht
 am selben Tag präzisiert)
@@ -17,7 +18,30 @@ Der Lernzeit-Tracker ist als lokale Windows-App geplant. Der Entwurf teilt die A
 Anwendungslogik ruft die Datenspeicherung auf. Die Oberfläche greift nie direkt auf die
 Speicherung zu ([ADR-002](adr-002-schichtenarchitektur.md)).
 
+*Ergänzt am 05.12.2026 (geplant, noch nicht implementiert):* Jede Schicht ist ein Paket. Darin hat jede Ansicht, jeder Service
+und jedes Repository genau eine fachliche Aufgabe
+([ADR-004](adr-004-verfeinerung-der-schichten.md)):
+
+| Aufgabe | Oberfläche (`src/oberflaeche/`) | Anwendungslogik (`src/logik/`) | Datenspeicherung (`src/speicherung/`) |
+|---|---|---|---|
+| Module verwalten (REQ-01) | `ModulAnsicht` | `ModulService` | `ModulRepository` |
+| Aktivitäten erfassen, Modul zuordnen, löschen (REQ-02, REQ-03, REQ-07) | `AktivitaetAnsicht` | `AktivitaetService` | `AktivitaetRepository` |
+| Wochenziel festlegen, ändern, löschen (REQ-04) | `WochenzielAnsicht` | `WochenzielService` | `WochenzielRepository` |
+| Wochenübersicht und Zielvergleich (REQ-05; Vergleich aus REQ-04) | `WochenuebersichtAnsicht` | `WochenuebersichtService` | nutzt `AktivitaetRepository` und `WochenzielRepository` |
+| Fenster und Wochenwechsel | `Hauptfenster` | `kalenderwoche` (Funktionen) | – |
+| Hilfsaufgaben | `dialoge`, `formatierung` (Funktionen) | – | `datenbank` (Funktionen) |
+
+Das Startmodul `src/main.py` erzeugt und verbindet alle Teile. Die Datenobjekte `Modul`,
+`Aktivitaet` und `Wochenuebersicht` liegen im neutralen Modul `src/datenobjekte.py`, das
+alle Schichten nutzen dürfen. Die dauerhafte Speicherung (REQ-06) übernehmen alle drei
+Repositories.
+
 ## Beispiel: UC-01 – Aktivität eintragen
+
+*Ab 05.12.2026 (ADR-004):* Die `AktivitaetAnsicht` gibt den Eintrag an den
+`AktivitaetService` weiter. Er prüft die Eingaben und übergibt einen gültigen Eintrag an
+das `AktivitaetRepository`. Der folgende Text beschreibt denselben Ablauf auf Ebene der
+Schichten.
 
 Die Benutzeroberfläche gibt den Eintrag an die Anwendungslogik weiter. Bei gültigen Eingaben speichert die App den Eintrag und zeigt ihn in der Liste an. Bei einem Fehler zeigt die Oberfläche einen Hinweis an.
 
@@ -25,9 +49,39 @@ Durch diese Aufteilung kann die Anwendungslogik unabhängig von der Oberfläche 
 
 ## Komponentendiagramm
 
-*Am 03.12.2026 ersetzt dieses UML-Komponentendiagramm das bisherige Mermaid-Flussdiagramm.*
+*Am 03.12.2026 ersetzt dieses UML-Komponentendiagramm das bisherige Mermaid-Flussdiagramm.
+Am 05.12.2026 nach [ADR-004](adr-004-verfeinerung-der-schichten.md) verfeinert.*
 
 ![UML-Komponentendiagramm des Lernzeit-Trackers](komponentendiagramm.svg)
+
+*Erläuterung, Stand 05.12.2026:*
+
+- Die drei äußeren Komponenten sind die drei Schichten aus
+  [ADR-002](adr-002-schichtenarchitektur.md). Jede enthält als innere Teile ihre Ansichten,
+  Services oder Repositories und Hilfsmodule ([ADR-004](adr-004-verfeinerung-der-schichten.md)).
+- Ansicht, Service und Repository einer Aufgabe stehen in einer Zeile, damit die
+  Verantwortung von links nach rechts ablesbar ist.
+- **Schnittstellen:** Die Anwendungslogik bietet fünf Schnittstellen an (Kalenderwoche,
+  Modulverwaltung, Aktivitaetserfassung, Wochenuebersicht, Wochenziele), die
+  Datenspeicherung drei (Moduldaten, Aktivitaetsdaten, Wochenzieldaten). Lollipop =
+  angeboten, Halbkreis = benötigt (Kursbuch Kap. 3.4.1).
+- **Ports:** Die Verbindungen führen von einem inneren Teil über den Rand der umschließenden
+  Komponente. Diese Übergänge sind als Ports gezeichnet, wie in der Musterlösung zu Übung 3,
+  Aufgabe 4a am Rand der umschließenden Komponente.
+- **«use»-Pfeile:** Nutzt ein Teil eine Schnittstelle aus einer anderen Zeile, zeigt ein
+  gestrichelter Pfeil vom Nutzer zur Schnittstelle, zum Beispiel der
+  `WochenuebersichtService` zu Aktivitaetsdaten und Wochenzieldaten.
+- Nicht im Diagramm: Abhängigkeiten innerhalb einer Schicht (zum Beispiel Ansichten →
+  `dialoge`) zeigt das Klassendiagramm. `main.py` ist keine Komponente; es erzeugt und
+  verbindet alle Teile.
+- Die Klassen sind geplant, noch nicht implementiert. Das
+  [UML-Moduldiagramm](../design/moduldiagramm.md) und der
+  [Schnittstellenentwurf](../design/schnittstellen.md) zeigen noch den Stand vom 03.12.2026
+  und sind in #15 und #16 anzupassen.
+- Quelle des Bildes: [`diagramme_erzeugen.py`](../design/diagramme_erzeugen.py).
+
+*Bisherige Erläuterung, Stand 03.12.2026 (abgelöst durch ADR-004; die Aussage „Kein Port“
+gilt nicht mehr, weil die Komponenten jetzt innere Teile haben):*
 
 - Die drei Komponenten entsprechen den drei Schichten aus
   [ADR-002](adr-002-schichtenarchitektur.md) und je einer Python-Datei.
@@ -56,11 +110,38 @@ Durch diese Aufteilung kann die Anwendungslogik unabhängig von der Oberfläche 
 Beim Eintragen einer Aktivität übergibt die Oberfläche das Datum, die Dauer, die Kategorie und bei Lernaktivitäten das Modul. Die Anwendungslogik prüft die Eingaben und veranlasst bei gültigen Daten die Speicherung. Die Oberfläche zeigt anschließend das Ergebnis an.
 
 Weitere Diagramme: [Verteilungsdiagramm](verteilung.md) und
-[UML-Moduldiagramm](../design/moduldiagramm.md) mit allen Funktionssignaturen. Welche
+[UML-Moduldiagramm](../design/moduldiagramm.md) mit allen Funktionssignaturen (noch Stand
+03.12.2026; anzupassen in #15 und #16). Welche
 Sicht welches Diagramm abdeckt, zeigt der Abschnitt
 [Einordnung in das 4+1-Sichtenmodell](#einordnung-in-das-41-sichtenmodell-ergänzt-am-03122026).
 
 ## Geplante Python-Module
+
+*Ab 05.12.2026 (ADR-004, geplant, noch nicht implementiert):* Die Programmdateien liegen in drei Paketen. Je Paket gibt es
+zusätzlich eine `__init__.py`.
+
+| Datei | Aufgabe |
+|---|---|
+| `main.py` | Startmodul: öffnet die Datenbank, legt fehlende Tabellen an, erzeugt Repositories, Services und Hauptfenster und verbindet sie. |
+| `datenobjekte.py` | Unveränderliche Datenobjekte `Modul`, `Aktivitaet`, `Wochenuebersicht` für alle Schichten. |
+| `oberflaeche/hauptfenster.py` | Fenster, angezeigte Woche und Wochenwechsel; aktualisiert die Ansichten. |
+| `oberflaeche/modul_ansicht.py` | Module anlegen, umbenennen und anzeigen. |
+| `oberflaeche/aktivitaet_ansicht.py` | Aktivität eingeben und löschen; Liste der Einträge der Woche. |
+| `oberflaeche/wochenziel_ansicht.py` | Wochenziel festlegen, ändern und löschen. |
+| `oberflaeche/wochenuebersicht_ansicht.py` | Summen je Modul und Kategorie und Zielvergleich anzeigen. |
+| `oberflaeche/dialoge.py` | Meldungen und Sicherheitsabfrage vor dem Löschen. |
+| `oberflaeche/formatierung.py` | Minuten als Stunden und Minuten anzeigen. |
+| `logik/module.py` | `ModulService`: Modulnamen prüfen, Module anlegen, umbenennen, laden. |
+| `logik/aktivitaeten.py` | `AktivitaetService`: Datum, Dauer, Kategorie und Modul prüfen; eintragen und löschen. |
+| `logik/wochenziele.py` | `WochenzielService`: Stunden prüfen, in Minuten umrechnen; Ziel festlegen, laden, löschen. |
+| `logik/wochenauswertung.py` | `WochenuebersichtService`: Wochenübersicht und fehlende Minuten berechnen. |
+| `logik/kalenderwoche.py` | Montag und Kalenderwoche eines Datums bestimmen, Woche wechseln. |
+| `speicherung/datenbank.py` | Verbindung öffnen, Tabellen anlegen. |
+| `speicherung/modul_repository.py` | `ModulRepository`: Tabelle der Module. |
+| `speicherung/aktivitaet_repository.py` | `AktivitaetRepository`: Tabelle der Aktivitäten, Summen einer Woche. |
+| `speicherung/wochenziel_repository.py` | `WochenzielRepository`: Tabelle der Wochenziele. |
+
+*Bisherige Planung, Stand 03.12.2026 (abgelöst durch ADR-004):*
 
 | Datei | Aufgabe |
 |---|---|
@@ -79,6 +160,8 @@ Bei UC-01 prüft `anwendungslogik.py`, ob für die Kategorie „Lernen“ ein
 Modul ausgewählt wurde. Fehlt das Modul, zeigt `oberflaeche.py` einen
 Hinweis. Ist der Eintrag gültig, übergibt die Logik ihn an `speicherung.py`.
 So lässt sich die Regel zur Modulpflicht auch ohne geöffnetes Fenster testen.
+*(Stand 03.12.2026; ab 05.12.2026 übernehmen `AktivitaetService`, `AktivitaetAnsicht` und
+`AktivitaetRepository` diese Aufgaben.)*
 
 ## Architekturentscheidungen und Qualitätsanforderungen (ergänzt am 03.12.2026)
 
@@ -89,6 +172,7 @@ Anforderung erfüllt ist, zeigt erst ihre Prüfung.
 |---|---|---|---|
 | [ADR-001](adr-001-technologiewahl.md) Python und Tkinter | NFR-01 indirekt; außerdem die funktionale Anforderung REQ-06.3 (Offline-Nutzung, bis 04.12.2026 NFR-03) | Die App läuft lokal ohne Server und Netzwerk. Tkinter ermöglicht ein einfaches lokales Eingabeformular. | REQ-06.3: AC-06.5 (Start und Eintrag ohne Netzwerk); NFR-01: Test mit drei Personen. Beide noch nicht durchgeführt. |
 | [ADR-002](adr-002-schichtenarchitektur.md) Drei Schichten | NFR-05 direkt; NFR-01 und NFR-02 nur indirekt | Die Oberfläche lässt sich ändern, ohne die Logik anzufassen. Zielvergleich und Wochenabfragen sind einzeln testbar. Die Trennung dient vor allem der Testbarkeit. Abhängigkeiten verlaufen nur von oben nach unten (NFR-05). | NFR-05: automatisierte Importprüfung, noch nicht durchgeführt. NFR-02 misst die gesamte Antwortzeit; der Mehraufwand der Schichten wird nicht einzeln gemessen. Messung noch nicht durchgeführt. |
+| [ADR-004](adr-004-verfeinerung-der-schichten.md) Verfeinerung der Schichten (ergänzt am 05.12.2026) | NFR-05 direkt; NFR-01, NFR-02 und NFR-04 nicht berührt | Jede Schicht ist ein eigenes Paket; die Oberfläche importiert weder Speicherung noch `sqlite3`, die Speicherung nicht die Logik. | NFR-05: automatisierte Importprüfung, noch nicht durchgeführt. Die Nachweise für NFR-01, NFR-02 und NFR-04 stehen weiterhin aus. |
 | [ADR-003](adr-003-datenspeicherung.md) SQLite | NFR-02 und NFR-04 direkt; außerdem REQ-06.3 (bis 04.12.2026 NFR-03) | Die Einträge einer Woche lassen sich in der Datenbank effizient filtern und summieren. Jede Änderung wird als abgeschlossene Transaktion in die Datenbankdatei geschrieben. Die Datenbank ist eine lokale Datei; es ist kein Netzwerk nötig. | NFR-02: Messung mit 1.000 Einträgen; NFR-04: 5 Versuche mit beendetem Prozess; REQ-06.3: AC-06.5. Alle noch nicht durchgeführt; die Zwei-Sekunden-Grenze ist nicht nachgewiesen. |
 
 ## Einordnung in das 4+1-Sichtenmodell (ergänzt am 03.12.2026)
@@ -100,8 +184,18 @@ eingeschränkte Teile sind ausdrücklich genannt.
 
 | Sicht | Inhalt nach Kursbuch | Dokumente im Projekt | Begründung und Stand |
 |---|---|---|---|
-| Logische Sicht | Funktionale Anforderungen; Klassen, Objekte und ihre Beziehungen; für Endnutzer und Fachexperten | [Datenmodell](../design/datenmodell.md) mit ER-Diagramm der fachlichen Begriffe Modul, Aktivität und Wochenziel; [Glossar](../requirements/anforderungen.md#glossar); fachliche Wertemenge «enumeration» Kategorie im [Moduldiagramm](../design/moduldiagramm.md) | **Eingeschränkt:** Der Lernzeit-Tracker hat keine Klassen (ADR-002). Es gibt deshalb kein Klassen- oder Objektdiagramm der Fachobjekte. Die fachlichen Begriffe und ihre Beziehungen zeigt stattdessen das ER-Diagramm. |
-| Entwicklungssicht | Statische Softwarestruktur: Module, Schichten, Komponenten und ihre Schnittstellen; für Entwickler | [Komponentendiagramm](#komponentendiagramm) und [geplante Python-Module](#geplante-python-module) in diesem Dokument; [UML-Moduldiagramm](../design/moduldiagramm.md); [Schnittstellenentwurf](../design/schnittstellen.md); [ADR-002](adr-002-schichtenarchitektur.md); [Entwurfsprinzipien](../design/entwurfsprinzipien.md); [Coding-Standard](../coding-standard.md) | Am vollständigsten dokumentierte Sicht. Entworfen sind alle vier Module; im Code vorhanden sind `anwendungslogik.py` und `speicherung.py` mit einem Teil der Modulverwaltung. |
+| Logische Sicht | Funktionale Anforderungen; Klassen, Objekte und ihre Beziehungen; für Endnutzer und Fachexperten | [Datenmodell](../design/datenmodell.md) mit ER-Diagramm der fachlichen Begriffe Modul, Aktivität und Wochenziel; [Glossar](../requirements/anforderungen.md#glossar); fachliche Wertemenge «enumeration» Kategorie im [Moduldiagramm](../design/moduldiagramm.md) | *Historischer Entwurfsstand vom 03.12.2026:* **Eingeschränkt:** Der Lernzeit-Tracker hat keine Klassen (ADR-002). Es gibt deshalb kein Klassen- oder Objektdiagramm der Fachobjekte. Die fachlichen Begriffe und ihre Beziehungen zeigt stattdessen das ER-Diagramm. *Ab 05.12.2026:* Mit [ADR-004](adr-004-verfeinerung-der-schichten.md) sind Klassen geplant, aber noch nicht implementiert; das Klassendiagramm folgt mit Issue #15. |
+| Entwicklungssicht | Statische Softwarestruktur: Module, Schichten, Komponenten und ihre Schnittstellen; für Entwickler | [Komponentendiagramm](#komponentendiagramm) und [geplante Python-Module](#geplante-python-module) in diesem Dokument; [UML-Moduldiagramm](../design/moduldiagramm.md); [Schnittstellenentwurf](../design/schnittstellen.md); [ADR-002](adr-002-schichtenarchitektur.md); [Entwurfsprinzipien](../design/entwurfsprinzipien.md); [Coding-Standard](../coding-standard.md) | Am vollständigsten dokumentierte Sicht. *Historischer Entwurfsstand vom 03.12.2026:* Entworfen sind alle vier Module; im Code vorhanden sind `anwendungslogik.py` und `speicherung.py` mit einem Teil der Modulverwaltung. *Ab 05.12.2026:* Paketstruktur und Klassen nach [ADR-004](adr-004-verfeinerung-der-schichten.md) geplant, noch nicht implementiert (Umbau in #49). UML-Moduldiagramm und Schnittstellenentwurf zeigen noch den Stand vom 03.12.2026 und sind in #15 und #16 anzupassen. |
 | Prozesssicht | Verhalten zur Laufzeit: Nebenläufigkeit, Synchronisation, Performance; Prozesse und Threads | [Ablauf UC-01](../design/ablauf-uc-01.md) und [Ablauf UC-02](../design/ablauf-uc-02.md) als Sequenzdiagramme; NFR-02 in den [Qualitätsanforderungen](../requirements/qualitaetsanforderungen.md) | **Eingeschränkt relevant:** Die App läuft als ein Python-Prozess mit der Tkinter-Ereignisschleife. Der Entwurf sieht keine zusätzlichen Threads oder Prozesse vor; ein eigenes Prozess- oder Thread-Diagramm gibt es deshalb nicht. Die Sequenzdiagramme zeigen den Ablauf der Aufrufe zur Laufzeit. Die Transaktion `BEGIN IMMEDIATE` beim Speichern und Umbenennen von Modulen sichert Schreibtransaktionen in der Datenbank ab: Die Prüfung auf Doppelnamen und das Schreiben laufen ohne Schreibzugriffe anderer Verbindungen dazwischen. Sie ist kein Nachweis einer implementierten parallelen Prozessarchitektur; eine solche gibt es nicht. Die Antwortzeit (NFR-02) ist noch nicht gemessen. |
 | Physische Sicht | Verteilung der Software auf Hardware: Knoten und darauf installierte Artefakte | [Verteilungsdiagramm](verteilung.md); [ADR-001](adr-001-technologiewahl.md); [ADR-003](adr-003-datenspeicherung.md) | Ein einziger Knoten (Windows-PC) mit Python 3.9 und der Datei `lernzeit.db`. Es gibt keine Kommunikationspfade, weil kein Server beteiligt ist (REQ-06.3; bis 04.12.2026 NFR-03). |
-| Szenarien (+1) | Use Cases und Abläufe, die die anderen Sichten verbinden; für alle Stakeholder | [Anwendungsfälle](../requirements/use-cases.md) mit [Use-Case-Diagramm](../requirements/use-case-diagramm.svg); Akzeptanzkriterien in den [Anforderungen](../requirements/anforderungen.md); die beiden Sequenzdiagramme | Die Sequenzdiagramme verbinden die Szenarien UC-01 und UC-02 mit den Modulen der Entwicklungssicht. In `use-cases.md` verweist UC-02 noch auf die frühere Annahme A7; sie ist inzwischen als E11 entschieden. |
+| Szenarien (+1) | Use Cases und Abläufe, die die anderen Sichten verbinden; für alle Stakeholder | [Anwendungsfälle](../requirements/use-cases.md) mit [Use-Case-Diagramm](../requirements/use-case-diagramm-vorschau.png); Akzeptanzkriterien in den [Anforderungen](../requirements/anforderungen.md); die beiden Sequenzdiagramme | Die Sequenzdiagramme verbinden die Szenarien UC-01 und UC-02 mit den Modulen der Entwicklungssicht. *Ab 05.12.2026:* acht Use Cases UC-01 bis UC-08; der Link zeigt auf das neue Use-Case-Diagramm. |
+
+## Änderungen
+
+- **05.12.2026 (Issue #47):** Verfeinerung der Schichten nach
+  [ADR-004](adr-004-verfeinerung-der-schichten.md) ergänzt: Zuordnung der Aufgaben zu
+  Ansichten, Services und Repositories, neue Erläuterung des Komponentendiagramms mit Ports,
+  geplante Dateien je Paket, Zeile ADR-004 in der Tabelle ADR → NFR, Hinweise in den
+  4+1-Sichten; Aussagen vom 03.12.2026 als historischer Entwurfsstand gekennzeichnet;
+  Moduldiagramm und Schnittstellenentwurf als noch anzupassen markiert (#15, #16). Link auf das Use-Case-Diagramm an die neue Datei angepasst. Die bisherigen
+  Erläuterungen und die bisherige Modulplanung bleiben als Stand vom 03.12.2026 erhalten.

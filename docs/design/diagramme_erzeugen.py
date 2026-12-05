@@ -2,8 +2,8 @@
 
 Bearbeitbare Quelle für:
 - docs/design/moduldiagramm.svg               (UML-Moduldiagramm, P-10)
-- docs/architecture/komponentendiagramm.svg   (UML-Komponentendiagramm, P-06)
-- docs/architecture/verteilungsdiagramm.svg   (UML-Verteilungsdiagramm, P-07)
+- docs/architecture/komponentendiagramm.svg   (UML-Komponentendiagramm, P-06; ab 05.12.2026 nach ADR-004)
+- docs/architecture/verteilungsdiagramm.svg   (UML-Verteilungsdiagramm, P-07; ab 05.12.2026 nach ADR-004)
 
 Aufruf aus dem Projektordner:  py -3.9 docs/design/diagramme_erzeugen.py
 
@@ -301,78 +301,163 @@ def moduldiagramm() -> str:
 # 2. Komponentendiagramm
 # ---------------------------------------------------------------------------
 
-# (Schnittstelle, Anbieter-Spalte); Spalte 1 = Anwendungslogik, 2 = Datenspeicherung
-LOGIK_SCHNITTSTELLEN = ["Modulverwaltung", "Aktivitaetserfassung", "Wochenziele", "Wochenuebersicht"]
-SPEICHER_SCHNITTSTELLEN = ["Moduldaten", "Aktivitaetsdaten", "Wochenzieldaten", "Wochenauswertung"]
+# Innere Teile je Komponente nach ADR-004, zeilenweise ausgerichtet.
+# Jede Zeile: (Oberfläche, Anwendungslogik, Datenspeicherung); None = leer.
+KOMPONENTEN_ZEILEN = [
+    ("Hauptfenster", "kalenderwoche", None),
+    ("ModulAnsicht", "ModulService", "ModulRepository"),
+    ("AktivitaetAnsicht", "AktivitaetService", "AktivitaetRepository"),
+    ("WochenuebersichtAnsicht", "WochenuebersichtService", None),
+    ("WochenzielAnsicht", "WochenzielService", "WochenzielRepository"),
+    ("dialoge", None, "datenbank"),
+    ("formatierung", None, None),
+]
+# Angebotene Schnittstellen: (Zeile des Anbieters, Name)
+LOGIK_SCHNITTSTELLEN = [(0, "Kalenderwoche"), (1, "Modulverwaltung"),
+                        (2, "Aktivitaetserfassung"), (3, "Wochenuebersicht"),
+                        (4, "Wochenziele")]
+SPEICHER_SCHNITTSTELLEN = [(1, "Moduldaten"), (2, "Aktivitaetsdaten"), (4, "Wochenzieldaten")]
+# Zusätzliche Nutzung einer Schnittstelle aus einer anderen Zeile:
+# (Spalte des Nutzers, Zeile des Nutzers, Zeile der Schnittstelle)
+QUER_NUTZUNGEN = [
+    (0, 2, 1),   # AktivitaetAnsicht -> Modulverwaltung (Modulauswahl)
+    (1, 2, 1),   # AktivitaetService -> Moduldaten (Modul vorhanden?)
+    (1, 3, 2),   # WochenuebersichtService -> Aktivitaetsdaten (Summen)
+    (1, 3, 4),   # WochenuebersichtService -> Wochenzieldaten (Zielvergleich)
+]
+
+TEIL_B, TEIL_H = 250.0, 54.0     # inneres Teil
+ZEILENABSTAND = 92.0
+LUECKE = 210.0                   # Platz zwischen zwei Komponenten
+KOPF = 72.0                      # Kopf der äußeren Komponente
 
 
-def komponente(x: float, y: float, b: float, h: float, name: str) -> List[str]:
+def komponenten_symbol(x: float, y: float) -> List[str]:
+    """UML-Komponentensymbol (Rechteck mit zwei kleinen Rechtecken)."""
+    return [
+        f'<rect x="{x:.1f}" y="{y:.1f}" width="14" height="18" fill="#fff" stroke="#000"/>',
+        f'<rect x="{x - 4:.1f}" y="{y + 3:.1f}" width="8" height="4" fill="#fff" stroke="#000"/>',
+        f'<rect x="{x - 4:.1f}" y="{y + 11:.1f}" width="8" height="4" fill="#fff" stroke="#000"/>',
+    ]
+
+
+def komponente(x: float, y: float, b: float, h: float, name: str,
+               innen: bool = False) -> List[str]:
+    fuellung = "#ffffff" if innen else "#f2f2f2"
     teile = [f'<rect x="{x:.1f}" y="{y:.1f}" width="{b:.1f}" height="{h:.1f}" '
-             f'fill="#f7f7f7" stroke="#000" stroke-width="1.3"/>']
-    teile.append(text(x + b / 2, y + 28, "«component»", "middle"))
-    teile.append(text(x + b / 2, y + 28 + ZEILE, name, "middle", fett=True))
-    # Komponentensymbol oben rechts
-    ix, iy = x + b - 30, y + 10
-    teile.append(f'<rect x="{ix:.1f}" y="{iy:.1f}" width="18" height="22" fill="#fff" stroke="#000"/>')
-    teile.append(f'<rect x="{ix - 5:.1f}" y="{iy + 4:.1f}" width="10" height="5" fill="#fff" stroke="#000"/>')
-    teile.append(f'<rect x="{ix - 5:.1f}" y="{iy + 13:.1f}" width="10" height="5" fill="#fff" stroke="#000"/>')
+             f'fill="{fuellung}" stroke="#000" stroke-width="{1.1 if innen else 1.4}"/>']
+    oben = y + 20 if innen else y + 26
+    teile.append(text(x + b / 2 - (8 if innen else 0), oben, "«component»", "middle"))
+    teile.append(text(x + b / 2 - (8 if innen else 0), oben + ZEILE, name, "middle", fett=True))
+    teile += komponenten_symbol(x + b - 24, y + 8)
     return teile
 
 
-def ball_und_socket(x_anbieter: float, x_nutzer: float, y: float, name: str) -> List[str]:
-    """Angebotene Schnittstelle (Lollipop) mit eingestecktem Socket des Nutzers.
+def port(x: float, y: float) -> str:
+    return (f'<rect x="{x - 5:.1f}" y="{y - 5:.1f}" width="10" height="10" '
+            f'fill="#fff" stroke="#000" stroke-width="1.1"/>')
 
-    Der Anbieter liegt rechts, der Nutzer links.
-    """
+
+def ball_und_socket(x_anbieter: float, x_nutzer: float, y: float, name: str,
+                    ball_x: float, beschriftung_unten: bool = False) -> List[str]:
+    """Assembly-Konnektor: Lollipop des Anbieters (rechts) im Socket des Nutzers (links)."""
     r = 8.0
-    ball_x = (x_anbieter + x_nutzer) / 2 + 10
-    teile = [
-        # Linie vom Anbieter zum Ball
+    ty = y + r + 22 if beschriftung_unten else y - r - 10
+    return [
         f'<line x1="{x_anbieter:.1f}" y1="{y:.1f}" x2="{ball_x + r:.1f}" y2="{y:.1f}" stroke="#000" stroke-width="1.2"/>',
         f'<circle cx="{ball_x:.1f}" cy="{y:.1f}" r="{r}" fill="#fff" stroke="#000" stroke-width="1.2"/>',
-        # Linie vom Nutzer zum Socket
         f'<line x1="{x_nutzer:.1f}" y1="{y:.1f}" x2="{ball_x - r - 5:.1f}" y2="{y:.1f}" stroke="#000" stroke-width="1.2"/>',
-        # Halbkreis (Socket), nach rechts geöffnet
         f'<path d="M {ball_x:.1f},{y - r - 5:.1f} A {r + 5:.1f},{r + 5:.1f} 0 0 0 {ball_x:.1f},{y + r + 5:.1f}" '
         f'fill="none" stroke="#000" stroke-width="1.2"/>',
-        text(ball_x, y - r - 10, name, "middle"),
+        text(ball_x, ty, name, "middle"),
     ]
-    return teile
 
 
 def komponentendiagramm() -> str:
-    b, abstand = 210.0, 250.0
-    x_ui, x_logik = 30.0, 30.0 + b + abstand
-    x_speicher = x_logik + b + abstand
-    y, h = 80.0, 360.0
+    titel = ["Benutzeroberfläche", "Anwendungslogik", "Datenspeicherung"]
+    pakete = ["src/oberflaeche/", "src/logik/", "src/speicherung/"]
+    rand_innen = 22.0
+    aussen_b = TEIL_B + 2 * rand_innen
+    x_aussen = [30.0 + i * (aussen_b + LUECKE) for i in range(3)]
+    x_innen = [x + rand_innen for x in x_aussen]
+    y_aussen = 80.0
+    zeilen = len(KOMPONENTEN_ZEILEN)
+    aussen_h = KOPF + (zeilen - 1) * ZEILENABSTAND + TEIL_H + 24
+
+    def y_mitte(zeile: int) -> float:
+        return y_aussen + KOPF + zeile * ZEILENABSTAND + TEIL_H / 2
+
     teile: List[str] = []
-    teile += komponente(x_ui, y, b, h, "Benutzeroberfläche")
-    teile += komponente(x_logik, y, b, h, "Anwendungslogik")
-    teile += komponente(x_speicher, y, b, h, "Datenspeicherung")
+    for i in range(3):
+        teile += komponente(x_aussen[i], y_aussen, aussen_b, aussen_h, titel[i])
+        teile.append(text(x_aussen[i] + aussen_b / 2, y_aussen + 26 + 2 * ZEILE,
+                          pakete[i], "middle", kursiv=True))
+    for z, reihe in enumerate(KOMPONENTEN_ZEILEN):
+        for s, name in enumerate(reihe):
+            if name:
+                teile += komponente(x_innen[s], y_mitte(z) - TEIL_H / 2, TEIL_B, TEIL_H,
+                                    name, innen=True)
 
-    teile.append(text(x_ui + b / 2, y + 90, "oberflaeche.py", "middle", kursiv=True))
-    teile.append(text(x_logik + b / 2, y + 90, "anwendungslogik.py", "middle", kursiv=True))
-    teile.append(text(x_speicher + b / 2, y + 90, "speicherung.py", "middle", kursiv=True))
+    # Lage der Lollipops in den beiden Lücken
+    ball = [x_aussen[0] + aussen_b + LUECKE / 2 + 12, x_aussen[1] + aussen_b + LUECKE / 2 + 12]
+    unten = {4}   # Beschriftung unter dem Ball, damit der Pfeil von oben frei bleibt
 
-    for i, name in enumerate(LOGIK_SCHNITTSTELLEN):
-        yy = y + 140 + i * 55
-        teile += ball_und_socket(x_logik, x_ui + b, yy, name)
-    for i, name in enumerate(SPEICHER_SCHNITTSTELLEN):
-        yy = y + 140 + i * 55
-        teile += ball_und_socket(x_speicher, x_logik + b, yy, name)
+    for spalte, schnittstellen in ((0, LOGIK_SCHNITTSTELLEN), (1, SPEICHER_SCHNITTSTELLEN)):
+        x_nutzer = x_innen[spalte] + TEIL_B
+        x_anbieter = x_innen[spalte + 1]
+        for zeile, name in schnittstellen:
+            y = y_mitte(zeile)
+            nutzer_da = KOMPONENTEN_ZEILEN[zeile][spalte] is not None
+            if nutzer_da:
+                teile += ball_und_socket(x_anbieter, x_nutzer, y, name, ball[spalte],
+                                         zeile in unten)
+                teile.append(port(x_aussen[spalte] + aussen_b, y))
+            else:
+                # nur angeboten; genutzt über einen Pfeil aus einer anderen Zeile
+                r = 8.0
+                teile.append(f'<line x1="{x_anbieter:.1f}" y1="{y:.1f}" x2="{ball[spalte] + r:.1f}" '
+                             f'y2="{y:.1f}" stroke="#000" stroke-width="1.2"/>')
+                teile.append(f'<circle cx="{ball[spalte]:.1f}" cy="{y:.1f}" r="{r}" fill="#fff" '
+                             f'stroke="#000" stroke-width="1.2"/>')
+                ty = y + r + 22 if zeile in unten else y - r - 10
+                teile.append(text(ball[spalte], ty, name, "middle"))
+            teile.append(port(x_aussen[spalte + 1], y))
 
-    # Abhängigkeiten zwischen den Komponenten
-    teile += abhaengigkeit([(x_ui + b, y + 40), (x_logik, y + 40)], "«use»",
-                           x_ui + b + abstand / 2 - 18, y + 33)
-    teile += abhaengigkeit([(x_logik + b, y + 40), (x_speicher, y + 40)], "«use»",
-                           x_logik + b + abstand / 2 - 18, y + 33)
+    # Nutzung einer Schnittstelle aus einer anderen Zeile: gestrichelter «use»-Pfeil
+    for spalte, zeile, ziel in QUER_NUTZUNGEN:
+        nach_oben = ziel < zeile
+        x_start = x_innen[spalte] + TEIL_B - 40
+        y_start = y_mitte(zeile) + (-TEIL_H / 2 if nach_oben else TEIL_H / 2)
+        y_quer = (y_mitte(zeile) + y_mitte(ziel)) / 2
+        # senkrecht neben dem Ball, zuletzt schräg auf den Rand des Balls
+        x_seite = ball[spalte] + 18
+        richtung = 1 if nach_oben else -1
+        y_vor = y_mitte(ziel) + richtung * 18
+        y_rand = y_mitte(ziel) + richtung * 5.7
+        teile += abhaengigkeit([(x_start, y_start), (x_start, y_quer), (x_seite, y_quer),
+                                (x_seite, y_vor), (ball[spalte] + 5.7, y_rand)])
+        teile.append(port(x_aussen[spalte] + aussen_b, y_quer))
+        teile.append(text(x_aussen[spalte] + aussen_b + 12, y_quer - 6, "«use»"))
 
-    # main.py ist keine Komponente; sein direkter Zugriff auf die Datenbankfunktionen
-    # wird außerhalb des Diagramms in uebersicht.md erklärt.
-    gesamt_b = x_speicher + b + 30
-    gesamt_h = y + h + 30
-    teile.append(text(30, 30, "UML-Komponentendiagramm – Lernzeit-Tracker", fett=True))
-    teile.append(text(30, 50, "Lollipop = angebotene Schnittstelle, Halbkreis = benötigte Schnittstelle"))
+    gesamt_b = x_aussen[2] + aussen_b + 30
+    y_legende = y_aussen + aussen_h + 34
+    teile.append(text(30, 30, "UML-Komponentendiagramm – Lernzeit-Tracker (nach ADR-004)", fett=True))
+    teile.append(text(30, 50, "Drei Schichten als Komponenten; innen je eine Ansicht, ein Service "
+                              "oder ein Repository pro Aufgabe."))
+    legende = [
+        "Lollipop = angebotene Schnittstelle, Halbkreis = benötigte Schnittstelle, "
+        "Quadrat am Rand = Port,",
+        "gestrichelter Pfeil «use» = Nutzung einer Schnittstelle aus einer anderen Zeile.",
+        "Abhängigkeiten innerhalb einer Schicht (z. B. Ansichten -> dialoge, "
+        "Services -> kalenderwoche) zeigt das Klassendiagramm.",
+        "Das Startmodul main.py ist keine Komponente: Es erzeugt und verbindet alle Teile "
+        "(ADR-004).",
+        "Das neutrale Modul datenobjekte.py (Modul, Aktivitaet, Wochenuebersicht) liegt "
+        "außerhalb der Schichten; alle dürfen es nutzen (ADR-004).",
+    ]
+    for i, zeile in enumerate(legende):
+        teile.append(text(30, y_legende + i * ZEILE, zeile))
+    gesamt_h = y_legende + len(legende) * ZEILE + 10
     return svg_datei(gesamt_b, gesamt_h, "UML-Komponentendiagramm Lernzeit-Tracker", teile)
 
 
@@ -406,33 +491,69 @@ def artefakt(x: float, y: float, b: float, name: str) -> List[str]:
     return teile
 
 
+# Programmdateien je Paket nach ADR-004 (ohne __init__.py)
+PAKET_DATEIEN = [
+    ("oberflaeche/", ["hauptfenster.py", "modul_ansicht.py", "aktivitaet_ansicht.py",
+                      "wochenziel_ansicht.py", "wochenuebersicht_ansicht.py",
+                      "dialoge.py", "formatierung.py"]),
+    ("logik/", ["module.py", "aktivitaeten.py", "wochenziele.py",
+                "wochenauswertung.py", "kalenderwoche.py"]),
+    ("speicherung/", ["datenbank.py", "modul_repository.py",
+                      "aktivitaet_repository.py", "wochenziel_repository.py"]),
+]
+
+
+def paket_artefakt(x: float, y: float, b: float, name: str, dateien: List[str]) -> List[str]:
+    """Artefakt für ein Paket mit der Liste seiner Programmdateien."""
+    h = 52.0 + len(dateien) * ZEILE + 8
+    teile = artefakt(x, y, b, name)
+    teile[0] = (f'<rect x="{x:.1f}" y="{y:.1f}" width="{b:.1f}" height="{h:.1f}" '
+                f'fill="#ffffff" stroke="#000" stroke-width="1.1"/>')
+    teile.append(f'<line x1="{x:.1f}" y1="{y + 50:.1f}" x2="{x + b:.1f}" y2="{y + 50:.1f}" stroke="#000"/>')
+    for i, datei in enumerate(dateien):
+        teile.append(text(x + 10, y + 50 + 16 + i * ZEILE, datei))
+    return teile
+
+
 def verteilungsdiagramm() -> str:
     teile: List[str] = []
-    x_pc, y_pc, b_pc, h_pc = 30.0, 70.0, 770.0, 330.0
+    ab = 245.0
+    luecke = 15.0
+    x_pc, y_pc = 30.0, 70.0
+    x_py, y_py = x_pc + 25, y_pc + 75
+    b_py = 3 * ab + 2 * luecke + 90
+    max_dateien = max(len(d) for _, d in PAKET_DATEIEN)
+    h_paket = 52.0 + max_dateien * ZEILE + 8
+    h_py = 70 + 46 + 20 + h_paket + 45
+    b_pc = b_py + 330
+    h_pc = h_py + 105
     teile += knoten(x_pc, y_pc, b_pc, h_pc, "«device»", "Windows-PC")
-
-    x_py, y_py, b_py, h_py = x_pc + 25, y_pc + 75, 430.0, 225.0
     teile += knoten(x_py, y_py, b_py, h_py, "«executionEnvironment»", "Python 3.9 (mit Tkinter und sqlite3)")
 
-    ab = 190.0
-    dateien = ["main.py", "oberflaeche.py", "anwendungslogik.py", "speicherung.py"]
-    for i, name in enumerate(dateien):
-        ax = x_py + 20 + (i % 2) * (ab + 15)
-        ay = y_py + 70 + (i // 2) * 65
-        teile += artefakt(ax, ay, ab, name)
+    # Einzeldateien direkt in src/
+    y_oben = y_py + 70
+    teile += artefakt(x_py + 20, y_oben, ab, "main.py")
+    teile += artefakt(x_py + 20 + ab + luecke, y_oben, ab, "datenobjekte.py")
 
-    x_db, y_db = x_py + b_py + 100, y_py + 135
+    # Pakete nebeneinander
+    y_pakete = y_oben + 46 + 20
+    for i, (name, dateien) in enumerate(PAKET_DATEIEN):
+        teile += paket_artefakt(x_py + 20 + i * (ab + luecke), y_pakete, ab, name, dateien)
+    teile.append(text(x_py + 20, y_py + h_py - 18,
+                      "Paket-Artefakte = vereinfachte Gruppierung der Programmdateien in src/ (je Paket zusätzlich __init__.py)"))
+
+    # Datenbankdatei auf dem PC, genutzt vom Paket speicherung/
+    x_db = x_py + b_py + 90
+    y_db = y_pakete + 30
     teile += artefakt(x_db, y_db, 170.0, "lernzeit.db")
-    # speicherung.py liest und schreibt die Datenbankdatei
-    sx = x_py + 20 + ab + 15 + ab
-    sy = y_py + 70 + 65 + 23
-    teile += abhaengigkeit([(sx, sy), (x_db, sy)], "«use»", x_db - 62, sy - 8)
+    sx = x_py + 20 + 2 * (ab + luecke) + ab
+    teile += abhaengigkeit([(sx, y_db + 23), (x_db, y_db + 23)], "«use»", sx + 20, y_db + 15)
     teile.append(text(x_db, y_db + 70, "SQLite-Datei im"))
     teile.append(text(x_db, y_db + 70 + ZEILE, "Projektstammverzeichnis"))
-    teile.append(text(x_py + 20, y_py + 205, "Programmdateien im Ordner src/"))
 
-    teile.append(text(30, 30, "UML-Verteilungsdiagramm – Lernzeit-Tracker", fett=True))
-    teile.append(text(30, 50, "ein Rechner, keine Netzwerkverbindung, kein Server"))
+    teile.append(text(30, 30, "UML-Verteilungsdiagramm – Lernzeit-Tracker (Paketstruktur nach ADR-004)",
+                      fett=True))
+    teile.append(text(30, 50, "ein Rechner; die Anwendung benötigt keine Netzwerkverbindung und keinen Server"))
     return svg_datei(x_pc + b_pc + 50, y_pc + h_pc + 30,
                      "UML-Verteilungsdiagramm Lernzeit-Tracker", teile)
 
