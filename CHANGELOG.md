@@ -46,6 +46,11 @@ Vorgesehen für `v0.3`. Versionsüberschrift und Datum werden beim Release einge
   getrennt nach Entwurf und heutigem Code; Funktionsnamen im Datenmodell (Schema
   unverändert); Spalte „Entwurf“ der Traceability-Matrix; im Komponentendiagramm nutzt
   das `Hauptfenster` die Schnittstelle Wochenuebersicht.
+- Coding-Standard nach dem Feedback vom 04.12.2026 ergänzt: Regeln für Klassen und
+  Methoden nach ADR-004, kein veränderlicher Zustand auf Modulebene, Modul-Docstrings
+  auch in den Unterpaketen, Klassen-Docstrings, vier Kommentararten, Umgang mit
+  Ruff-Befunden, Code Smells aus den Folien und Code-Review-Checkliste; `ruff.toml`
+  unverändert (#48).
 - ADR-004: Verfeinerung der drei Schichten in Ansichten, Services und Repositories mit
   neutralem Modul `datenobjekte.py`; Vermerk in ADR-002 (#47).
 
