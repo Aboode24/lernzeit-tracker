@@ -1,6 +1,6 @@
 # ADR-002 – Schichtenarchitektur für den Lernzeit-Tracker
 
-**Status:** Angenommen; zuletzt aktualisiert am 04.12.2026 (Bezug zu NFR-05; Verweis NFR-03 → REQ-06.3)
+**Status:** Angenommen; teilweise ersetzt am 05.12.2026 durch [ADR-004](adr-004-verfeinerung-der-schichten.md) (interne Struktur der Schichten); davor aktualisiert am 04.12.2026 (Bezug zu NFR-05; Verweis NFR-03 → REQ-06.3)
 
 ## Ausgangslage (ergänzt am 03.12.2026)
 
@@ -31,6 +31,10 @@ Ich teile die App in drei Bereiche. Beim Eintragen einer Lernaktivität
   Anwendungslogik ruft die Datenspeicherung auf. Die Oberfläche greift nie direkt auf
   `speicherung.py` zu (Kursbuch Kap. 3.3.3). Jede Schicht ist ein Python-Modul mit
   Funktionen, ohne eigene Klassen.
+
+  *Ersetzt am 05.12.2026 durch [ADR-004](adr-004-verfeinerung-der-schichten.md):* Jede
+  Schicht ist jetzt ein Paket mit Ansichten, Services oder Repositories als Klassen.
+  Die drei Schichten und die Aufrufrichtung von oben nach unten gelten unverändert.
 - **Wochenübersicht:** Die Anwendungslogik bestimmt die Kalenderwoche, ruft die
   Abfragen der Datenspeicherung auf und berechnet den Zielvergleich. Die
   Datenspeicherung liefert die Summen je Modul und je Kategorie für die angefragte
@@ -52,6 +56,10 @@ Das wäre anfangs kürzer. Mit der Trennung kann ich die Regel zur
 Modulauswahl aber auch ohne geöffnetes Fenster testen.
 
 ## Vergleich der Alternativen (ergänzt am 03.12.2026)
+
+*Historischer Entwurfsstand vom 03.12.2026.* Der Vergleich betrifft die Wahl der drei
+Schichten und gilt dafür weiter. Die aktuelle interne Paketstruktur ergibt sich aus
+[ADR-004](adr-004-verfeinerung-der-schichten.md).
 
 Diesen Vergleich habe ich am 03.12.2026 ergänzt. Alle drei Varianten sind lokale
 Desktop-Anwendungen mit derselben Speichertechnik SQLite; sie unterscheiden sich nur in
@@ -115,3 +123,12 @@ NFR-02 steht noch aus.
 *Ergänzt am 04.12.2026:* NFR-03 ist seitdem die funktionale Anforderung REQ-06.3. Direkt
 unterstützt die Schichtentrennung die neue Qualitätsanforderung NFR-05 (Modularität):
 Abhängigkeiten verlaufen nur von oben nach unten. Der Nachweis steht noch aus.
+
+## Änderungen
+
+- **05.12.2026:** Die Festlegung „Jede Schicht ist ein Python-Modul mit Funktionen, ohne
+  eigene Klassen“ ist durch [ADR-004](adr-004-verfeinerung-der-schichten.md) ersetzt
+  (Feedback vom 04.12.2026). Die Entscheidung für drei Schichten, die Aufrufrichtung und die
+  Konsequenzen bleiben gültig. Der Alternativenvergleich ist als historischer
+  Entwurfsstand vom 03.12.2026 gekennzeichnet; die Angaben zum Stand vom 03.12.2026
+  bleiben als Historie stehen.
