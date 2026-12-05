@@ -70,14 +70,16 @@ Am 05.12.2026 nach [ADR-004](adr-004-verfeinerung-der-schichten.md) verfeinert.*
   Aufgabe 4a am Rand der umschließenden Komponente.
 - **«use»-Pfeile:** Nutzt ein Teil eine Schnittstelle aus einer anderen Zeile, zeigt ein
   gestrichelter Pfeil vom Nutzer zur Schnittstelle, zum Beispiel der
-  `WochenuebersichtService` zu Aktivitaetsdaten und Wochenzieldaten.
+  `WochenuebersichtService` zu Aktivitaetsdaten und Wochenzieldaten. Die Schnittstelle
+  Wochenuebersicht nutzt das `Hauptfenster`; es gibt das Ergebnis an die
+  `WochenuebersichtAnsicht` weiter.
 - Nicht im Diagramm: Abhängigkeiten innerhalb einer Schicht (zum Beispiel Ansichten →
   `dialoge`) zeigt das Klassendiagramm. `main.py` ist keine Komponente; es erzeugt und
   verbindet alle Teile.
 - Die Klassen sind geplant, noch nicht implementiert. Sie stehen im
   [UML-Klassendiagramm](../design/klassendiagramm.md) (Issue #15, ersetzt das Moduldiagramm).
-  Der [Schnittstellenentwurf](../design/schnittstellen.md) zeigt noch den Stand vom
-  03.12.2026 und ist in #16 anzupassen.
+  Welche Methoden zu jeder Schnittstelle gehören, steht seit 05.12.2026 (#16) im
+  [Schnittstellenentwurf](../design/schnittstellen.md#schnittstellen-im-komponentendiagramm).
 - Quelle des Bildes: [`diagramme_erzeugen.py`](../design/diagramme_erzeugen.py).
 
 *Bisherige Erläuterung, Stand 03.12.2026 (abgelöst durch ADR-004; die Aussage „Kein Port“
@@ -134,7 +136,7 @@ zusätzlich eine `__init__.py`.
 | `oberflaeche/formatierung.py` | Minuten als Stunden und Minuten anzeigen. |
 | `logik/module.py` | `ModulService`: Modulnamen prüfen, Module anlegen, umbenennen, laden. |
 | `logik/aktivitaeten.py` | `AktivitaetService`: Datum, Dauer, Kategorie und Modul prüfen; eintragen und löschen. |
-| `logik/wochenziele.py` | `WochenzielService`: Stunden prüfen, in Minuten umrechnen; Ziel festlegen, laden, löschen. |
+| `logik/wochenziele.py` | `WochenzielService`: Stunden prüfen, in Minuten umrechnen; Ziel festlegen und löschen. |
 | `logik/wochenauswertung.py` | `WochenuebersichtService`: Wochenübersicht und fehlende Minuten berechnen. |
 | `logik/kalenderwoche.py` | Montag und Kalenderwoche eines Datums bestimmen, Woche wechseln. |
 | `speicherung/datenbank.py` | Verbindung öffnen, Tabellen anlegen. |
@@ -186,7 +188,7 @@ eingeschränkte Teile sind ausdrücklich genannt.
 | Sicht | Inhalt nach Kursbuch | Dokumente im Projekt | Begründung und Stand |
 |---|---|---|---|
 | Logische Sicht | Funktionale Anforderungen; Klassen, Objekte und ihre Beziehungen; für Endnutzer und Fachexperten | [Datenmodell](../design/datenmodell.md) mit ER-Diagramm der fachlichen Begriffe Modul, Aktivität und Wochenziel; [Glossar](../requirements/anforderungen.md#glossar); fachliche Wertemenge «enumeration» Kategorie im Moduldiagramm (bis 05.12.2026; seit dem Konstante `KATEGORIEN` im [Klassendiagramm](../design/klassendiagramm.md)) | *Historischer Entwurfsstand vom 03.12.2026:* **Eingeschränkt:** Der Lernzeit-Tracker hat keine Klassen (ADR-002). Es gibt deshalb kein Klassen- oder Objektdiagramm der Fachobjekte. Die fachlichen Begriffe und ihre Beziehungen zeigt stattdessen das ER-Diagramm. *Ab 05.12.2026:* Mit [ADR-004](adr-004-verfeinerung-der-schichten.md) sind Klassen geplant, aber noch nicht implementiert; Klassendiagramm (Issue #15): [klassendiagramm.md](../design/klassendiagramm.md). |
-| Entwicklungssicht | Statische Softwarestruktur: Module, Schichten, Komponenten und ihre Schnittstellen; für Entwickler | [Komponentendiagramm](#komponentendiagramm) und [geplante Python-Module](#geplante-python-module) in diesem Dokument; [UML-Klassendiagramm](../design/klassendiagramm.md) (bis 05.12.2026 Moduldiagramm); [Schnittstellenentwurf](../design/schnittstellen.md); [ADR-002](adr-002-schichtenarchitektur.md); [Entwurfsprinzipien](../design/entwurfsprinzipien.md); [Coding-Standard](../coding-standard.md) | Am vollständigsten dokumentierte Sicht. *Historischer Entwurfsstand vom 03.12.2026:* Entworfen sind alle vier Module; im Code vorhanden sind `anwendungslogik.py` und `speicherung.py` mit einem Teil der Modulverwaltung. *Ab 05.12.2026:* Paketstruktur und Klassen nach [ADR-004](adr-004-verfeinerung-der-schichten.md) geplant, noch nicht implementiert (Umbau in #49). Das Klassendiagramm ist seit 05.12.2026 angepasst (#15); der Schnittstellenentwurf zeigt noch den Stand vom 03.12.2026 und ist in #16 anzupassen. |
+| Entwicklungssicht | Statische Softwarestruktur: Module, Schichten, Komponenten und ihre Schnittstellen; für Entwickler | [Komponentendiagramm](#komponentendiagramm) und [geplante Python-Module](#geplante-python-module) in diesem Dokument; [UML-Klassendiagramm](../design/klassendiagramm.md) (bis 05.12.2026 Moduldiagramm); [Schnittstellenentwurf](../design/schnittstellen.md); [ADR-002](adr-002-schichtenarchitektur.md); [Entwurfsprinzipien](../design/entwurfsprinzipien.md); [Coding-Standard](../coding-standard.md) | Am vollständigsten dokumentierte Sicht. *Historischer Entwurfsstand vom 03.12.2026:* Entworfen sind alle vier Module; im Code vorhanden sind `anwendungslogik.py` und `speicherung.py` mit einem Teil der Modulverwaltung. *Ab 05.12.2026:* Paketstruktur und Klassen nach [ADR-004](adr-004-verfeinerung-der-schichten.md) geplant, noch nicht implementiert (Umbau in #49). Das Klassendiagramm ist seit 05.12.2026 angepasst (#15), ebenso Schnittstellenentwurf, Sequenzdiagramme, Entwurfsprinzipien und die Namen im Datenmodell (#16). |
 | Prozesssicht | Verhalten zur Laufzeit: Nebenläufigkeit, Synchronisation, Performance; Prozesse und Threads | [Ablauf UC-01](../design/ablauf-uc-01.md) und [Ablauf UC-02](../design/ablauf-uc-02.md) als Sequenzdiagramme; NFR-02 in den [Qualitätsanforderungen](../requirements/qualitaetsanforderungen.md) | **Eingeschränkt relevant:** Die App läuft als ein Python-Prozess mit der Tkinter-Ereignisschleife. Der Entwurf sieht keine zusätzlichen Threads oder Prozesse vor; ein eigenes Prozess- oder Thread-Diagramm gibt es deshalb nicht. Die Sequenzdiagramme zeigen den Ablauf der Aufrufe zur Laufzeit. Die Transaktion `BEGIN IMMEDIATE` beim Speichern und Umbenennen von Modulen sichert Schreibtransaktionen in der Datenbank ab: Die Prüfung auf Doppelnamen und das Schreiben laufen ohne Schreibzugriffe anderer Verbindungen dazwischen. Sie ist kein Nachweis einer implementierten parallelen Prozessarchitektur; eine solche gibt es nicht. Die Antwortzeit (NFR-02) ist noch nicht gemessen. |
 | Physische Sicht | Verteilung der Software auf Hardware: Knoten und darauf installierte Artefakte | [Verteilungsdiagramm](verteilung.md); [ADR-001](adr-001-technologiewahl.md); [ADR-003](adr-003-datenspeicherung.md) | Ein einziger Knoten (Windows-PC) mit Python 3.9 und der Datei `lernzeit.db`. Es gibt keine Kommunikationspfade, weil kein Server beteiligt ist (REQ-06.3; bis 04.12.2026 NFR-03). |
 | Szenarien (+1) | Use Cases und Abläufe, die die anderen Sichten verbinden; für alle Stakeholder | [Anwendungsfälle](../requirements/use-cases.md) mit [Use-Case-Diagramm](../requirements/use-case-diagramm-vorschau.png); Akzeptanzkriterien in den [Anforderungen](../requirements/anforderungen.md); die beiden Sequenzdiagramme | Die Sequenzdiagramme verbinden die Szenarien UC-01 und UC-02 mit den Modulen der Entwicklungssicht. *Ab 05.12.2026:* acht Use Cases UC-01 bis UC-08; der Link zeigt auf das neue Use-Case-Diagramm. |
@@ -202,3 +204,8 @@ eingeschränkte Teile sind ausdrücklich genannt.
   Erläuterungen und die bisherige Modulplanung bleiben als Stand vom 03.12.2026 erhalten.
 - **05.12.2026 (Issue #15):** Verweise auf das Moduldiagramm auf das neue
   [Klassendiagramm](../design/klassendiagramm.md) umgestellt.
+- **05.12.2026 (Issue #16):** Komponentendiagramm an das Klassendiagramm angeglichen: Die
+  Schnittstelle Wochenuebersicht nutzt jetzt das `Hauptfenster` («use»-Pfeil), nicht mehr die
+  `WochenuebersichtAnsicht`. Verweis auf die Methoden je Schnittstelle im
+  Schnittstellenentwurf ergänzt; Stand der Entwicklungssicht aktualisiert; beim
+  `WochenzielService` das nicht vorgesehene „laden“ entfernt.

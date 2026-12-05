@@ -1,12 +1,16 @@
 # UC-02 – Wochenübersicht anzeigen
 
-**Stand:** 03.12.2026 (Paket 6). Die Sequenzdiagramme verwenden die Funktionen und
-Signaturen aus dem [Schnittstellenentwurf](schnittstellen.md). Alle gezeigten Funktionen
-sind **geplant**.
+**Stand:** 05.12.2026 (Issue #16). Die Sequenzdiagramme verwenden die Klassen, Methoden und
+Signaturen aus dem [UML-Klassendiagramm](klassendiagramm.md) und dem
+[Schnittstellenentwurf](schnittstellen.md) nach
+[ADR-004](../architecture/adr-004-verfeinerung-der-schichten.md). Alle gezeigten Klassen und
+Methoden sind **geplant, noch nicht implementiert**. Der fachliche Ablauf ist gegenüber dem
+Stand vom 03.12.2026 unverändert.
 
-**Anwendungsfall:** [UC-02 – Wochenübersicht anzeigen](../requirements/use-cases.md#uc-02--wochenübersicht-anzeigen)
+**Anwendungsfall:** [UC-02 – Wochenübersicht anzeigen](../requirements/use-cases.md#uc-02--wochenübersicht-anzeigen),
+mit dem Wochenwechsel aus [UC-03](../requirements/use-cases.md#uc-03--woche-wechseln)
 **Anforderungen:** REQ-04 und REQ-05 ([Anforderungen](../requirements/anforderungen.md));
-Regeln E9, E10 und E11
+Regeln E9, E10, E11, E20, E21 und E22
 
 Beim Start zeigt die App die aktuelle Kalenderwoche. Die Person in der Rolle „Lernende“
 kann zu vergangenen, zur aktuellen und zu künftigen Wochen wechseln (E11). Jede Woche hat
@@ -15,48 +19,57 @@ höchstens ein eigenes Wochenziel; ein Ziel wird nicht aus einer anderen Woche �
 
 Der Ablauf ist auf zwei Diagramme verteilt: Diagramm 1 zeigt den Start und den
 Wochenwechsel, Diagramm 2 die Berechnung und Anzeige einer Woche. Diagramm 2 läuft an
-jeder Stelle ab, an der Diagramm 1 `_wochenuebersicht_anzeigen()` aufruft. Mermaid
+jeder Stelle ab, an der `Hauptfenster.woche_anzeigen` den Montag bestimmt hat. Mermaid
 kennt kein UML-Fragment „ref“ für den Verweis auf ein anderes Diagramm; der Verweis steht
 deshalb als Notiz im Diagramm.
+
+Die Lebenslinien sind Objekte der Klassen (`:Klasse`) und Funktionsmodule («utility») aus
+dem Klassendiagramm. Durchgezogene Pfeile sind Methoden- oder Funktionsaufrufe, gestrichelte
+Pfeile Rückgaben.
 
 ## Diagramm 1 – Start und Wochenwechsel
 
 ```mermaid
 sequenceDiagram
     actor L as Lernende
-    participant M as main
-    participant UI as oberflaeche
-    participant AL as anwendungslogik
-    participant SP as speicherung
+    participant M as «utility» main
+    participant DB as «utility» datenbank
+    participant HF as :Hauptfenster
+    participant KW as «utility» kalenderwoche
 
     L->>M: startet die App
-    M->>SP: verbindung_oeffnen(dateipfad)
-    SP-->>M: Connection
-    M->>SP: tabellen_anlegen(verbindung)
-    SP-->>M: None
-    M->>UI: starten(verbindung)
-    UI->>AL: wochenbeginn_bestimmen(date.today())
-    AL-->>UI: date (Montag der aktuellen Woche)
-    Note over UI: _angezeigter_montag = Montag
-    UI->>UI: _wochenuebersicht_anzeigen()
-    Note over UI,SP: Ablauf siehe Diagramm 2
-    UI-->>L: Wochenübersicht der aktuellen Woche
+    M->>DB: verbindung_oeffnen(dateipfad)
+    DB-->>M: Connection
+    M->>DB: tabellen_anlegen(verbindung)
+    DB-->>M: None
+    Note over M: erzeugt ModulRepository(verbindung), AktivitaetRepository(verbindung),<br/>WochenzielRepository(verbindung), die vier Services mit ihren Repositories und wurzel = Tk()
+    M->>HF: «create» Hauptfenster(wurzel, modul_service, aktivitaet_service,<br/>wochenziel_service, wochenuebersicht_service, heute_liefern)
+    Note over HF: erzeugt die vier Ansichten
+    M->>HF: starten()
+    HF->>HF: woche_anzeigen(_heute_liefern())
+    HF->>KW: wochenbeginn_bestimmen(datum)
+    KW-->>HF: date (Montag der aktuellen Woche)
+    Note over HF: _angezeigter_montag = Montag
+    Note over HF,KW: Berechnen und Anzeigen siehe Diagramm 2
+    HF-->>L: Wochenübersicht der aktuellen Woche
 
-    loop beliebig oft, ohne zeitliche Grenze (E11)
-        L->>UI: klickt auf „vorherige Woche“ oder „nächste Woche“
-        UI->>UI: _woche_wechseln_klicken(anzahl_wochen)
-        Note over UI: anzahl_wochen ist -1 oder +1
-        UI->>AL: woche_wechseln(_angezeigter_montag, anzahl_wochen)
-        AL-->>UI: date (neuer Montag)
-        Note over UI: _angezeigter_montag = neuer Montag
-        UI->>UI: _wochenuebersicht_anzeigen()
-        Note over UI,SP: Ablauf siehe Diagramm 2
-        UI-->>L: Wochenübersicht der gewählten Woche
+    loop beliebig oft, ohne zeitliche Grenze (E11, UC-03)
+        L->>HF: klickt auf „vorherige Woche“ oder „nächste Woche“
+        HF->>HF: _woche_wechseln_klicken(anzahl_wochen)
+        Note over HF: anzahl_wochen ist -1 oder +1
+        HF->>KW: woche_wechseln(_angezeigter_montag, anzahl_wochen)
+        KW-->>HF: date (neuer Montag)
+        HF->>HF: woche_anzeigen(neuer_montag)
+        HF->>KW: wochenbeginn_bestimmen(datum)
+        KW-->>HF: date (neuer Montag)
+        Note over HF: _angezeigter_montag = neuer Montag
+        Note over HF,KW: Berechnen und Anzeigen siehe Diagramm 2
+        HF-->>L: Wochenübersicht der gewählten Woche
     end
 
-    L->>UI: schließt das Fenster
-    UI-->>M: None
-    M->>M: schließt die Verbindung
+    L->>HF: schließt das Fenster
+    HF-->>M: None (starten kehrt zurück)
+    M->>M: verbindung.close()
 ```
 
 ## Diagramm 2 – Wochenübersicht berechnen und anzeigen
@@ -64,84 +77,112 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
     actor L as Lernende
-    participant UI as oberflaeche
-    participant AL as anwendungslogik
-    participant SP as speicherung
+    participant HF as :Hauptfenster
+    participant WS as :WochenuebersichtService
+    participant KW as «utility» kalenderwoche
+    participant AR as :AktivitaetRepository
+    participant WR as :WochenzielRepository
+    participant WA as «utility» wochenauswertung
+    participant UA as :WochenuebersichtAnsicht
+    participant AA as :AktivitaetAnsicht
+    participant ZA as :WochenzielAnsicht
+    participant FO as «utility» formatierung
 
-    UI->>AL: wochenuebersicht_berechnen(_verbindung, _angezeigter_montag)
-    AL->>AL: bestimmt Sonntag sowie KW-Jahr und KW-Nummer nach ISO 8601
-    AL->>SP: lernzeit_je_modul_laden(verbindung, montag, sonntag)
-    SP-->>AL: List[Tuple[str, int]]
-    AL->>SP: zeit_je_kategorie_laden(verbindung, montag, sonntag)
-    SP-->>AL: Dict[str, int]
-    AL->>AL: ergänzt fehlende Kategorien mit 0, lernzeit_gesamt = Kategorie Lernen
-    AL->>SP: aktivitaeten_laden(verbindung, montag, sonntag)
-    SP-->>AL: List[Tuple[int, date, int, str, Optional[str]]]
-    AL->>SP: wochenziel_laden(verbindung, montag)
-    SP-->>AL: Optional[int]
+    HF->>WS: berechnen(_angezeigter_montag)
+    WS->>WS: sonntag = montag + 6 Tage
+    WS->>KW: kalenderwoche_bestimmen(montag)
+    KW-->>WS: Tuple[int, int] (kw_jahr, kw_nummer)
+    WS->>AR: lernzeit_je_modul(montag, sonntag)
+    AR-->>WS: List[Tuple[str, int]]
+    WS->>AR: zeit_je_kategorie(montag, sonntag)
+    AR-->>WS: Dict[str, int]
+    WS->>WS: ergänzt fehlende Kategorien mit 0, lernzeit_minuten = Kategorie Lernen
+    WS->>AR: im_zeitraum_laden(montag, sonntag)
+    AR-->>WS: List[Aktivitaet]
+    WS->>WR: laden(montag)
+    WR-->>WS: Optional[int]
 
     alt kein Ziel für diese Woche (None)
-        AL->>AL: ziel_minuten, fehlende_minuten und ziel_erreicht = None
+        WS->>WS: ziel_minuten, fehlende_minuten und ziel_erreicht = None
     else Ziel vorhanden
-        AL->>AL: fehlende_minuten_berechnen(lernzeit_gesamt, ziel_minuten)
-        Note over AL: ziel_erreicht = True, wenn fehlende_minuten 0 ist
+        WS->>WA: fehlende_minuten_berechnen(lernzeit_minuten, ziel_minuten)
+        WA-->>WS: int
+        Note over WS: ziel_erreicht = True, wenn fehlende_minuten 0 ist (E20)
     end
-    AL-->>UI: Dict[str, Any]
+    WS-->>HF: Wochenuebersicht
 
-    UI->>AL: stunden_text_erzeugen(minuten)
-    AL-->>UI: str
-    Note over UI,AL: je Zeitangabe ein Aufruf, z. B. 75 ergibt "1:15"
+    HF->>UA: anzeigen(uebersicht)
+    UA->>FO: datum_text_erzeugen(datum)
+    FO-->>UA: str
+    UA->>FO: stunden_text_erzeugen(minuten)
+    FO-->>UA: str
+    Note over UA,FO: je Datum und Zeitangabe ein Aufruf, z. B. 75 ergibt "1:15"
+    HF->>AA: eintraege_anzeigen(uebersicht.eintraege)
+    HF->>ZA: anzeigen(montag, uebersicht.ziel_minuten)
 
     alt Woche ohne Einträge
-        UI-->>L: KW und Datumsbereich, alle vier Kategorien mit 0 Minuten, keine Module, leere Liste
+        UA-->>L: KW und Datumsbereich, alle vier Kategorien mit 0 Minuten, keine Module
+        AA-->>L: leere Liste der Einträge
     else Einträge vorhanden
-        UI-->>L: KW und Datumsbereich, Lernzeit je Modul, Zeit je Kategorie, Liste der Einträge
+        UA-->>L: KW und Datumsbereich, Lernzeit je Modul, Zeit je Kategorie
+        AA-->>L: Liste der Einträge (E21)
     end
 
     alt ziel_minuten ist None
-        UI-->>L: Hinweis, dass für diese Woche kein Wochenziel festgelegt ist
+        UA-->>L: Hinweis, dass für diese Woche kein Wochenziel festgelegt ist
     else ziel_erreicht ist True
-        UI-->>L: „Ziel erreicht“, noch offen 0
+        UA-->>L: „Ziel erreicht“, noch offen 0
     else Ziel noch nicht erreicht
-        UI-->>L: gelernt und Ziel in Stunden, noch offene Zeit
+        UA-->>L: gelernt und Ziel in Stunden, noch offene Zeit
     end
 ```
 
 ## Erläuterung
 
-- **Start (E11):** `main` öffnet die Datenbank und legt fehlende Tabellen an
-  (Entscheidung S-7), danach startet es die Oberfläche. Die Oberfläche bestimmt mit
-  `wochenbeginn_bestimmen(date.today())` den Montag der aktuellen Woche und merkt ihn in
-  der Modulvariable `_angezeigter_montag` (S-6). `starten` kehrt erst zurück, wenn das
+- **Start (E11):** `main` öffnet die Datenbank mit `datenbank.verbindung_oeffnen` und legt
+  fehlende Tabellen mit `datenbank.tabellen_anlegen` an (Entscheidung S-7). Danach erzeugt
+  es die drei Repositories mit der Verbindung, die vier Services mit ihren Repositories und
+  das `Hauptfenster` ([ADR-004](../architecture/adr-004-verfeinerung-der-schichten.md),
+  Regel 2). Nur `main` und die Repositories kennen die Verbindung. `starten` zeigt mit
+  `woche_anzeigen(_heute_liefern())` die aktuelle Woche und kehrt erst zurück, wenn das
   Fenster geschlossen wird; danach schließt `main` die Verbindung.
-- **Wochenwechsel (E11):** `woche_wechseln` rechnet vom angezeigten Montag aus eine Woche
-  zurück oder vor. Es gibt keine Grenze für vergangene oder künftige Wochen.
-  Außerdem wechselt die Oberfläche nach dem Speichern einer Aktivität zur Woche des
-  Eintrags (Entscheidung L-2, [Ablauf UC-01](ablauf-uc-01.md)).
-- **Woche (E10):** `wochenuebersicht_berechnen` bestimmt den Sonntag und die KW nach
-  ISO 8601. Dafür gibt es keine eigene öffentliche Funktion; das ist Teil dieser Funktion.
-  Die Woche 28.12.2026–03.01.2027 ist KW 53 des Jahres 2026 (AC-05.6).
-- **Abfragen (ADR-003):** Die Summen je Modul und je Kategorie bildet SQLite. Die
-  Reihenfolge der vier Abfragen ist nicht festgelegt. Gefiltert wird mit
-  `datum BETWEEN montag AND sonntag` ([Datenmodell](datenmodell.md)).
+- **Wochenwechsel (E11, UC-03):** `_woche_wechseln_klicken` rechnet mit
+  `kalenderwoche.woche_wechseln` vom angezeigten Montag aus eine Woche zurück oder vor und
+  ruft `woche_anzeigen` auf. Es gibt keine Grenze für vergangene oder künftige Wochen.
+  Außerdem ruft die `AktivitaetAnsicht` nach dem Speichern einer Aktivität
+  `woche_anzeigen` mit deren Datum auf (Entscheidung L-2, E23, [Ablauf UC-01](ablauf-uc-01.md)).
+- **Woche (E10):** `woche_anzeigen` bestimmt mit `kalenderwoche.wochenbeginn_bestimmen` den
+  Montag; `WochenuebersichtService.berechnen` bestimmt den Sonntag als Montag plus 6 Tage
+  und mit `kalenderwoche.kalenderwoche_bestimmen` die KW nach ISO 8601. Die Woche
+  28.12.2026–03.01.2027 ist KW 53 des Jahres 2026 (AC-05.6). Erhielte `berechnen` ein Datum,
+  das kein Montag ist, löste es `ValueError` aus; das `Hauptfenster` übergibt immer den
+  Montag aus `wochenbeginn_bestimmen`.
+- **Abfragen (ADR-003):** Die Summen je Modul und je Kategorie bildet SQLite im
+  `AktivitaetRepository`. Die Reihenfolge der vier Abfragen ist nicht festgelegt. Gefiltert
+  wird mit `datum BETWEEN montag AND sonntag`
+  ([Datenmodell](datenmodell.md#abfragen-für-die-wochenübersicht)).
+- **Anzeige:** Das `Hauptfenster` gibt die `Wochenuebersicht` an die drei Ansichten weiter;
+  die Ansichten kennen sich nicht gegenseitig (ADR-004, Regel 4). Die
+  `WochenuebersichtAnsicht` formatiert Datum und Zeiten mit `formatierung`.
 - **Leere Woche (AC-05.4):** Ohne Einträge liefern die Abfragen leere Ergebnisse.
-  `wochenuebersicht_berechnen` ergänzt alle vier Kategorien mit 0 Minuten; es tritt kein
-  Fehler auf.
-- **Kein Ziel (AC-04.6):** `wochenziel_laden` liefert `None`, wenn für den Montag keine
-  Zeile gespeichert ist. Die Übersicht zeigt dann einen Hinweis statt des Vergleichs; die
-  Summen erscheinen trotzdem. Das Ziel einer anderen Woche wird nicht verwendet (E9).
-- **Ziel erreicht (AC-04.4):** `fehlende_minuten_berechnen` liefert nie einen negativen
-  Wert. Bei 0 fehlenden Minuten ist das Ziel erreicht.
+  `berechnen` ergänzt alle vier Kategorien mit 0 Minuten; es tritt kein Fehler auf.
+- **Kein Ziel (AC-04.6):** `WochenzielRepository.laden` liefert `None`, wenn für den Montag
+  keine Zeile gespeichert ist. Die Übersicht zeigt dann einen Hinweis statt des Vergleichs;
+  die Summen erscheinen trotzdem. Das Ziel einer anderen Woche wird nicht verwendet (E9).
+- **Ziel erreicht (AC-04.4, E20):** `wochenauswertung.fehlende_minuten_berechnen` liefert nie
+  einen negativen Wert. Bei 0 fehlenden Minuten ist das Ziel erreicht.
 - **Ziel nicht erreicht (AC-04.3):** Bei 75 Minuten Lernzeit und einem Ziel von 3 Stunden
   zeigt die Oberfläche „1:15 Stunden von 3:00 Stunden, noch offen 1:45 Stunden“.
-- **Nur Lernen zählt (AC-04.5):** `lernzeit_gesamt` ist die Summe der Kategorie „Lernen“.
+- **Nur Lernen zählt (AC-04.5):** `lernzeit_minuten` ist die Summe der Kategorie „Lernen“.
   Einträge anderer Kategorien verändern den Zielvergleich nicht.
 
 ## Abgleich mit dem Schnittstellenentwurf
 
-Für UC-02 werden nur Funktionen aus dem Schnittstellenentwurf verwendet. Es ist keine
-Lücke aufgefallen. Festlegen, Ändern und Löschen eines Wochenziels gehören nicht zu UC-02;
-dafür sind `wochenziel_festlegen` und `wochenziel_loeschen` vorgesehen (REQ-04).
+Für UC-02 werden nur Methoden und Funktionen aus dem Klassendiagramm und dem
+Schnittstellenentwurf verwendet. Den Sonntag berechnet `berechnen` selbst; dafür gibt es
+keine eigene Funktion. Festlegen, Ändern und Löschen eines Wochenziels gehören nicht zu
+UC-02; dafür sind `WochenzielService.festlegen` und `WochenzielService.loeschen` vorgesehen
+(REQ-04).
 
 ## Änderungen
 
@@ -152,3 +193,12 @@ dafür sind `wochenziel_festlegen` und `wochenziel_loeschen` vorgesehen (REQ-04)
   und künftige Wochen); ein Wochenziel je Kalenderwoche (E9); Nachrichten durch die
   Funktionen aus dem Schnittstellenentwurf ersetzt; Start, Wochenwechsel und die
   Alternativen „kein Ziel“, „leere Woche“ und „Ziel erreicht“ ergänzt.
+- **05.12.2026 (Issue #16):** An [ADR-004](../architecture/adr-004-verfeinerung-der-schichten.md)
+  und das [Klassendiagramm](klassendiagramm.md) angepasst. Lebenslinien sind jetzt Objekte
+  der Klassen (`Hauptfenster`, `WochenuebersichtService`, Repositories, Ansichten) und die
+  Funktionsmodule `main`, `datenbank`, `kalenderwoche`, `wochenauswertung` und
+  `formatierung`. Die Nachrichten sind die Methoden aus dem Klassendiagramm; die
+  Datenbankverbindung wird nicht mehr durch die Schichten gereicht. Der Start zeigt das
+  Erzeugen der Objekte in `main`. Die KW kommt aus `kalenderwoche.kalenderwoche_bestimmen`;
+  die Anzeige verteilt das `Hauptfenster` auf die drei Ansichten. Fachlicher Ablauf und
+  alt-Fragmente sind unverändert.

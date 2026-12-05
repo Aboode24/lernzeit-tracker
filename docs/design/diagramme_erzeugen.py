@@ -580,6 +580,11 @@ QUER_NUTZUNGEN = [
     (1, 3, 2),   # WochenuebersichtService -> Aktivitaetsdaten (Summen)
     (1, 3, 4),   # WochenuebersichtService -> Wochenzieldaten (Zielvergleich)
 ]
+# Schnittstellen, die der Teil in derselben Zeile nicht selbst nutzt: (Spalte, Zeile).
+# Die Wochenuebersicht nutzt das Hauptfenster (berechnen); es gibt das Ergebnis an die
+# WochenuebersichtAnsicht weiter (Klassendiagramm).
+NUR_ANGEBOTEN = {(0, 3)}
+HAUPTFENSTER_NUTZT = 3           # Zeile der Schnittstelle Wochenuebersicht
 
 TEIL_B, TEIL_H = 250.0, 54.0     # inneres Teil
 ZEILENABSTAND = 92.0
@@ -662,7 +667,8 @@ def komponentendiagramm() -> str:
         x_anbieter = x_innen[spalte + 1]
         for zeile, name in schnittstellen:
             y = y_mitte(zeile)
-            nutzer_da = KOMPONENTEN_ZEILEN[zeile][spalte] is not None
+            nutzer_da = (KOMPONENTEN_ZEILEN[zeile][spalte] is not None
+                         and (spalte, zeile) not in NUR_ANGEBOTEN)
             if nutzer_da:
                 teile += ball_und_socket(x_anbieter, x_nutzer, y, name, ball[spalte],
                                          zeile in unten)
@@ -693,6 +699,18 @@ def komponentendiagramm() -> str:
                                 (x_seite, y_vor), (ball[spalte] + 5.7, y_rand)])
         teile.append(port(x_aussen[spalte] + aussen_b, y_quer))
         teile.append(text(x_aussen[spalte] + aussen_b + 12, y_quer - 6, "«use»"))
+
+    # Hauptfenster -> Wochenuebersicht: links an den Ansichten vorbei und unter der
+    # WochenuebersichtAnsicht nach rechts, damit der Pfeil keine andere Linie kreuzt
+    ziel = HAUPTFENSTER_NUTZT
+    x_links = x_innen[0] - rand_innen / 2
+    y_quer = (y_mitte(ziel) + y_mitte(ziel + 1)) / 2
+    x_seite = ball[0] + 18
+    teile += abhaengigkeit([(x_innen[0], y_mitte(0)), (x_links, y_mitte(0)),
+                            (x_links, y_quer), (x_seite, y_quer),
+                            (x_seite, y_mitte(ziel) + 18), (ball[0] + 5.7, y_mitte(ziel) + 5.7)])
+    teile.append(port(x_aussen[0] + aussen_b, y_quer))
+    teile.append(text(x_aussen[0] + aussen_b + 12, y_quer - 6, "«use»"))
 
     gesamt_b = x_aussen[2] + aussen_b + 30
     y_legende = y_aussen + aussen_h + 34

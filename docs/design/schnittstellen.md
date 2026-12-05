@@ -1,230 +1,437 @@
 # Schnittstellenentwurf
 
-**Stand:** 03.12.2026 (Paket 3, Issues #15 und #16). Entwurf vor der Umsetzung von REQ-02
-bis REQ-07. Die Entwurfsentscheidungen S-1 bis S-7 sind am 03.12.2026 bestätigt (siehe
-Abschnitt „Entwurfsentscheidungen“). *Geändert am 03.12.2026 (Paket 6):* Rückgabetyp von
-`aktivitaet_eintragen` und Anzeige nach dem Speichern (L-1, L-2, siehe letzter Abschnitt).
+**Stand:** 05.12.2026 (Issue #16). **Geplant, noch nicht implementiert.** Grundlage sind
+[ADR-004](../architecture/adr-004-verfeinerung-der-schichten.md) und das
+[UML-Klassendiagramm](klassendiagramm.md). Dieses Dokument ersetzt den Schnittstellenentwurf
+vom 03.12.2026 mit vier Python-Modulen und Funktionen nach
+[ADR-002](../architecture/adr-002-schichtenarchitektur.md) (siehe
+[Umbenennung gegenüber dem Stand vom 03.12.2026](#umbenennung-gegenüber-dem-stand-vom-03122026)
+und [Änderungen](#änderungen)).
 
-Dieses Dokument legt die öffentlichen Funktionen der vier Python-Module fest. Es folgt der
-Schichtenarchitektur aus [ADR-002](../architecture/adr-002-schichtenarchitektur.md) und der
-Datenspeicherung aus [ADR-003](../architecture/adr-003-datenspeicherung.md). Das
-Moduldiagramm (seit 05.12.2026 ersetzt durch das [Klassendiagramm](klassendiagramm.md) nach
-ADR-004; dieser Entwurf wird in #16 angepasst) und das Komponentendiagramm in der
-[Architekturübersicht](../architecture/uebersicht.md) zeigen dieselben Signaturen.
+Das Dokument legt für jede Klasse und jedes Funktionsmodul die öffentlichen Methoden und
+Funktionen fest: Parameter, Rückgabe, Verantwortung und Ausnahmen. Namen, Parameter und
+Rückgabetypen stimmen mit dem Klassendiagramm überein. Das Klassendiagramm zeigt keine
+Ausnahmen; sie stehen nur hier.
 
-**Status-Spalte:**
-
-- **implementiert:** Die Funktion steht mit genau dieser Signatur in `src/` (Commit
-  `d4bc219`).
-- **teilweise implementiert:** Die Funktion steht in `src/`, erfüllt aber noch nicht alle
-  zugeordneten Regeln.
-- **geplant:** Die Funktion ist entworfen, aber noch nicht umgesetzt.
+**Stand der Umsetzung:** Alle Klassen, Methoden und Funktionen dieses Dokuments sind
+**geplant**. Im Code (`src/`) gibt es bisher nur einen Teil der Modulverwaltung, und zwar
+unter den alten Namen in `src/anwendungslogik.py` und `src/speicherung.py`. Welche alte
+Funktion welchem neuen Namen entspricht, zeigt die
+[Umbenennungstabelle](#umbenennung-gegenüber-dem-stand-vom-03122026). Der Umbau des Codes
+ist Issue #49.
 
 ## Grundsätze
 
-1. **Aufrufrichtung (ADR-002):** `oberflaeche.py` ruft nur `anwendungslogik.py` auf,
-   `anwendungslogik.py` ruft `speicherung.py` auf. `main.py` ist das Startmodul: Es öffnet
-   die Datenbank über `speicherung.py` und startet danach `oberflaeche.py`.
-2. **Keine Klassen:** Jedes Modul besteht aus Funktionen. Zusammengesetzte Ergebnisse sind
-   Tupel, Listen oder Wörterbücher (`dict`).
-3. **Typangaben nach Python 3.9:** `Optional[int]` statt `int | None`, `List[...]`,
-   `Tuple[...]` und `Dict[...]` aus dem Modul `typing`. `date` steht für
-   `datetime.date`, `Connection` für `sqlite3.Connection`.
-4. **Fehlerbehandlung:**
+1. **Aufrufrichtung (ADR-002, ADR-004 Regel 1):** Ansichten rufen Services auf, Services
+   rufen Repositories auf. Alle Schichten dürfen `datenobjekte` nutzen. Die Oberfläche
+   importiert weder `speicherung` noch `sqlite3`; die Datenspeicherung importiert nicht die
+   Anwendungslogik (NFR-05).
+2. **Datenbankverbindung (ADR-004 Regel 2):** Nur `datenbank.verbindung_oeffnen` liefert
+   eine `Connection`. `main` übergibt sie einmal an die Konstruktoren der drei Repositories.
+   Hauptfenster, Ansichten und Services erhalten **keine** Verbindung und reichen keine
+   weiter. Das ersetzt die Entscheidung S-1.
+3. **Klassen nur bei Zustand oder Abhängigkeiten (ADR-004 Regeln 2 und 3):** Ansichten,
+   Services und Repositories sind Klassen. Reine Berechnungen ohne Zustand sind Funktionen
+   in «utility»-Modulen. Es gibt keine Vererbung eigener Klassen, keine Interfaces und keine
+   abstrakten Klassen.
+4. **Ansichten kennen sich nicht (ADR-004 Regel 4):** Nach einer Änderung rufen sie eine
+   Funktion auf, die sie im Konstruktor erhalten haben (`bei_aenderung` oder
+   `woche_anzeigen`). Dahinter steht eine Methode des `Hauptfenster`, das alle Ansichten
+   aktualisiert.
+5. **Datenobjekte (ADR-004 Regel 5):** `Modul`, `Aktivitaet` und `Wochenuebersicht` sind
+   unveränderliche Datenobjekte (`@dataclass(frozen=True)`) in `src/datenobjekte.py`. Sie
+   ersetzen Tupel und das Wörterbuch der Wochenübersicht (ersetzt S-4).
+6. **Typangaben nach Python 3.9:** `Optional[int]`, `List[...]`, `Tuple[...]`,
+   `Dict[...]` und `Callable[...]` aus `typing`. `date` steht für `datetime.date`,
+   `Connection` für `sqlite3.Connection`; `Tk`, `Widget` und `Frame` kommen aus `tkinter`.
+   `__init__` gibt `None` zurück; die Rückgabe ist in den Tabellen nicht eigens genannt.
+7. **Fehlerbehandlung:**
    - Ungültige Eingaben lösen `ValueError` mit einer verständlichen deutschen Meldung aus.
-     So arbeiten auch die vorhandenen Funktionen.
-   - Die Oberfläche fängt `ValueError` ab und zeigt die Meldung an.
-   - Fehler der Datenbank (`sqlite3.Error`) können in allen Funktionen auftreten, die
-     `speicherung.py` nutzen. Sie werden nicht einzeln aufgeführt.
-5. **Zuständigkeiten bei der Wochenübersicht (ADR-002, ADR-003):** Die Speicherung liefert
-   die Summen einer Woche als Datenbankabfrage. Die Anwendungslogik bestimmt die Woche,
-   ruft die Abfragen auf und berechnet den Zielvergleich.
-6. **Wochenziele (E9–E11, E15–E17):**
-   - Ein Wochenziel ist optional und gehört zu genau einer Kalenderwoche. Der Schlüssel
-     ist das Datum ihres Montags (`montag: date`).
-   - Eingegeben wird in ganzen Stunden, gespeichert in Minuten. Die Anwendungslogik
+   - Die Ansichten fangen `ValueError` ab und zeigen die Meldung mit
+     `dialoge.meldung_zeigen` an.
+   - Fehler der Datenbank (`sqlite3.Error`) können in allen Methoden auftreten, die ein
+     Repository nutzen. Sie werden nicht einzeln aufgeführt.
+   - Erwartete, fachlich erklärbare Verletzungen von Datenbankbedingungen übersetzen die
+     Repositories gezielt in einen `ValueError` (Entscheidung T-4 im
+     [Datenmodell](datenmodell.md#technische-entscheidungen)).
+8. **Wochenziele (E9–E11, E15–E17):**
+   - Ein Wochenziel ist optional und gehört zu genau einer Kalenderwoche. Der Schlüssel ist
+     das Datum ihres Montags (`montag: date`).
+   - Eingegeben wird in ganzen Stunden, gespeichert in Minuten. Der `WochenzielService`
      rechnet um.
-   - Für vergangene, aktuelle und künftige Wochen gelten dieselben Funktionen; es gibt
-     keine zusätzlichen zeitlichen Prüfungen.
-   - Gelöscht wird erst nach der Sicherheitsabfrage in der Oberfläche.
-7. **Bewusst ohne Funktion:** Aktivitäten bearbeiten (E6) und Module löschen (E7).
+   - Für vergangene, aktuelle und künftige Wochen gelten dieselben Methoden.
+   - Gelöscht wird erst nach der Sicherheitsabfrage in der `WochenzielAnsicht`.
+9. **Bewusst ohne Methode:** Aktivitäten bearbeiten (E6) und Module löschen (E7).
 
-## `main.py` – Startmodul (`src/main.py`)
+## Startmodul `main` (`src/main.py`, «utility»)
 
-| Funktion | Parameter (Typ) | Rückgabe | Verantwortung | Ausnahmen | REQ / Regeln | Status |
-|---|---|---|---|---|---|---|
-| `main` | – | `None` | Bestimmt den Pfad der Datenbankdatei `DATENBANKDATEI` im Projektstammverzeichnis aus dem Speicherort von `src/main.py` (S-5), öffnet sie mit `speicherung.verbindung_oeffnen`, legt fehlende Tabellen mit `speicherung.tabellen_anlegen` an, startet `oberflaeche.starten` und schließt danach die Verbindung. | `sqlite3.Error` | REQ-06 (AC-06.2) | geplant |
+| Funktion | Parameter (Typ) | Rückgabe | Verantwortung | Ausnahmen | REQ / Regeln |
+|---|---|---|---|---|---|
+| `main` | – | `None` | Bestimmt den Pfad der Datei `DATENBANKDATEI` im Projektstammverzeichnis (S-5). Öffnet sie mit `datenbank.verbindung_oeffnen` und legt fehlende Tabellen mit `datenbank.tabellen_anlegen` an (S-7). Erzeugt `ModulRepository`, `AktivitaetRepository` und `WochenzielRepository` mit der Verbindung, danach die vier Services mit ihren Repositories, das Tkinter-Fenster `Tk()` und das `Hauptfenster`; als `heute_liefern` übergibt es `date.today` (S-3). Ruft `Hauptfenster.starten` auf und schließt die Verbindung, wenn das Fenster geschlossen ist. | `sqlite3.Error` | REQ-06 (AC-06.2) |
 
-| Konstante | Typ | Wert | Status |
-|---|---|---|---|
-| `DATENBANKDATEI` | `str` | `"lernzeit.db"` – Dateiname; die Datei liegt im Projektstammverzeichnis (S-5) | geplant |
+| Konstante | Typ | Wert |
+|---|---|---|
+| `DATENBANKDATEI` | `str` | `"lernzeit.db"`; die Datei liegt im Projektstammverzeichnis (S-5) |
 
-## `oberflaeche.py` – Benutzeroberfläche (Tkinter)
+`main` gehört zu keiner Schicht und ist keine Komponente des Komponentendiagramms. Es ist
+die einzige Stelle, die alle Teile kennt und verbindet.
 
-| Funktion | Parameter (Typ) | Rückgabe | Verantwortung | Ausnahmen | REQ / Regeln | Status |
-|---|---|---|---|---|---|---|
-| `starten` | `verbindung: Connection` | `None` | Baut das Hauptfenster auf, zeigt beim Start die aktuelle Woche und startet die Tkinter-Ereignisschleife. | – (fängt `ValueError` ab und zeigt die Meldung an) | REQ-01 bis REQ-07; E11 | geplant |
+## Paket `oberflaeche` – Benutzeroberfläche (Tkinter)
 
-Interne Funktionen (mit Unterstrich, im Moduldiagramm mit `-`). Sie reagieren auf Klicks und
-rufen ausschließlich Funktionen der Anwendungslogik auf:
+### Klasse `Hauptfenster` (`oberflaeche/hauptfenster.py`)
 
-| Funktion | Parameter (Typ) | Rückgabe | Verantwortung | Ruft auf | REQ / Regeln | Status |
-|---|---|---|---|---|---|---|
-| `_modul_anlegen_klicken` | – | `None` | Liest den eingegebenen Modulnamen und legt das Modul an. | `modul_anlegen`, `module_laden` | REQ-01 | geplant |
-| `_modul_umbenennen_klicken` | – | `None` | Benennt das ausgewählte Modul um. | `modul_umbenennen`, `module_laden` | REQ-01 | geplant |
-| `_aktivitaet_speichern_klicken` | – | `None` | Liest Datum, Dauer, Kategorie und Modul und speichert die Aktivität. Danach zeigt sie die Kalenderwoche des gespeicherten Eintrags an: Montag mit `wochenbeginn_bestimmen` bestimmen, `_angezeigter_montag` setzen, Übersicht neu anzeigen (L-2, AC-05.5). Bei einem Fehler bleibt die angezeigte Woche unverändert. | `aktivitaet_eintragen`, `wochenbeginn_bestimmen` | REQ-02, REQ-03 | geplant |
-| `_aktivitaet_loeschen_klicken` | – | `None` | Zeigt die Sicherheitsabfrage; nur nach Bestätigung wird die ausgewählte Aktivität gelöscht (AC-07.1, AC-07.2). | `aktivitaet_loeschen` | REQ-07 | geplant |
-| `_wochenziel_speichern_klicken` | – | `None` | Legt das Wochenziel der angezeigten Woche fest oder ändert es. | `wochenziel_festlegen` | REQ-04; E9, E11, E16 | geplant |
-| `_wochenziel_loeschen_klicken` | – | `None` | Zeigt die Sicherheitsabfrage; nur nach Bestätigung wird das Wochenziel der angezeigten Woche gelöscht (AC-04.11, AC-04.21). | `wochenziel_loeschen` | REQ-04; E17 | geplant |
-| `_woche_wechseln_klicken` | `anzahl_wochen: int` | `None` | Wechselt zur vorherigen (−1) oder nächsten (+1) Woche. | `woche_wechseln` | REQ-05; E11 | geplant |
-| `_wochenuebersicht_anzeigen` | – | `None` | Zeigt KW, Datumsbereich, Summen, Einträge und Zielvergleich der angezeigten Woche. | `wochenuebersicht_berechnen`, `stunden_text_erzeugen` | REQ-04, REQ-05 | geplant |
-| `_sicherheitsabfrage_zeigen` | `frage: str` | `bool` | Zeigt ein Ja/Nein-Fenster; `True` nur bei Bestätigung. | – | REQ-07; E17 | geplant |
-| `_meldung_zeigen` | `text: str` | `None` | Zeigt eine Fehler- oder Hinweismeldung an. | – | AC-01.2, AC-02.2 u. a. | geplant |
+Fenster, angezeigte Woche und Wochenwechsel. Erzeugt die vier Ansichten und besitzt sie
+(Komposition). `ModulService`, `AktivitaetService` und `WochenzielService` erhält es nur im
+Konstruktor und gibt sie an die Ansichten weiter; es hält sie nicht als Attribut.
 
-| Modulvariable (intern) | Typ | Inhalt | Status |
-|---|---|---|---|
-| `_verbindung` | `Optional[Connection]` | Datenbankverbindung, die `starten` erhält; wird an die Anwendungslogik weitergereicht. | geplant |
-| `_angezeigter_montag` | `Optional[date]` | Montag der gerade angezeigten Woche. | geplant |
+| Methode | Parameter (Typ) | Rückgabe | Verantwortung | Ausnahmen | REQ / Regeln |
+|---|---|---|---|---|---|
+| `__init__` | `wurzel: Tk`, `modul_service: ModulService`, `aktivitaet_service: AktivitaetService`, `wochenziel_service: WochenzielService`, `wochenuebersicht_service: WochenuebersichtService`, `heute_liefern: Callable[[], date]` | – | Baut das Fenster auf und erzeugt die vier Ansichten. Übergibt `self.module_geaendert` an die `ModulAnsicht` und `self.woche_anzeigen` an die `AktivitaetAnsicht` und die `WochenzielAnsicht`. | – | REQ-01 bis REQ-07 |
+| `starten` | – | `None` | Zeigt die aktuelle Woche mit `woche_anzeigen(self._heute_liefern())` und startet die Tkinter-Ereignisschleife. Kehrt zurück, wenn das Fenster geschlossen wird. | – | REQ-05; E11 |
+| `woche_anzeigen` | `datum: date` | `None` | Bestimmt mit `kalenderwoche.wochenbeginn_bestimmen(datum)` den Montag der Woche, zu der das Datum gehört, und merkt ihn in `_angezeigter_montag`. Holt mit `WochenuebersichtService.berechnen` die `Wochenuebersicht` und gibt sie weiter: `WochenuebersichtAnsicht.anzeigen(uebersicht)`, `AktivitaetAnsicht.eintraege_anzeigen(uebersicht.eintraege)` und `WochenzielAnsicht.anzeigen(montag, uebersicht.ziel_minuten)`. | – | REQ-04, REQ-05; E10, E11, E23 |
+| `module_geaendert` | – | `None` | Wird nach dem Anlegen oder Umbenennen eines Moduls aufgerufen. Aktualisiert die Modulauswahl mit `AktivitaetAnsicht.module_aktualisieren` und zeigt die angezeigte Woche mit `woche_anzeigen(self._angezeigter_montag)` neu an, damit geänderte Modulnamen erscheinen (AC-01.4). | – | REQ-01, REQ-03 |
+| `_woche_wechseln_klicken` (intern) | `anzahl_wochen: int` | `None` | Reagiert auf „vorherige Woche“ (−1) und „nächste Woche“ (+1). Bestimmt mit `kalenderwoche.woche_wechseln(self._angezeigter_montag, anzahl_wochen)` den neuen Montag und ruft `woche_anzeigen` auf. | – | REQ-05; E11 (UC-03) |
 
-## `anwendungslogik.py` – Anwendungslogik
+| Attribut (intern) | Typ | Inhalt |
+|---|---|---|
+| `_wurzel` | `Tk` | Hauptfenster von Tkinter |
+| `_modul_ansicht`, `_aktivitaet_ansicht`, `_wochenziel_ansicht`, `_uebersicht_ansicht` | `ModulAnsicht`, `AktivitaetAnsicht`, `WochenzielAnsicht`, `WochenuebersichtAnsicht` | die vier Ansichten (Komposition) |
+| `_wochenuebersicht_service` | `WochenuebersichtService` | berechnet die angezeigte Woche |
+| `_heute_liefern` | `Callable[[], date]` | liefert das heutige Datum |
+| `_angezeigter_montag` | `date` | Montag der angezeigten Woche (ersetzt die Modulvariable aus S-6) |
 
-| Funktion | Parameter (Typ) | Rückgabe | Verantwortung | Ausnahmen | REQ / Regeln | Status |
-|---|---|---|---|---|---|---|
-| `modulname_pruefen` | `name: str` | `str` | Entfernt Leerzeichen am Anfang und Ende und prüft den Namen. Gibt den bereinigten Namen zurück. | `ValueError` bei leerem Namen; geplant auch bei mehr als 50 Zeichen | REQ-01; E14 | teilweise implementiert (Längengrenze fehlt) |
-| `modul_anlegen` | `verbindung: Connection`, `name: str` | `None` | Prüft den Namen und speichert das Modul. | `ValueError` (leer, doppelt, geplant: zu lang) | REQ-01; E14 | teilweise implementiert (Längengrenze fehlt) |
-| `modul_umbenennen` | `verbindung: Connection`, `modul_id: int`, `neuer_name: str` | `None` | Prüft den neuen Namen und ändert den Namen des Moduls. | `ValueError` (leer, doppelt, Modul nicht gefunden, geplant: zu lang) | REQ-01; E14 | teilweise implementiert (Längengrenze fehlt) |
-| `module_laden` | `verbindung: Connection` | `List[Tuple[int, str]]` | Liefert alle Module als `(modul_id, name)` in der Reihenfolge des Anlegens. | – | REQ-01, REQ-03 | implementiert |
-| `dauer_pruefen` | `eingabe: str` | `int` | Wandelt die Eingabe in ganze Minuten um und prüft den Bereich 1 bis 1440. | `ValueError` bei leerer Eingabe, Text, Dezimalzahl, Wert unter 1 oder über 1440 | REQ-02; E12 | geplant |
-| `datum_pruefen` | `eingabe: str`, `heute: date` | `date` | Wandelt die Eingabe im Format `TT.MM.JJJJ` in ein Datum um und lehnt Tage nach `heute` ab. | `ValueError` bei ungültigem Datum oder künftigem Tag | REQ-02; E13 | geplant |
-| `aktivitaet_eintragen` | `verbindung: Connection`, `datum_eingabe: str`, `dauer_eingabe: str`, `kategorie: str`, `modul_id: Optional[int]`, `heute: date` | `date` | Prüft Datum, Dauer und Kategorie. Bei „Lernen“ ist ein Modul Pflicht, bei anderen Kategorien ist kein Modul erlaubt. Fehlt bei „Lernen“ die Modul-ID, unterscheidet die Funktion mit `module_laden` aus der Speicherung zwischen fehlender Auswahl und leerer Modulliste (L-1). Speichert die Aktivität und gibt danach das geprüfte Datum zurück (L-2). | `ValueError` (Datum, Dauer, Kategorie, fehlendes oder unzulässiges Modul, kein Modul vorhanden) | REQ-02, REQ-03; E3, E4, E12, E13 | geplant |
-| `aktivitaet_loeschen` | `verbindung: Connection`, `aktivitaet_id: int` | `None` | Löscht eine Aktivität. Die Oberfläche ruft die Funktion erst nach der Bestätigung auf. | `ValueError`, wenn die Aktivität nicht existiert | REQ-07; E6 | geplant |
-| `wochenbeginn_bestimmen` | `datum: date` | `date` | Liefert den Montag der Kalenderwoche nach ISO 8601, zu der `datum` gehört. | – | REQ-04, REQ-05; E10 | geplant |
-| `woche_wechseln` | `montag: date`, `anzahl_wochen: int` | `date` | Liefert den Montag der Woche, die `anzahl_wochen` vor (negativ) oder nach (positiv) der gegebenen Woche liegt. | – | REQ-05; E11 | geplant |
-| `wochenziel_pruefen` | `eingabe: str` | `int` | Entfernt Leerzeichen am Anfang und Ende und prüft auf eine ganze Zahl von 1 bis 168. Gibt die Stunden zurück. | `ValueError` bei leerer Eingabe, Text, Dezimalzahl, Wert unter 1 oder über 168 | REQ-04; E15 | geplant |
-| `wochenziel_festlegen` | `verbindung: Connection`, `montag: date`, `eingabe: str` | `None` | Prüft die Eingabe, rechnet Stunden in Minuten um und legt das Ziel der Woche an oder ändert es. Andere Wochen bleiben unverändert. | `ValueError` bei ungültiger Eingabe oder wenn `montag` kein Montag ist | REQ-04; E9, E11, E15, E16 | geplant |
-| `wochenziel_loeschen` | `verbindung: Connection`, `montag: date` | `None` | Löscht das Ziel der Woche. Die Oberfläche ruft die Funktion erst nach der Bestätigung auf. | `ValueError`, wenn `montag` kein Montag ist | REQ-04; E9, E17 | geplant |
-| `fehlende_minuten_berechnen` | `lernzeit_minuten: int`, `ziel_minuten: int` | `int` | Liefert die noch fehlenden Minuten bis zum Ziel, mindestens 0 (AC-04.4). | – | REQ-04 | geplant |
-| `wochenuebersicht_berechnen` | `verbindung: Connection`, `montag: date` | `Dict[str, Any]` | Bestimmt Sonntag und KW, ruft die Summen, die Einträge und das Ziel der Woche aus der Speicherung ab, ergänzt fehlende Kategorien mit 0 und berechnet den Zielvergleich. Inhalt siehe unten. | `ValueError`, wenn `montag` kein Montag ist | REQ-04, REQ-05, REQ-07; E10, E11 | geplant |
-| `stunden_text_erzeugen` | `minuten: int` | `str` | Formatiert Minuten als Stunden und Minuten, z. B. 75 → `"1:15"` (AC-04.3). | – | REQ-04 | geplant |
+### Klasse `ModulAnsicht` (`oberflaeche/modul_ansicht.py`)
 
-| Konstante | Typ | Wert | Status |
-|---|---|---|---|
-| `KATEGORIEN` | `Tuple[str, str, str, str]` | `("Lernen", "Arbeit", "Freizeit", "Sonstiges")` – die vier festen Kategorien (E3, AC-02.6). Im Moduldiagramm erscheinen sie zusätzlich als fachliche «enumeration» `Kategorie`. | geplant |
+| Methode | Parameter (Typ) | Rückgabe | Verantwortung | Ausnahmen | REQ / Regeln |
+|---|---|---|---|---|---|
+| `__init__` | `eltern: Widget`, `modul_service: ModulService`, `bei_aenderung: Callable[[], None]` | – | Baut Eingabefeld, Modulliste und Schaltflächen auf. | – | REQ-01 |
+| `aktualisieren` | – | `None` | Zeigt die Module aus `ModulService.alle_laden()` in der Reihenfolge des Anlegens (E22). | – | REQ-01 (AC-01.1); E22 |
+| `_anlegen_klicken` (intern) | – | `None` | Liest den Namen und ruft `ModulService.anlegen(name)` auf. Bei Erfolg: `aktualisieren()` und `self._bei_aenderung()`. Bei `ValueError`: `dialoge.meldung_zeigen(text)`, nichts wird angelegt. | – (fängt `ValueError` ab) | REQ-01 (AC-01.1 bis AC-01.3) |
+| `_umbenennen_klicken` (intern) | – | `None` | Liest das ausgewählte Modul und den neuen Namen und ruft `ModulService.umbenennen(modul_id, neuer_name)` auf. Weiter wie `_anlegen_klicken`. | – (fängt `ValueError` ab) | REQ-01 (AC-01.4, AC-01.5) |
 
-**Rückgabe von `wochenuebersicht_berechnen`** (Wörterbuch mit festen Schlüsseln):
+Interne Attribute: `_modul_service: ModulService`, `_bei_aenderung: Callable[[], None]`.
 
-| Schlüssel | Typ | Inhalt | Bezug |
-|---|---|---|---|
-| `"montag"`, `"sonntag"` | `date` | Datumsbereich der Woche | E10, E11 |
-| `"kw_jahr"`, `"kw_nummer"` | `int` | Kalenderwoche nach ISO 8601, z. B. 2026 und 53 | E10, AC-05.6 |
-| `"lernzeit_je_modul"` | `List[Tuple[str, int]]` | Modulname und Minuten, nur Module mit Einträgen in dieser Woche | AC-05.1, AC-01.4 |
-| `"zeit_je_kategorie"` | `Dict[str, int]` | Minuten für alle vier Kategorien, auch 0 | AC-05.2, AC-05.4 |
-| `"lernzeit_gesamt"` | `int` | Minuten der Kategorie Lernen | REQ-04, AC-04.5 |
-| `"ziel_minuten"` | `Optional[int]` | Wochenziel in Minuten oder `None`, wenn kein Ziel festgelegt ist | E9, AC-04.6 |
-| `"fehlende_minuten"` | `Optional[int]` | Noch fehlende Minuten oder `None` ohne Ziel | AC-04.3, AC-04.4 |
-| `"ziel_erreicht"` | `Optional[bool]` | `True`, wenn das Ziel erreicht ist; `None` ohne Ziel | AC-04.4 |
-| `"aktivitaeten"` | `List[Tuple[int, date, int, str, Optional[str]]]` | Einträge der Woche als `(aktivitaet_id, datum, dauer_minuten, kategorie, modulname)` | AC-02.1, AC-07.1 |
+### Klasse `AktivitaetAnsicht` (`oberflaeche/aktivitaet_ansicht.py`)
 
-## `speicherung.py` – Datenspeicherung (SQLite)
+| Methode | Parameter (Typ) | Rückgabe | Verantwortung | Ausnahmen | REQ / Regeln |
+|---|---|---|---|---|---|
+| `__init__` | `eltern: Widget`, `aktivitaet_service: AktivitaetService`, `modul_service: ModulService`, `heute_liefern: Callable[[], date]`, `woche_anzeigen: Callable[[date], None]` | – | Baut die Eingabe (Datum, Dauer, Kategorie, Modul) und die Liste der Einträge auf. Die Kategorieauswahl bietet genau die Werte aus `aktivitaeten.KATEGORIEN` an (AC-02.6). | – | REQ-02, REQ-03, REQ-07 |
+| `module_aktualisieren` | – | `None` | Füllt die Modulauswahl mit `ModulService.alle_laden()`. | – | REQ-03 |
+| `eintraege_anzeigen` | `eintraege: Tuple[Aktivitaet, ...]` | `None` | Zeigt die Einträge der angezeigten Woche in der gegebenen Reihenfolge; das Datum mit `formatierung.datum_text_erzeugen`. | – | REQ-02 (AC-02.1); E21 |
+| `_speichern_klicken` (intern) | – | `None` | Liest Datum, Dauer, Kategorie und Modul und ruft `AktivitaetService.eintragen(datum_eingabe, dauer_eingabe, kategorie, modul_id, self._heute_liefern())` auf. Mit dem zurückgegebenen Datum ruft sie `self._woche_anzeigen(datum)` auf; die Übersicht zeigt dann die Woche des Eintrags (L-2, E23, AC-05.5). Bei `ValueError`: `dialoge.meldung_zeigen(text)`; nichts wird gespeichert, die angezeigte Woche bleibt unverändert. | – (fängt `ValueError` ab) | REQ-02, REQ-03; E23 |
+| `_loeschen_klicken` (intern) | – | `None` | Fragt mit `dialoge.loeschen_bestaetigen(frage)` nach. Nur bei `True` ruft sie `AktivitaetService.loeschen(aktivitaet_id)` des ausgewählten Eintrags auf und danach `self._woche_anzeigen(datum)` mit dem Datum dieses Eintrags. Bei `False` ändert sich nichts (AC-07.2). | – (fängt `ValueError` ab) | REQ-07 (AC-07.1, AC-07.2) |
 
-| Funktion | Parameter (Typ) | Rückgabe | Verantwortung | Ausnahmen | REQ / Regeln | Status |
-|---|---|---|---|---|---|---|
-| `verbindung_oeffnen` | `dateipfad: str` | `Connection` | Öffnet die SQLite-Datei; existiert sie nicht, wird sie angelegt. | `sqlite3.Error` | REQ-06 | geplant |
-| `tabellen_anlegen` | `verbindung: Connection` | `None` | Legt alle fehlenden Tabellen an (Module, Aktivitäten, Wochenziele); nutzt dafür auch `modultabelle_anlegen`. | `sqlite3.Error` | REQ-06; AC-06.2 | geplant |
-| `modultabelle_anlegen` | `verbindung: Connection` | `None` | Legt die Tabelle `modul` an, falls sie fehlt. | `sqlite3.Error` | REQ-01, REQ-06 | implementiert |
-| `_modulname_verfuegbar_pruefen` (intern) | `verbindung: Connection`, `name: str`, `eigene_modul_id: Optional[int] = None` | `None` | Prüft unabhängig von Groß- und Kleinschreibung, ob der Name schon vergeben ist. | `ValueError("Dieses Modul gibt es bereits.")` | REQ-01; E14 | implementiert |
-| `modul_speichern` | `verbindung: Connection`, `name: str` | `None` | Speichert ein neues Modul, wenn der Name frei ist. | `ValueError` (doppelt) | REQ-01 | implementiert |
-| `modulname_aendern` | `verbindung: Connection`, `modul_id: int`, `neuer_name: str` | `None` | Ändert den Namen eines Moduls, wenn der Name frei ist. | `ValueError` (doppelt, Modul nicht gefunden) | REQ-01 | implementiert |
-| `module_laden` | `verbindung: Connection` | `List[Tuple[int, str]]` | Liefert alle Module als `(modul_id, name)`, sortiert nach `modul_id`. | – | REQ-01, REQ-03 | implementiert |
-| `aktivitaet_speichern` | `verbindung: Connection`, `datum: date`, `dauer_minuten: int`, `kategorie: str`, `modul_id: Optional[int]` | `None` | Speichert eine geprüfte Aktivität. | `ValueError`, wenn das Modul nicht existiert | REQ-02, REQ-03, REQ-06 | geplant |
-| `aktivitaet_loeschen` | `verbindung: Connection`, `aktivitaet_id: int` | `None` | Löscht eine Aktivität. | `ValueError`, wenn die Aktivität nicht existiert | REQ-07 | geplant |
-| `aktivitaeten_laden` | `verbindung: Connection`, `von: date`, `bis: date` | `List[Tuple[int, date, int, str, Optional[str]]]` | Liefert die Aktivitäten im Zeitraum mit aktuellem Modulnamen, sortiert nach Datum. | – | REQ-02, REQ-07; AC-01.4 | geplant |
-| `lernzeit_je_modul_laden` | `verbindung: Connection`, `von: date`, `bis: date` | `List[Tuple[str, int]]` | Summiert die Minuten der Kategorie Lernen je Modul im Zeitraum (Datenbankabfrage). | – | REQ-05; AC-05.1, AC-01.4 | geplant |
-| `zeit_je_kategorie_laden` | `verbindung: Connection`, `von: date`, `bis: date` | `Dict[str, int]` | Summiert die Minuten je Kategorie im Zeitraum; nur Kategorien mit Einträgen (Datenbankabfrage). | – | REQ-04, REQ-05; AC-05.2 | geplant |
-| `wochenziel_speichern` | `verbindung: Connection`, `montag: date`, `ziel_minuten: int` | `None` | Legt das Ziel der Woche an oder ersetzt es. Das Montagsdatum ist der Schlüssel; je Woche gibt es höchstens ein Ziel. | – | REQ-04, REQ-06; E9, E16 | geplant |
-| `wochenziel_laden` | `verbindung: Connection`, `montag: date` | `Optional[int]` | Liefert das Ziel der Woche in Minuten oder `None`. | – | REQ-04, REQ-06 | geplant |
-| `wochenziel_loeschen` | `verbindung: Connection`, `montag: date` | `None` | Löscht das Ziel der Woche. Ist kein Ziel gespeichert, ändert sich nichts. | – | REQ-04; E9 | geplant |
+Interne Attribute: `_aktivitaet_service: AktivitaetService`, `_modul_service: ModulService`,
+`_heute_liefern: Callable[[], date]`, `_woche_anzeigen: Callable[[date], None]`.
+
+### Klasse `WochenzielAnsicht` (`oberflaeche/wochenziel_ansicht.py`)
+
+| Methode | Parameter (Typ) | Rückgabe | Verantwortung | Ausnahmen | REQ / Regeln |
+|---|---|---|---|---|---|
+| `__init__` | `eltern: Widget`, `wochenziel_service: WochenzielService`, `woche_anzeigen: Callable[[date], None]` | – | Baut Eingabefeld und Schaltflächen für das Wochenziel auf. | – | REQ-04 |
+| `anzeigen` | `montag: date`, `ziel_minuten: Optional[int]` | `None` | Merkt den Montag der angezeigten Woche in `_montag` und zeigt deren Ziel; ohne Ziel bleibt das Feld leer. | – | REQ-04; E9 |
+| `_speichern_klicken` (intern) | – | `None` | Ruft `WochenzielService.festlegen(self._montag, stunden_eingabe)` auf und danach `self._woche_anzeigen(self._montag)`. Bei `ValueError`: `dialoge.meldung_zeigen(text)`, das Ziel bleibt unverändert. | – (fängt `ValueError` ab) | REQ-04; E9, E15, E16 |
+| `_loeschen_klicken` (intern) | – | `None` | Fragt mit `dialoge.loeschen_bestaetigen(frage)` nach. Nur bei `True` ruft sie `WochenzielService.loeschen(self._montag)` und danach `self._woche_anzeigen(self._montag)` auf. Bei `False` bleibt das Ziel unverändert (AC-04.21). | – (fängt `ValueError` ab) | REQ-04 (AC-04.11, AC-04.21); E17 |
+
+Interne Attribute: `_wochenziel_service: WochenzielService`,
+`_woche_anzeigen: Callable[[date], None]`, `_montag: Optional[date]`.
+
+### Klasse `WochenuebersichtAnsicht` (`oberflaeche/wochenuebersicht_ansicht.py`)
+
+| Methode | Parameter (Typ) | Rückgabe | Verantwortung | Ausnahmen | REQ / Regeln |
+|---|---|---|---|---|---|
+| `__init__` | `eltern: Widget` | – | Legt den Rahmen `_rahmen: Frame` für die Übersicht an. | – | REQ-05 |
+| `anzeigen` | `uebersicht: Wochenuebersicht` | `None` | Zeigt KW, Datumsbereich (`formatierung.datum_text_erzeugen`), Lernzeit je Modul, Zeit je Kategorie und den Zielvergleich mit `formatierung.stunden_text_erzeugen`. Ist `ziel_minuten` `None`, zeigt sie den Hinweis, dass kein Ziel festgelegt ist (AC-04.6); ist `ziel_erreicht` `True`, „Ziel erreicht“ (AC-04.4). | – | REQ-04, REQ-05; E10, E20, E22 |
+
+### Funktionsmodul `dialoge` (`oberflaeche/dialoge.py`, «utility»)
+
+| Funktion | Parameter (Typ) | Rückgabe | Verantwortung | Ausnahmen | REQ / Regeln |
+|---|---|---|---|---|---|
+| `meldung_zeigen` | `text: str` | `None` | Zeigt eine Fehler- oder Hinweismeldung an. | – | AC-01.2, AC-02.2 u. a. |
+| `loeschen_bestaetigen` | `frage: str` | `bool` | Zeigt ein Ja/Nein-Fenster; `True` nur bei Bestätigung. | – | REQ-04, REQ-07; E17 |
+
+### Funktionsmodul `formatierung` (`oberflaeche/formatierung.py`, «utility»)
+
+| Funktion | Parameter (Typ) | Rückgabe | Verantwortung | Ausnahmen | REQ / Regeln |
+|---|---|---|---|---|---|
+| `stunden_text_erzeugen` | `minuten: int` | `str` | Formatiert Minuten als Stunden und Minuten, z. B. 75 → `"1:15"` (AC-04.3). | – | REQ-04, REQ-05 |
+| `datum_text_erzeugen` | `datum: date` | `str` | Formatiert ein Datum als `TT.MM.JJJJ`. | – | REQ-02, REQ-05; E18 |
+
+## Paket `logik` – Anwendungslogik
+
+### Klasse `ModulService` (`logik/module.py`)
+
+| Methode | Parameter (Typ) | Rückgabe | Verantwortung | Ausnahmen | REQ / Regeln |
+|---|---|---|---|---|---|
+| `__init__` | `modul_repository: ModulRepository` | – | Merkt das Repository in `_modul_repository`. | – | REQ-01 |
+| `anlegen` | `name: str` | `None` | Prüft den Namen mit `module.modulname_pruefen` und speichert ihn bereinigt mit `ModulRepository.speichern`. | `ValueError` (leer, mehr als 50 Zeichen, doppelt) | REQ-01; E14 |
+| `umbenennen` | `modul_id: int`, `neuer_name: str` | `None` | Prüft den neuen Namen mit `module.modulname_pruefen` und ändert ihn mit `ModulRepository.umbenennen`. | `ValueError` (leer, mehr als 50 Zeichen, doppelt, Modul nicht gefunden) | REQ-01; E14 |
+| `alle_laden` | – | `List[Modul]` | Liefert alle Module in der Reihenfolge des Anlegens (`ModulRepository.alle_laden`). | – | REQ-01, REQ-03; E22 |
+
+### Funktionsmodul `module` (`logik/module.py`, «utility»)
+
+| Funktion | Parameter (Typ) | Rückgabe | Verantwortung | Ausnahmen | REQ / Regeln |
+|---|---|---|---|---|---|
+| `modulname_pruefen` | `name: str` | `str` | Entfernt Leerzeichen am Anfang und Ende und gibt den bereinigten Namen zurück. | `ValueError` bei leerem Namen oder mehr als 50 Zeichen | REQ-01; E14, E19 |
+
+### Klasse `AktivitaetService` (`logik/aktivitaeten.py`)
+
+| Methode | Parameter (Typ) | Rückgabe | Verantwortung | Ausnahmen | REQ / Regeln |
+|---|---|---|---|---|---|
+| `__init__` | `aktivitaet_repository: AktivitaetRepository`, `modul_repository: ModulRepository` | – | Merkt die Repositories in `_aktivitaet_repository` und `_modul_repository`. | – | REQ-02, REQ-03 |
+| `eintragen` | `datum_eingabe: str`, `dauer_eingabe: str`, `kategorie: str`, `modul_id: Optional[int]`, `heute: date` | `date` | Prüft nacheinander Datum (`aktivitaeten.datum_pruefen`), Dauer (`aktivitaeten.dauer_pruefen`), Kategorie (gegen `aktivitaeten.KATEGORIEN`) und Modul: Bei „Lernen“ ist ein Modul Pflicht, bei anderen Kategorien ist keins erlaubt. Fehlt bei „Lernen“ die Modul-ID, unterscheidet er mit `ModulRepository.alle_laden()` zwischen fehlender Auswahl (AC-03.2) und leerer Modulliste (AC-03.3) (L-1). Speichert mit `AktivitaetRepository.speichern` und gibt danach das geprüfte Datum zurück (L-2). | `ValueError` (Datum, Dauer, Kategorie, fehlendes oder unzulässiges Modul, kein Modul vorhanden, Modul existiert nicht) | REQ-02, REQ-03; E3, E4, E12, E13, E18, E19 |
+| `loeschen` | `aktivitaet_id: int` | `None` | Löscht eine Aktivität mit `AktivitaetRepository.loeschen`. Die Ansicht ruft die Methode erst nach der Bestätigung auf. | `ValueError`, wenn die Aktivität nicht existiert | REQ-07; E6 |
+
+### Funktionsmodul `aktivitaeten` (`logik/aktivitaeten.py`, «utility»)
+
+| Funktion / Konstante | Parameter (Typ) | Rückgabe / Typ | Verantwortung | Ausnahmen | REQ / Regeln |
+|---|---|---|---|---|---|
+| `KATEGORIEN` | – | `Tuple[str, ...]` | `("Lernen", "Arbeit", "Freizeit", "Sonstiges")`, die vier festen Kategorien | – | REQ-02 (AC-02.6); E3 |
+| `dauer_pruefen` | `eingabe: str` | `int` | Wandelt die Eingabe in ganze Minuten um und prüft den Bereich 1 bis 1440. | `ValueError` bei leerer Eingabe, Text, Dezimalzahl, Wert unter 1 oder über 1440 | REQ-02; E12, E19 |
+| `datum_pruefen` | `eingabe: str`, `heute: date` | `date` | Wandelt eine Eingabe im Format `TT.MM.JJJJ` in ein Datum um und lehnt Tage nach `heute` ab. | `ValueError` bei leerem oder ungültigem Datum, falschem Format oder künftigem Tag | REQ-02; E13, E18 |
+
+### Klasse `WochenzielService` (`logik/wochenziele.py`)
+
+| Methode | Parameter (Typ) | Rückgabe | Verantwortung | Ausnahmen | REQ / Regeln |
+|---|---|---|---|---|---|
+| `__init__` | `wochenziel_repository: WochenzielRepository` | – | Merkt das Repository in `_wochenziel_repository`. | – | REQ-04 |
+| `festlegen` | `montag: date`, `stunden_eingabe: str` | `None` | Prüft, dass `montag` ein Montag ist, prüft die Eingabe mit `wochenziele.stunden_pruefen`, rechnet Stunden in Minuten um und legt das Ziel mit `WochenzielRepository.speichern` an oder ersetzt es. Andere Wochen bleiben unverändert. | `ValueError` bei ungültiger Eingabe oder wenn `montag` kein Montag ist | REQ-04; E9, E11, E15, E16 |
+| `loeschen` | `montag: date` | `None` | Prüft, dass `montag` ein Montag ist, und löscht das Ziel der Woche mit `WochenzielRepository.loeschen`. | `ValueError`, wenn `montag` kein Montag ist | REQ-04; E9, E17 |
+
+### Funktionsmodul `wochenziele` (`logik/wochenziele.py`, «utility»)
+
+| Funktion | Parameter (Typ) | Rückgabe | Verantwortung | Ausnahmen | REQ / Regeln |
+|---|---|---|---|---|---|
+| `stunden_pruefen` | `eingabe: str` | `int` | Entfernt Leerzeichen am Anfang und Ende und prüft auf eine ganze Zahl von 1 bis 168. Gibt die Stunden zurück. | `ValueError` bei leerer Eingabe, Text, Dezimalzahl, Wert unter 1 oder über 168 | REQ-04; E15, E19 |
+
+### Klasse `WochenuebersichtService` (`logik/wochenauswertung.py`)
+
+| Methode | Parameter (Typ) | Rückgabe | Verantwortung | Ausnahmen | REQ / Regeln |
+|---|---|---|---|---|---|
+| `__init__` | `aktivitaet_repository: AktivitaetRepository`, `wochenziel_repository: WochenzielRepository` | – | Merkt die Repositories in `_aktivitaet_repository` und `_wochenziel_repository`. | – | REQ-04, REQ-05 |
+| `berechnen` | `montag: date` | `Wochenuebersicht` | Bestimmt den Sonntag (Montag plus 6 Tage) und mit `kalenderwoche.kalenderwoche_bestimmen` die KW. Lädt mit dem `AktivitaetRepository` `lernzeit_je_modul`, `zeit_je_kategorie` und `im_zeitraum_laden` für Montag bis Sonntag und mit `WochenzielRepository.laden` das Ziel. Ergänzt fehlende Kategorien mit 0 in der Reihenfolge von `aktivitaeten.KATEGORIEN`; `lernzeit_minuten` ist die Zeit der Kategorie „Lernen“. Mit Ziel berechnet er `wochenauswertung.fehlende_minuten_berechnen`; das Ziel ist erreicht, wenn 0 Minuten fehlen. | `ValueError`, wenn `montag` kein Montag ist | REQ-04, REQ-05; E9, E10, E20, E21, E22 |
+
+### Funktionsmodul `wochenauswertung` (`logik/wochenauswertung.py`, «utility»)
+
+| Funktion | Parameter (Typ) | Rückgabe | Verantwortung | Ausnahmen | REQ / Regeln |
+|---|---|---|---|---|---|
+| `fehlende_minuten_berechnen` | `lernzeit_minuten: int`, `ziel_minuten: int` | `int` | Liefert die noch fehlenden Minuten bis zum Ziel, mindestens 0 (AC-04.4). | – | REQ-04; E20 |
+
+### Funktionsmodul `kalenderwoche` (`logik/kalenderwoche.py`, «utility»)
+
+| Funktion | Parameter (Typ) | Rückgabe | Verantwortung | Ausnahmen | REQ / Regeln |
+|---|---|---|---|---|---|
+| `wochenbeginn_bestimmen` | `datum: date` | `date` | Liefert den Montag der Kalenderwoche nach ISO 8601, zu der `datum` gehört. | – | REQ-04, REQ-05; E10 |
+| `woche_wechseln` | `montag: date`, `anzahl_wochen: int` | `date` | Liefert den Montag der Woche, die `anzahl_wochen` vor (negativ) oder nach (positiv) der gegebenen Woche liegt. | – | REQ-05; E11 |
+| `kalenderwoche_bestimmen` | `montag: date` | `Tuple[int, int]` | Liefert `(kw_jahr, kw_nummer)` nach ISO 8601, z. B. `(2026, 53)` für die Woche ab dem 28.12.2026 (AC-05.6). | – | REQ-05; E10 |
+
+## Paket `speicherung` – Datenspeicherung (SQLite)
+
+Jedes Repository erhält die Verbindung einmal im Konstruktor und greift auf genau eine
+Tabelle zu ([Datenmodell](datenmodell.md)). Nur dieses Paket enthält SQL.
+
+### Klasse `ModulRepository` (`speicherung/modul_repository.py`)
+
+| Methode | Parameter (Typ) | Rückgabe | Verantwortung | Ausnahmen | REQ / Regeln |
+|---|---|---|---|---|---|
+| `__init__` | `verbindung: Connection` | – | Merkt die Verbindung in `_verbindung`. | – | REQ-06 |
+| `speichern` | `name: str` | `None` | Speichert ein neues Modul, wenn der Name frei ist. Prüfung und Einfügen laufen in einer Transaktion `BEGIN IMMEDIATE`. | `ValueError` (doppelt) | REQ-01, REQ-06; E14 |
+| `umbenennen` | `modul_id: int`, `neuer_name: str` | `None` | Ändert den Namen eines Moduls, wenn der Name frei ist; ebenfalls in einer Transaktion `BEGIN IMMEDIATE`. | `ValueError` (doppelt, Modul nicht gefunden) | REQ-01; E14 |
+| `alle_laden` | – | `List[Modul]` | Liefert alle Module, sortiert nach `modul_id` (Reihenfolge des Anlegens). | – | REQ-01, REQ-03; E22 |
+| `_name_verfuegbar_pruefen` (intern) | `name: str`, `eigene_modul_id: Optional[int] = None` | `None` | Prüft mit `casefold()`, also unabhängig von Groß- und Kleinschreibung, ob ein anderes Modul den Namen schon hat. | `ValueError("Dieses Modul gibt es bereits.")` | REQ-01; E14 |
+
+### Klasse `AktivitaetRepository` (`speicherung/aktivitaet_repository.py`)
+
+| Methode | Parameter (Typ) | Rückgabe | Verantwortung | Ausnahmen | REQ / Regeln |
+|---|---|---|---|---|---|
+| `__init__` | `verbindung: Connection` | – | Merkt die Verbindung in `_verbindung`. | – | REQ-06 |
+| `speichern` | `datum: date`, `dauer_minuten: int`, `kategorie: str`, `modul_id: Optional[int]` | `None` | Speichert eine geprüfte Aktivität. | `ValueError`, wenn das Modul nicht existiert (T-4) | REQ-02, REQ-03, REQ-06 |
+| `loeschen` | `aktivitaet_id: int` | `None` | Löscht eine Aktivität. | `ValueError`, wenn die Aktivität nicht existiert | REQ-07 |
+| `im_zeitraum_laden` | `von: date`, `bis: date` | `List[Aktivitaet]` | Liefert die Aktivitäten im Zeitraum mit aktuellem Modulnamen, sortiert nach Datum und bei gleichem Datum nach der Reihenfolge des Eintragens. | – | REQ-02, REQ-05, REQ-07; E21; AC-01.4 |
+| `lernzeit_je_modul` | `von: date`, `bis: date` | `List[Tuple[str, int]]` | Summiert die Minuten der Kategorie „Lernen“ je Modul im Zeitraum (Datenbankabfrage); nur Module mit Lernzeit. | – | REQ-05 (AC-05.1, AC-01.4); E22 |
+| `zeit_je_kategorie` | `von: date`, `bis: date` | `Dict[str, int]` | Summiert die Minuten je Kategorie im Zeitraum (Datenbankabfrage); nur Kategorien mit Einträgen. | – | REQ-04, REQ-05 (AC-05.2) |
+
+### Klasse `WochenzielRepository` (`speicherung/wochenziel_repository.py`)
+
+| Methode | Parameter (Typ) | Rückgabe | Verantwortung | Ausnahmen | REQ / Regeln |
+|---|---|---|---|---|---|
+| `__init__` | `verbindung: Connection` | – | Merkt die Verbindung in `_verbindung`. | – | REQ-06 |
+| `speichern` | `montag: date`, `ziel_minuten: int` | `None` | Legt das Ziel der Woche an oder ersetzt es. Das Montagsdatum ist der Schlüssel; je Woche gibt es höchstens ein Ziel. | – | REQ-04, REQ-06; E9, E16 |
+| `laden` | `montag: date` | `Optional[int]` | Liefert das Ziel der Woche in Minuten oder `None`. | – | REQ-04, REQ-06 |
+| `loeschen` | `montag: date` | `None` | Löscht das Ziel der Woche. Ist kein Ziel gespeichert, ändert sich nichts. | – | REQ-04; E9 |
+
+### Funktionsmodul `datenbank` (`speicherung/datenbank.py`, «utility»)
+
+| Funktion | Parameter (Typ) | Rückgabe | Verantwortung | Ausnahmen | REQ / Regeln |
+|---|---|---|---|---|---|
+| `verbindung_oeffnen` | `dateipfad: str` | `Connection` | Öffnet die SQLite-Datei und legt sie an, wenn sie fehlt. Schaltet danach die Fremdschlüsselprüfung ein ([Datenmodell](datenmodell.md#fremdschlüssel-nur-mit-pragma-foreign_keys--on)). | `sqlite3.Error` | REQ-06 |
+| `tabellen_anlegen` | `verbindung: Connection` | `None` | Legt alle fehlenden Tabellen (`modul`, `aktivitaet`, `wochenziel`) nach dem [Datenmodell](datenmodell.md) an. | `sqlite3.Error` | REQ-06 (AC-06.2) |
+
+## Datenobjekte (`src/datenobjekte.py`, «dataclass»)
+
+Alle Felder sind öffentlich, aber nicht änderbar (`frozen=True`). Datenobjekte haben kein
+Verhalten.
+
+| Datenobjekt | Feld | Typ | Inhalt | Bezug |
+|---|---|---|---|---|
+| `Modul` | `modul_id` | `int` | Schlüssel des Moduls | REQ-01 |
+| | `name` | `str` | Modulname ohne Leerzeichen am Rand | E14 |
+| `Aktivitaet` | `aktivitaet_id` | `int` | Schlüssel des Eintrags | REQ-07 |
+| | `datum` | `date` | Tag der Aktivität | REQ-02 |
+| | `dauer_minuten` | `int` | Dauer in Minuten | E12 |
+| | `kategorie` | `str` | eine der vier Kategorien | E3 |
+| | `modul_id` | `Optional[int]` | Modul bei „Lernen“, sonst `None` | E4 |
+| | `modulname` | `Optional[str]` | aktueller Modulname bei „Lernen“, sonst `None` | AC-01.4 |
+| `Wochenuebersicht` | `montag`, `sonntag` | `date` | Datumsbereich der Woche | E10, E11 |
+| | `kw_jahr`, `kw_nummer` | `int` | Kalenderwoche nach ISO 8601, z. B. 2026 und 53 | E10, AC-05.6 |
+| | `lernzeit_je_modul` | `Tuple[Tuple[str, int], ...]` | Modulname und Minuten, nur Module mit Lernzeit in dieser Woche | AC-05.1, AC-01.4; E22 |
+| | `zeit_je_kategorie` | `Tuple[Tuple[str, int], ...]` | Kategorie und Minuten für alle vier Kategorien, auch 0 | AC-05.2, AC-05.4 |
+| | `lernzeit_minuten` | `int` | Minuten der Kategorie „Lernen“ | REQ-04, AC-04.5 |
+| | `eintraege` | `Tuple[Aktivitaet, ...]` | Einträge der Woche, sortiert nach E21 | AC-02.1, AC-07.1; E21 |
+| | `ziel_minuten` | `Optional[int]` | Wochenziel in Minuten oder `None` ohne Ziel | E9, AC-04.6 |
+| | `fehlende_minuten` | `Optional[int]` | noch fehlende Minuten oder `None` ohne Ziel | AC-04.3, AC-04.4 |
+| | `ziel_erreicht` | `Optional[bool]` | `True`, wenn das Ziel erreicht ist; `None` ohne Ziel | AC-04.4; E20 |
 
 Die Tabellendefinitionen, das Speicherformat des Datums und die Absicherung der
-Eindeutigkeit je Woche legt das [Datenmodell](datenmodell.md) fest (Paket 6).
-Erwartete, fachlich erklärbare Verletzungen von Datenbankbedingungen, z. B. ein nicht
-vorhandenes Modul in `aktivitaet_speichern`, übersetzt `speicherung.py` gezielt in einen
-`ValueError` mit verständlicher Meldung. Unerwartete Datenbankfehler werden nicht als
-Eingabefehler behandelt (Entscheidung T-4 im Datenmodell).
-Wie die Funktionen bei UC-01 und UC-02 zusammenwirken, zeigen die Sequenzdiagramme
-[Ablauf UC-01](ablauf-uc-01.md) und [Ablauf UC-02](ablauf-uc-02.md).
+Eindeutigkeit je Woche legt das [Datenmodell](datenmodell.md) fest. Wie die Klassen bei
+UC-01 und UC-02 zusammenwirken, zeigen die Sequenzdiagramme [Ablauf UC-01](ablauf-uc-01.md)
+und [Ablauf UC-02](ablauf-uc-02.md).
 
 ## Schnittstellen im Komponentendiagramm
 
 Das UML-Komponentendiagramm in der [Architekturübersicht](../architecture/uebersicht.md)
-fasst die Funktionen, die eine Schicht der nächsthöheren anbietet, zu benannten
-Schnittstellen zusammen:
+zeigt fünf Schnittstellen der Anwendungslogik und drei der Datenspeicherung. Sie bestehen
+aus diesen Methoden und Funktionen:
 
-| Schnittstelle | Angeboten von | Benötigt von | Funktionen |
+| Schnittstelle | Angeboten von | Benötigt von | Methoden / Funktionen |
 |---|---|---|---|
-| Modulverwaltung | Anwendungslogik | Benutzeroberfläche | `modul_anlegen`, `modul_umbenennen`, `module_laden` |
-| Aktivitaetserfassung | Anwendungslogik | Benutzeroberfläche | `KATEGORIEN`, `aktivitaet_eintragen`, `aktivitaet_loeschen` |
-| Wochenziele | Anwendungslogik | Benutzeroberfläche | `wochenziel_festlegen`, `wochenziel_loeschen` |
-| Wochenuebersicht | Anwendungslogik | Benutzeroberfläche | `wochenbeginn_bestimmen`, `woche_wechseln`, `wochenuebersicht_berechnen`, `stunden_text_erzeugen` |
-| Moduldaten | Datenspeicherung | Anwendungslogik | `modul_speichern`, `modulname_aendern`, `module_laden` |
-| Aktivitaetsdaten | Datenspeicherung | Anwendungslogik | `aktivitaet_speichern`, `aktivitaet_loeschen`, `aktivitaeten_laden` |
-| Wochenzieldaten | Datenspeicherung | Anwendungslogik | `wochenziel_speichern`, `wochenziel_laden`, `wochenziel_loeschen` |
-| Wochenauswertung | Datenspeicherung | Anwendungslogik | `lernzeit_je_modul_laden`, `zeit_je_kategorie_laden` |
+| Kalenderwoche | `kalenderwoche` | `Hauptfenster` | `wochenbeginn_bestimmen`, `woche_wechseln` |
+| Modulverwaltung | `ModulService` | `ModulAnsicht`, `AktivitaetAnsicht` (Modulauswahl) | `anlegen`, `umbenennen`, `alle_laden` |
+| Aktivitaetserfassung | `AktivitaetService` | `AktivitaetAnsicht` | `eintragen`, `loeschen`; dazu die Konstante `aktivitaeten.KATEGORIEN` |
+| Wochenuebersicht | `WochenuebersichtService` | `Hauptfenster` | `berechnen` |
+| Wochenziele | `WochenzielService` | `WochenzielAnsicht` | `festlegen`, `loeschen` |
+| Moduldaten | `ModulRepository` | `ModulService`, `AktivitaetService` (L-1) | `speichern`, `umbenennen`, `alle_laden` |
+| Aktivitaetsdaten | `AktivitaetRepository` | `AktivitaetService`, `WochenuebersichtService` | `speichern`, `loeschen`, `im_zeitraum_laden`, `lernzeit_je_modul`, `zeit_je_kategorie` |
+| Wochenzieldaten | `WochenzielRepository` | `WochenzielService`, `WochenuebersichtService` | `speichern`, `laden`, `loeschen` |
 
-`verbindung_oeffnen` und `tabellen_anlegen` gehören zu keiner dieser Schnittstellen. Sie
-ruft das Startmodul `main.py` direkt auf (Entscheidung S-7). `main.py` ist keine
-Komponente des Komponentendiagramms.
-
-Nicht Teil einer Schnittstelle zwischen den Komponenten sind die Prüf- und
-Rechenfunktionen `modulname_pruefen`, `dauer_pruefen`, `datum_pruefen`,
-`wochenziel_pruefen` und `fehlende_minuten_berechnen`. Die Anwendungslogik nutzt sie
-selbst; sie sind öffentlich, damit sie als Unit-Tests ohne Datenbank geprüft werden
-können. Dasselbe gilt für `modultabelle_anlegen`, das `tabellen_anlegen` und die
-vorhandenen Tests verwenden.
+- `datenbank.verbindung_oeffnen` und `datenbank.tabellen_anlegen` gehören zu keiner
+  Schnittstelle. Sie ruft nur `main` auf (S-7).
+- Nicht Teil einer Schnittstelle zwischen den Komponenten sind die Prüf- und
+  Rechenfunktionen `module.modulname_pruefen`, `aktivitaeten.dauer_pruefen`,
+  `aktivitaeten.datum_pruefen`, `wochenziele.stunden_pruefen`,
+  `wochenauswertung.fehlende_minuten_berechnen` und `kalenderwoche.kalenderwoche_bestimmen`.
+  Die Services nutzen sie innerhalb der Anwendungslogik. Sie sind öffentlich, damit sie als
+  Unit-Tests ohne Datenbank und ohne Fenster geprüft werden können.
+- Die Schnittstelle Wochenuebersicht nutzt das `Hauptfenster`: Es ruft `berechnen` auf und
+  gibt die `Wochenuebersicht` an die `WochenuebersichtAnsicht` weiter. Die Ansicht selbst
+  braucht deshalb keine Schnittstelle der Anwendungslogik.
 
 ## Zuordnung der Anforderungen
 
-| REQ | Anwendungslogik | Speicherung | Oberfläche |
+| REQ | Oberfläche | Anwendungslogik | Speicherung |
 |---|---|---|---|
-| REQ-01 Modul anlegen und umbenennen | `modulname_pruefen`, `modul_anlegen`, `modul_umbenennen`, `module_laden` | `modul_speichern`, `modulname_aendern`, `module_laden`, `_modulname_verfuegbar_pruefen` | `_modul_anlegen_klicken`, `_modul_umbenennen_klicken` |
-| REQ-02 Aktivität eintragen | `aktivitaet_eintragen`, `dauer_pruefen`, `datum_pruefen`, `KATEGORIEN`, `wochenbeginn_bestimmen` | `aktivitaet_speichern`, `aktivitaeten_laden` | `_aktivitaet_speichern_klicken` |
-| REQ-03 Lernaktivität einem Modul zuordnen | `aktivitaet_eintragen` (Modulpflicht), `module_laden` | `aktivitaet_speichern` | `_aktivitaet_speichern_klicken` |
-| REQ-04 Wochenlernziel festlegen und vergleichen | `wochenziel_pruefen`, `wochenziel_festlegen`, `wochenziel_loeschen`, `fehlende_minuten_berechnen`, `wochenuebersicht_berechnen`, `stunden_text_erzeugen` | `wochenziel_speichern`, `wochenziel_laden`, `wochenziel_loeschen`, `zeit_je_kategorie_laden` | `_wochenziel_speichern_klicken`, `_wochenziel_loeschen_klicken`, `_sicherheitsabfrage_zeigen` |
-| REQ-05 Wochenübersicht anzeigen | `wochenuebersicht_berechnen`, `wochenbeginn_bestimmen`, `woche_wechseln` | `lernzeit_je_modul_laden`, `zeit_je_kategorie_laden` | `starten`, `_woche_wechseln_klicken`, `_wochenuebersicht_anzeigen` |
-| REQ-06 Daten dauerhaft speichern | – | `verbindung_oeffnen`, `tabellen_anlegen`, alle Speicherfunktionen | `main.main` |
-| REQ-07 Eintrag löschen | `aktivitaet_loeschen` | `aktivitaet_loeschen` | `_aktivitaet_loeschen_klicken`, `_sicherheitsabfrage_zeigen` |
+| REQ-01 Modul anlegen und umbenennen | `ModulAnsicht` (`aktualisieren`, `_anlegen_klicken`, `_umbenennen_klicken`), `Hauptfenster.module_geaendert` | `ModulService` (`anlegen`, `umbenennen`, `alle_laden`), `module.modulname_pruefen` | `ModulRepository` (`speichern`, `umbenennen`, `alle_laden`, `_name_verfuegbar_pruefen`) |
+| REQ-02 Aktivität eintragen | `AktivitaetAnsicht` (`_speichern_klicken`, `eintraege_anzeigen`), `Hauptfenster.woche_anzeigen` | `AktivitaetService.eintragen`, `aktivitaeten` (`KATEGORIEN`, `dauer_pruefen`, `datum_pruefen`), `kalenderwoche.wochenbeginn_bestimmen` | `AktivitaetRepository` (`speichern`, `im_zeitraum_laden`) |
+| REQ-03 Lernaktivität einem Modul zuordnen | `AktivitaetAnsicht` (`module_aktualisieren`, `_speichern_klicken`) | `AktivitaetService.eintragen` (Modulpflicht), `ModulService.alle_laden` | `AktivitaetRepository.speichern`, `ModulRepository.alle_laden` (L-1) |
+| REQ-04 Wochenlernziel festlegen und vergleichen | `WochenzielAnsicht` (`anzeigen`, `_speichern_klicken`, `_loeschen_klicken`), `WochenuebersichtAnsicht.anzeigen`, `dialoge.loeschen_bestaetigen`, `formatierung.stunden_text_erzeugen` | `WochenzielService` (`festlegen`, `loeschen`), `wochenziele.stunden_pruefen`, `WochenuebersichtService.berechnen`, `wochenauswertung.fehlende_minuten_berechnen` | `WochenzielRepository` (`speichern`, `laden`, `loeschen`), `AktivitaetRepository.zeit_je_kategorie` |
+| REQ-05 Wochenübersicht anzeigen | `Hauptfenster` (`starten`, `woche_anzeigen`, `_woche_wechseln_klicken`), `WochenuebersichtAnsicht.anzeigen` | `WochenuebersichtService.berechnen`, `kalenderwoche` (`wochenbeginn_bestimmen`, `woche_wechseln`, `kalenderwoche_bestimmen`) | `AktivitaetRepository` (`lernzeit_je_modul`, `zeit_je_kategorie`, `im_zeitraum_laden`) |
+| REQ-06 Daten dauerhaft speichern | – (`main.main`) | – | `datenbank` (`verbindung_oeffnen`, `tabellen_anlegen`), alle Repositories |
+| REQ-07 Eintrag löschen | `AktivitaetAnsicht._loeschen_klicken`, `dialoge.loeschen_bestaetigen` | `AktivitaetService.loeschen` | `AktivitaetRepository.loeschen` |
 
-Jede Anforderung ist mindestens einer Funktion der Anwendungslogik oder der Speicherung
-zugeordnet. REQ-06 hat keine eigene Funktion in der Anwendungslogik: Die dauerhafte
-Speicherung entsteht durch die Speicherfunktionen und den Start in `main.py`.
+Jede Anforderung ist mindestens einer Klasse der Anwendungslogik oder der Speicherung
+zugeordnet. REQ-06 hat keine eigene Methode in der Anwendungslogik: Die dauerhafte
+Speicherung entsteht durch die Repositories und den Start in `main`.
+
+## Umbenennung gegenüber dem Stand vom 03.12.2026
+
+Die vollständigen Tabellen des bisherigen Entwurfs (vier Module mit Funktionen) stehen in
+der Git-Historie dieser Datei (Stand vor Issue #16). Die Tabelle zeigt, wo jede bisherige
+Funktion im neuen Entwurf steht. **Fett** markierte Funktionen gibt es heute im Code unter
+dem alten Namen; sie werden in Issue #49 umgebaut.
+
+| Bisher (Stand 03.12.2026) | Neu (ADR-004, Klassendiagramm) |
+|---|---|
+| `main.main`, `main.DATENBANKDATEI` | `main.main`, `main.DATENBANKDATEI` (unverändert; erzeugt jetzt zusätzlich Repositories, Services und `Hauptfenster`) |
+| `oberflaeche.starten(verbindung)` | `Hauptfenster.starten()`; die Verbindung entfällt (ersetzt S-1) |
+| `oberflaeche._modul_anlegen_klicken` | `ModulAnsicht._anlegen_klicken` |
+| `oberflaeche._modul_umbenennen_klicken` | `ModulAnsicht._umbenennen_klicken` |
+| `oberflaeche._aktivitaet_speichern_klicken` | `AktivitaetAnsicht._speichern_klicken` |
+| `oberflaeche._aktivitaet_loeschen_klicken` | `AktivitaetAnsicht._loeschen_klicken` |
+| `oberflaeche._wochenziel_speichern_klicken` | `WochenzielAnsicht._speichern_klicken` |
+| `oberflaeche._wochenziel_loeschen_klicken` | `WochenzielAnsicht._loeschen_klicken` |
+| `oberflaeche._woche_wechseln_klicken` | `Hauptfenster._woche_wechseln_klicken` |
+| `oberflaeche._wochenuebersicht_anzeigen` | `Hauptfenster.woche_anzeigen` und `WochenuebersichtAnsicht.anzeigen` |
+| `oberflaeche._sicherheitsabfrage_zeigen` | `dialoge.loeschen_bestaetigen` |
+| `oberflaeche._meldung_zeigen` | `dialoge.meldung_zeigen` |
+| Modulvariablen `_verbindung`, `_angezeigter_montag` | entfällt bzw. `Hauptfenster._angezeigter_montag` (ersetzt S-6) |
+| **`anwendungslogik.modulname_pruefen`** | `module.modulname_pruefen` |
+| **`anwendungslogik.modul_anlegen`** | `ModulService.anlegen` |
+| **`anwendungslogik.modul_umbenennen`** | `ModulService.umbenennen` |
+| **`anwendungslogik.module_laden`** | `ModulService.alle_laden` (Rückgabe `List[Modul]` statt `List[Tuple[int, str]]`) |
+| `anwendungslogik.dauer_pruefen`, `datum_pruefen`, `KATEGORIEN` | `aktivitaeten.dauer_pruefen`, `aktivitaeten.datum_pruefen`, `aktivitaeten.KATEGORIEN` |
+| `anwendungslogik.aktivitaet_eintragen` | `AktivitaetService.eintragen` |
+| `anwendungslogik.aktivitaet_loeschen` | `AktivitaetService.loeschen` |
+| `anwendungslogik.wochenbeginn_bestimmen`, `woche_wechseln` | `kalenderwoche.wochenbeginn_bestimmen`, `kalenderwoche.woche_wechseln` |
+| Teil von `anwendungslogik.wochenuebersicht_berechnen` (KW bestimmen) | `kalenderwoche.kalenderwoche_bestimmen` |
+| `anwendungslogik.wochenziel_pruefen` | `wochenziele.stunden_pruefen` |
+| `anwendungslogik.wochenziel_festlegen`, `wochenziel_loeschen` | `WochenzielService.festlegen`, `WochenzielService.loeschen` |
+| `anwendungslogik.fehlende_minuten_berechnen` | `wochenauswertung.fehlende_minuten_berechnen` |
+| `anwendungslogik.wochenuebersicht_berechnen` (Rückgabe `dict`) | `WochenuebersichtService.berechnen` (Rückgabe `Wochenuebersicht`, ersetzt S-4); Schlüssel `lernzeit_gesamt` → Feld `lernzeit_minuten`, `aktivitaeten` → `eintraege` |
+| `anwendungslogik.stunden_text_erzeugen` | `formatierung.stunden_text_erzeugen` (jetzt in der Oberfläche) |
+| `speicherung.verbindung_oeffnen`, `tabellen_anlegen` | `datenbank.verbindung_oeffnen`, `datenbank.tabellen_anlegen` |
+| **`speicherung.modultabelle_anlegen`** | Teil von `datenbank.tabellen_anlegen` |
+| **`speicherung._modulname_verfuegbar_pruefen`** | `ModulRepository._name_verfuegbar_pruefen` |
+| **`speicherung.modul_speichern`** | `ModulRepository.speichern` |
+| **`speicherung.modulname_aendern`** | `ModulRepository.umbenennen` |
+| **`speicherung.module_laden`** | `ModulRepository.alle_laden` |
+| `speicherung.aktivitaet_speichern`, `aktivitaet_loeschen` | `AktivitaetRepository.speichern`, `AktivitaetRepository.loeschen` |
+| `speicherung.aktivitaeten_laden` | `AktivitaetRepository.im_zeitraum_laden` |
+| `speicherung.lernzeit_je_modul_laden`, `zeit_je_kategorie_laden` | `AktivitaetRepository.lernzeit_je_modul`, `AktivitaetRepository.zeit_je_kategorie` |
+| `speicherung.wochenziel_speichern`, `wochenziel_laden`, `wochenziel_loeschen` | `WochenzielRepository.speichern`, `laden`, `loeschen` |
+| Neu, ohne Vorgänger | `Hauptfenster.module_geaendert`, `ModulAnsicht.aktualisieren`, `AktivitaetAnsicht.module_aktualisieren`, `AktivitaetAnsicht.eintraege_anzeigen`, `WochenzielAnsicht.anzeigen`, `formatierung.datum_text_erzeugen` |
 
 ## Entwurfsentscheidungen (bestätigt am 03.12.2026)
 
-Die folgenden Entscheidungen gingen aus Vorschlägen dieses Entwurfs hervor. Ich habe sie am
-03.12.2026 bestätigt. Die IDs bleiben unverändert.
+Die folgenden Entscheidungen gingen aus Vorschlägen des Entwurfs vom 03.12.2026 hervor. Ich
+habe sie am 03.12.2026 bestätigt. Die IDs und der ursprüngliche Text bleiben unverändert;
+die letzte Spalte zeigt den Stand nach ADR-004 (05.12.2026).
 
-| Nr. | Entscheidung | Begründung |
-|---|---|---|
-| S-1 | Die Datenbankverbindung `verbindung: Connection` wird als Parameter durch Oberfläche und Anwendungslogik bis zur Speicherung weitergereicht. | So arbeiten die bereits implementierten Funktionen `modul_anlegen`, `modul_umbenennen` und `module_laden`. Die Oberfläche benutzt die Verbindung nicht selbst, sie reicht sie nur weiter. |
-| S-2 | Das Datum wird als Text im Format `TT.MM.JJJJ` eingegeben und in der Anwendungslogik geprüft (`datum_pruefen`). | Tkinter hat kein eingebautes Datumsfeld; die Prüfung in der Logik ist ohne Fenster testbar. |
-| S-3 | Funktionen, deren Ergebnis vom aktuellen Datum abhängt, erhalten `heute: date` als Parameter (`datum_pruefen`, `aktivitaet_eintragen`). | Tests können ein festes Datum übergeben, z. B. den 13.11.2026 aus AC-02.5. |
-| S-4 | Die Wochenübersicht ist ein Wörterbuch (`dict`) mit den oben dokumentierten festen Schlüsseln. | Keine zusätzliche Klasse; die Schlüssel sind festgelegt. |
-| S-5 | Die Datenbankdatei heißt `lernzeit.db` und liegt im Projektstammverzeichnis, also in dem Ordner, der `src/` und `tests/` enthält. Der Pfad hängt nicht vom aktuellen Arbeitsverzeichnis ab: `src/main.py` bestimmt ihn aus seinem eigenen Speicherort, z. B. mit `pathlib.Path(__file__).resolve().parent.parent / DATENBANKDATEI`. Programmcode dafür wird erst bei der Umsetzung geschrieben. | Der Speicherort ist eindeutig, auch wenn das Programm aus einem anderen Ordner gestartet wird. `*.db` ist bereits in `.gitignore` ausgeschlossen. |
-| S-6 | Die Oberfläche hält den notwendigen Zustand (Verbindung und angezeigte Woche) in zwei Modulvariablen. | Tkinter-Ereignisfunktionen erhalten keine eigenen Parameter; ohne Klassen ist das der einfachste Weg. |
-| S-7 | `main.py` ruft die Speicherfunktionen `verbindung_oeffnen` und `tabellen_anlegen` direkt zur Initialisierung auf. Die Benutzeroberfläche greift weiterhin nicht direkt auf die Speicherung zu. | `main.py` gehört zu keiner der drei Schichten; die Aufrufrichtung zwischen Oberfläche, Logik und Speicherung bleibt erhalten (ADR-002). |
+| Nr. | Entscheidung | Begründung | Stand nach ADR-004 |
+|---|---|---|---|
+| S-1 | Die Datenbankverbindung `verbindung: Connection` wird als Parameter durch Oberfläche und Anwendungslogik bis zur Speicherung weitergereicht. | So arbeiten die bereits implementierten Funktionen `modul_anlegen`, `modul_umbenennen` und `module_laden`. Die Oberfläche benutzt die Verbindung nicht selbst, sie reicht sie nur weiter. | **Ersetzt durch ADR-004 (Regel 2):** Die Repositories erhalten die Verbindung im Konstruktor; Oberfläche und Services kennen keine Verbindung. Der heutige Code arbeitet bis #49 noch nach S-1. |
+| S-2 | Das Datum wird als Text im Format `TT.MM.JJJJ` eingegeben und in der Anwendungslogik geprüft (`datum_pruefen`). | Tkinter hat kein eingebautes Datumsfeld; die Prüfung in der Logik ist ohne Fenster testbar. | **Gilt weiter**, mit `aktivitaeten.datum_pruefen`. |
+| S-3 | Funktionen, deren Ergebnis vom aktuellen Datum abhängt, erhalten `heute: date` als Parameter (`datum_pruefen`, `aktivitaet_eintragen`). | Tests können ein festes Datum übergeben, z. B. den 13.11.2026 aus AC-02.5. | **Gilt weiter**, mit `aktivitaeten.datum_pruefen` und `AktivitaetService.eintragen`. `Hauptfenster` und `AktivitaetAnsicht` erhalten dafür `heute_liefern: Callable[[], date]`. |
+| S-4 | Die Wochenübersicht ist ein Wörterbuch (`dict`) mit den oben dokumentierten festen Schlüsseln. | Keine zusätzliche Klasse; die Schlüssel sind festgelegt. | **Ersetzt durch ADR-004 (Regel 5):** Datenobjekt `Wochenuebersicht`. |
+| S-5 | Die Datenbankdatei heißt `lernzeit.db` und liegt im Projektstammverzeichnis, also in dem Ordner, der `src/` und `tests/` enthält. Der Pfad hängt nicht vom aktuellen Arbeitsverzeichnis ab: `src/main.py` bestimmt ihn aus seinem eigenen Speicherort, z. B. mit `pathlib.Path(__file__).resolve().parent.parent / DATENBANKDATEI`. Programmcode dafür wird erst bei der Umsetzung geschrieben. | Der Speicherort ist eindeutig, auch wenn das Programm aus einem anderen Ordner gestartet wird. `*.db` ist bereits in `.gitignore` ausgeschlossen. | **Gilt weiter.** |
+| S-6 | Die Oberfläche hält den notwendigen Zustand (Verbindung und angezeigte Woche) in zwei Modulvariablen. | Tkinter-Ereignisfunktionen erhalten keine eigenen Parameter; ohne Klassen ist das der einfachste Weg. | **Ersetzt durch ADR-004 (Regel 2):** Der Zustand liegt in internen Attributen, z. B. `Hauptfenster._angezeigter_montag`; eine Verbindung hält die Oberfläche nicht. |
+| S-7 | `main.py` ruft die Speicherfunktionen `verbindung_oeffnen` und `tabellen_anlegen` direkt zur Initialisierung auf. Die Benutzeroberfläche greift weiterhin nicht direkt auf die Speicherung zu. | `main.py` gehört zu keiner der drei Schichten; die Aufrufrichtung zwischen Oberfläche, Logik und Speicherung bleibt erhalten (ADR-002). | **Gilt weiter**, mit `datenbank.verbindung_oeffnen` und `datenbank.tabellen_anlegen`. |
 
 ## Entwurfsänderungen nach Paket 6 (entschieden am 03.12.2026)
 
 Beim Erstellen der Sequenzdiagramme ([Ablauf UC-01](ablauf-uc-01.md)) sind zwei Lücken
-aufgefallen. Ich habe sie am 03.12.2026 nach Prüfung mit ChatGPT entschieden. Die Zahl der
-Funktionen bleibt gleich; die übrigen Signaturen bleiben unverändert.
+aufgefallen. Ich habe sie am 03.12.2026 nach Prüfung mit ChatGPT entschieden. Der Text der
+Entscheidungen bleibt unverändert; die letzte Spalte zeigt die Umsetzung nach ADR-004.
 
-| Nr. | Entscheidung | Begründung | Geänderte Stellen |
+| Nr. | Entscheidung | Begründung | Umsetzung nach ADR-004 (05.12.2026) |
 |---|---|---|---|
-| L-1 | Fehlt bei „Lernen“ die Modul-ID, ruft `aktivitaet_eintragen` die vorhandene Funktion `module_laden` der Speicherung auf. So unterscheidet sie zwischen fehlender Auswahl (AC-03.2) und leerer Modulliste (AC-03.3). | Die Funktion gehört schon zur Schnittstelle „Moduldaten“; es ist keine zusätzliche öffentliche Funktion nötig. Die Regel bleibt in der Anwendungslogik (ADR-002). | Beschreibung von `aktivitaet_eintragen` |
-| L-2 | `aktivitaet_eintragen` gibt nach erfolgreicher Speicherung das geprüfte Datum zurück (`date` statt bisher `None`). Die Oberfläche bestimmt daraus mit `wochenbeginn_bestimmen` den Montag, setzt `_angezeigter_montag` und zeigt die Wochenübersicht dieser Woche an. Bei einem Fehler bleibt die angezeigte Woche unverändert. | Liegt das Datum des Eintrags nicht in der angezeigten Woche, wäre der neue Eintrag sonst erst nach einem Wochenwechsel sichtbar. Die Oberfläche kennt das geprüfte Datum nicht, weil die Eingabe erst in der Anwendungslogik geprüft wird (S-2). | Rückgabe von `aktivitaet_eintragen`; `_aktivitaet_speichern_klicken`; Zuordnung REQ-02; Moduldiagramm (seit 05.12.2026 [Klassendiagramm](klassendiagramm.md)) und Generator; [Ablauf UC-01](ablauf-uc-01.md) |
+| L-1 | Fehlt bei „Lernen“ die Modul-ID, ruft `aktivitaet_eintragen` die vorhandene Funktion `module_laden` der Speicherung auf. So unterscheidet sie zwischen fehlender Auswahl (AC-03.2) und leerer Modulliste (AC-03.3). | Die Funktion gehört schon zur Schnittstelle „Moduldaten“; es ist keine zusätzliche öffentliche Funktion nötig. Die Regel bleibt in der Anwendungslogik (ADR-002). | `AktivitaetService.eintragen` ruft `ModulRepository.alle_laden()` auf. Dafür hält der `AktivitaetService` das `ModulRepository` als Attribut. |
+| L-2 | `aktivitaet_eintragen` gibt nach erfolgreicher Speicherung das geprüfte Datum zurück (`date` statt bisher `None`). Die Oberfläche bestimmt daraus mit `wochenbeginn_bestimmen` den Montag, setzt `_angezeigter_montag` und zeigt die Wochenübersicht dieser Woche an. Bei einem Fehler bleibt die angezeigte Woche unverändert. | Liegt das Datum des Eintrags nicht in der angezeigten Woche, wäre der neue Eintrag sonst erst nach einem Wochenwechsel sichtbar. Die Oberfläche kennt das geprüfte Datum nicht, weil die Eingabe erst in der Anwendungslogik geprüft wird (S-2). | `AktivitaetService.eintragen` gibt `date` zurück. Die `AktivitaetAnsicht` ruft damit `woche_anzeigen(datum)` auf; dahinter steht `Hauptfenster.woche_anzeigen`, das mit `kalenderwoche.wochenbeginn_bestimmen` den Montag bestimmt und `_angezeigter_montag` setzt. |
 
-Die Akzeptanzkriterien sind dadurch nicht geändert. Dass die App nach dem Speichern zur
-Woche des Eintrags wechselt, ist bisher nur im Entwurf festgelegt. Bei der späteren
-Prüfung von Use Cases und Anforderungen (Paket 8) wird geprüft, ob UC-01 oder AC-02.1
-diesen Anzeigeablauf nennen sollen.
+Die Akzeptanzkriterien wurden durch L-1 und L-2 nicht geändert. Der Wechsel zur Woche des
+Eintrags ist inzwischen als Entscheidung E23 in den
+[Anforderungen](../requirements/anforderungen.md) und in der Nachbedingung von
+[UC-01](../requirements/use-cases.md#uc-01--aktivität-eintragen) festgehalten.
+
+## Änderungen
+
+- **03.12.2026 (Paket 3, Issues #15 und #16):** Erste Fassung mit den öffentlichen Funktionen
+  der vier Python-Module nach ADR-002; Entscheidungen S-1 bis S-7 bestätigt.
+- **03.12.2026 (Paket 6):** Rückgabetyp von `aktivitaet_eintragen` und Anzeige nach dem
+  Speichern geändert (L-1, L-2).
+- **05.12.2026 (Issue #16):** Nach [ADR-004](../architecture/adr-004-verfeinerung-der-schichten.md)
+  und dem [Klassendiagramm](klassendiagramm.md) (Issue #15) neu gegliedert nach Ansichten,
+  Services, Repositories, Funktionsmodulen und Datenobjekten. Keine Verbindung mehr durch
+  Oberfläche und Services. S-1, S-4 und S-6 als „ersetzt durch ADR-004“ markiert; L-1 und
+  L-2 den neuen Klassen zugeordnet. Die bisherigen Funktionstabellen sind durch die
+  [Umbenennungstabelle](#umbenennung-gegenüber-dem-stand-vom-03122026) ersetzt und in der
+  Git-Historie erhalten. Die Status-Spalte entfällt, weil alle Elemente geplant sind.

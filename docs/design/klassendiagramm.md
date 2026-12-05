@@ -91,8 +91,8 @@ Die bisherigen Entwurfsentscheidungen S-1 (Verbindung als Parameter durch alle
 Schichten), S-4 (Wochenübersicht als `dict`) und S-6 (Zustand in Modulvariablen) sind durch
 ADR-004 abgelöst: Repositories erhalten die Verbindung im Konstruktor, die Wochenübersicht
 ist ein Datenobjekt und der Zustand liegt in internen Attributen. Der
-[Schnittstellenentwurf](schnittstellen.md) zeigt noch den Stand vom 03.12.2026 und wird in
-Issue #16 angepasst.
+[Schnittstellenentwurf](schnittstellen.md) ist seit 05.12.2026 an dieses Klassendiagramm
+angepasst (Issue #16); er nennt zusätzlich die Ausnahmen jeder Methode.
 
 ## Umgesetzt und geplant
 
