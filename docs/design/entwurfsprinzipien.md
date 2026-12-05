@@ -45,7 +45,8 @@ mit drei Schichten ([ADR-002](../architecture/adr-002-schichtenarchitektur.md)):
 - **Startmodul:** `src/main.py` (geplant) gehört zu keiner Schicht. Es öffnet die
   Datenbank und startet die Oberfläche (Entscheidung S-7).
 - **Darstellung:** [Komponentendiagramm](../architecture/uebersicht.md#komponentendiagramm)
-  und [Moduldiagramm](moduldiagramm.md).
+  und Moduldiagramm (seit 05.12.2026 ersetzt durch das [Klassendiagramm](klassendiagramm.md)
+  nach ADR-004; dieses Dokument wird in #16 angepasst).
 
 Die Schichtenarchitektur ist ein **Architekturmuster**. Bislang ist sie das einzige
 verwendete Muster. Weitere Entwurfsmuster, z. B. Observer, Strategy oder Factory, sind im
@@ -72,7 +73,8 @@ eine bestimmte Funktionalität kapseln (Kursbuch Kap. 4.1.1).
 verlangt ausdrücklich Code, der nicht als Monolith in einer Datei steht.
 
 **Einschränkungen:** `main.py` und `oberflaeche.py` existieren noch nicht. Die Zerlegung
-in vier Module ist bisher nur entworfen ([Moduldiagramm](moduldiagramm.md)).
+in vier Module ist bisher nur entworfen (Moduldiagramm, seit 05.12.2026
+[Klassendiagramm](klassendiagramm.md)).
 
 ## Separation of Concerns
 

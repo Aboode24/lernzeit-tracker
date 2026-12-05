@@ -86,7 +86,7 @@ Die Dokumente sind nach den Artefakten der Projektaufgabe gegliedert.
 | Datei | Inhalt |
 |---|---|
 | [schnittstellen.md](docs/design/schnittstellen.md) | Funktionen der Module mit Parametern, Rückgaben und Status |
-| [moduldiagramm.md](docs/design/moduldiagramm.md) | UML-Moduldiagramm |
+| [klassendiagramm.md](docs/design/klassendiagramm.md) | UML-Klassendiagramm nach ADR-004 (geplant; ersetzt am 05.12.2026 das Moduldiagramm) |
 | [datenmodell.md](docs/design/datenmodell.md) | Datenmodell mit SQLite-Tabellen und ER-Diagramm |
 | [ablauf-uc-01.md](docs/design/ablauf-uc-01.md) | Sequenzdiagramm „Aktivität eintragen“ |
 | [ablauf-uc-02.md](docs/design/ablauf-uc-02.md) | Sequenzdiagramme „Wochenübersicht anzeigen“ |
