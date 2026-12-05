@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1190" height="470" viewBox="0 0 1190 470" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="13" role="img" xmlns:c2pa="http://c2pa.org/manifest">
+<svg xmlns="http://www.w3.org/2000/svg" width="1362" height="916" viewBox="0 0 1362 916" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="13" role="img">
 <title>UML-Komponentendiagramm Lernzeit-Tracker</title>
 <defs>
   <marker id="offen" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto-start-reverse">
@@ -6,71 +6,196 @@
   </marker>
 </defs>
 <rect width="100%" height="100%" fill="#ffffff"/>
-<rect x="30.0" y="80.0" width="210.0" height="360.0" fill="#f7f7f7" stroke="#000" stroke-width="1.3"/>
-<text x="135.0" y="108.0" text-anchor="middle">«component»</text>
-<text x="135.0" y="126.0" text-anchor="middle" font-weight="bold">Benutzeroberfläche</text>
-<rect x="210.0" y="90.0" width="18" height="22" fill="#fff" stroke="#000"/>
-<rect x="205.0" y="94.0" width="10" height="5" fill="#fff" stroke="#000"/>
-<rect x="205.0" y="103.0" width="10" height="5" fill="#fff" stroke="#000"/>
-<rect x="490.0" y="80.0" width="210.0" height="360.0" fill="#f7f7f7" stroke="#000" stroke-width="1.3"/>
-<text x="595.0" y="108.0" text-anchor="middle">«component»</text>
-<text x="595.0" y="126.0" text-anchor="middle" font-weight="bold">Anwendungslogik</text>
-<rect x="670.0" y="90.0" width="18" height="22" fill="#fff" stroke="#000"/>
-<rect x="665.0" y="94.0" width="10" height="5" fill="#fff" stroke="#000"/>
-<rect x="665.0" y="103.0" width="10" height="5" fill="#fff" stroke="#000"/>
-<rect x="950.0" y="80.0" width="210.0" height="360.0" fill="#f7f7f7" stroke="#000" stroke-width="1.3"/>
-<text x="1055.0" y="108.0" text-anchor="middle">«component»</text>
-<text x="1055.0" y="126.0" text-anchor="middle" font-weight="bold">Datenspeicherung</text>
-<rect x="1130.0" y="90.0" width="18" height="22" fill="#fff" stroke="#000"/>
-<rect x="1125.0" y="94.0" width="10" height="5" fill="#fff" stroke="#000"/>
-<rect x="1125.0" y="103.0" width="10" height="5" fill="#fff" stroke="#000"/>
-<text x="135.0" y="170.0" text-anchor="middle" font-style="italic">oberflaeche.py</text>
-<text x="595.0" y="170.0" text-anchor="middle" font-style="italic">anwendungslogik.py</text>
-<text x="1055.0" y="170.0" text-anchor="middle" font-style="italic">speicherung.py</text>
-<line x1="490.0" y1="220.0" x2="383.0" y2="220.0" stroke="#000" stroke-width="1.2"/>
-<circle cx="375.0" cy="220.0" r="8.0" fill="#fff" stroke="#000" stroke-width="1.2"/>
-<line x1="240.0" y1="220.0" x2="362.0" y2="220.0" stroke="#000" stroke-width="1.2"/>
-<path d="M 375.0,207.0 A 13.0,13.0 0 0 0 375.0,233.0" fill="none" stroke="#000" stroke-width="1.2"/>
-<text x="375.0" y="202.0" text-anchor="middle">Modulverwaltung</text>
-<line x1="490.0" y1="275.0" x2="383.0" y2="275.0" stroke="#000" stroke-width="1.2"/>
-<circle cx="375.0" cy="275.0" r="8.0" fill="#fff" stroke="#000" stroke-width="1.2"/>
-<line x1="240.0" y1="275.0" x2="362.0" y2="275.0" stroke="#000" stroke-width="1.2"/>
-<path d="M 375.0,262.0 A 13.0,13.0 0 0 0 375.0,288.0" fill="none" stroke="#000" stroke-width="1.2"/>
-<text x="375.0" y="257.0" text-anchor="middle">Aktivitaetserfassung</text>
-<line x1="490.0" y1="330.0" x2="383.0" y2="330.0" stroke="#000" stroke-width="1.2"/>
-<circle cx="375.0" cy="330.0" r="8.0" fill="#fff" stroke="#000" stroke-width="1.2"/>
-<line x1="240.0" y1="330.0" x2="362.0" y2="330.0" stroke="#000" stroke-width="1.2"/>
-<path d="M 375.0,317.0 A 13.0,13.0 0 0 0 375.0,343.0" fill="none" stroke="#000" stroke-width="1.2"/>
-<text x="375.0" y="312.0" text-anchor="middle">Wochenziele</text>
-<line x1="490.0" y1="385.0" x2="383.0" y2="385.0" stroke="#000" stroke-width="1.2"/>
-<circle cx="375.0" cy="385.0" r="8.0" fill="#fff" stroke="#000" stroke-width="1.2"/>
-<line x1="240.0" y1="385.0" x2="362.0" y2="385.0" stroke="#000" stroke-width="1.2"/>
-<path d="M 375.0,372.0 A 13.0,13.0 0 0 0 375.0,398.0" fill="none" stroke="#000" stroke-width="1.2"/>
-<text x="375.0" y="367.0" text-anchor="middle">Wochenuebersicht</text>
-<line x1="950.0" y1="220.0" x2="843.0" y2="220.0" stroke="#000" stroke-width="1.2"/>
-<circle cx="835.0" cy="220.0" r="8.0" fill="#fff" stroke="#000" stroke-width="1.2"/>
-<line x1="700.0" y1="220.0" x2="822.0" y2="220.0" stroke="#000" stroke-width="1.2"/>
-<path d="M 835.0,207.0 A 13.0,13.0 0 0 0 835.0,233.0" fill="none" stroke="#000" stroke-width="1.2"/>
-<text x="835.0" y="202.0" text-anchor="middle">Moduldaten</text>
-<line x1="950.0" y1="275.0" x2="843.0" y2="275.0" stroke="#000" stroke-width="1.2"/>
-<circle cx="835.0" cy="275.0" r="8.0" fill="#fff" stroke="#000" stroke-width="1.2"/>
-<line x1="700.0" y1="275.0" x2="822.0" y2="275.0" stroke="#000" stroke-width="1.2"/>
-<path d="M 835.0,262.0 A 13.0,13.0 0 0 0 835.0,288.0" fill="none" stroke="#000" stroke-width="1.2"/>
-<text x="835.0" y="257.0" text-anchor="middle">Aktivitaetsdaten</text>
-<line x1="950.0" y1="330.0" x2="843.0" y2="330.0" stroke="#000" stroke-width="1.2"/>
-<circle cx="835.0" cy="330.0" r="8.0" fill="#fff" stroke="#000" stroke-width="1.2"/>
-<line x1="700.0" y1="330.0" x2="822.0" y2="330.0" stroke="#000" stroke-width="1.2"/>
-<path d="M 835.0,317.0 A 13.0,13.0 0 0 0 835.0,343.0" fill="none" stroke="#000" stroke-width="1.2"/>
-<text x="835.0" y="312.0" text-anchor="middle">Wochenzieldaten</text>
-<line x1="950.0" y1="385.0" x2="843.0" y2="385.0" stroke="#000" stroke-width="1.2"/>
-<circle cx="835.0" cy="385.0" r="8.0" fill="#fff" stroke="#000" stroke-width="1.2"/>
-<line x1="700.0" y1="385.0" x2="822.0" y2="385.0" stroke="#000" stroke-width="1.2"/>
-<path d="M 835.0,372.0 A 13.0,13.0 0 0 0 835.0,398.0" fill="none" stroke="#000" stroke-width="1.2"/>
-<text x="835.0" y="367.0" text-anchor="middle">Wochenauswertung</text>
-<polyline points="240.0,120.0 490.0,120.0" fill="none" stroke="#000" stroke-width="1.2" stroke-dasharray="6,4" marker-end="url(#offen)"/>
-<text x="347.0" y="113.0" text-anchor="start">«use»</text>
-<polyline points="700.0,120.0 950.0,120.0" fill="none" stroke="#000" stroke-width="1.2" stroke-dasharray="6,4" marker-end="url(#offen)"/>
-<text x="807.0" y="113.0" text-anchor="start">«use»</text>
-<text x="30.0" y="30.0" text-anchor="start" font-weight="bold">UML-Komponentendiagramm – Lernzeit-Tracker</text>
-<text x="30.0" y="50.0" text-anchor="start">Lollipop = angebotene Schnittstelle, Halbkreis = benötigte Schnittstelle</text>
-<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYToxN2Y1MzFlMy00NGY5LTRiYTYtOGNhYS04NWNiMzI2NWUyNTgAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaEaQSRvHaKv7mLLQKSIAVnMAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDplODY3YzdlZC1hMDYzLTQwOTItYWY4Yi1hZmU2ZjRmNWNiMjVscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoIPjCK1Av0UgqqU6OsUby0QAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggpqj65nG/sPXvaria3D/jVndXQz/qj+NGY0ZxmER1o3OkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaHp/r9cR3KRdToMtHQuRtBIAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIHgFyib8/egEP/bhfQ2ofwvz8UBxduFEZhO5LjPeWf5CZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GRkmZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjE3ZjUzMWUzLTQ0ZjktNGJhNi04Y2FhLTg1Y2IzMjY1ZTI1OC9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmViMGIwMGIyLTIwNDMtNGYzMC04ODY4LTdiNTMxZjliNjY4YXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCCmqPrmcb+w9e9quJrcP+NWd1dDP+qP40ZjRnGYRHWjc6JjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFgg5APL45aQVWgBQaMERETQ55Q6QRUWNpQzmNfwdidofHaiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggRRzFtpMdcfzLgMfCDUQQnDI/H7+pJXzJr1xYo44TcM10Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQNw+sr+2S+eLL7mzrDxRKiZ+Vn7/QqjlCyDIpJGlOwSJKBqlJ4B3r2dZOvaW+E7TPmfXHejccMfwJR1GMSBIrCI=</c2pa:manifest></metadata></svg>
+<rect x="30.0" y="80.0" width="294.0" height="702.0" fill="#f2f2f2" stroke="#000" stroke-width="1.4"/>
+<text x="177.0" y="106.0" text-anchor="middle">«component»</text>
+<text x="177.0" y="124.0" text-anchor="middle" font-weight="bold">Benutzeroberfläche</text>
+<rect x="300.0" y="88.0" width="14" height="18" fill="#fff" stroke="#000"/>
+<rect x="296.0" y="91.0" width="8" height="4" fill="#fff" stroke="#000"/>
+<rect x="296.0" y="99.0" width="8" height="4" fill="#fff" stroke="#000"/>
+<text x="177.0" y="142.0" text-anchor="middle" font-style="italic">src/oberflaeche/</text>
+<rect x="534.0" y="80.0" width="294.0" height="702.0" fill="#f2f2f2" stroke="#000" stroke-width="1.4"/>
+<text x="681.0" y="106.0" text-anchor="middle">«component»</text>
+<text x="681.0" y="124.0" text-anchor="middle" font-weight="bold">Anwendungslogik</text>
+<rect x="804.0" y="88.0" width="14" height="18" fill="#fff" stroke="#000"/>
+<rect x="800.0" y="91.0" width="8" height="4" fill="#fff" stroke="#000"/>
+<rect x="800.0" y="99.0" width="8" height="4" fill="#fff" stroke="#000"/>
+<text x="681.0" y="142.0" text-anchor="middle" font-style="italic">src/logik/</text>
+<rect x="1038.0" y="80.0" width="294.0" height="702.0" fill="#f2f2f2" stroke="#000" stroke-width="1.4"/>
+<text x="1185.0" y="106.0" text-anchor="middle">«component»</text>
+<text x="1185.0" y="124.0" text-anchor="middle" font-weight="bold">Datenspeicherung</text>
+<rect x="1308.0" y="88.0" width="14" height="18" fill="#fff" stroke="#000"/>
+<rect x="1304.0" y="91.0" width="8" height="4" fill="#fff" stroke="#000"/>
+<rect x="1304.0" y="99.0" width="8" height="4" fill="#fff" stroke="#000"/>
+<text x="1185.0" y="142.0" text-anchor="middle" font-style="italic">src/speicherung/</text>
+<rect x="52.0" y="152.0" width="250.0" height="54.0" fill="#ffffff" stroke="#000" stroke-width="1.1"/>
+<text x="169.0" y="172.0" text-anchor="middle">«component»</text>
+<text x="169.0" y="190.0" text-anchor="middle" font-weight="bold">Hauptfenster</text>
+<rect x="278.0" y="160.0" width="14" height="18" fill="#fff" stroke="#000"/>
+<rect x="274.0" y="163.0" width="8" height="4" fill="#fff" stroke="#000"/>
+<rect x="274.0" y="171.0" width="8" height="4" fill="#fff" stroke="#000"/>
+<rect x="556.0" y="152.0" width="250.0" height="54.0" fill="#ffffff" stroke="#000" stroke-width="1.1"/>
+<text x="673.0" y="172.0" text-anchor="middle">«component»</text>
+<text x="673.0" y="190.0" text-anchor="middle" font-weight="bold">kalenderwoche</text>
+<rect x="782.0" y="160.0" width="14" height="18" fill="#fff" stroke="#000"/>
+<rect x="778.0" y="163.0" width="8" height="4" fill="#fff" stroke="#000"/>
+<rect x="778.0" y="171.0" width="8" height="4" fill="#fff" stroke="#000"/>
+<rect x="52.0" y="244.0" width="250.0" height="54.0" fill="#ffffff" stroke="#000" stroke-width="1.1"/>
+<text x="169.0" y="264.0" text-anchor="middle">«component»</text>
+<text x="169.0" y="282.0" text-anchor="middle" font-weight="bold">ModulAnsicht</text>
+<rect x="278.0" y="252.0" width="14" height="18" fill="#fff" stroke="#000"/>
+<rect x="274.0" y="255.0" width="8" height="4" fill="#fff" stroke="#000"/>
+<rect x="274.0" y="263.0" width="8" height="4" fill="#fff" stroke="#000"/>
+<rect x="556.0" y="244.0" width="250.0" height="54.0" fill="#ffffff" stroke="#000" stroke-width="1.1"/>
+<text x="673.0" y="264.0" text-anchor="middle">«component»</text>
+<text x="673.0" y="282.0" text-anchor="middle" font-weight="bold">ModulService</text>
+<rect x="782.0" y="252.0" width="14" height="18" fill="#fff" stroke="#000"/>
+<rect x="778.0" y="255.0" width="8" height="4" fill="#fff" stroke="#000"/>
+<rect x="778.0" y="263.0" width="8" height="4" fill="#fff" stroke="#000"/>
+<rect x="1060.0" y="244.0" width="250.0" height="54.0" fill="#ffffff" stroke="#000" stroke-width="1.1"/>
+<text x="1177.0" y="264.0" text-anchor="middle">«component»</text>
+<text x="1177.0" y="282.0" text-anchor="middle" font-weight="bold">ModulRepository</text>
+<rect x="1286.0" y="252.0" width="14" height="18" fill="#fff" stroke="#000"/>
+<rect x="1282.0" y="255.0" width="8" height="4" fill="#fff" stroke="#000"/>
+<rect x="1282.0" y="263.0" width="8" height="4" fill="#fff" stroke="#000"/>
+<rect x="52.0" y="336.0" width="250.0" height="54.0" fill="#ffffff" stroke="#000" stroke-width="1.1"/>
+<text x="169.0" y="356.0" text-anchor="middle">«component»</text>
+<text x="169.0" y="374.0" text-anchor="middle" font-weight="bold">AktivitaetAnsicht</text>
+<rect x="278.0" y="344.0" width="14" height="18" fill="#fff" stroke="#000"/>
+<rect x="274.0" y="347.0" width="8" height="4" fill="#fff" stroke="#000"/>
+<rect x="274.0" y="355.0" width="8" height="4" fill="#fff" stroke="#000"/>
+<rect x="556.0" y="336.0" width="250.0" height="54.0" fill="#ffffff" stroke="#000" stroke-width="1.1"/>
+<text x="673.0" y="356.0" text-anchor="middle">«component»</text>
+<text x="673.0" y="374.0" text-anchor="middle" font-weight="bold">AktivitaetService</text>
+<rect x="782.0" y="344.0" width="14" height="18" fill="#fff" stroke="#000"/>
+<rect x="778.0" y="347.0" width="8" height="4" fill="#fff" stroke="#000"/>
+<rect x="778.0" y="355.0" width="8" height="4" fill="#fff" stroke="#000"/>
+<rect x="1060.0" y="336.0" width="250.0" height="54.0" fill="#ffffff" stroke="#000" stroke-width="1.1"/>
+<text x="1177.0" y="356.0" text-anchor="middle">«component»</text>
+<text x="1177.0" y="374.0" text-anchor="middle" font-weight="bold">AktivitaetRepository</text>
+<rect x="1286.0" y="344.0" width="14" height="18" fill="#fff" stroke="#000"/>
+<rect x="1282.0" y="347.0" width="8" height="4" fill="#fff" stroke="#000"/>
+<rect x="1282.0" y="355.0" width="8" height="4" fill="#fff" stroke="#000"/>
+<rect x="52.0" y="428.0" width="250.0" height="54.0" fill="#ffffff" stroke="#000" stroke-width="1.1"/>
+<text x="169.0" y="448.0" text-anchor="middle">«component»</text>
+<text x="169.0" y="466.0" text-anchor="middle" font-weight="bold">WochenuebersichtAnsicht</text>
+<rect x="278.0" y="436.0" width="14" height="18" fill="#fff" stroke="#000"/>
+<rect x="274.0" y="439.0" width="8" height="4" fill="#fff" stroke="#000"/>
+<rect x="274.0" y="447.0" width="8" height="4" fill="#fff" stroke="#000"/>
+<rect x="556.0" y="428.0" width="250.0" height="54.0" fill="#ffffff" stroke="#000" stroke-width="1.1"/>
+<text x="673.0" y="448.0" text-anchor="middle">«component»</text>
+<text x="673.0" y="466.0" text-anchor="middle" font-weight="bold">WochenuebersichtService</text>
+<rect x="782.0" y="436.0" width="14" height="18" fill="#fff" stroke="#000"/>
+<rect x="778.0" y="439.0" width="8" height="4" fill="#fff" stroke="#000"/>
+<rect x="778.0" y="447.0" width="8" height="4" fill="#fff" stroke="#000"/>
+<rect x="52.0" y="520.0" width="250.0" height="54.0" fill="#ffffff" stroke="#000" stroke-width="1.1"/>
+<text x="169.0" y="540.0" text-anchor="middle">«component»</text>
+<text x="169.0" y="558.0" text-anchor="middle" font-weight="bold">WochenzielAnsicht</text>
+<rect x="278.0" y="528.0" width="14" height="18" fill="#fff" stroke="#000"/>
+<rect x="274.0" y="531.0" width="8" height="4" fill="#fff" stroke="#000"/>
+<rect x="274.0" y="539.0" width="8" height="4" fill="#fff" stroke="#000"/>
+<rect x="556.0" y="520.0" width="250.0" height="54.0" fill="#ffffff" stroke="#000" stroke-width="1.1"/>
+<text x="673.0" y="540.0" text-anchor="middle">«component»</text>
+<text x="673.0" y="558.0" text-anchor="middle" font-weight="bold">WochenzielService</text>
+<rect x="782.0" y="528.0" width="14" height="18" fill="#fff" stroke="#000"/>
+<rect x="778.0" y="531.0" width="8" height="4" fill="#fff" stroke="#000"/>
+<rect x="778.0" y="539.0" width="8" height="4" fill="#fff" stroke="#000"/>
+<rect x="1060.0" y="520.0" width="250.0" height="54.0" fill="#ffffff" stroke="#000" stroke-width="1.1"/>
+<text x="1177.0" y="540.0" text-anchor="middle">«component»</text>
+<text x="1177.0" y="558.0" text-anchor="middle" font-weight="bold">WochenzielRepository</text>
+<rect x="1286.0" y="528.0" width="14" height="18" fill="#fff" stroke="#000"/>
+<rect x="1282.0" y="531.0" width="8" height="4" fill="#fff" stroke="#000"/>
+<rect x="1282.0" y="539.0" width="8" height="4" fill="#fff" stroke="#000"/>
+<rect x="52.0" y="612.0" width="250.0" height="54.0" fill="#ffffff" stroke="#000" stroke-width="1.1"/>
+<text x="169.0" y="632.0" text-anchor="middle">«component»</text>
+<text x="169.0" y="650.0" text-anchor="middle" font-weight="bold">dialoge</text>
+<rect x="278.0" y="620.0" width="14" height="18" fill="#fff" stroke="#000"/>
+<rect x="274.0" y="623.0" width="8" height="4" fill="#fff" stroke="#000"/>
+<rect x="274.0" y="631.0" width="8" height="4" fill="#fff" stroke="#000"/>
+<rect x="1060.0" y="612.0" width="250.0" height="54.0" fill="#ffffff" stroke="#000" stroke-width="1.1"/>
+<text x="1177.0" y="632.0" text-anchor="middle">«component»</text>
+<text x="1177.0" y="650.0" text-anchor="middle" font-weight="bold">datenbank</text>
+<rect x="1286.0" y="620.0" width="14" height="18" fill="#fff" stroke="#000"/>
+<rect x="1282.0" y="623.0" width="8" height="4" fill="#fff" stroke="#000"/>
+<rect x="1282.0" y="631.0" width="8" height="4" fill="#fff" stroke="#000"/>
+<rect x="52.0" y="704.0" width="250.0" height="54.0" fill="#ffffff" stroke="#000" stroke-width="1.1"/>
+<text x="169.0" y="724.0" text-anchor="middle">«component»</text>
+<text x="169.0" y="742.0" text-anchor="middle" font-weight="bold">formatierung</text>
+<rect x="278.0" y="712.0" width="14" height="18" fill="#fff" stroke="#000"/>
+<rect x="274.0" y="715.0" width="8" height="4" fill="#fff" stroke="#000"/>
+<rect x="274.0" y="723.0" width="8" height="4" fill="#fff" stroke="#000"/>
+<line x1="556.0" y1="179.0" x2="449.0" y2="179.0" stroke="#000" stroke-width="1.2"/>
+<circle cx="441.0" cy="179.0" r="8.0" fill="#fff" stroke="#000" stroke-width="1.2"/>
+<line x1="302.0" y1="179.0" x2="428.0" y2="179.0" stroke="#000" stroke-width="1.2"/>
+<path d="M 441.0,166.0 A 13.0,13.0 0 0 0 441.0,192.0" fill="none" stroke="#000" stroke-width="1.2"/>
+<text x="441.0" y="161.0" text-anchor="middle">Kalenderwoche</text>
+<rect x="319.0" y="174.0" width="10" height="10" fill="#fff" stroke="#000" stroke-width="1.1"/>
+<rect x="529.0" y="174.0" width="10" height="10" fill="#fff" stroke="#000" stroke-width="1.1"/>
+<line x1="556.0" y1="271.0" x2="449.0" y2="271.0" stroke="#000" stroke-width="1.2"/>
+<circle cx="441.0" cy="271.0" r="8.0" fill="#fff" stroke="#000" stroke-width="1.2"/>
+<line x1="302.0" y1="271.0" x2="428.0" y2="271.0" stroke="#000" stroke-width="1.2"/>
+<path d="M 441.0,258.0 A 13.0,13.0 0 0 0 441.0,284.0" fill="none" stroke="#000" stroke-width="1.2"/>
+<text x="441.0" y="253.0" text-anchor="middle">Modulverwaltung</text>
+<rect x="319.0" y="266.0" width="10" height="10" fill="#fff" stroke="#000" stroke-width="1.1"/>
+<rect x="529.0" y="266.0" width="10" height="10" fill="#fff" stroke="#000" stroke-width="1.1"/>
+<line x1="556.0" y1="363.0" x2="449.0" y2="363.0" stroke="#000" stroke-width="1.2"/>
+<circle cx="441.0" cy="363.0" r="8.0" fill="#fff" stroke="#000" stroke-width="1.2"/>
+<line x1="302.0" y1="363.0" x2="428.0" y2="363.0" stroke="#000" stroke-width="1.2"/>
+<path d="M 441.0,350.0 A 13.0,13.0 0 0 0 441.0,376.0" fill="none" stroke="#000" stroke-width="1.2"/>
+<text x="441.0" y="345.0" text-anchor="middle">Aktivitaetserfassung</text>
+<rect x="319.0" y="358.0" width="10" height="10" fill="#fff" stroke="#000" stroke-width="1.1"/>
+<rect x="529.0" y="358.0" width="10" height="10" fill="#fff" stroke="#000" stroke-width="1.1"/>
+<line x1="556.0" y1="455.0" x2="449.0" y2="455.0" stroke="#000" stroke-width="1.2"/>
+<circle cx="441.0" cy="455.0" r="8.0" fill="#fff" stroke="#000" stroke-width="1.2"/>
+<line x1="302.0" y1="455.0" x2="428.0" y2="455.0" stroke="#000" stroke-width="1.2"/>
+<path d="M 441.0,442.0 A 13.0,13.0 0 0 0 441.0,468.0" fill="none" stroke="#000" stroke-width="1.2"/>
+<text x="441.0" y="437.0" text-anchor="middle">Wochenuebersicht</text>
+<rect x="319.0" y="450.0" width="10" height="10" fill="#fff" stroke="#000" stroke-width="1.1"/>
+<rect x="529.0" y="450.0" width="10" height="10" fill="#fff" stroke="#000" stroke-width="1.1"/>
+<line x1="556.0" y1="547.0" x2="449.0" y2="547.0" stroke="#000" stroke-width="1.2"/>
+<circle cx="441.0" cy="547.0" r="8.0" fill="#fff" stroke="#000" stroke-width="1.2"/>
+<line x1="302.0" y1="547.0" x2="428.0" y2="547.0" stroke="#000" stroke-width="1.2"/>
+<path d="M 441.0,534.0 A 13.0,13.0 0 0 0 441.0,560.0" fill="none" stroke="#000" stroke-width="1.2"/>
+<text x="441.0" y="577.0" text-anchor="middle">Wochenziele</text>
+<rect x="319.0" y="542.0" width="10" height="10" fill="#fff" stroke="#000" stroke-width="1.1"/>
+<rect x="529.0" y="542.0" width="10" height="10" fill="#fff" stroke="#000" stroke-width="1.1"/>
+<line x1="1060.0" y1="271.0" x2="953.0" y2="271.0" stroke="#000" stroke-width="1.2"/>
+<circle cx="945.0" cy="271.0" r="8.0" fill="#fff" stroke="#000" stroke-width="1.2"/>
+<line x1="806.0" y1="271.0" x2="932.0" y2="271.0" stroke="#000" stroke-width="1.2"/>
+<path d="M 945.0,258.0 A 13.0,13.0 0 0 0 945.0,284.0" fill="none" stroke="#000" stroke-width="1.2"/>
+<text x="945.0" y="253.0" text-anchor="middle">Moduldaten</text>
+<rect x="823.0" y="266.0" width="10" height="10" fill="#fff" stroke="#000" stroke-width="1.1"/>
+<rect x="1033.0" y="266.0" width="10" height="10" fill="#fff" stroke="#000" stroke-width="1.1"/>
+<line x1="1060.0" y1="363.0" x2="953.0" y2="363.0" stroke="#000" stroke-width="1.2"/>
+<circle cx="945.0" cy="363.0" r="8.0" fill="#fff" stroke="#000" stroke-width="1.2"/>
+<line x1="806.0" y1="363.0" x2="932.0" y2="363.0" stroke="#000" stroke-width="1.2"/>
+<path d="M 945.0,350.0 A 13.0,13.0 0 0 0 945.0,376.0" fill="none" stroke="#000" stroke-width="1.2"/>
+<text x="945.0" y="345.0" text-anchor="middle">Aktivitaetsdaten</text>
+<rect x="823.0" y="358.0" width="10" height="10" fill="#fff" stroke="#000" stroke-width="1.1"/>
+<rect x="1033.0" y="358.0" width="10" height="10" fill="#fff" stroke="#000" stroke-width="1.1"/>
+<line x1="1060.0" y1="547.0" x2="953.0" y2="547.0" stroke="#000" stroke-width="1.2"/>
+<circle cx="945.0" cy="547.0" r="8.0" fill="#fff" stroke="#000" stroke-width="1.2"/>
+<line x1="806.0" y1="547.0" x2="932.0" y2="547.0" stroke="#000" stroke-width="1.2"/>
+<path d="M 945.0,534.0 A 13.0,13.0 0 0 0 945.0,560.0" fill="none" stroke="#000" stroke-width="1.2"/>
+<text x="945.0" y="577.0" text-anchor="middle">Wochenzieldaten</text>
+<rect x="823.0" y="542.0" width="10" height="10" fill="#fff" stroke="#000" stroke-width="1.1"/>
+<rect x="1033.0" y="542.0" width="10" height="10" fill="#fff" stroke="#000" stroke-width="1.1"/>
+<polyline points="262.0,336.0 262.0,317.0 459.0,317.0 459.0,289.0 446.7,276.7" fill="none" stroke="#000" stroke-width="1.2" stroke-dasharray="6,4" marker-end="url(#offen)"/>
+<rect x="319.0" y="312.0" width="10" height="10" fill="#fff" stroke="#000" stroke-width="1.1"/>
+<text x="336.0" y="311.0" text-anchor="start">«use»</text>
+<polyline points="766.0,336.0 766.0,317.0 963.0,317.0 963.0,289.0 950.7,276.7" fill="none" stroke="#000" stroke-width="1.2" stroke-dasharray="6,4" marker-end="url(#offen)"/>
+<rect x="823.0" y="312.0" width="10" height="10" fill="#fff" stroke="#000" stroke-width="1.1"/>
+<text x="840.0" y="311.0" text-anchor="start">«use»</text>
+<polyline points="766.0,428.0 766.0,409.0 963.0,409.0 963.0,381.0 950.7,368.7" fill="none" stroke="#000" stroke-width="1.2" stroke-dasharray="6,4" marker-end="url(#offen)"/>
+<rect x="823.0" y="404.0" width="10" height="10" fill="#fff" stroke="#000" stroke-width="1.1"/>
+<text x="840.0" y="403.0" text-anchor="start">«use»</text>
+<polyline points="766.0,482.0 766.0,501.0 963.0,501.0 963.0,529.0 950.7,541.3" fill="none" stroke="#000" stroke-width="1.2" stroke-dasharray="6,4" marker-end="url(#offen)"/>
+<rect x="823.0" y="496.0" width="10" height="10" fill="#fff" stroke="#000" stroke-width="1.1"/>
+<text x="840.0" y="495.0" text-anchor="start">«use»</text>
+<text x="30.0" y="30.0" text-anchor="start" font-weight="bold">UML-Komponentendiagramm – Lernzeit-Tracker (nach ADR-004)</text>
+<text x="30.0" y="50.0" text-anchor="start">Drei Schichten als Komponenten; innen je eine Ansicht, ein Service oder ein Repository pro Aufgabe.</text>
+<text x="30.0" y="816.0" text-anchor="start">Lollipop = angebotene Schnittstelle, Halbkreis = benötigte Schnittstelle, Quadrat am Rand = Port,</text>
+<text x="30.0" y="834.0" text-anchor="start">gestrichelter Pfeil «use» = Nutzung einer Schnittstelle aus einer anderen Zeile.</text>
+<text x="30.0" y="852.0" text-anchor="start">Abhängigkeiten innerhalb einer Schicht (z. B. Ansichten -&gt; dialoge, Services -&gt; kalenderwoche) zeigt das Klassendiagramm.</text>
+<text x="30.0" y="870.0" text-anchor="start">Das Startmodul main.py ist keine Komponente: Es erzeugt und verbindet alle Teile (ADR-004).</text>
+<text x="30.0" y="888.0" text-anchor="start">Das neutrale Modul datenobjekte.py (Modul, Aktivitaet, Wochenuebersicht) liegt außerhalb der Schichten; alle dürfen es nutzen (ADR-004).</text>
+</svg>
