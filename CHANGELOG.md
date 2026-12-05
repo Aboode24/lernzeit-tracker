@@ -30,6 +30,14 @@ Vorgesehen für `v0.3`. Versionsüberschrift und Datum werden beim Release einge
   NFR-03 als Übersicht (#31).
 - Offenlegung der KI-Nutzung fortgeschrieben; Projektregeln und Konfiguration der
   KI-Werkzeuge in `CLAUDE.md` und `docs/agents/` (#33).
+- Anforderungen nach dem Feedback vom 04.12.2026 verfeinert: Teilanforderungen in
+  Satzschablone, Vor- und Nachbedingungen, Eingaberegeln und Äquivalenzklassen,
+  Entscheidungen E18 bis E23; insgesamt 65 Akzeptanzkriterien (#10).
+- Acht Use Cases UC-01 bis UC-08 mit neuem Use-Case-Diagramm
+  (`use-case-diagramm-vorschau.png`) (#12).
+- Qualitätsanforderungen NFR-04 (Wiederherstellbarkeit) und NFR-05 (Modularität) (#13).
+- ADR-004: Verfeinerung der drei Schichten in Ansichten, Services und Repositories mit
+  neutralem Modul `datenobjekte.py`; Vermerk in ADR-002 (#47).
 
 ### Geändert
 
@@ -40,6 +48,13 @@ Vorgesehen für `v0.3`. Versionsüberschrift und Datum werden beim Release einge
 - Komponentendiagramm in UML mit angebotenen und benötigten Schnittstellen.
 - Datenmodell und Sequenzdiagramme von `docs/architecture/` nach `docs/design/` verschoben.
 - README: Dokumentenübersicht nach den Artefakten gegliedert.
+- Offline-Nutzung von der Qualitätsanforderung NFR-03 zur funktionalen Anforderung REQ-06.3
+  mit AC-06.5 verschoben; Verweise in ADRs, Architekturübersicht, Traceability und README
+  angepasst (#13).
+- Use-Case-Diagramm: bisheriges SVG durch das neue Diagramm als PNG ersetzt (#12).
+- Komponentendiagramm mit inneren Teilen je Schicht, Ports und «use»-Abhängigkeiten;
+  Verteilungsdiagramm und `verteilung.md` mit den Paketen nach ADR-004;
+  Architekturübersicht entsprechend ergänzt (#47).
 
 ### Entfallen
 
