@@ -42,7 +42,7 @@ Priorität: **Must**, Rang 6. Die verbindliche Beschreibung und die vollständig
 
 **Architektur:** [ADR-002](architecture/adr-002-schichtenarchitektur.md) (Schichtenarchitektur), [ADR-003](architecture/adr-003-datenspeicherung.md) (Datenspeicherung); Komponenten Anwendungslogik und Speicherung, Oberfläche geplant.
 
-**Entwurf:** [Schnittstellenentwurf](design/schnittstellen.md#zuordnung-der-anforderungen), [Moduldiagramm](design/moduldiagramm.md), [Datenmodell, Tabelle `modul`](design/datenmodell.md#modul) mit der [Eindeutigkeitsregel](design/datenmodell.md#eindeutigkeit-der-modulnamen). REQ-01 hat kein eigenes Sequenzdiagramm.
+**Entwurf:** [Schnittstellenentwurf](design/schnittstellen.md#zuordnung-der-anforderungen), [Klassendiagramm](design/klassendiagramm.md) (bis 05.12.2026 Moduldiagramm), [Datenmodell, Tabelle `modul`](design/datenmodell.md#modul) mit der [Eindeutigkeitsregel](design/datenmodell.md#eindeutigkeit-der-modulnamen). REQ-01 hat kein eigenes Sequenzdiagramm.
 
 **Release:** Der vorhandene Teilstand soll mit `v0.3` erscheinen (Tag noch nicht gesetzt). Die vollständige Umsetzung einschließlich Oberfläche ist für `v0.9` geplant.
 

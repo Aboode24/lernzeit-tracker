@@ -74,10 +74,10 @@ Am 05.12.2026 nach [ADR-004](adr-004-verfeinerung-der-schichten.md) verfeinert.*
 - Nicht im Diagramm: Abhängigkeiten innerhalb einer Schicht (zum Beispiel Ansichten →
   `dialoge`) zeigt das Klassendiagramm. `main.py` ist keine Komponente; es erzeugt und
   verbindet alle Teile.
-- Die Klassen sind geplant, noch nicht implementiert. Das
-  [UML-Moduldiagramm](../design/moduldiagramm.md) und der
-  [Schnittstellenentwurf](../design/schnittstellen.md) zeigen noch den Stand vom 03.12.2026
-  und sind in #15 und #16 anzupassen.
+- Die Klassen sind geplant, noch nicht implementiert. Sie stehen im
+  [UML-Klassendiagramm](../design/klassendiagramm.md) (Issue #15, ersetzt das Moduldiagramm).
+  Der [Schnittstellenentwurf](../design/schnittstellen.md) zeigt noch den Stand vom
+  03.12.2026 und ist in #16 anzupassen.
 - Quelle des Bildes: [`diagramme_erzeugen.py`](../design/diagramme_erzeugen.py).
 
 *Bisherige Erläuterung, Stand 03.12.2026 (abgelöst durch ADR-004; die Aussage „Kein Port“
@@ -96,7 +96,8 @@ gilt nicht mehr, weil die Komponenten jetzt innere Teile haben):*
 - Nicht im Diagramm: Das Startmodul `main.py` gehört zu keiner der drei Schichten und ist
   deshalb keine Komponente. Es ruft beim Start direkt die Datenbankfunktionen
   `verbindung_oeffnen` und `tabellen_anlegen` aus `speicherung.py` auf und startet danach
-  die Oberfläche. Das zeigt das [UML-Moduldiagramm](../design/moduldiagramm.md).
+  die Oberfläche. Das zeigte das UML-Moduldiagramm (seit 05.12.2026
+  [Klassendiagramm](../design/klassendiagramm.md)).
 - **Kein Port:** Nach Kursbuch Kap. 3.4.1 ist ein Port ein ausdrücklicher
   Interaktionspunkt am Rand einer Komponente. Dort werden angebotene und benötigte
   Schnittstellen gebündelt. In der Musterlösung zu Übung 3, Aufgabe 4a sitzt der Port am
@@ -110,8 +111,8 @@ gilt nicht mehr, weil die Komponenten jetzt innere Teile haben):*
 Beim Eintragen einer Aktivität übergibt die Oberfläche das Datum, die Dauer, die Kategorie und bei Lernaktivitäten das Modul. Die Anwendungslogik prüft die Eingaben und veranlasst bei gültigen Daten die Speicherung. Die Oberfläche zeigt anschließend das Ergebnis an.
 
 Weitere Diagramme: [Verteilungsdiagramm](verteilung.md) und
-[UML-Moduldiagramm](../design/moduldiagramm.md) mit allen Funktionssignaturen (noch Stand
-03.12.2026; anzupassen in #15 und #16). Welche
+[UML-Klassendiagramm](../design/klassendiagramm.md) nach ADR-004 (geplant, noch nicht
+implementiert; ersetzt am 05.12.2026 das Moduldiagramm). Welche
 Sicht welches Diagramm abdeckt, zeigt der Abschnitt
 [Einordnung in das 4+1-Sichtenmodell](#einordnung-in-das-41-sichtenmodell-ergänzt-am-03122026).
 
@@ -184,8 +185,8 @@ eingeschränkte Teile sind ausdrücklich genannt.
 
 | Sicht | Inhalt nach Kursbuch | Dokumente im Projekt | Begründung und Stand |
 |---|---|---|---|
-| Logische Sicht | Funktionale Anforderungen; Klassen, Objekte und ihre Beziehungen; für Endnutzer und Fachexperten | [Datenmodell](../design/datenmodell.md) mit ER-Diagramm der fachlichen Begriffe Modul, Aktivität und Wochenziel; [Glossar](../requirements/anforderungen.md#glossar); fachliche Wertemenge «enumeration» Kategorie im [Moduldiagramm](../design/moduldiagramm.md) | *Historischer Entwurfsstand vom 03.12.2026:* **Eingeschränkt:** Der Lernzeit-Tracker hat keine Klassen (ADR-002). Es gibt deshalb kein Klassen- oder Objektdiagramm der Fachobjekte. Die fachlichen Begriffe und ihre Beziehungen zeigt stattdessen das ER-Diagramm. *Ab 05.12.2026:* Mit [ADR-004](adr-004-verfeinerung-der-schichten.md) sind Klassen geplant, aber noch nicht implementiert; das Klassendiagramm folgt mit Issue #15. |
-| Entwicklungssicht | Statische Softwarestruktur: Module, Schichten, Komponenten und ihre Schnittstellen; für Entwickler | [Komponentendiagramm](#komponentendiagramm) und [geplante Python-Module](#geplante-python-module) in diesem Dokument; [UML-Moduldiagramm](../design/moduldiagramm.md); [Schnittstellenentwurf](../design/schnittstellen.md); [ADR-002](adr-002-schichtenarchitektur.md); [Entwurfsprinzipien](../design/entwurfsprinzipien.md); [Coding-Standard](../coding-standard.md) | Am vollständigsten dokumentierte Sicht. *Historischer Entwurfsstand vom 03.12.2026:* Entworfen sind alle vier Module; im Code vorhanden sind `anwendungslogik.py` und `speicherung.py` mit einem Teil der Modulverwaltung. *Ab 05.12.2026:* Paketstruktur und Klassen nach [ADR-004](adr-004-verfeinerung-der-schichten.md) geplant, noch nicht implementiert (Umbau in #49). UML-Moduldiagramm und Schnittstellenentwurf zeigen noch den Stand vom 03.12.2026 und sind in #15 und #16 anzupassen. |
+| Logische Sicht | Funktionale Anforderungen; Klassen, Objekte und ihre Beziehungen; für Endnutzer und Fachexperten | [Datenmodell](../design/datenmodell.md) mit ER-Diagramm der fachlichen Begriffe Modul, Aktivität und Wochenziel; [Glossar](../requirements/anforderungen.md#glossar); fachliche Wertemenge «enumeration» Kategorie im Moduldiagramm (bis 05.12.2026; seit dem Konstante `KATEGORIEN` im [Klassendiagramm](../design/klassendiagramm.md)) | *Historischer Entwurfsstand vom 03.12.2026:* **Eingeschränkt:** Der Lernzeit-Tracker hat keine Klassen (ADR-002). Es gibt deshalb kein Klassen- oder Objektdiagramm der Fachobjekte. Die fachlichen Begriffe und ihre Beziehungen zeigt stattdessen das ER-Diagramm. *Ab 05.12.2026:* Mit [ADR-004](adr-004-verfeinerung-der-schichten.md) sind Klassen geplant, aber noch nicht implementiert; Klassendiagramm (Issue #15): [klassendiagramm.md](../design/klassendiagramm.md). |
+| Entwicklungssicht | Statische Softwarestruktur: Module, Schichten, Komponenten und ihre Schnittstellen; für Entwickler | [Komponentendiagramm](#komponentendiagramm) und [geplante Python-Module](#geplante-python-module) in diesem Dokument; [UML-Klassendiagramm](../design/klassendiagramm.md) (bis 05.12.2026 Moduldiagramm); [Schnittstellenentwurf](../design/schnittstellen.md); [ADR-002](adr-002-schichtenarchitektur.md); [Entwurfsprinzipien](../design/entwurfsprinzipien.md); [Coding-Standard](../coding-standard.md) | Am vollständigsten dokumentierte Sicht. *Historischer Entwurfsstand vom 03.12.2026:* Entworfen sind alle vier Module; im Code vorhanden sind `anwendungslogik.py` und `speicherung.py` mit einem Teil der Modulverwaltung. *Ab 05.12.2026:* Paketstruktur und Klassen nach [ADR-004](adr-004-verfeinerung-der-schichten.md) geplant, noch nicht implementiert (Umbau in #49). Das Klassendiagramm ist seit 05.12.2026 angepasst (#15); der Schnittstellenentwurf zeigt noch den Stand vom 03.12.2026 und ist in #16 anzupassen. |
 | Prozesssicht | Verhalten zur Laufzeit: Nebenläufigkeit, Synchronisation, Performance; Prozesse und Threads | [Ablauf UC-01](../design/ablauf-uc-01.md) und [Ablauf UC-02](../design/ablauf-uc-02.md) als Sequenzdiagramme; NFR-02 in den [Qualitätsanforderungen](../requirements/qualitaetsanforderungen.md) | **Eingeschränkt relevant:** Die App läuft als ein Python-Prozess mit der Tkinter-Ereignisschleife. Der Entwurf sieht keine zusätzlichen Threads oder Prozesse vor; ein eigenes Prozess- oder Thread-Diagramm gibt es deshalb nicht. Die Sequenzdiagramme zeigen den Ablauf der Aufrufe zur Laufzeit. Die Transaktion `BEGIN IMMEDIATE` beim Speichern und Umbenennen von Modulen sichert Schreibtransaktionen in der Datenbank ab: Die Prüfung auf Doppelnamen und das Schreiben laufen ohne Schreibzugriffe anderer Verbindungen dazwischen. Sie ist kein Nachweis einer implementierten parallelen Prozessarchitektur; eine solche gibt es nicht. Die Antwortzeit (NFR-02) ist noch nicht gemessen. |
 | Physische Sicht | Verteilung der Software auf Hardware: Knoten und darauf installierte Artefakte | [Verteilungsdiagramm](verteilung.md); [ADR-001](adr-001-technologiewahl.md); [ADR-003](adr-003-datenspeicherung.md) | Ein einziger Knoten (Windows-PC) mit Python 3.9 und der Datei `lernzeit.db`. Es gibt keine Kommunikationspfade, weil kein Server beteiligt ist (REQ-06.3; bis 04.12.2026 NFR-03). |
 | Szenarien (+1) | Use Cases und Abläufe, die die anderen Sichten verbinden; für alle Stakeholder | [Anwendungsfälle](../requirements/use-cases.md) mit [Use-Case-Diagramm](../requirements/use-case-diagramm-vorschau.png); Akzeptanzkriterien in den [Anforderungen](../requirements/anforderungen.md); die beiden Sequenzdiagramme | Die Sequenzdiagramme verbinden die Szenarien UC-01 und UC-02 mit den Modulen der Entwicklungssicht. *Ab 05.12.2026:* acht Use Cases UC-01 bis UC-08; der Link zeigt auf das neue Use-Case-Diagramm. |
@@ -199,3 +200,5 @@ eingeschränkte Teile sind ausdrücklich genannt.
   4+1-Sichten; Aussagen vom 03.12.2026 als historischer Entwurfsstand gekennzeichnet;
   Moduldiagramm und Schnittstellenentwurf als noch anzupassen markiert (#15, #16). Link auf das Use-Case-Diagramm an die neue Datei angepasst. Die bisherigen
   Erläuterungen und die bisherige Modulplanung bleiben als Stand vom 03.12.2026 erhalten.
+- **05.12.2026 (Issue #15):** Verweise auf das Moduldiagramm auf das neue
+  [Klassendiagramm](../design/klassendiagramm.md) umgestellt.

@@ -49,5 +49,5 @@ Standard-Vokabular mit fünf Rollen (needs-triage, needs-info, ready-for-agent, 
 ### Domain docs
 
 Single-context; ADRs liegen in `docs/architecture/`, Entwurfsdokumente (Schnittstellen,
-Moduldiagramm, Datenmodell, Abläufe, Entwurfsprinzipien) in `docs/design/`, der
+Klassendiagramm, Datenmodell, Abläufe, Entwurfsprinzipien) in `docs/design/`, der
 Coding-Standard in `docs/coding-standard.md`. See `docs/agents/domain.md`.

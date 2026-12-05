@@ -14,10 +14,10 @@ Read the ones relevant to the topic:
   - `qualitaetsanforderungen.md`
 - **Architecture** (`docs/architecture/`):
   - `uebersicht.md`
-  - ADRs named `adr-NNN-<slug>.md` (currently `adr-001-technologiewahl.md`, `adr-002-schichtenarchitektur.md`, `adr-003-datenspeicherung.md`). Read the ADRs that touch the area you're about to work in. New ADRs go into the same folder with the same naming scheme (next: `adr-004-...`). This repo does **not** use `docs/adr/`.
+  - ADRs named `adr-NNN-<slug>.md` (currently `adr-001-technologiewahl.md`, `adr-002-schichtenarchitektur.md`, `adr-003-datenspeicherung.md`, `adr-004-verfeinerung-der-schichten.md`). Read the ADRs that touch the area you're about to work in. New ADRs go into the same folder with the same naming scheme (next: `adr-005-...`). This repo does **not** use `docs/adr/`.
 - **Design** (`docs/design/`):
   - `schnittstellen.md`: public functions of all modules with types, exceptions and REQ mapping
-  - `moduldiagramm.md`: UML module diagram (source: `diagramme_erzeugen.py`)
+  - `klassendiagramm.md`: UML class diagram after ADR-004, planned (source: `diagramme_erzeugen.py`; replaced `moduldiagramm.md` on 05.12.2026)
   - `datenmodell.md`: SQLite tables, columns, constraints, ER diagram and which rules SQLite or the Python code checks
   - `ablauf-uc-01.md` and `ablauf-uc-02.md`: sequence diagrams using the functions from `schnittstellen.md`
   - `entwurfsprinzipien.md`: design principles and the three-layer pattern, with code references
@@ -53,7 +53,7 @@ Single-context repo:
     │   └── verteilung.md
     ├── design/
     │   ├── schnittstellen.md
-    │   ├── moduldiagramm.md
+    │   ├── klassendiagramm.md
     │   ├── datenmodell.md
     │   ├── ablauf-uc-01.md
     │   ├── ablauf-uc-02.md

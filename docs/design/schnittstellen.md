@@ -8,7 +8,8 @@ Abschnitt „Entwurfsentscheidungen“). *Geändert am 03.12.2026 (Paket 6):* R�
 Dieses Dokument legt die öffentlichen Funktionen der vier Python-Module fest. Es folgt der
 Schichtenarchitektur aus [ADR-002](../architecture/adr-002-schichtenarchitektur.md) und der
 Datenspeicherung aus [ADR-003](../architecture/adr-003-datenspeicherung.md). Das
-[Moduldiagramm](moduldiagramm.md) und das Komponentendiagramm in der
+Moduldiagramm (seit 05.12.2026 ersetzt durch das [Klassendiagramm](klassendiagramm.md) nach
+ADR-004; dieser Entwurf wird in #16 angepasst) und das Komponentendiagramm in der
 [Architekturübersicht](../architecture/uebersicht.md) zeigen dieselben Signaturen.
 
 **Status-Spalte:**
@@ -221,7 +222,7 @@ Funktionen bleibt gleich; die übrigen Signaturen bleiben unverändert.
 | Nr. | Entscheidung | Begründung | Geänderte Stellen |
 |---|---|---|---|
 | L-1 | Fehlt bei „Lernen“ die Modul-ID, ruft `aktivitaet_eintragen` die vorhandene Funktion `module_laden` der Speicherung auf. So unterscheidet sie zwischen fehlender Auswahl (AC-03.2) und leerer Modulliste (AC-03.3). | Die Funktion gehört schon zur Schnittstelle „Moduldaten“; es ist keine zusätzliche öffentliche Funktion nötig. Die Regel bleibt in der Anwendungslogik (ADR-002). | Beschreibung von `aktivitaet_eintragen` |
-| L-2 | `aktivitaet_eintragen` gibt nach erfolgreicher Speicherung das geprüfte Datum zurück (`date` statt bisher `None`). Die Oberfläche bestimmt daraus mit `wochenbeginn_bestimmen` den Montag, setzt `_angezeigter_montag` und zeigt die Wochenübersicht dieser Woche an. Bei einem Fehler bleibt die angezeigte Woche unverändert. | Liegt das Datum des Eintrags nicht in der angezeigten Woche, wäre der neue Eintrag sonst erst nach einem Wochenwechsel sichtbar. Die Oberfläche kennt das geprüfte Datum nicht, weil die Eingabe erst in der Anwendungslogik geprüft wird (S-2). | Rückgabe von `aktivitaet_eintragen`; `_aktivitaet_speichern_klicken`; Zuordnung REQ-02; [Moduldiagramm](moduldiagramm.md) und Generator; [Ablauf UC-01](ablauf-uc-01.md) |
+| L-2 | `aktivitaet_eintragen` gibt nach erfolgreicher Speicherung das geprüfte Datum zurück (`date` statt bisher `None`). Die Oberfläche bestimmt daraus mit `wochenbeginn_bestimmen` den Montag, setzt `_angezeigter_montag` und zeigt die Wochenübersicht dieser Woche an. Bei einem Fehler bleibt die angezeigte Woche unverändert. | Liegt das Datum des Eintrags nicht in der angezeigten Woche, wäre der neue Eintrag sonst erst nach einem Wochenwechsel sichtbar. Die Oberfläche kennt das geprüfte Datum nicht, weil die Eingabe erst in der Anwendungslogik geprüft wird (S-2). | Rückgabe von `aktivitaet_eintragen`; `_aktivitaet_speichern_klicken`; Zuordnung REQ-02; Moduldiagramm (seit 05.12.2026 [Klassendiagramm](klassendiagramm.md)) und Generator; [Ablauf UC-01](ablauf-uc-01.md) |
 
 Die Akzeptanzkriterien sind dadurch nicht geändert. Dass die App nach dem Speichern zur
 Woche des Eintrags wechselt, ist bisher nur im Entwurf festgelegt. Bei der späteren

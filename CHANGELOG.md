@@ -36,6 +36,8 @@ Vorgesehen für `v0.3`. Versionsüberschrift und Datum werden beim Release einge
 - Acht Use Cases UC-01 bis UC-08 mit neuem Use-Case-Diagramm
   (`use-case-diagramm-vorschau.png`) (#12).
 - Qualitätsanforderungen NFR-04 (Wiederherstellbarkeit) und NFR-05 (Modularität) (#13).
+- UML-Klassendiagramm nach ADR-004 (geplant, noch nicht implementiert) mit Klassen,
+  Funktionsmodulen und Datenobjekten; ersetzt das Moduldiagramm (#15).
 - ADR-004: Verfeinerung der drei Schichten in Ansichten, Services und Repositories mit
   neutralem Modul `datenobjekte.py`; Vermerk in ADR-002 (#47).
 
