@@ -29,11 +29,10 @@ class TestModulname(unittest.TestCase):
             modulname_pruefen("   ")
 
     # TC-U-NAM-03 · AC-01.10 · NAME-G1
-    # (teilweise: prüft "  Mathematik  " statt "  Statistik  ")
     def test_leerzeichen_entfernen(self):
         self.assertEqual(
-            modulname_pruefen("  Mathematik  "),
-            "Mathematik"
+            modulname_pruefen("  Statistik  "),
+            "Statistik"
         )
 
     # TC-U-NAM-04 · AC-01.6 · Grenzwerte NAME-G1
@@ -42,6 +41,13 @@ class TestModulname(unittest.TestCase):
             with self.subTest(laenge=laenge):
                 name = "M" * laenge
                 self.assertEqual(modulname_pruefen(name), name)
+
+    # TC-U-NAM-05 · AC-01.7 · NAME-U2, Grenzwert 51 Zeichen
+    def test_name_mit_51_zeichen(self):
+        with self.assertRaisesRegex(
+            ValueError, "höchstens 50 Zeichen"
+        ):
+            modulname_pruefen("M" * 51)
 
     # TC-U-NAM-06 · E19 · Grenzwert-Sonderfall
     def test_randleerzeichen_zaehlen_nicht(self):
@@ -80,6 +86,50 @@ class TestModulAnlegen(unittest.TestCase):
         ).fetchall()
 
         self.assertEqual(module, [(name,)])
+
+    # TC-I-MOD-09 (Anlegen) · AC-01.7 · NAME-U2, Grenzwert 51 Zeichen
+    def test_name_mit_51_zeichen_nicht_anlegen(self):
+        verbindung, modul_service = _modul_service_erzeugen(self)
+
+        with self.assertRaisesRegex(
+            ValueError, "höchstens 50 Zeichen"
+        ):
+            modul_service.anlegen("M" * 51)
+
+        module = verbindung.execute(
+            "SELECT name FROM modul"
+        ).fetchall()
+
+        self.assertEqual(module, [])
+
+    # TC-I-MOD-10 · AC-01.10 · NAME-G1
+    def test_name_ohne_randleerzeichen_speichern(self):
+        verbindung, modul_service = _modul_service_erzeugen(self)
+
+        modul_service.anlegen("  Statistik  ")
+
+        module = verbindung.execute(
+            "SELECT name FROM modul"
+        ).fetchall()
+
+        self.assertEqual(module, [("Statistik",)])
+
+    # TC-I-MOD-11 · AC-01.2 · NAME-U1
+    def test_leeren_namen_nicht_anlegen(self):
+        verbindung, modul_service = _modul_service_erzeugen(self)
+
+        for name in ("", "   "):
+            with self.subTest(name=name):
+                with self.assertRaisesRegex(
+                    ValueError, "Bitte gib einen Modulnamen ein."
+                ):
+                    modul_service.anlegen(name)
+
+        module = verbindung.execute(
+            "SELECT name FROM modul"
+        ).fetchall()
+
+        self.assertEqual(module, [])
 
 
 class TestModulUmbenennen(unittest.TestCase):
@@ -203,22 +253,45 @@ class TestModulUmbenennen(unittest.TestCase):
 
         self.assertEqual(module, [(name,)])
 
+    # TC-I-MOD-09 (Umbenennen) · AC-01.9 · Grenzwert 51 Zeichen
+    def test_umbenennen_in_51_zeichen(self):
+        verbindung, modul_service = _modul_service_erzeugen(self)
+
+        modul_service.anlegen("BWL")
+
+        modul_id = verbindung.execute(
+            "SELECT modul_id FROM modul"
+        ).fetchone()[0]
+
+        with self.assertRaisesRegex(
+            ValueError, "höchstens 50 Zeichen"
+        ):
+            modul_service.umbenennen(modul_id, "M" * 51)
+
+        module = verbindung.execute(
+            "SELECT name FROM modul"
+        ).fetchall()
+
+        self.assertEqual(module, [("BWL",)])
+
 
 class TestModulliste(unittest.TestCase):
 
-    # TC-I-MOD-05 · AC-01.1, E22
-    # (teilweise: zwei statt drei Module; Auswahl in der Oberfläche
-    # offen)
+    # TC-I-MOD-05 · AC-01.1 (Modulliste), E22
+    # Reihenfolge des Anlegens ist nicht alphabetisch, damit eine
+    # Sortierung nach Namen auffallen würde.
     def test_module_laden(self):
         _, modul_service = _modul_service_erzeugen(self)
 
         modul_service.anlegen("Mathematik")
         modul_service.anlegen("BWL")
+        modul_service.anlegen("Statistik")
 
         module = modul_service.alle_laden()
 
         self.assertEqual(
             module,
             [Modul(modul_id=1, name="Mathematik"),
-             Modul(modul_id=2, name="BWL")]
+             Modul(modul_id=2, name="BWL"),
+             Modul(modul_id=3, name="Statistik")]
         )

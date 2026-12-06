@@ -328,6 +328,97 @@ weiterhin vor dem Commit (Branch `refactoring-modulverwaltung-49`, Basis `ff19ef
 | Architekturtest einzeln | `py -3.9 -m unittest tests.test_architektur -v` | `Ran 2 tests in 0.011s`, `OK` |
 | Ruff | `py -3.9 -m ruff check src tests` (`ruff 0.17.6`) | `All checks passed!` |
 
+## Lauf 6 – Längengrenze und vollständige Modultests (Issue #8)
+
+| Merkmal | Wert |
+|---|---|
+| Datum | 06.12.2026 |
+| Branch | `modulverwaltung-8` |
+| Geprüfter Stand | Arbeitsstand **vor dem Commit**: Commit `f3849d6` (Merge von PR #60) plus die noch nicht committeten Änderungen von #8 in `src/logik/module.py` und `tests/test_module.py` |
+| Art des Laufs | von Claude Code auf meinem Windows-PC ausgeführt; Ausgabe unverändert übernommen. Ein eigener Kontrolllauf nach dem Commit steht noch aus. |
+| Umgebung | Windows-PC, Python 3.9.1 (`py -3.9`) |
+| Bezug | Issue #8; REQ-01 (Zuordnung je AC in der [Traceability-Matrix](../traceability.md)); NFR-05 |
+| Gesamtergebnis | 21 von 21 bestanden, Ausgabe `OK` |
+| Laufzeit | 0,011 Sekunden |
+
+Neu oder geändert gegenüber Lauf 5:
+
+- **Neu, neues Verhalten:** TC-U-NAM-05 (`test_name_mit_51_zeichen`) und TC-I-MOD-09,
+  einmal für das Anlegen (`test_name_mit_51_zeichen_nicht_anlegen`) und einmal für das
+  Umbenennen (`test_umbenennen_in_51_zeichen`).
+- **Vervollständigt:** TC-U-NAM-03 prüft jetzt die Eingabe `"  Statistik  "` aus AC-01.10;
+  TC-I-MOD-05 prüft drei Module („Mathematik“, „BWL“, „Statistik“) in der Reihenfolge des
+  Anlegens. Beide sind damit wie im Testkonzept beschrieben abgedeckt.
+- **Neu, ergänzt im Testkonzept:** TC-I-MOD-10 (`test_name_ohne_randleerzeichen_speichern`,
+  AC-01.10: der Name wird bereinigt **gespeichert**) und TC-I-MOD-11
+  (`test_leeren_namen_nicht_anlegen`, AC-01.2: es wird **kein Modul gespeichert**). Bisher
+  prüften nur Unit-Tests die Namensprüfung, nicht den Zustand der Datenbank.
+
+**Lauf vor der Implementierung (Test-First, Red):** Die Tests wurden vor dem Code
+geschrieben und einmal ausgeführt. Ergebnis: `Ran 21 tests`, `FAILED (failures=3)`. Genau
+die drei Testmethoden für 51 Zeichen schlugen mit `AssertionError: ValueError not raised`
+fehl: Der Code nahm Namen mit 51 Zeichen noch an. Anders als in Lauf 5 ist das ein
+**fachlicher** Fehlschlag, kein Ladefehler; die Tests erkennen also das fehlende Verhalten.
+Die übrigen 18 Tests bestanden schon vor der Implementierung. Für die vervollständigten
+Testfälle TC-U-NAM-03 und TC-I-MOD-05 und die neuen TC-I-MOD-10 und TC-I-MOD-11 war das zu
+erwarten, weil sie bestehendes Verhalten prüfen; sie sind kein Nachweis für den neuen Code.
+
+### Befehle
+
+```powershell
+git --no-pager log -1 --oneline
+py -3.9 --version
+py -3.9 -m unittest discover -s tests -t . -v
+```
+
+### Tatsächliche Konsolenausgabe
+
+```text
+f3849d6 Merge pull request #60 from Aboode24/refactoring-modulverwaltung-49
+Python 3.9.1
+test_importe_nur_von_oben_nach_unten (tests.test_architektur.TestArchitektur) ... ok
+test_pruefung_erkennt_verstoesse (tests.test_architektur.TestArchitektur) ... ok
+test_doppelter_modulname (tests.test_module.TestModulAnlegen) ... ok
+test_leeren_namen_nicht_anlegen (tests.test_module.TestModulAnlegen) ... ok
+test_name_mit_50_zeichen_anlegen (tests.test_module.TestModulAnlegen) ... ok
+test_name_mit_51_zeichen_nicht_anlegen (tests.test_module.TestModulAnlegen) ... ok
+test_name_ohne_randleerzeichen_speichern (tests.test_module.TestModulAnlegen) ... ok
+test_eigenen_namen_anders_schreiben (tests.test_module.TestModulUmbenennen) ... ok
+test_modul_umbenennen (tests.test_module.TestModulUmbenennen) ... ok
+test_umbenennen_doppelter_name (tests.test_module.TestModulUmbenennen) ... ok
+test_umbenennen_in_50_zeichen (tests.test_module.TestModulUmbenennen) ... ok
+test_umbenennen_in_51_zeichen (tests.test_module.TestModulUmbenennen) ... ok
+test_umbenennen_leerer_name (tests.test_module.TestModulUmbenennen) ... ok
+test_unbekannte_modul_id (tests.test_module.TestModulUmbenennen) ... ok
+test_module_laden (tests.test_module.TestModulliste) ... ok
+test_gueltige_laengen (tests.test_module.TestModulname) ... ok
+test_leerer_name (tests.test_module.TestModulname) ... ok
+test_leerzeichen_entfernen (tests.test_module.TestModulname) ... ok
+test_name_mit_51_zeichen (tests.test_module.TestModulname) ... ok
+test_nur_leerzeichen (tests.test_module.TestModulname) ... ok
+test_randleerzeichen_zaehlen_nicht (tests.test_module.TestModulname) ... ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 0.011s
+
+OK
+```
+
+Der Architekturtest allein (`py -3.9 -m unittest tests.test_architektur -v`) ergab
+`Ran 2 tests in 0.007s`, `OK`.
+
+### Auswertung
+
+- Alle 19 Testmethoden zu REQ-01 und die 2 Testmethoden des Architekturtests bestehen.
+- Grenzwerte der Namenslänge: 49 und 50 Zeichen werden angenommen (TC-U-NAM-04, beim
+  Anlegen und Umbenennen TC-I-MOD-08), 51 Zeichen werden abgelehnt (TC-U-NAM-05, beim
+  Anlegen und Umbenennen TC-I-MOD-09). Bei der Ablehnung bleibt die Datenbank unverändert.
+- Die bisher bestehenden Erwartungen, z. B. die Eindeutigkeit ohne Rücksicht auf Groß- und
+  Kleinschreibung (TC-I-MOD-01, 03, 06), sind unverändert und bestehen weiter.
+- TC-I-ARC-01 meldet weiterhin 0 Verstöße gegen die Importregeln von NFR-05.
+- Weiter offen: die CHECK-Bedingung in der Datenbank (TC-I-DB-06, #23), der Erhalt der
+  Lernzeit beim Umbenennen (AC-01.4, TC-I-AKT-16, #19/#20) und die Oberfläche (#25).
+
 ## Statische Prüfung mit Ruff
 
 ### Ruff-Lauf 1 – erster Lauf auf dem vorhandenen Code
@@ -473,6 +564,36 @@ Vor diesem Lauf gab es für den vorhandenen Code aus #48 keine offenen Befunde. 
 des Umbaus meldete Ruff zwei Befunde `E501` (81 und 80 Zeichen) in den neuen
 Paket-Docstrings von `src/speicherung/__init__.py` und `src/logik/__init__.py`. Beide
 waren echte Befunde und wurden von Hand gekürzt, ohne `--fix`.
+
+### Ruff-Lauf 5 – Längengrenze (Issue #8)
+
+| Merkmal | Wert |
+|---|---|
+| Datum | 06.12.2026 |
+| Geprüfter Stand | derselbe Arbeitsstand wie in [Lauf 6](#lauf-6--längengrenze-und-vollständige-modultests-issue-8), vor dem Commit |
+| Art des Laufs | von Claude Code auf meinem Windows-PC ausgeführt |
+| Werkzeug | Ruff 0.17.6, Einstellungen aus `ruff.toml` (unverändert) |
+| Ergebnis | keine Befunde |
+
+#### Befehl
+
+```powershell
+py -3.9 -m ruff --version
+py -3.9 -m ruff check src tests
+```
+
+#### Tatsächliche Ausgabe
+
+```text
+ruff 0.17.6
+All checks passed!
+```
+
+#### Auswertung
+
+Ruff meldete auch während der Arbeit an #8 keine Befunde. Die Zahl 50 steht im Code nur
+noch als Konstante `MAX_MODULNAME_LAENGE` (keine Magic Number, Coding-Standard
+Abschnitt 12); das prüft Ruff nicht, sondern das Code-Review.
 
 ## Schemaprüfung des Datenbankentwurfs
 

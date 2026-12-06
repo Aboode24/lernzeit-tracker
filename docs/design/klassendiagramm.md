@@ -101,6 +101,11 @@ angepasst (Issue #16); er nennt zusätzlich die Ausnahmen jeder Methode.
 Vorher lag dieser Teil als Funktionen in `src/anwendungslogik.py` und
 `src/speicherung.py`. Alle anderen Elemente sind geplant.
 
+*Seit Issue #8:* `module.modulname_pruefen` lehnt auch Namen mit mehr als 50 Zeichen ab.
+Die Grenze steht als Konstante `MAX_MODULNAME_LAENGE` in `logik/module.py`. Sie wird nur
+dort verwendet und ist deshalb, anders als `aktivitaeten.KATEGORIEN`, nicht eingezeichnet.
+Das Diagramm selbst ist unverändert.
+
 ## Quelle
 
 Das Bild `klassendiagramm.svg` wird mit dem Skript
