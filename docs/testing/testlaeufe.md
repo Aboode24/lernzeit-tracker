@@ -225,6 +225,109 @@ Die Prüfung der Tabellendefinition aus dem Datenmodell mit SQLite 3.33.0 bleibt
 *Ergänzt am 03.12.2026 (abends):* Diese Prüfung ist inzwischen erfolgt (siehe
 [Schemaprüfung 1](#schemaprüfung-1--tabellendefinition-mit-sqlite-3330-auf-dem-windows-pc)).
 
+## Lauf 5 – Modulverwaltung nach ADR-004 (Issue #49)
+
+| Merkmal | Wert |
+|---|---|
+| Datum | 06.12.2026 |
+| Branch | `refactoring-modulverwaltung-49` |
+| Geprüfter Stand | Arbeitsstand **vor dem Commit**: Commit `ff19ef4` (Merge von PR #59) plus die noch nicht committeten Änderungen von #49 in `src/` und `tests/` |
+| Art des Laufs | von Claude Code auf meinem Windows-PC ausgeführt; Ausgabe unverändert übernommen. Ein eigener Kontrolllauf nach dem Commit steht noch aus. |
+| Umgebung | Windows-PC, Python 3.9.1 (`py -3.9`) |
+| Bezug | Issue #49; REQ-01 (Zuordnung je AC in der [Traceability-Matrix](../traceability.md)); NFR-05 |
+| Gesamtergebnis | 16 von 16 bestanden, Ausgabe `OK` |
+| Laufzeit | 0,012 Sekunden |
+
+Die acht bisherigen Tests stehen jetzt in `tests/test_module.py`. Ihre fachlichen
+Erwartungen sind unverändert; geändert haben sich nur die Importe und die Aufrufform
+(`ModulService` statt Funktionen mit Verbindung, `Modul` statt Tupel bei der Modulliste).
+Zwei von ihnen decken ihren Testfall aus dem [Testkonzept](testkonzept.md) nur teilweise
+ab:
+
+- TC-U-NAM-03 prüft `"  Mathematik  "` statt `"  Statistik  "`.
+- TC-I-MOD-05 prüft zwei statt drei Module.
+
+Neu sind fünf Testfälle aus dem Testkonzept in sechs Methoden: TC-U-NAM-04, TC-U-NAM-06,
+TC-I-MOD-06, TC-I-MOD-07 und TC-I-MOD-08, der einmal für das Anlegen und einmal für das
+Umbenennen geprüft wird. Dazu kommen der Architekturtest TC-I-ARC-01 und eine
+Selbstprüfung des Architekturtests.
+
+**Lauf vor dem Umbau (Test-First, Red):** Die Tests wurden vor dem Code geschrieben und
+einmal ausgeführt. Das Ergebnis war `Ran 11 tests`, `FAILED (failures=1, errors=1)`:
+
+- `tests.test_module` ließ sich nicht laden
+  (`ModuleNotFoundError: No module named 'src.datenobjekte'`), weil die neuen
+  Schnittstellen nach ADR-004 noch nicht existierten.
+- TC-I-ARC-01 schlug fehl, weil es die Pakete `src.logik` und `src.speicherung` noch nicht
+  gab.
+
+Dieser Fehllauf zeigt nur, dass die Tests die neue Struktur verlangen. Er ist **kein
+Nachweis**, dass die Tests fachliche Fehler erkennen. Die neuen Testfälle der
+Modulverwaltung prüfen bestehendes Verhalten (Charakterisierungstests). Mit dem alten Code
+und angepasster Aufrufform würden sie voraussichtlich bestehen; einen solchen Lauf gab es
+nicht. Dass der Architekturtest Verstöße erkennt, zeigt die Selbstprüfung
+`test_pruefung_erkennt_verstoesse`: Sie bestand schon im Lauf vor dem Umbau und erkennt
+vier absichtlich falsche Importe.
+
+### Befehle
+
+```powershell
+git --no-pager log -1 --oneline
+py -3.9 --version
+py -3.9 -m unittest discover -s tests -t . -v
+```
+
+### Tatsächliche Konsolenausgabe
+
+```text
+ff19ef4 Merge pull request #59 from Aboode24/testkonzept-18
+Python 3.9.1
+test_importe_nur_von_oben_nach_unten (tests.test_architektur.TestArchitektur) ... ok
+test_pruefung_erkennt_verstoesse (tests.test_architektur.TestArchitektur) ... ok
+test_doppelter_modulname (tests.test_module.TestModulAnlegen) ... ok
+test_name_mit_50_zeichen_anlegen (tests.test_module.TestModulAnlegen) ... ok
+test_eigenen_namen_anders_schreiben (tests.test_module.TestModulUmbenennen) ... ok
+test_modul_umbenennen (tests.test_module.TestModulUmbenennen) ... ok
+test_umbenennen_doppelter_name (tests.test_module.TestModulUmbenennen) ... ok
+test_umbenennen_in_50_zeichen (tests.test_module.TestModulUmbenennen) ... ok
+test_umbenennen_leerer_name (tests.test_module.TestModulUmbenennen) ... ok
+test_unbekannte_modul_id (tests.test_module.TestModulUmbenennen) ... ok
+test_module_laden (tests.test_module.TestModulliste) ... ok
+test_gueltige_laengen (tests.test_module.TestModulname) ... ok
+test_leerer_name (tests.test_module.TestModulname) ... ok
+test_leerzeichen_entfernen (tests.test_module.TestModulname) ... ok
+test_nur_leerzeichen (tests.test_module.TestModulname) ... ok
+test_randleerzeichen_zaehlen_nicht (tests.test_module.TestModulname) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.012s
+
+OK
+```
+
+### Auswertung
+
+- Die acht bisherigen Tests bestehen mit unveränderten fachlichen Erwartungen.
+- TC-I-ARC-01 meldet 0 Verstöße gegen die Importregeln von NFR-05. Die Selbstprüfung
+  zeigt, dass der Test vier absichtlich falsche Importe erkennt.
+- TC-U-NAM-03 und TC-I-MOD-05 sind nur teilweise abgedeckt (siehe oben); die übrigen
+  zehn Testfälle sind wie geplant abgedeckt.
+- Nicht enthalten sind TC-U-NAM-05 und TC-I-MOD-09 (51 Zeichen ablehnen): Die
+  Längengrenze ist neues Verhalten und gehört zu Issue #8. Erhalt der Lernzeit beim
+  Umbenennen (AC-01.4, TC-I-AKT-16) und die Oberfläche sind weiter offen.
+
+### Wiederholung nach den Abschlusskorrekturen (06.12.2026)
+
+Seit dem ersten Lauf 5 haben sich in `src/` nichts und in `tests/` nur die Kommentare zu
+TC-U-NAM-03 und TC-I-MOD-05 geändert. Erneut von Claude Code auf meinem PC ausgeführt,
+weiterhin vor dem Commit (Branch `refactoring-modulverwaltung-49`, Basis `ff19ef4`):
+
+| Prüfung | Befehl | Tatsächliche Ausgabe (gekürzt auf das Ergebnis) |
+|---|---|---|
+| alle Tests | `py -3.9 -m unittest discover -s tests -t . -v` | dieselben 16 Testmethoden mit `ok`; `Ran 16 tests in 0.036s`, `OK` |
+| Architekturtest einzeln | `py -3.9 -m unittest tests.test_architektur -v` | `Ran 2 tests in 0.011s`, `OK` |
+| Ruff | `py -3.9 -m ruff check src tests` (`ruff 0.17.6`) | `All checks passed!` |
+
 ## Statische Prüfung mit Ruff
 
 ### Ruff-Lauf 1 – erster Lauf auf dem vorhandenen Code
@@ -339,6 +442,37 @@ All checks passed!
 
 Auch nach dem Merge von PR #46 meldet Ruff für `src/` und `tests/` keine Befunde. Das
 Ergebnis von Ruff-Lauf 2 (vor dem Commit) ist damit für `c3de902` bestätigt.
+
+### Ruff-Lauf 4 – Modulverwaltung nach ADR-004 (Issue #49)
+
+| Merkmal | Wert |
+|---|---|
+| Datum | 06.12.2026 |
+| Geprüfter Stand | derselbe Arbeitsstand wie in [Lauf 5](#lauf-5--modulverwaltung-nach-adr-004-issue-49), vor dem Commit |
+| Art des Laufs | von Claude Code auf meinem Windows-PC ausgeführt |
+| Werkzeug | Ruff 0.17.6, Einstellungen aus `ruff.toml` (unverändert) |
+| Ergebnis | keine Befunde |
+
+#### Befehl
+
+```powershell
+py -3.9 -m ruff --version
+py -3.9 -m ruff check src tests
+```
+
+#### Tatsächliche Ausgabe
+
+```text
+ruff 0.17.6
+All checks passed!
+```
+
+#### Auswertung
+
+Vor diesem Lauf gab es für den vorhandenen Code aus #48 keine offenen Befunde. Während
+des Umbaus meldete Ruff zwei Befunde `E501` (81 und 80 Zeichen) in den neuen
+Paket-Docstrings von `src/speicherung/__init__.py` und `src/logik/__init__.py`. Beide
+waren echte Befunde und wurden von Hand gekürzt, ohne `--fix`.
 
 ## Schemaprüfung des Datenbankentwurfs
 

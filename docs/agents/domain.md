@@ -17,7 +17,7 @@ Read the ones relevant to the topic:
   - ADRs named `adr-NNN-<slug>.md` (currently `adr-001-technologiewahl.md`, `adr-002-schichtenarchitektur.md`, `adr-003-datenspeicherung.md`, `adr-004-verfeinerung-der-schichten.md`). Read the ADRs that touch the area you're about to work in. New ADRs go into the same folder with the same naming scheme (next: `adr-005-...`). This repo does **not** use `docs/adr/`.
 - **Design** (`docs/design/`):
   - `schnittstellen.md`: public functions of all modules with types, exceptions and REQ mapping
-  - `klassendiagramm.md`: UML class diagram after ADR-004, planned (source: `diagramme_erzeugen.py`; replaced `moduldiagramm.md` on 05.12.2026)
+  - `klassendiagramm.md`: UML class diagram after ADR-004; only the module management is implemented so far (#49), everything else is planned (source: `diagramme_erzeugen.py`; replaced `moduldiagramm.md` on 05.12.2026)
   - `datenmodell.md`: SQLite tables, columns, constraints, ER diagram and which rules SQLite or the Python code checks
   - `ablauf-uc-01.md` and `ablauf-uc-02.md`: sequence diagrams using the functions from `schnittstellen.md`
   - `entwurfsprinzipien.md`: design principles and the three-layer pattern, with code references
@@ -37,13 +37,20 @@ Single-context repo:
 /
 ├── .gitignore
 ├── GLOSSARY.md (optional)
-├── src/
+├── src/                      (layout after ADR-004; since #49 only module management)
 │   ├── __init__.py
-│   ├── anwendungslogik.py
-│   └── speicherung.py
+│   ├── datenobjekte.py       (dataclass Modul)
+│   ├── logik/
+│   │   ├── __init__.py
+│   │   └── module.py         (ModulService, modulname_pruefen)
+│   └── speicherung/
+│       ├── __init__.py
+│       ├── datenbank.py      (tabellen_anlegen; only table modul so far)
+│       └── modul_repository.py (ModulRepository)
 ├── tests/
 │   ├── __init__.py
-│   └── test_anwendungslogik.py
+│   ├── test_architektur.py   (TC-I-ARC-01, NFR-05 import rules)
+│   └── test_module.py
 └── docs/
     ├── architecture/
     │   ├── adr-001-technologiewahl.md

@@ -6,6 +6,24 @@ Alle wichtigen Änderungen an diesem Projekt werden hier je Release festgehalten
 
 Vorgesehen für `v0.9`.
 
+### Hinzugefügt
+
+- Architekturtest TC-I-ARC-01 für NFR-05: prüft die Importe aller Dateien in `src/`
+  gegen die Schichtregeln; meldet 0 Verstöße (#49).
+- Fünf weitere Testfälle der Modulverwaltung aus dem Testkonzept (sechs Testmethoden) für
+  bestehendes Verhalten:
+  Namen mit 1, 2, 49 und 50 Zeichen, Leerzeichen am Rand, eigenen Namen anders schreiben,
+  unbekannte Modul-ID, Anlegen und Umbenennen mit 50 Zeichen (#49).
+
+### Geändert
+
+- Modulverwaltung nach ADR-004 umgebaut, ohne das fachliche Verhalten zu ändern:
+  Pakete `src/logik/` und `src/speicherung/`, Klassen `ModulService` und
+  `ModulRepository` mit der Verbindung im Konstruktor, Datenobjekt `Modul` in
+  `src/datenobjekte.py`, Tabelle über `datenbank.tabellen_anlegen`. Ersetzt
+  `src/anwendungslogik.py` und `src/speicherung.py`. Die acht bisherigen Tests stehen mit
+  unveränderten fachlichen Erwartungen in `tests/test_module.py` (#49).
+
 ## [v0.3] – 2026-12-06
 
 Anforderungen, Architektur und Detailentwurf nach dem Feedback vom 04.12.2026

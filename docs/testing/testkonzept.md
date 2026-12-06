@@ -1,8 +1,9 @@
 # Testkonzept – Lernzeit-Tracker
 
-**Stand:** 06.12.2026 (Issue #18). **Alle Testfälle in diesem Dokument sind geplant.**
-Ausgeführt sind bisher nur die acht bestehenden Tests der Modulverwaltung (Zuordnung in
-Abschnitt 6.1, Läufe in [testlaeufe.md](testlaeufe.md)). Ergebnisse stehen nie hier,
+**Stand:** 06.12.2026 (Issue #18; Ausführungsstand nach #49 ergänzt). **Die Testfälle in
+diesem Dokument sind geplant.** Ausgeführt sind bisher nur die Testfälle der
+Modulverwaltung und der Architekturtest aus Issue #49, zwei davon nur teilweise
+(Abschnitt 12; Läufe in [testlaeufe.md](testlaeufe.md)). Ergebnisse stehen nie hier,
 sondern nur in `testlaeufe.md` und später im Testbericht (Abschnitt 11).
 
 Grundlagen:
@@ -172,7 +173,7 @@ Abnahmetest, `NT-…` Qualitätsanforderung. **VE** = `ValueError` mit Meldung
 |---|---|---|---|---|
 | TC-U-NAM-01 | `""` | VE | NAME-U1 | AC-01.2 (bestehend: `test_leerer_name`) |
 | TC-U-NAM-02 | `"   "` | VE | NAME-U1 | AC-01.2 (bestehend: `test_nur_leerzeichen`) |
-| TC-U-NAM-03 | `"  Statistik  "` | `"Statistik"` | NAME-G1 | AC-01.10 (bestehend: `test_leerzeichen_entfernen`) |
+| TC-U-NAM-03 | `"  Statistik  "` | `"Statistik"` | NAME-G1 | AC-01.10 (bestehend: `test_leerzeichen_entfernen`, **nur teilweise abgedeckt:** geprüft wird `"  Mathematik  "` → `"Mathematik"`, gleiche Klasse NAME-G1, aber nicht die Eingabe aus AC-01.10) |
 | TC-U-NAM-04 | 1, 2, 49, 50 Zeichen | unverändert zurück | GW | AC-01.6 |
 | TC-U-NAM-05 | 51 Zeichen | VE | NAME-U2, GW | AC-01.7 |
 | TC-U-NAM-06 | 49 Zeichen mit je einem Randleerzeichen | 49 Zeichen | GW-Sonderfall | – |
@@ -254,7 +255,7 @@ Abnahmetest, `NT-…` Qualitätsanforderung. **VE** = `ValueError` mit Meldung
 | TC-I-MOD-02 | „Mathe“ → „Mathematik 1“ | neuer Name | UMB-G1 | AC-01.4 (bestehend: `test_modul_umbenennen`) |
 | TC-I-MOD-03 | „BWL“ → „Mathematik“ (vergeben) | VE; „BWL“ bleibt | UMB-U3 | AC-01.5 (bestehend: `test_umbenennen_doppelter_name`) |
 | TC-I-MOD-04 | „BWL“ → `"   "` | VE; „BWL“ bleibt | UMB-U1 | AC-01.11 (bestehend: `test_umbenennen_leerer_name`) |
-| TC-I-MOD-05 | drei Module anlegen, laden | Reihenfolge des Anlegens | – | AC-01.1, E22 (bestehend: `test_module_laden`) |
+| TC-I-MOD-05 | drei Module anlegen, laden | Reihenfolge des Anlegens | – | AC-01.1, E22 (bestehend: `test_module_laden`, **nur teilweise abgedeckt:** geprüft werden zwei Module, „Mathematik“ und „BWL“, mit der Erwartung IDs 1 und 2 in dieser Reihenfolge) |
 | TC-I-MOD-06 | „Mathe“ → „MATHE“ (dasselbe Modul) | erlaubt | UMB-G2 | AC-01.12 |
 | TC-I-MOD-07 | Modul-ID 99 umbenennen | VE | UMB-U4 | – |
 | TC-I-MOD-08 | 50 Zeichen anlegen; „BWL“ in 50 Zeichen umbenennen | gespeichert | GW | AC-01.6, AC-01.8 |
@@ -336,7 +337,8 @@ Abnahmetest, `NT-…` Qualitätsanforderung. **VE** = `ValueError` mit Meldung
 
 | Issue | Testfälle (zuerst schreiben) |
 |---|---|
-| #49 Refactoring Module | TC-U-NAM-01 bis 06, TC-I-MOD-01 bis 09, TC-I-ARC-01 |
+| #49 Refactoring Module | TC-U-NAM-01 bis 04, TC-U-NAM-06, TC-I-MOD-01 bis 08, TC-I-ARC-01 (bestehendes Verhalten, keine Verhaltensänderung) |
+| #8 REQ-01, Längengrenze nach E14 | TC-U-NAM-05, TC-I-MOD-09 (neues Verhalten: 51 Zeichen ablehnen) |
 | #23 Datenbank | TC-I-DB-01, 02, 06 |
 | #50 Datum und Dauer | TC-U-DAU-01 bis 13, TC-U-DAT-01 bis 10 |
 | #51 Kalenderwoche | TC-U-KW-01 bis 05 |
@@ -432,14 +434,24 @@ Ruff vor jedem Pull Request; jeder Befund wird einzeln bewertet
 
 | Stufe | geplant | ausgeführt (Stand 06.12.2026) |
 |---|---|---|
-| Unit (TC-U) | 47 Testfälle, viele mit mehreren Werten | 3 (TC-U-NAM-01 bis 03 als bestehende Tests) |
-| Integration (TC-I) | 60 Testfälle | 5 (TC-I-MOD-01 bis 05 als bestehende Tests) |
+| Unit (TC-U) | 47 Testfälle, viele mit mehreren Werten | 5 (TC-U-NAM-01 bis 04 und 06, davon TC-U-NAM-03 nur teilweise) |
+| Integration (TC-I) | 60 Testfälle | 9 (TC-I-MOD-01 bis 08 und TC-I-ARC-01, davon TC-I-MOD-05 nur teilweise) |
 | System (ST) | 10 | 0 |
 | Abnahme (AT) | 65 | 0 |
 | Qualität (NT) | 4 | 0 |
 
-Die acht bestehenden Tests werden beim Umbau (#49) mit unveränderten fachlichen
-Erwartungen in `tests/test_module.py` überführt und erhalten die TC-IDs aus Abschnitt 6.
+*Bis 06.12.2026 (vor #49):* ausgeführt waren nur die acht bestehenden Tests (TC-U-NAM-01
+bis 03, TC-I-MOD-01 bis 05).
+
+*Seit #49:* Die acht bestehenden Tests stehen mit unveränderten fachlichen Erwartungen in
+`tests/test_module.py` und tragen die TC-IDs aus Abschnitt 6. Zwei von ihnen decken ihren
+Testfall nur teilweise ab, weil ihre bisherigen Eingaben erhalten bleiben:
+
+- TC-U-NAM-03 prüft `"  Mathematik  "` statt `"  Statistik  "`.
+- TC-I-MOD-05 prüft zwei statt drei Module.
+
+Die vollständige Fassung beider Testfälle ist offen. Ergebnisse stehen in
+[testlaeufe.md](testlaeufe.md#lauf-5--modulverwaltung-nach-adr-004-issue-49).
 
 ## Änderungen
 
@@ -447,3 +459,7 @@ Erwartungen in `tests/test_module.py` überführt und erhalten die TC-IDs aus Ab
   Grundlage der Testplanung vom 04.12.2026 und abgeglichen mit dem aktuellen Stand:
   Klassen aus `anforderungen.md` (NAME, DAU, DAT, MOD, ZIEL, VGL), 65 AC, Klassen und
   Methoden nach ADR-004, NFR-03 als REQ-06.3.
+- **06.12.2026 (Issue #49):** TC-U-NAM-05 und TC-I-MOD-09 (Längengrenze, neues Verhalten)
+  in der Issue-Zuordnung von #49 zu #8 verschoben, weil #49 das Verhalten nicht ändert.
+  Teilweise Abdeckung von TC-U-NAM-03 und TC-I-MOD-05 durch die bestehenden Tests
+  vermerkt. Stand der Ausführung in Abschnitt 12 aktualisiert.

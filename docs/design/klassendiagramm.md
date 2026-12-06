@@ -96,9 +96,10 @@ angepasst (Issue #16); er nennt zusätzlich die Ausnahmen jeder Methode.
 
 ## Umgesetzt und geplant
 
-Alle Elemente sind geplant. Im Code gibt es bisher nur einen Teil der Modulverwaltung als
-Funktionen in `src/anwendungslogik.py` und `src/speicherung.py`. Er wird beim Umbau
-(Issue #49) in `ModulService`, `module` und `ModulRepository` überführt.
+*Seit 06.12.2026 (Issue #49):* Implementiert sind `ModulService`, `module`,
+`ModulRepository`, `Modul` und `datenbank.tabellen_anlegen` (bisher nur Tabelle `modul`).
+Vorher lag dieser Teil als Funktionen in `src/anwendungslogik.py` und
+`src/speicherung.py`. Alle anderen Elemente sind geplant.
 
 ## Quelle
 

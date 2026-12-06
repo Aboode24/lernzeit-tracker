@@ -1,6 +1,7 @@
 # Entwurfsprinzipien und Muster
 
-**Stand:** 05.12.2026 (Issue #16). Grundlage sind
+**Stand:** 05.12.2026 (Issue #16); Belege aus dem Code am 06.12.2026 nach dem Umbau der
+Modulverwaltung ergänzt (Issue #49). Grundlage sind
 [ADR-004](../architecture/adr-004-verfeinerung-der-schichten.md), das
 [UML-Klassendiagramm](klassendiagramm.md) und der [Schnittstellenentwurf](schnittstellen.md).
 Die Fassung vom 03.12.2026 mit vier Python-Modulen nach ADR-002 steht in der Git-Historie
@@ -11,28 +12,37 @@ welches Muster er verwendet. Grundlage sind Kursbuch Kap. 4.1 (S. 135–140) und
 04-design zu Designprinzipien. Die Aufgabenstellung verlangt dafür eine kurze Erläuterung im
 Detailentwurf.
 
-**Wichtig zum Stand:** Der Entwurf nach ADR-004 ist **geplant, noch nicht implementiert**;
-der Umbau des Codes ist Issue #49. Im Code (`src/`) gibt es bisher nur einen Teil der
-Modulverwaltung (REQ-01) als Funktionen in `src/anwendungslogik.py` und
-`src/speicherung.py`. Jeder Abschnitt trennt deshalb:
+**Wichtig zum Stand:** Seit dem Umbau am 06.12.2026 (Issue #49) ist die Modulverwaltung
+nach ADR-004 implementiert:
 
-- **Im Entwurf (geplant):** wie das Prinzip im Klassendiagramm umgesetzt ist. Das ist ein
-  Ziel, kein Nachweis.
-- **Im heutigen Code (Stand vor #49):** ein Beleg aus dem vorhandenen Code, soweit es
-  einen gibt.
+- `ModulService` und `modulname_pruefen` in `src/logik/module.py`;
+- `ModulRepository` in `src/speicherung/modul_repository.py`;
+- `tabellen_anlegen` in `src/speicherung/datenbank.py`, bisher nur für die Tabelle `modul`;
+- das Datenobjekt `Modul` in `src/datenobjekte.py`.
+
+Alles andere aus dem Entwurf ist **geplant**. Dazu gehören die Oberfläche, `main`, die
+Aktivitäten, die Wochenziele und die Wochenübersicht. Bis #49 lag die Modulverwaltung als
+Funktionen in `src/anwendungslogik.py` und `src/speicherung.py`.
+
+Jeder Abschnitt trennt deshalb:
+
+- **Im Entwurf (geplant):** wie das Prinzip im Klassendiagramm umgesetzt ist. Für die noch
+  nicht implementierten Teile ist das ein Ziel, kein Nachweis.
+- **Im heutigen Code (seit #49):** ein Beleg aus der implementierten Modulverwaltung.
+- **Stand vor #49 (historisch):** der frühere Beleg aus den Funktionen nach ADR-002.
 - **Grenzen:** wo das Prinzip nicht oder nur teilweise erfüllt ist.
 
 ## Überblick
 
-| Prinzip | Kurz | Im Entwurf (geplant) | Im heutigen Code |
+| Prinzip | Kurz | Im Entwurf (geplant) | Im heutigen Code (seit #49, Modulverwaltung) |
 |---|---|---|---|
-| [Single Responsibility (SRP)](#single-responsibility-principle-srp) | Ein Grund für Änderungen je Klasse oder Funktion | eine Aufgabe je Ansicht, Service, Repository und Funktionsmodul | auf Funktionsebene erfüllt |
-| [Separation of Concerns](#separation-of-concerns) | Oberfläche, Regeln und Datenzugriff getrennt | drei Pakete, SQL nur in Repositories, Tkinter nur in `oberflaeche` | Logik und Speicherung getrennt; Oberfläche fehlt noch |
-| [Hohe Kohäsion](#hohe-kohäsion) | Was zusammengehört, steht zusammen | je fachlicher Einheit eine Zeile Ansicht – Service – Repository | `speicherung.py` enthält nur Modulfunktionen |
-| [Lose Kopplung](#lose-kopplung) | Wenige Abhängigkeiten, nur nach unten | Abhängigkeiten über den Konstruktor, Oberfläche ohne Datenbank | Richtung nach unten; Verbindung noch als Parameter (S-1) |
-| [Information Hiding](#information-hiding) | Innere Details bleiben verborgen | interne Attribute, SQL nur im Repository, Datenobjekte | interne Funktion `_modulname_verfuegbar_pruefen` |
+| [Single Responsibility (SRP)](#single-responsibility-principle-srp) | Ein Grund für Änderungen je Klasse oder Funktion | eine Aufgabe je Ansicht, Service, Repository und Funktionsmodul | `ModulService`, `ModulRepository`, `modulname_pruefen`, `tabellen_anlegen` mit je einer Aufgabe |
+| [Separation of Concerns](#separation-of-concerns) | Oberfläche, Regeln und Datenzugriff getrennt | drei Pakete, SQL nur in Repositories, Tkinter nur in `oberflaeche` | Pakete `logik` und `speicherung` getrennt, SQL nur in `speicherung`; Oberfläche fehlt noch |
+| [Hohe Kohäsion](#hohe-kohäsion) | Was zusammengehört, steht zusammen | je fachlicher Einheit eine Zeile Ansicht – Service – Repository | `modul_repository.py` nur für die Tabelle `modul`, `logik/module.py` nur für Modulregeln |
+| [Lose Kopplung](#lose-kopplung) | Wenige Abhängigkeiten, nur nach unten | Abhängigkeiten über den Konstruktor, Oberfläche ohne Datenbank | Repository und Verbindung über den Konstruktor; Importe nur nach unten, geprüft mit TC-I-ARC-01 |
+| [Information Hiding](#information-hiding) | Innere Details bleiben verborgen | interne Attribute, SQL nur im Repository, Datenobjekte | interne Attribute `_verbindung`, `_modul_repository`; Datenobjekt `Modul` statt Tupel |
 | [DRY](#dry--dont-repeat-yourself) | Jede Regel an einer Stelle | eine Prüffunktion je Regel, `KATEGORIEN` als einzige Quelle | Namensprüfung und Doppelprüfung je einmal |
-| [KISS](#kiss--keep-it-simple-stupid) | So einfach wie möglich | keine Vererbung, keine Interfaces, nur Standardbibliothek | Funktionen, nur Standardbibliothek |
+| [KISS](#kiss--keep-it-simple-stupid) | So einfach wie möglich | keine Vererbung, keine Interfaces, nur Standardbibliothek | zwei Klassen ohne Vererbung, ein Datenobjekt, nur Standardbibliothek |
 
 Die Abstraktion, ein weiteres Prinzip der Folien, ist nicht eigens aufgeführt. Sie zeigt
 sich in den Schnittstellen: `ModulService.alle_laden()` liefert eine Liste von
@@ -44,16 +54,16 @@ Der Lernzeit-Tracker folgt der Schichtenarchitektur aus Kursbuch Kap. 3.3.3 (S. 
 mit drei Schichten ([ADR-002](../architecture/adr-002-schichtenarchitektur.md)). ADR-004
 verfeinert jede Schicht zu einem Paket mit Klassen und Funktionsmodulen:
 
-| Schicht im Kursbuch | Paket (geplant) | Inhalt | Heute im Code |
+| Schicht im Kursbuch | Paket | Inhalt (Entwurf) | Heute im Code (seit #49) |
 |---|---|---|---|
 | Presentation Layer | `src/oberflaeche/` | `Hauptfenster`, vier Ansichten, `dialoge`, `formatierung` | fehlt noch |
-| Business Logic Layer | `src/logik/` | vier Services, `module`, `aktivitaeten`, `wochenziele`, `wochenauswertung`, `kalenderwoche` | `src/anwendungslogik.py` (Teil von REQ-01) |
-| Data Access Layer | `src/speicherung/` | drei Repositories, `datenbank` | `src/speicherung.py` (Tabelle `modul`) |
+| Business Logic Layer | `src/logik/` | vier Services, `module`, `aktivitaeten`, `wochenziele`, `wochenauswertung`, `kalenderwoche` | `logik/module.py` mit `ModulService` und `modulname_pruefen` (Teil von REQ-01); bis #49 `src/anwendungslogik.py` |
+| Data Access Layer | `src/speicherung/` | drei Repositories, `datenbank` | `ModulRepository` und `datenbank.tabellen_anlegen` (nur Tabelle `modul`); bis #49 `src/speicherung.py` |
 
 - **Regel:** Ansichten rufen Services auf, Services rufen Repositories auf. Die Oberfläche
   importiert weder `speicherung` noch `sqlite3` (ADR-004, Regel 1; NFR-05).
 - **Neutral:** `src/datenobjekte.py` mit `Modul`, `Aktivitaet` und `Wochenuebersicht` dürfen
-  alle Schichten nutzen (ADR-004, Regel 5).
+  alle Schichten nutzen (ADR-004, Regel 5). Implementiert ist bisher nur `Modul` (#49).
 - **Startmodul:** `src/main.py` gehört zu keiner Schicht. Es öffnet die Datenbank, erzeugt
   Repositories, Services und `Hauptfenster` und verbindet sie (S-7).
 - **Darstellung:** [Komponentendiagramm](../architecture/uebersicht.md#komponentendiagramm)
@@ -92,12 +102,18 @@ Die Schichtenarchitektur ist ein **Architekturmuster** und das einzige verwendet
 - Reine Prüfungen sind eigene Funktionen: `module.modulname_pruefen` prüft nur den Namen,
   `wochenziele.stunden_pruefen` nur die Stunden.
 
-**Im heutigen Code (Stand vor #49):**
+**Im heutigen Code (seit #49):**
 
 - `modulname_pruefen` prüft nur den Namen und gibt ihn bereinigt zurück; sie speichert
   nichts.
-- `modul_speichern` speichert nur. Die Prüfung auf Doppelnamen steht in der eigenen
-  Funktion `_modulname_verfuegbar_pruefen`.
+- `ModulService` wendet die Regeln für Module an und ruft danach das Repository auf.
+  `ModulRepository` greift nur auf die Tabelle `modul` zu. `datenbank.tabellen_anlegen`
+  legt nur die Tabelle an. `Modul` enthält nur Daten.
+- `ModulRepository.speichern` speichert nur. Die Prüfung auf Doppelnamen steht in der
+  eigenen Methode `_name_verfuegbar_pruefen`.
+
+**Stand vor #49 (historisch):** `modulname_pruefen` prüfte nur den Namen; `modul_speichern`
+speicherte nur, die Prüfung auf Doppelnamen stand in `_modulname_verfuegbar_pruefen`.
 
 **Grenzen:**
 
@@ -127,20 +143,25 @@ Die Schichtenarchitektur ist dafür das Beispiel aus dem Kursbuch.
   Unit-Tests prüfbar; Services mit ihren Repositories als Integrationstests auf einer
   SQLite-Datenbank im Arbeitsspeicher (ADR-004, Konsequenzen).
 
-**Im heutigen Code (Stand vor #49):**
+**Im heutigen Code (seit #49):**
 
-- SQL-Befehle stehen nur in `src/speicherung.py`. `src/anwendungslogik.py` enthält kein
-  SQL.
-- `modul_anlegen` prüft zuerst den Namen mit `modulname_pruefen` und übergibt das Speichern
-  an `speicherung.modul_speichern`.
-- Die drei Unit-Tests in `TestModulname` prüfen `modulname_pruefen` ohne
+- SQL-Befehle stehen nur im Paket `src/speicherung/` (`modul_repository.py`,
+  `datenbank.py`). `src/logik/module.py` enthält kein SQL und importiert `sqlite3` nicht.
+- `ModulService.anlegen` prüft zuerst den Namen mit `modulname_pruefen` und übergibt das
+  Speichern an `ModulRepository.speichern`.
+- Die fünf Unit-Tests in `TestModulname` prüfen `modulname_pruefen` ohne
   Datenbankverbindung.
+- Eine Oberfläche gibt es noch nicht (#25, #26).
+
+**Stand vor #49 (historisch):** SQL stand nur in `src/speicherung.py`; `modul_anlegen` in
+`src/anwendungslogik.py` prüfte den Namen und übergab das Speichern an
+`speicherung.modul_speichern`. Drei Unit-Tests prüften `modulname_pruefen` ohne Datenbank.
 
 **Grenzen:**
 
 - Die Regel „Modulname nicht doppelt“ (E14) ist eine fachliche Regel, wird aber in der
-  Speicherung geprüft: heute in `speicherung._modulname_verfuegbar_pruefen`, geplant in
-  `ModulRepository._name_verfuegbar_pruefen`. Grund: Prüfen und Einfügen müssen in
+  Speicherung geprüft: seit #49 in `ModulRepository._name_verfuegbar_pruefen`, vorher in
+  `speicherung._modulname_verfuegbar_pruefen`. Grund: Prüfen und Einfügen müssen in
   derselben Transaktion (`BEGIN IMMEDIATE`) stehen, damit nicht zwei Vorgänge gleichzeitig
   denselben Namen eintragen. Das Kursbuch ordnet der Datenzugriffsschicht auch die
   Konsistenz der Daten zu (Kap. 3.3.3).
@@ -163,13 +184,17 @@ gehören eng zusammen (Kursbuch Kap. 4.1.5; Folien 9 und 12).
 - Service und Funktionsmodul derselben Einheit stehen in einer Datei, z. B. `ModulService`
   und `modulname_pruefen` in `logik/module.py`.
 
-**Im heutigen Code (Stand vor #49):** `src/speicherung.py` enthält nur Funktionen für die
-Tabelle `modul`; `src/anwendungslogik.py` nur Funktionen der Modulverwaltung.
+**Im heutigen Code (seit #49):** `src/speicherung/modul_repository.py` enthält nur die
+Methoden für die Tabelle `modul`, `src/logik/module.py` nur die Regeln und Abläufe für
+Module (`modulname_pruefen` und `ModulService` in einer Datei).
+
+**Stand vor #49 (historisch):** `src/speicherung.py` enthielt nur Funktionen für die
+Tabelle `modul`, `src/anwendungslogik.py` nur Funktionen der Modulverwaltung.
 
 **Grenzen:** Nach dem Entwurf vom 03.12.2026 hätte `anwendungslogik.py` 16 Funktionen für
 Module, Aktivitäten, Wochenziele und die Wochenübersicht enthalten. Diese geringe Kohäsion
-war ein Grund für ADR-004. Der heutige Code hat die alte Struktur noch; die Aufteilung
-entsteht erst mit #49.
+war ein Grund für ADR-004. Mit #49 ist die Aufteilung für die Modulverwaltung umgesetzt;
+für die übrigen Einheiten zeigt sie sich erst mit deren Umsetzung.
 
 ## Lose Kopplung
 
@@ -190,12 +215,20 @@ Kap. 4.1.5; Folie 9).
   `speichern`, `umbenennen` und `alle_laden`
   ([Schnittstellenentwurf](schnittstellen.md#schnittstellen-im-komponentendiagramm)).
 
-**Im heutigen Code (Stand vor #49):**
+**Im heutigen Code (seit #49):**
 
-- `anwendungslogik.py` importiert aus `speicherung.py`; `speicherung.py` importiert nichts
-  aus dem Projekt.
-- `anwendungslogik.py` nutzt nur drei Funktionen aus `speicherung.py`.
-- Die Tests übergeben eine Datenbank im Arbeitsspeicher (`sqlite3.connect(":memory:")`).
+- `ModulRepository` erhält die Verbindung im Konstruktor, `ModulService` das Repository.
+  Der Service kennt keine Verbindung.
+- `logik/module.py` importiert nur `ModulRepository` und `Modul`.
+  `speicherung/modul_repository.py` importiert aus dem Projekt nur `datenobjekte`.
+- Der Architekturtest TC-I-ARC-01 (`tests/test_architektur.py`) prüft die Importe aller
+  Dateien in `src/` und meldet 0 Verstöße (NFR-05).
+- Die Integrationstests setzen die Objekte so zusammen, wie es später `main` tun soll, mit
+  einer Datenbank im Arbeitsspeicher (`sqlite3.connect(":memory:")`).
+
+**Stand vor #49 (historisch):** `anwendungslogik.py` importierte drei Funktionen aus
+`speicherung.py`; `speicherung.py` importierte nichts aus dem Projekt. Die Verbindung wurde
+als Parameter durch die Anwendungslogik gereicht (Entscheidung S-1).
 
 **Grenzen:**
 
@@ -203,8 +236,7 @@ Kap. 4.1.5; Folie 9).
   dazwischen, wie sie das Dependency Inversion Principle (SOLID, Kursbuch Tab. 4.1)
   vorsieht, gibt es nicht. ADR-004 verzichtet bewusst darauf, weil es nur eine
   Speichertechnik gibt (KISS).
-- Im heutigen Code wird die Verbindung noch als Parameter durch die Anwendungslogik
-  gereicht (Entscheidung S-1, durch ADR-004 ersetzt). Das ändert sich erst mit #49.
+- `main` gibt es noch nicht. Die Teile werden bisher nur in den Tests zusammengesetzt.
 
 ## Information Hiding
 
@@ -221,13 +253,16 @@ außen nur, was andere brauchen (Kursbuch Kap. 4.1.4; Folie 7).
   `ModulRepository._name_verfuegbar_pruefen`; Ereignismethoden der Ansichten beginnen mit
   einem Unterstrich, z. B. `_anlegen_klicken`.
 
-**Im heutigen Code (Stand vor #49):**
+**Im heutigen Code (seit #49):**
 
-- `speicherung._modulname_verfuegbar_pruefen` beginnt mit einem Unterstrich und ist damit
-  als intern gekennzeichnet. `anwendungslogik.py` importiert nur `modul_speichern`,
-  `modulname_aendern` und `module_laden`.
-- Tabellen- und Spaltennamen kennt nur `speicherung.py`. Die Anwendungslogik erhält die
-  Module als Liste von `(modul_id, name)`.
+- Die Attribute `ModulRepository._verbindung` und `ModulService._modul_repository` sind
+  intern. Die Methode `ModulRepository._name_verfuegbar_pruefen` ist intern.
+- Tabellen- und Spaltennamen kennt nur das Paket `speicherung`. Die Anwendungslogik erhält
+  die Module als Liste von `Modul`-Objekten statt als Tupel.
+
+**Stand vor #49 (historisch):** `speicherung._modulname_verfuegbar_pruefen` war als intern
+gekennzeichnet; `anwendungslogik.py` importierte nur `modul_speichern`, `modulname_aendern`
+und `module_laden` und erhielt die Module als Liste von `(modul_id, name)`.
 
 **Grenzen:**
 
@@ -254,13 +289,18 @@ Darstellung haben (Kursbuch Kap. 4.1.6).
   `kalenderwoche.wochenbeginn_bestimmen`. Start, Wochenwechsel und das Speichern einer
   Aktivität laufen alle über diese Methode.
 
-**Im heutigen Code (Stand vor #49):**
+**Im heutigen Code (seit #49):**
 
-- `modulname_pruefen` wird von `modul_anlegen` und von `modul_umbenennen` aufgerufen. Die
-  Regel für Modulnamen steht damit nur einmal im Code.
-- `_modulname_verfuegbar_pruefen` wird von `modul_speichern` und `modulname_aendern`
+- `modulname_pruefen` wird von `ModulService.anlegen` und `ModulService.umbenennen`
+  aufgerufen. Die Regel für Modulnamen steht damit nur einmal im Code.
+- `ModulRepository._name_verfuegbar_pruefen` wird von `speichern` und `umbenennen`
   genutzt. Der Parameter `eigene_modul_id` sorgt dafür, dass beim Umbenennen das Modul
   selbst nicht als Doppelname zählt.
+- In `tests/test_module.py` baut die Hilfsfunktion `_modul_service_erzeugen` Verbindung,
+  Tabelle, Repository und Service für alle Integrationstests auf.
+
+**Stand vor #49 (historisch):** Dieselben zwei Regeln standen einmal in `modulname_pruefen`
+und `_modulname_verfuegbar_pruefen`.
 
 **Grenzen:**
 
@@ -270,11 +310,12 @@ Darstellung haben (Kursbuch Kap. 4.1.6).
   nicht importieren, ohne gegen die Aufrufrichtung zu verstoßen. Ändert sich eine Regel,
   müssen beide Stellen angepasst werden.
 - Die Prüfung, ob `montag` ein Montag ist, steht im Entwurf bei `WochenzielService` und
-  `WochenuebersichtService`, also an zwei Stellen. Wie sie bei der Umsetzung (#49) nur
-  einmal geschrieben wird, ist noch nicht entschieden.
-- In `tests/test_anwendungslogik.py` wiederholen fünf Tests den Aufbau der Datenbank
-  (`sqlite3.connect(":memory:")` und `modultabelle_anlegen`). Das kann beim Umbau der
-  Tests in eine gemeinsame `setUp`-Methode verschoben werden.
+  `WochenuebersichtService`, also an zwei Stellen. Wie sie bei der Umsetzung nur einmal
+  geschrieben wird, ist noch nicht entschieden. #49 betraf nur die Modulverwaltung; die
+  Frage bleibt für die Umsetzung von Wochenziel und Wochenübersicht (#21, #22) offen.
+- *Stand vor #49 (historisch):* In `tests/test_anwendungslogik.py` wiederholten fünf
+  Tests den Aufbau der Datenbank. Seit #49 übernimmt das die Hilfsfunktion
+  `_modul_service_erzeugen` (siehe oben).
 
 ## KISS – Keep it Simple, Stupid
 
@@ -294,9 +335,14 @@ Redundanz – KISS verhindert Über-Abstraktion“).
 - Nur die Standardbibliothek (`sqlite3`, `tkinter`, `datetime`, `dataclasses`, `typing`),
   kein Datenbank-Framework (ADR-001, ADR-003).
 
-**Im heutigen Code (Stand vor #49):** `src/` enthält nur Funktionen und keine Klasse;
-`module_laden` liefert eine einfache Liste von Tupeln. Es werden nur `sqlite3` und
-`typing` aus der Standardbibliothek importiert.
+**Im heutigen Code (seit #49):** zwei Klassen (`ModulService`, `ModulRepository`) ohne
+Vererbung und ohne Interface, ein Datenobjekt `Modul` als `@dataclass(frozen=True)` und
+zwei Funktionen (`modulname_pruefen`, `tabellen_anlegen`). In `src/` werden nur
+`sqlite3`, `typing` und `dataclasses` aus der Standardbibliothek importiert.
+
+**Stand vor #49 (historisch):** `src/` enthielt nur Funktionen und keine Klasse;
+`module_laden` lieferte eine Liste von Tupeln. Importiert wurden nur `sqlite3` und
+`typing`.
 
 **Grenzen:** Statt drei Dateien gibt es nach ADR-004 18 Python-Dateien (ohne
 `__init__.py`), und `main` muss alle Objekte in der richtigen Reihenfolge erzeugen
@@ -306,13 +352,15 @@ Datei bleibt klein und einzeln verständlich.
 ## Zusammenfassung
 
 Der Entwurf nach ADR-004 setzt die Prinzipien über die Aufteilung in Pakete, Klassen und
-Funktionsmodule um. Im vorhandenen Code der Modulverwaltung sind SRP auf Funktionsebene,
-Separation of Concerns, Information Hiding, Kohäsion und DRY nachvollziehbar; lose
-Kopplung nur eingeschränkt, weil die Verbindung noch als Parameter gereicht wird. Ob die
-geplanten Klassen die Prinzipien einhalten, zeigt sich erst beim Umbau (#49) und bei der
-Umsetzung der übrigen Anforderungen. Das prüfe ich im Code-Review, mit dem
-[Coding-Standard](../coding-standard.md) und für NFR-05 mit der geplanten automatisierten
-Importprüfung.
+Funktionsmodule um. Seit dem Umbau (#49) sind in der Modulverwaltung alle sieben Prinzipien
+am Code nachvollziehbar. Die Verbindung kommt jetzt über den Konstruktor, und die
+Importrichtung prüft der Architekturtest TC-I-ARC-01 mit 0 Verstößen. Ob die übrigen
+geplanten Klassen die Prinzipien einhalten, zeigt sich erst bei der Umsetzung der übrigen
+Anforderungen. Das prüfe ich im Code-Review, mit dem
+[Coding-Standard](../coding-standard.md) und für NFR-05 mit TC-I-ARC-01.
+
+*Stand vor #49 (historisch):* Lose Kopplung war nur eingeschränkt nachvollziehbar, weil die
+Verbindung noch als Parameter gereicht wurde.
 
 ## Änderungen
 
@@ -325,3 +373,8 @@ Importprüfung.
   Principle; die frühere „Modularität“ ist in SRP, Separation of Concerns und Kohäsion
   aufgegangen. Jeder Abschnitt trennt jetzt Entwurf (geplant), heutigen Code (Stand vor
   #49) und Grenzen. Die Begründung „kein MVC“ ist an Ansichten und Services angepasst.
+- **06.12.2026 (Issue #49):** Belege „Im heutigen Code“ auf die implementierte
+  Modulverwaltung nach ADR-004 umgestellt. Die bisherigen Belege bleiben als
+  „Stand vor #49 (historisch)“ erhalten. Der Architekturtest TC-I-ARC-01 ist als Beleg für
+  lose Kopplung ergänzt. Bei der doppelten Montag-Prüfung ist richtiggestellt, dass sie
+  nicht zu #49 gehört, sondern zu #21 und #22.
