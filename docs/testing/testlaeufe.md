@@ -548,6 +548,132 @@ trotzdem ab. Wie mit solchen Dateien umgegangen wird, ist eine offene Entscheidu
 *Entschieden am 06.12.2026:* keine Migration und keine Schemaerkennung im MVP; die
 Einschränkung bleibt dokumentiert, bestehende Daten werden nicht gelöscht.
 
+## Lauf 8 – Prüfung von Dauer und Datum (Issue #50)
+
+| Merkmal | Wert |
+|---|---|
+| Datum | 06.12.2026 |
+| Branch | `eingabevalidierung-50` |
+| Geprüfter Stand | Arbeitsstand **vor dem Commit**: Commit `9b60358` (Merge von PR #63) plus die noch nicht committeten neuen Dateien `src/logik/aktivitaeten.py` und `tests/test_aktivitaeten.py` |
+| Art des Laufs | von Claude Code auf meinem Windows-PC ausgeführt; Ausgabe unverändert übernommen. Ein eigener Kontrolllauf nach dem Commit steht noch aus. |
+| Umgebung | Windows-PC, Python 3.9.1 (`py -3.9`), SQLite 3.33.0 |
+| Bezug | Issue #50; REQ-02.2, REQ-02.3; E12, E13, E18, E19 |
+| Gesamtergebnis | 51 von 51 bestanden, Ausgabe `OK` |
+| Laufzeit | 0,264 Sekunden |
+
+Neu gegenüber Lauf 7 (die 28 bisherigen Tests sind unverändert):
+
+- `tests/test_aktivitaeten.py` mit 23 Unit-Tests ohne Datenbank, genau nach dem
+  Testkonzept (Abschnitt 6.1): TC-U-DAU-01 bis 13 für `dauer_pruefen` und TC-U-DAT-01
+  bis 10 für `datum_pruefen` mit dem festen Datum `heute = date(2026, 11, 13)`. Mehrere
+  Werte einer Grenzwertreihe stehen in einer Methode mit `subTest`; zusammen sind es 38
+  Einzelprüfungen (20 zur Dauer, 18 zum Datum).
+
+**Lauf vor der Implementierung (Test-First, Red):** Zuerst die Tests geschrieben. Damit
+der Red-Lauf nicht nur an einem Importfehler scheitert, enthielt `aktivitaeten.py` dabei
+nur eine Hülle: Beide Funktionen gaben `None` zurück und prüften nichts. Befehl
+`py -3.9 -m unittest tests.test_aktivitaeten`, tatsächliches Ergebnis:
+`Ran 23 tests`, `FAILED (failures=38)`, keine `errors`. Alle 23 Testmethoden schlugen
+fachlich fehl, das heißt mit `AssertionError`: Gültige Eingaben lieferten `None` statt
+des erwarteten Werts, ungültige Eingaben lösten keinen `ValueError` aus. Die 38
+Fehlschläge sind die 38 Einzelprüfungen: `unittest` zählt jeden fehlgeschlagenen
+`subTest`-Wert einzeln. Danach wurde die Hülle durch die Umsetzung ersetzt.
+
+### Befehle
+
+```powershell
+git --no-pager log -1 --oneline
+py -3.9 --version
+py -3.9 -c "import sqlite3; print(sqlite3.sqlite_version)"
+py -3.9 -m unittest discover -s tests -t . -v
+```
+
+### Tatsächliche Konsolenausgabe
+
+```text
+9b60358 Merge pull request #63 from Aboode24/anforderungsstatus-10
+Python 3.9.1
+3.33.0
+test_falsches_format_aus_ac (tests.test_aktivitaeten.TestDatumPruefen) ... ok
+test_gestern (tests.test_aktivitaeten.TestDatumPruefen) ... ok
+test_gueltige_kalendertage (tests.test_aktivitaeten.TestDatumPruefen) ... ok
+test_heute (tests.test_aktivitaeten.TestDatumPruefen) ... ok
+test_leeres_datum (tests.test_aktivitaeten.TestDatumPruefen) ... ok
+test_leerzeichen_am_rand_entfernen (tests.test_aktivitaeten.TestDatumPruefen) ... ok
+test_morgen (tests.test_aktivitaeten.TestDatumPruefen) ... ok
+test_tag_gibt_es_nicht (tests.test_aktivitaeten.TestDatumPruefen) ... ok
+test_weitere_falsche_formate (tests.test_aktivitaeten.TestDatumPruefen) ... ok
+test_weitere_ungueltige_tage (tests.test_aktivitaeten.TestDatumPruefen) ... ok
+test_1441_minuten (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_andere_ziffernzeichen (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_dezimalzahl (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_exponent (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_fuehrende_null_erlaubt (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_gueltige_dauer (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_gueltige_grenzwerte (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_leere_dauer (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_leerzeichen_am_rand_entfernen (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_null_minuten (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_text (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_trennzeichen (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_vorzeichen (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_importe_nur_von_oben_nach_unten (tests.test_architektur.TestArchitektur) ... ok
+test_keine_netzwerkmodule (tests.test_architektur.TestArchitektur) ... ok
+test_pruefung_erkennt_netzwerkimporte (tests.test_architektur.TestArchitektur) ... ok
+test_pruefung_erkennt_verstoesse (tests.test_architektur.TestArchitektur) ... ok
+test_neue_datei_mit_leeren_tabellen (tests.test_datenbank.TestDatenbankAnlegen) ... ok
+test_tabellen_zweimal_anlegen (tests.test_datenbank.TestDatenbankAnlegen) ... ok
+test_bedingungen_lehnen_ungueltige_daten_ab (tests.test_datenbank.TestDatenbankbedingungen) ... ok
+test_fremdschluessel_wirkt (tests.test_datenbank.TestDatenbankbedingungen) ... ok
+test_module_nach_neuem_oeffnen (tests.test_datenbank.TestPersistenz) ... ok
+test_doppelter_modulname (tests.test_module.TestModulAnlegen) ... ok
+test_leeren_namen_nicht_anlegen (tests.test_module.TestModulAnlegen) ... ok
+test_name_mit_50_zeichen_anlegen (tests.test_module.TestModulAnlegen) ... ok
+test_name_mit_51_zeichen_nicht_anlegen (tests.test_module.TestModulAnlegen) ... ok
+test_name_ohne_randleerzeichen_speichern (tests.test_module.TestModulAnlegen) ... ok
+test_eigenen_namen_anders_schreiben (tests.test_module.TestModulUmbenennen) ... ok
+test_modul_umbenennen (tests.test_module.TestModulUmbenennen) ... ok
+test_umbenennen_doppelter_name (tests.test_module.TestModulUmbenennen) ... ok
+test_umbenennen_in_50_zeichen (tests.test_module.TestModulUmbenennen) ... ok
+test_umbenennen_in_51_zeichen (tests.test_module.TestModulUmbenennen) ... ok
+test_umbenennen_leerer_name (tests.test_module.TestModulUmbenennen) ... ok
+test_unbekannte_modul_id (tests.test_module.TestModulUmbenennen) ... ok
+test_module_laden (tests.test_module.TestModulliste) ... ok
+test_gueltige_laengen (tests.test_module.TestModulname) ... ok
+test_leerer_name (tests.test_module.TestModulname) ... ok
+test_leerzeichen_entfernen (tests.test_module.TestModulname) ... ok
+test_name_mit_51_zeichen (tests.test_module.TestModulname) ... ok
+test_nur_leerzeichen (tests.test_module.TestModulname) ... ok
+test_randleerzeichen_zaehlen_nicht (tests.test_module.TestModulname) ... ok
+
+----------------------------------------------------------------------
+Ran 51 tests in 0.264s
+
+OK
+```
+
+Der Architekturtest allein (`py -3.9 -m unittest tests.test_architektur -v`) ergab
+`Ran 4 tests in 0.013s`, `OK`; er prüft auch die neue Datei `src/logik/aktivitaeten.py`.
+Nach dem Lauf gab es im Projektordner keine Datei `lernzeit.db` (`ls *.db`: keine Datei).
+
+### Auswertung
+
+- Alle 28 bisherigen Tests bestehen unverändert.
+- Jede Äquivalenzklasse DAU (G1, U1 bis U4 mit den Unterfällen U2a bis U2f) und DAT (G1,
+  G2, U1 bis U4) ist durch mindestens einen Test abgedeckt. Die Grenzwerte 0, 1, 2, 1439,
+  1440, 1441 Minuten, gestern, heute, morgen und die Kalendergrenzen aus Abschnitt 4.2 des
+  Testkonzepts sind mit ihren Nachbarn geprüft.
+- Geprüft ist die **Logik**. Dass bei einer ungültigen Eingabe kein Eintrag gespeichert
+  wird und die Meldung in der Oberfläche erscheint, ist damit noch nicht nachgewiesen; das
+  folgt mit TC-I-AKT-14 (#19) und den Abnahmetests (#28).
+
+**Zusätzliche Stichprobe (kein automatisierter Test):** Claude Code hat am 06.12.2026
+einige Eingaben außerhalb des Testkatalogs direkt aufgerufen. Tatsächliches Ergebnis:
+`"0045"` ergibt 45, `"0000"` die Meldung zum Bereich, Vollbreiten-Ziffer `"９"` und
+hochgestellte `"\xb2"` die Meldung „ganze Zahl“, `"01.01.0000"` die Meldung „gibt es
+nicht“, `"31.12.9999"` und `"29.02.2028"` die Meldung zur Zukunft (mit heute =
+13.11.2026), eine Dauer aus 5000 Ziffern die Meldung zum Bereich.
+
 ## Statische Prüfung mit Ruff
 
 ### Ruff-Lauf 1 – erster Lauf auf dem vorhandenen Code
@@ -754,6 +880,36 @@ Ruff meldete während der Arbeit an #23 keine Befunde. Eine Kommentarzeile in
 `tests/test_architektur.py` war mit 73 Zeichen länger als die 72 Zeichen für Kommentare
 aus dem Coding-Standard; das prüft Ruff nicht (Grenze dort 79). Sie wurde im Review
 gekürzt.
+
+### Ruff-Lauf 7 – Prüfung von Dauer und Datum (Issue #50)
+
+| Merkmal | Wert |
+|---|---|
+| Datum | 06.12.2026 |
+| Geprüfter Stand | derselbe Arbeitsstand wie in [Lauf 8](#lauf-8--prüfung-von-dauer-und-datum-issue-50), vor dem Commit |
+| Art des Laufs | von Claude Code auf meinem Windows-PC ausgeführt |
+| Werkzeug | Ruff 0.17.6, Einstellungen aus `ruff.toml` (unverändert) |
+| Ergebnis | keine Befunde |
+
+#### Befehl
+
+```powershell
+py -3.9 -m ruff --version
+py -3.9 -m ruff check src tests
+```
+
+#### Tatsächliche Ausgabe
+
+```text
+ruff 0.17.6
+All checks passed!
+```
+
+#### Auswertung
+
+Ruff meldete keine Befunde. Zusätzlich wurde geprüft, was Ruff nicht prüft: In den beiden
+neuen Dateien ist keine Zeile länger als 79 Zeichen und kein Kommentar oder Docstring
+länger als 72 Zeichen.
 
 ## Schemaprüfung des Datenbankentwurfs
 

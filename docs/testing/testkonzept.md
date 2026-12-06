@@ -439,7 +439,7 @@ Ruff vor jedem Pull Request; jeder Befund wird einzeln bewertet
 
 | Stufe | geplant | ausgeführt (Stand 06.12.2026) |
 |---|---|---|
-| Unit (TC-U) | 47 Testfälle, viele mit mehreren Werten | 6 (TC-U-NAM-01 bis 06) |
+| Unit (TC-U) | 47 Testfälle, viele mit mehreren Werten | 29 (TC-U-NAM-01 bis 06, TC-U-DAU-01 bis 13, TC-U-DAT-01 bis 10) |
 | Integration (TC-I) | 65 Testfälle (60 in der ersten Fassung; TC-I-MOD-10 und 11 mit #8, TC-I-DB-07, TC-I-DB-08 und TC-I-ARC-02 mit #23 ergänzt) | 18 (TC-I-MOD-01 bis 11, TC-I-DB-01, 02, 06, 07, 08, TC-I-ARC-01 und 02) |
 | System (ST) | 10 | 0 |
 | Abnahme (AT) | 65 | 0 |
@@ -471,6 +471,12 @@ TC-I-ARC-02 (keine Netzwerkmodule, verlangt in Issue #23 für REQ-06.3). TC-I-DB
 bleiben bei #19, #21, #22 und #24. Ergebnisse stehen in
 [testlaeufe.md](testlaeufe.md#lauf-7--datenbank-schema-und-persistenz-issue-23).
 
+*Seit #50:* TC-U-DAU-01 bis 13 und TC-U-DAT-01 bis 10 sind unverändert aus Abschnitt 6.1
+in `tests/test_aktivitaeten.py` umgesetzt und ausgeführt. Es wurden keine Testfälle
+ergänzt. Dass bei ungültiger Dauer oder ungültigem Datum nichts gespeichert wird, prüft
+erst TC-I-AKT-14 (#19). Ergebnisse stehen in
+[testlaeufe.md](testlaeufe.md#lauf-8--prüfung-von-dauer-und-datum-issue-50).
+
 ## Änderungen
 
 - **06.12.2026 (Issue #18):** Erste Fassung nach dem Feedback vom 04.12.2026, auf
@@ -489,3 +495,5 @@ bleiben bei #19, #21, #22 und #24. Ergebnisse stehen in
   #23 einen Persistenztest mit Modulen und einen automatischen Test auf Netzwerkimporte
   verlangt und TC-I-DB-01 nur den Schalter `PRAGMA foreign_keys`, nicht seine Wirkung
   prüft. Issue-Zuordnung von #23 und Abschnitt 12 aktualisiert.
+- **06.12.2026 (Issue #50):** Stand der Ausführung in Abschnitt 12 aktualisiert
+  (TC-U-DAU-01 bis 13, TC-U-DAT-01 bis 10). Die Testfälle selbst sind unverändert.
