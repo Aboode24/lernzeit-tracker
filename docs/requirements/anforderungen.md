@@ -473,20 +473,41 @@ Anforderungen an den Lernzeit-Tracker:
 
 ## Stand und offene Aufgaben
 
-Die Gespräche G-01 und G-02 sind geführt und für Wochenziel, Kalenderwoche und
+*Die Absätze bis zum 04.12.2026 in diesem Abschnitt sind historisch und bleiben
+inhaltlich unverändert. Der aktuelle Stand steht im letzten Absatz (06.12.2026).*
+
+*Historisch:* Die Gespräche G-01 und G-02 sind geführt und für Wochenziel, Kalenderwoche und
 Wochenwechsel ausgewertet (E9 bis E11). Die bisherigen Annahmen und offenen Fragen sind
 entschieden (E10 bis E17). ~~Offen sind die übrigen Ergebnisse der Gespräche, die
 Use-Case-Vorlagen und die Prioritäten der Qualitätsanforderungen.~~
 
-*Aktualisiert am 03.12.2026:* Die Ergebnisse der Gespräche zu den funktionalen
+*Historisch – aktualisiert am 03.12.2026:* Die Ergebnisse der Gespräche zu den funktionalen
 Anforderungen sind eingearbeitet: E9 bis E12, Priorisierung, V-1 bis V-3 und die
 Konfliktanalyse. Offen sind die Use-Case-Vorlagen und die Prioritäten der
 Qualitätsanforderungen. Dabei sind die Hinweise aus den Gesprächen zu Qualitätsanforderungen
 zu berücksichtigen, z. B. Eintragen mit wenig Aufwand direkt nach dem Lernen (G-02 F3–F5).
 
-*Aktualisiert am 04.12.2026:* Nach dem Professorenfeedback sind die Stories in
+*Historisch – aktualisiert am 04.12.2026:* Nach dem Professorenfeedback sind die Stories in
 Teilanforderungen unterteilt und um Vor- und Nachbedingungen, Eingaberegeln mit
 Äquivalenzklassen und Grenzwerten sowie E18 bis E23 ergänzt. Die Offline-Nutzung (bisher
 NFR-03) ist in REQ-06 aufgenommen; NFR-03 wird im nächsten Schritt aus den
 Qualitätsanforderungen entfernt. Offen sind weiterhin die
 Use-Case-Vorlagen und die Prioritäten der Qualitätsanforderungen.
+
+*Aktueller Stand (06.12.2026, #10):* Die beiden am 04.12.2026 noch offenen Punkte sind
+erledigt:
+
+- **Use-Case-Vorlagen (#12):** [use-cases.md](use-cases.md) beschreibt UC-01 bis UC-08
+  nach der Kursbuchvorlage. Jede Teilanforderung mit einer Bedienhandlung ist dort im
+  Abschnitt [Abdeckung der Anforderungen](use-cases.md#abdeckung-der-anforderungen) einem
+  Use Case zugeordnet; REQ-06 ist eine Systemeigenschaft ohne Use Case.
+- **Qualitätsanforderungen (#13):** [qualitaetsanforderungen.md](qualitaetsanforderungen.md)
+  enthält NFR-01, NFR-02, NFR-04 und NFR-05 mit Priorität und Begründung. NFR-03 ist dort
+  entfernt; die Offline-Nutzung ist REQ-06.3 mit AC-06.5, und die Nummer NFR-03 wird nicht
+  neu vergeben.
+
+Offene Annahmen und offene fachliche Fragen gibt es derzeit nicht (siehe oben). Der Stand
+der Umsetzung und der Tests je Akzeptanzkriterium steht nicht hier, sondern in der
+[Traceability-Matrix](../traceability.md). Eine dokumentierte Prüfung dieses Dokuments
+gegen die Quellen (Gespräche G-01 und G-02, Professorenfeedback vom 04.12.2026) liegt
+noch nicht vor.

@@ -67,8 +67,8 @@ Die Dokumente sind nach den Artefakten der Projektaufgabe gegliedert.
 | [mindestumfang.md](docs/requirements/mindestumfang.md) | Mindestumfang der ersten Version |
 | [stakeholder.md](docs/requirements/stakeholder.md) | Stakeholder, Nutzerrolle, Grenzen der Erhebung |
 | [interviewleitfaden.md](docs/requirements/erhebung/interviewleitfaden.md), [interview-G-01.md](docs/requirements/erhebung/interview-G-01.md), [interview-G-02.md](docs/requirements/erhebung/interview-G-02.md) | Leitfaden und Protokolle der beiden Nutzergespräche |
-| [anforderungen.md](docs/requirements/anforderungen.md) | Funktionale Anforderungen REQ-01 bis REQ-07 als User Stories mit Akzeptanzkriterien, Entscheidungen E1 bis E17, Priorisierung, Glossar |
-| [use-cases.md](docs/requirements/use-cases.md) | Use-Case-Diagramm, UC-01 und UC-02 |
+| [anforderungen.md](docs/requirements/anforderungen.md) | Funktionale Anforderungen REQ-01 bis REQ-07 als User Stories mit Akzeptanzkriterien, Entscheidungen E1 bis E23, Priorisierung, Glossar |
+| [use-cases.md](docs/requirements/use-cases.md) | Use-Case-Diagramm, UC-01 bis UC-08 nach der Kursbuchvorlage, Zuordnung der Teilanforderungen zu den Use Cases |
 | [qualitaetsanforderungen.md](docs/requirements/qualitaetsanforderungen.md) | Qualitätsanforderungen NFR-01, NFR-02, NFR-04 und NFR-05 mit Priorität und Begründung (NFR-03 seit 04.12.2026 als REQ-06.3 in den funktionalen Anforderungen) |
 
 ### Architektur (`docs/architecture/`)
