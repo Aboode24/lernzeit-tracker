@@ -1,6 +1,7 @@
 # Schnittstellenentwurf
 
-**Stand:** 05.12.2026 (Issue #16). **Geplant, noch nicht implementiert.** Grundlage sind
+**Stand:** 05.12.2026 (Issue #16); Stand der Umsetzung am 06.12.2026 ergänzt (Issue #49).
+**Überwiegend geplant;** implementiert ist bisher nur die Modulverwaltung (siehe unten). Grundlage sind
 [ADR-004](../architecture/adr-004-verfeinerung-der-schichten.md) und das
 [UML-Klassendiagramm](klassendiagramm.md). Dieses Dokument ersetzt den Schnittstellenentwurf
 vom 03.12.2026 mit vier Python-Modulen und Funktionen nach
@@ -13,12 +14,19 @@ Funktionen fest: Parameter, Rückgabe, Verantwortung und Ausnahmen. Namen, Param
 Rückgabetypen stimmen mit dem Klassendiagramm überein. Das Klassendiagramm zeigt keine
 Ausnahmen; sie stehen nur hier.
 
-**Stand der Umsetzung:** Alle Klassen, Methoden und Funktionen dieses Dokuments sind
-**geplant**. Im Code (`src/`) gibt es bisher nur einen Teil der Modulverwaltung, und zwar
-unter den alten Namen in `src/anwendungslogik.py` und `src/speicherung.py`. Welche alte
-Funktion welchem neuen Namen entspricht, zeigt die
-[Umbenennungstabelle](#umbenennung-gegenüber-dem-stand-vom-03122026). Der Umbau des Codes
-ist Issue #49.
+**Stand der Umsetzung (06.12.2026, Issue #49):** Implementiert sind `ModulService` und
+`module.modulname_pruefen` (`src/logik/module.py`), `ModulRepository`
+(`src/speicherung/modul_repository.py`), das Datenobjekt `Modul` (`src/datenobjekte.py`)
+und `datenbank.tabellen_anlegen` (`src/speicherung/datenbank.py`), mit diesen
+Einschränkungen:
+
+- `modulname_pruefen` prüft die Längengrenze von 50 Zeichen (E14) noch nicht (#8).
+- `tabellen_anlegen` legt bisher nur die Tabelle `modul` an, ohne die CHECK-Bedingungen
+  aus dem Datenmodell (#23).
+
+Alle anderen Klassen, Methoden und Funktionen dieses Dokuments sind **geplant**. Die
+früheren Funktionsnamen zeigt die
+[Umbenennungstabelle](#umbenennung-gegenüber-dem-stand-vom-03122026).
 
 ## Grundsätze
 
@@ -435,3 +443,8 @@ Eintrags ist inzwischen als Entscheidung E23 in den
   L-2 den neuen Klassen zugeordnet. Die bisherigen Funktionstabellen sind durch die
   [Umbenennungstabelle](#umbenennung-gegenüber-dem-stand-vom-03122026) ersetzt und in der
   Git-Historie erhalten. Die Status-Spalte entfällt, weil alle Elemente geplant sind.
+- **06.12.2026 (Issue #49):** „Stand der Umsetzung“ ergänzt: Modulverwaltung nach ADR-004
+  implementiert, mit den Einschränkungen Längengrenze (#8) und Tabellendefinition (#23).
+  Die Methoden, Parameter und Rückgaben sind unverändert. In der Umbenennungstabelle
+  beschreibt der Hinweis „gibt es heute im Code unter dem alten Namen“ den Stand vor
+  #49.
