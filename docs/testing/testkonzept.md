@@ -1,9 +1,9 @@
 # Testkonzept – Lernzeit-Tracker
 
-**Stand:** 06.12.2026 (Issue #18; Ausführungsstand nach #49 und #8 ergänzt). **Die
+**Stand:** 06.12.2026 (Issue #18; Ausführungsstand nach #49, #8 und #23 ergänzt). **Die
 Testfälle in diesem Dokument sind geplant.** Ausgeführt sind bisher nur die Testfälle der
-Modulverwaltung aus den Issues #49 und #8 und der Architekturtest
-(Abschnitt 12; Läufe in [testlaeufe.md](testlaeufe.md)). Ergebnisse stehen nie hier,
+Modulverwaltung aus den Issues #49 und #8, die Datenbanktests aus #23 und die
+Architekturtests (Abschnitt 12; Läufe in [testlaeufe.md](testlaeufe.md)). Ergebnisse stehen nie hier,
 sondern nur in `testlaeufe.md` und später im Testbericht (Abschnitt 11).
 
 Grundlagen:
@@ -328,12 +328,15 @@ Abnahmetest, `NT-…` Qualitätsanforderung. **VE** = `ValueError` mit Meldung
 | TC-I-DB-04 | Eintrag löschen; schließen, neu öffnen | bleibt gelöscht | AC-06.3 |
 | TC-I-DB-05 | Ziel KW 49 löschen; schließen, neu öffnen | bleibt gelöscht | AC-06.4 |
 | TC-I-DB-06 | direkt per SQL: Name mit 51 Zeichen; Dauer 0; Lernen ohne Modul | jeweils `sqlite3.IntegrityError` | Datenmodell (T-1) |
+| TC-I-DB-07 | 2 Module anlegen, eins umbenennen; schließen, neu öffnen, `tabellen_anlegen` (ergänzt mit #23) | beide Module mit IDs und neuem Namen unverändert | AC-06.1 (nur Module), REQ-06.1 |
+| TC-I-DB-08 | direkt per SQL: Lernen mit Modul 1 (vorhanden), dann mit Modul 99 (ergänzt mit #23) | erster Eintrag gespeichert; zweiter `sqlite3.IntegrityError` | Datenmodell (Fremdschlüssel), REQ-03 |
 
 **Architektur** (`tests/test_architektur.py`)
 
 | TC | Ablauf | Erwartung | NFR |
 |---|---|---|---|
 | TC-I-ARC-01 | Alle Dateien unter `src/` mit `ast` einlesen und die Importe gegen die Regeln von NFR-05 prüfen | 0 Verstöße; sonst Liste der Verstöße als Fehlermeldung | NFR-05 |
+| TC-I-ARC-02 | Alle Dateien unter `src/` mit `ast` einlesen und Importe von Netzwerkmodulen der Standardbibliothek suchen, z. B. `socket`, `urllib`, `http` (ergänzt mit #23) | keine Funde; sonst Liste als Fehlermeldung | REQ-06.3 (Offline-Nutzung; Spalte NFR hier: bis 04.12.2026 NFR-03) |
 
 ### 6.3 Zuordnung zu den Issues
 
@@ -341,7 +344,7 @@ Abnahmetest, `NT-…` Qualitätsanforderung. **VE** = `ValueError` mit Meldung
 |---|---|
 | #49 Refactoring Module | TC-U-NAM-01 bis 04, TC-U-NAM-06, TC-I-MOD-01 bis 08, TC-I-ARC-01 (bestehendes Verhalten, keine Verhaltensänderung) |
 | #8 REQ-01, Längengrenze nach E14 | TC-U-NAM-05, TC-I-MOD-09 (neues Verhalten: 51 Zeichen ablehnen); dazu TC-I-MOD-10 und 11 sowie die vollständige Fassung von TC-U-NAM-03 und TC-I-MOD-05 |
-| #23 Datenbank | TC-I-DB-01, 02, 06 |
+| #23 Datenbank | TC-I-DB-01, 02, 06; dazu TC-I-DB-07, TC-I-DB-08 und TC-I-ARC-02 (ergänzt mit #23) |
 | #50 Datum und Dauer | TC-U-DAU-01 bis 13, TC-U-DAT-01 bis 10 |
 | #51 Kalenderwoche | TC-U-KW-01 bis 05 |
 | #19, #20 Aktivität, Modulzuordnung | TC-I-AKT-01 bis 16 |
@@ -437,7 +440,7 @@ Ruff vor jedem Pull Request; jeder Befund wird einzeln bewertet
 | Stufe | geplant | ausgeführt (Stand 06.12.2026) |
 |---|---|---|
 | Unit (TC-U) | 47 Testfälle, viele mit mehreren Werten | 6 (TC-U-NAM-01 bis 06) |
-| Integration (TC-I) | 62 Testfälle (60 bis zur Ergänzung von TC-I-MOD-10 und 11 mit #8) | 12 (TC-I-MOD-01 bis 11 und TC-I-ARC-01) |
+| Integration (TC-I) | 65 Testfälle (60 in der ersten Fassung; TC-I-MOD-10 und 11 mit #8, TC-I-DB-07, TC-I-DB-08 und TC-I-ARC-02 mit #23 ergänzt) | 18 (TC-I-MOD-01 bis 11, TC-I-DB-01, 02, 06, 07, 08, TC-I-ARC-01 und 02) |
 | System (ST) | 10 | 0 |
 | Abnahme (AT) | 65 | 0 |
 | Qualität (NT) | 4 | 0 |
@@ -461,6 +464,13 @@ neu: Sie prüfen für AC-01.10 und AC-01.2 den Zustand der Datenbank, den die Un
 nicht erfassen. Ergebnisse stehen in
 [testlaeufe.md](testlaeufe.md#lauf-6--längengrenze-und-vollständige-modultests-issue-8).
 
+*Seit #23:* TC-I-DB-01, 02 und 06 sind ausgeführt. Neu ergänzt sind TC-I-DB-07
+(Persistenz der Module nach Schließen und erneutem Öffnen, verlangt in Issue #23),
+TC-I-DB-08 (der Fremdschlüssel wirkt, nicht nur `PRAGMA foreign_keys` = 1) und
+TC-I-ARC-02 (keine Netzwerkmodule, verlangt in Issue #23 für REQ-06.3). TC-I-DB-03 bis 05
+bleiben bei #19, #21, #22 und #24. Ergebnisse stehen in
+[testlaeufe.md](testlaeufe.md#lauf-7--datenbank-schema-und-persistenz-issue-23).
+
 ## Änderungen
 
 - **06.12.2026 (Issue #18):** Erste Fassung nach dem Feedback vom 04.12.2026, auf
@@ -475,3 +485,7 @@ nicht erfassen. Ergebnisse stehen in
   weil für beide AC kein Test den gespeicherten Zustand prüfte. Kennzeichnung „nur
   teilweise“ bei TC-U-NAM-03 und TC-I-MOD-05 aufgehoben; Issue-Zuordnung von #8 und
   Abschnitt 12 aktualisiert.
+- **06.12.2026 (Issue #23):** TC-I-DB-07, TC-I-DB-08 und TC-I-ARC-02 ergänzt, weil Issue
+  #23 einen Persistenztest mit Modulen und einen automatischen Test auf Netzwerkimporte
+  verlangt und TC-I-DB-01 nur den Schalter `PRAGMA foreign_keys`, nicht seine Wirkung
+  prüft. Issue-Zuordnung von #23 und Abschnitt 12 aktualisiert.

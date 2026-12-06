@@ -106,6 +106,10 @@ Die Grenze steht als Konstante `MAX_MODULNAME_LAENGE` in `logik/module.py`. Sie 
 dort verwendet und ist deshalb, anders als `aktivitaeten.KATEGORIEN`, nicht eingezeichnet.
 Das Diagramm selbst ist unverändert.
 
+*Seit Issue #23:* Das Funktionsmodul `datenbank` ist vollständig implementiert
+(`verbindung_oeffnen`, `tabellen_anlegen` für alle drei Tabellen), mit den Signaturen aus
+dem Diagramm. Das Diagramm selbst ist unverändert.
+
 ## Quelle
 
 Das Bild `klassendiagramm.svg` wird mit dem Skript

@@ -1,7 +1,8 @@
 # Entwurfsprinzipien und Muster
 
 **Stand:** 05.12.2026 (Issue #16); Belege aus dem Code am 06.12.2026 nach dem Umbau der
-Modulverwaltung ergänzt (Issue #49). Grundlage sind
+Modulverwaltung ergänzt (Issue #49), Stand von `datenbank` nach Issue #23 nachgetragen.
+Grundlage sind
 [ADR-004](../architecture/adr-004-verfeinerung-der-schichten.md), das
 [UML-Klassendiagramm](klassendiagramm.md) und der [Schnittstellenentwurf](schnittstellen.md).
 Die Fassung vom 03.12.2026 mit vier Python-Modulen nach ADR-002 steht in der Git-Historie
@@ -17,7 +18,8 @@ nach ADR-004 implementiert:
 
 - `ModulService` und `modulname_pruefen` in `src/logik/module.py`;
 - `ModulRepository` in `src/speicherung/modul_repository.py`;
-- `tabellen_anlegen` in `src/speicherung/datenbank.py`, bisher nur für die Tabelle `modul`;
+- `tabellen_anlegen` in `src/speicherung/datenbank.py`, bis #23 nur für die Tabelle
+  `modul`, seit #23 für alle drei Tabellen, dazu `verbindung_oeffnen`;
 - das Datenobjekt `Modul` in `src/datenobjekte.py`.
 
 Alles andere aus dem Entwurf ist **geplant**. Dazu gehören die Oberfläche, `main`, die
@@ -58,7 +60,7 @@ verfeinert jede Schicht zu einem Paket mit Klassen und Funktionsmodulen:
 |---|---|---|---|
 | Presentation Layer | `src/oberflaeche/` | `Hauptfenster`, vier Ansichten, `dialoge`, `formatierung` | fehlt noch |
 | Business Logic Layer | `src/logik/` | vier Services, `module`, `aktivitaeten`, `wochenziele`, `wochenauswertung`, `kalenderwoche` | `logik/module.py` mit `ModulService` und `modulname_pruefen` (Teil von REQ-01); bis #49 `src/anwendungslogik.py` |
-| Data Access Layer | `src/speicherung/` | drei Repositories, `datenbank` | `ModulRepository` und `datenbank.tabellen_anlegen` (nur Tabelle `modul`); bis #49 `src/speicherung.py` |
+| Data Access Layer | `src/speicherung/` | drei Repositories, `datenbank` | `ModulRepository` und `datenbank` (`verbindung_oeffnen`, `tabellen_anlegen` für alle drei Tabellen seit #23; davor nur Tabelle `modul`); bis #49 `src/speicherung.py` |
 
 - **Regel:** Ansichten rufen Services auf, Services rufen Repositories auf. Die Oberfläche
   importiert weder `speicherung` noch `sqlite3` (ADR-004, Regel 1; NFR-05).
@@ -108,7 +110,8 @@ Die Schichtenarchitektur ist ein **Architekturmuster** und das einzige verwendet
   nichts.
 - `ModulService` wendet die Regeln für Module an und ruft danach das Repository auf.
   `ModulRepository` greift nur auf die Tabelle `modul` zu. `datenbank.tabellen_anlegen`
-  legt nur die Tabelle an. `Modul` enthält nur Daten.
+  legt nur die Tabellen an (seit #23 alle drei), `datenbank.verbindung_oeffnen` öffnet nur
+  die Verbindung und schaltet die Fremdschlüsselprüfung ein. `Modul` enthält nur Daten.
 - `ModulRepository.speichern` speichert nur. Die Prüfung auf Doppelnamen steht in der
   eigenen Methode `_name_verfuegbar_pruefen`.
 
@@ -308,7 +311,9 @@ und `_modulname_verfuegbar_pruefen`.
   [Datenmodell](datenmodell.md) zusätzlich in den CHECK-Bedingungen von SQLite. Das ist
   eine bewusste Wiederholung zur Absicherung. Die Speicherung kann `aktivitaeten.KATEGORIEN`
   nicht importieren, ohne gegen die Aufrufrichtung zu verstoßen. Ändert sich eine Regel,
-  müssen beide Stellen angepasst werden.
+  müssen beide Stellen angepasst werden. *Seit #23* gilt das im Code für die Länge der
+  Modulnamen: `MAX_MODULNAME_LAENGE` in `logik/module.py` und die CHECK-Bedingung in
+  `speicherung/datenbank.py`.
 - Die Prüfung, ob `montag` ein Montag ist, steht im Entwurf bei `WochenzielService` und
   `WochenuebersichtService`, also an zwei Stellen. Wie sie bei der Umsetzung nur einmal
   geschrieben wird, ist noch nicht entschieden. #49 betraf nur die Modulverwaltung; die
@@ -378,3 +383,6 @@ Verbindung noch als Parameter gereicht wurde.
   „Stand vor #49 (historisch)“ erhalten. Der Architekturtest TC-I-ARC-01 ist als Beleg für
   lose Kopplung ergänzt. Bei der doppelten Montag-Prüfung ist richtiggestellt, dass sie
   nicht zu #49 gehört, sondern zu #21 und #22.
+- **06.12.2026 (Issue #23):** Stand von `datenbank` nachgetragen (alle drei Tabellen,
+  `verbindung_oeffnen`); bei den Grenzen der doppelten Regeln die Länge der Modulnamen als
+  Beispiel im Code ergänzt.

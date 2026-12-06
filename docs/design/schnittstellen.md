@@ -1,8 +1,9 @@
 # Schnittstellenentwurf
 
-**Stand:** 05.12.2026 (Issue #16); Stand der Umsetzung am 06.12.2026 ergänzt (Issues #49
-und #8).
-**Überwiegend geplant;** implementiert ist bisher nur die Modulverwaltung (siehe unten). Grundlage sind
+**Stand:** 05.12.2026 (Issue #16); Stand der Umsetzung am 06.12.2026 ergänzt (Issues #49,
+#8 und #23).
+**Überwiegend geplant;** implementiert sind bisher nur die Modulverwaltung und das
+Funktionsmodul `datenbank` (siehe unten). Grundlage sind
 [ADR-004](../architecture/adr-004-verfeinerung-der-schichten.md) und das
 [UML-Klassendiagramm](klassendiagramm.md). Dieses Dokument ersetzt den Schnittstellenentwurf
 vom 03.12.2026 mit vier Python-Modulen und Funktionen nach
@@ -15,10 +16,11 @@ Funktionen fest: Parameter, Rückgabe, Verantwortung und Ausnahmen. Namen, Param
 Rückgabetypen stimmen mit dem Klassendiagramm überein. Das Klassendiagramm zeigt keine
 Ausnahmen; sie stehen nur hier.
 
-**Stand der Umsetzung (06.12.2026, Issues #49 und #8):** Implementiert sind `ModulService` und
+**Stand der Umsetzung (06.12.2026, Issues #49, #8 und #23):** Implementiert sind `ModulService` und
 `module.modulname_pruefen` (`src/logik/module.py`), `ModulRepository`
 (`src/speicherung/modul_repository.py`), das Datenobjekt `Modul` (`src/datenobjekte.py`)
-und `datenbank.tabellen_anlegen` (`src/speicherung/datenbank.py`), mit diesen
+sowie `datenbank.verbindung_oeffnen` und `datenbank.tabellen_anlegen`
+(`src/speicherung/datenbank.py`, beide vollständig seit #23), mit diesen
 Einschränkungen:
 
 - `modulname_pruefen` prüft die Längengrenze von 50 Zeichen (E14) seit #8; *bis #8*
@@ -26,8 +28,13 @@ Einschränkungen:
   `logik/module.py` (Coding-Standard, Abschnitt 12: keine Magic Numbers). Sie wird nur in
   diesem Modul verwendet und ist deshalb, wie die Grenzwert-Konstanten der anderen
   Funktionsmodule, keine Schnittstelle dieses Dokuments.
-- `tabellen_anlegen` legt bisher nur die Tabelle `modul` an, ohne die CHECK-Bedingungen
-  aus dem Datenmodell (#23).
+- `tabellen_anlegen` legte *bis #23* nur die Tabelle `modul` an, ohne die
+  CHECK-Bedingungen aus dem Datenmodell. Seit #23 legt es alle drei Tabellen nach dem
+  Datenmodell an. Eine schon vorhandene Tabelle verändert es nicht (`CREATE TABLE IF NOT
+  EXISTS`); zum Umgang mit Dateien im alten Schema siehe Entscheidung T-1 im
+  [Datenmodell](datenmodell.md#technische-entscheidungen).
+- `main` und die Konstante `DATENBANKDATEI` (S-5, S-7) sind noch nicht implementiert. Bis
+  dahin ruft nur der Testcode `verbindung_oeffnen` auf, immer mit einer temporären Datei.
 
 Alle anderen Klassen, Methoden und Funktionen dieses Dokuments sind **geplant**. Die
 früheren Funktionsnamen zeigt die
@@ -456,3 +463,6 @@ Eintrags ist inzwischen als Entscheidung E23 in den
 - **06.12.2026 (Issue #8):** „Stand der Umsetzung“ ergänzt: Längengrenze in
   `modulname_pruefen` umgesetzt. Methoden, Parameter, Rückgaben und Ausnahmen sind
   unverändert; die Ausnahme „mehr als 50 Zeichen“ stand schon im Entwurf.
+- **06.12.2026 (Issue #23):** „Stand der Umsetzung“ ergänzt: `datenbank.verbindung_oeffnen`
+  und das vollständige `datenbank.tabellen_anlegen` umgesetzt; `main` weiterhin geplant.
+  Parameter, Rückgaben und Ausnahmen des Funktionsmoduls `datenbank` sind unverändert.

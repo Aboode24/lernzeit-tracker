@@ -2,26 +2,32 @@
 
 **Stand:** 03.12.2026 (Paket 6; Entscheidungen T-1 bis T-4, robustere Datumsprüfung und
 Schemaprüfung mit SQLite 3.33.0 am selben Tag ergänzt; Funktions- und Methodennamen am
-05.12.2026 an das [Klassendiagramm](klassendiagramm.md) angepasst, Issue #16). Grundlage sind die Entscheidungen E1 bis E17 in den
+05.12.2026 an das [Klassendiagramm](klassendiagramm.md) angepasst, Issue #16; Stand der
+Umsetzung am 06.12.2026 nach Issue #23 ergänzt). Grundlage sind die Entscheidungen E1 bis E17 in den
 [Anforderungen](../requirements/anforderungen.md), die Datenspeicherung aus
 [ADR-003](../architecture/adr-003-datenspeicherung.md) und der
 [Schnittstellenentwurf](schnittstellen.md).
 
 Das Datenmodell beschreibt die drei SQLite-Tabellen der Datei `lernzeit.db`. Nur die
-Repositories und `datenbank` im Paket `speicherung` greifen auf diese Tabellen zu (heute im
-Code: `src/speicherung.py`) ([ADR-002](../architecture/adr-002-schichtenarchitektur.md)).
+Repositories und `datenbank` im Paket `speicherung` greifen auf diese Tabellen zu (im Code
+seit #49: `src/speicherung/`; bis #49 `src/speicherung.py`)
+([ADR-002](../architecture/adr-002-schichtenarchitektur.md)).
 
 ## Stand der Umsetzung
 
 | Tabelle | Fachlicher Begriff | Status am 03.12.2026 |
 |---|---|---|
-| `modul` | Modul | **implementiert** in `src/speicherung.py`, Funktion `modultabelle_anlegen` (nach ADR-004 geplant als Teil von `datenbank.tabellen_anlegen`, Umbau in #49; Spalten `modul_id` und `name`, `name` mit NOT NULL). Die CHECK-Bedingung für die Länge des Namens ist **nur entworfen**; sie wird zusammen mit der Längengrenze in der Anwendungslogik umgesetzt (Entscheidung T-1). *Stand 06.12.2026 (#49, #8):* Die Tabelle legt jetzt `datenbank.tabellen_anlegen` in `src/speicherung/datenbank.py` an, weiterhin ohne CHECK-Bedingung. Die Längengrenze in der Anwendungslogik ist seit #8 umgesetzt, die CHECK-Bedingung noch nicht: Das Testkonzept ordnet ihren Test TC-I-DB-06 Issue #23 zu. Damit weicht die Umsetzung vom Zeitpunkt in T-1 ab. Entschieden am 06.12.2026: Die CHECK-Bedingung wird mit #23 umgesetzt und mit TC-I-DB-06 geprüft. |
-| `aktivitaet` | Aktivität | **nur entworfen** |
-| `wochenziel` | Wochenziel | **nur entworfen** |
+| `modul` | Modul | **implementiert** in `src/speicherung.py`, Funktion `modultabelle_anlegen` (nach ADR-004 geplant als Teil von `datenbank.tabellen_anlegen`, Umbau in #49; Spalten `modul_id` und `name`, `name` mit NOT NULL). Die CHECK-Bedingung für die Länge des Namens ist **nur entworfen**; sie wird zusammen mit der Längengrenze in der Anwendungslogik umgesetzt (Entscheidung T-1). *Stand 06.12.2026 (#49, #8):* Die Tabelle legt jetzt `datenbank.tabellen_anlegen` in `src/speicherung/datenbank.py` an, weiterhin ohne CHECK-Bedingung. Die Längengrenze in der Anwendungslogik ist seit #8 umgesetzt, die CHECK-Bedingung noch nicht: Das Testkonzept ordnet ihren Test TC-I-DB-06 Issue #23 zu. Damit weicht die Umsetzung vom Zeitpunkt in T-1 ab. Entschieden am 06.12.2026: Die CHECK-Bedingung wird mit #23 umgesetzt und mit TC-I-DB-06 geprüft. *Seit #23:* **implementiert mit CHECK-Bedingung** in neuen Datenbankdateien; eine schon vorhandene Tabelle `modul` ohne Bedingung bleibt unverändert (bekannte Einschränkung, entschieden am 06.12.2026 zu T-1, siehe [Technische Entscheidungen](#technische-entscheidungen)). |
+| `aktivitaet` | Aktivität | **nur entworfen**. *Seit #23:* **Tabelle implementiert** mit allen Bedingungen und dem Fremdschlüssel; Repository und Service folgen mit #19, #20 und #24. |
+| `wochenziel` | Wochenziel | **nur entworfen**. *Seit #23:* **Tabelle implementiert** mit allen Bedingungen; Repository und Service folgen mit #21. |
 
 Angelegt werden sollen alle Tabellen über die geplante Funktion
 `datenbank.tabellen_anlegen`. Sie übernimmt beim Umbau (#49) die Aufgabe der heutigen
 Funktion `modultabelle_anlegen` ([Schnittstellenentwurf](schnittstellen.md)).
+*Seit #23* legt `datenbank.tabellen_anlegen` in `src/speicherung/datenbank.py` alle drei
+Tabellen mit dem SQL aus [Tabellendefinition](#tabellendefinition-entwurf) an, und
+`datenbank.verbindung_oeffnen` schaltet für jede Verbindung die Fremdschlüsselprüfung ein.
+Der Index aus T-3 ist weiterhin nicht angelegt.
 
 ## ER-Diagramm
 
@@ -66,7 +72,7 @@ erDiagram
 | Spalte | SQLite-Typ | Schlüssel | NOT NULL | CHECK | Bedeutung | REQ / E |
 |---|---|---|---|---|---|---|
 | `modul_id` | `INTEGER` | Primärschlüssel | ja (automatisch) | – | Wird von SQLite beim Einfügen vergeben. | REQ-01 |
-| `name` | `TEXT` | – | ja | `length(name) BETWEEN 1 AND 50` (entworfen, T-1) | Modulname ohne Leerzeichen am Anfang und Ende | REQ-01; E14 |
+| `name` | `TEXT` | – | ja | `length(name) BETWEEN 1 AND 50` (T-1; implementiert seit #23) | Modulname ohne Leerzeichen am Anfang und Ende | REQ-01; E14 |
 
 Module können nicht gelöscht werden (E7). Eine Regel für das Löschen eines Moduls
 (z. B. `ON DELETE`) ist deshalb nicht nötig.
@@ -112,6 +118,12 @@ Aktivitäten werden nicht bearbeitet (E6). Es gibt deshalb nur Einfügen und Lö
 
 So sollen die Tabellen angelegt werden. Die Definition ist ein **Entwurf** und noch nicht
 im Code umgesetzt; vorhanden ist nur die Tabelle `modul` ohne die CHECK-Bedingung.
+
+*Seit #23 (06.12.2026):* Diese Definition steht unverändert in
+`datenbank.tabellen_anlegen` (`src/speicherung/datenbank.py`); nur die Zeilenumbrüche sind
+an die Zeilenlänge des Coding-Standards angepasst. Die Überschrift „Entwurf“ bleibt, weil
+das Prüfskript [`schema_pruefung.py`](../testing/schema_pruefung.py) den SQL-Block unter
+diesem Namen liest.
 
 ```sql
 CREATE TABLE IF NOT EXISTS modul (
@@ -193,6 +205,12 @@ verständlichen Meldung (Schnittstellenentwurf). Die Bedingungen in SQLite sind 
 fehlt oder fehlerhaft ist. Ein Verstoß führt dort zu `sqlite3.IntegrityError`; diese
 Meldung ist nicht für die Lernenden gedacht.
 
+*Seit #23 (06.12.2026):* Alle Absicherungen der rechten Spalte, die dort als „entworfen“
+markiert sind, sind in `datenbank.tabellen_anlegen` implementiert. „Entworfen“ beschreibt
+den Stand vor #23. Im Code geprüft sind davon bisher nur die Fälle aus TC-I-DB-06 und
+TC-I-DB-08 (Name mit 51 Zeichen, Dauer 0, Lernen ohne Modul, nicht vorhandenes Modul).
+Die Angaben „geplant“ in der Spalte „Prüfung im Python-Code“ gelten weiter.
+
 | Regel | REQ / E | Prüfung im Python-Code | Absicherung in SQLite |
 |---|---|---|---|
 | Modulname 1 bis 50 Zeichen nach Entfernen der Leerzeichen am Anfang und Ende | REQ-01; E14 | `module.modulname_pruefen`, implementiert in `src/logik/module.py`: Leerzeichen entfernen und leeren Namen ablehnen seit #49, die Grenze von 50 Zeichen (`MAX_MODULNAME_LAENGE`) seit #8. *Bis #49* hieß die Funktion `anwendungslogik.modulname_pruefen` und prüfte die Grenze nicht. | `NOT NULL` implementiert; `CHECK (length(name) BETWEEN 1 AND 50)` entworfen (T-1). Leerzeichen am Rand erkennt SQLite nicht. |
@@ -233,6 +251,10 @@ zu der es kein Modul gibt.
   `datenbank.verbindung_oeffnen(":memory:")` öffnen. Die vorhandenen Integrationstests öffnen die
   Verbindung direkt mit `sqlite3.connect(":memory:")`; für die Modulverwaltung ist das
   ausreichend, weil die Tabelle `modul` keinen Fremdschlüssel hat.
+- *Seit #23:* `datenbank.verbindung_oeffnen` ist implementiert und führt den Befehl direkt
+  nach `sqlite3.connect` aus. TC-I-DB-01 prüft `PRAGMA foreign_keys` = 1, TC-I-DB-08 die
+  Wirkung (Lernen mit dem nicht vorhandenen Modul 99 wird abgelehnt). Die Tests in
+  `tests/test_module.py` öffnen ihre Verbindung weiterhin direkt.
 
 ### Geprüft am Entwurf
 
@@ -302,6 +324,13 @@ eines Wochenziels wurde nur die Anzahl der Aktivitäten verglichen; AC-04.11 ist
 nicht vollständig getestet. Die automatisierten Tests für die Tabellen entstehen weiterhin
 mit der Umsetzung.
 
+*Ergänzt am 06.12.2026 (#23):* Die Tabellen sind jetzt im Code umgesetzt, auch die
+CHECK-Bedingung für `modul`. Die automatisierten Tests TC-I-DB-01, 02 und 06 bis 08 stehen
+in den [Testläufen (Lauf 7)](../testing/testlaeufe.md#lauf-7--datenbank-schema-und-persistenz-issue-23).
+Die übrigen Regeln aus „Geprüft am Entwurf“ sind für den Code noch nicht mit
+automatisierten Tests nachgewiesen; sie folgen mit den Repositories für Aktivitäten und
+Wochenziele (#19, #21).
+
 ## Abfragen für die Wochenübersicht
 
 Die Anwendungslogik übergibt den Montag und den Sonntag der Woche (E10). Die geplanten
@@ -360,7 +389,7 @@ Die Fragen T-1 bis T-4 habe ich als Vorschläge dieses Entwurfs gestellt. Ich ha
 
 | Nr. | Frage | Entscheidung vom 03.12.2026 | Folge |
 |---|---|---|---|
-| T-1 | Soll die implementierte Tabelle `modul` die CHECK-Bedingung `length(name) BETWEEN 1 AND 50` erhalten? | **Ja.** Umgesetzt wird sie später zusammen mit der Längengrenze in `modulname_pruefen` (E14). | Änderung an der Tabellendefinition von `modul` bei der Umsetzung (heute `modultabelle_anlegen` in `src/speicherung.py`, nach ADR-004 `datenbank.tabellen_anlegen`). `CREATE TABLE IF NOT EXISTS` verändert eine schon vorhandene Tabelle nicht: Eine bereits angelegte Datenbankdatei behielte die Tabelle `modul` ohne die neue Bedingung. Vorhandene Datenbankdateien werden nicht ungeprüft gelöscht; wie mit ihnen umgegangen wird, lege ich bei der Umsetzung fest. |
+| T-1 | Soll die implementierte Tabelle `modul` die CHECK-Bedingung `length(name) BETWEEN 1 AND 50` erhalten? | **Ja.** Umgesetzt wird sie später zusammen mit der Längengrenze in `modulname_pruefen` (E14). | Änderung an der Tabellendefinition von `modul` bei der Umsetzung (heute `modultabelle_anlegen` in `src/speicherung.py`, nach ADR-004 `datenbank.tabellen_anlegen`). `CREATE TABLE IF NOT EXISTS` verändert eine schon vorhandene Tabelle nicht: Eine bereits angelegte Datenbankdatei behielte die Tabelle `modul` ohne die neue Bedingung. Vorhandene Datenbankdateien werden nicht ungeprüft gelöscht; wie mit ihnen umgegangen wird, lege ich bei der Umsetzung fest. *Stand nach #23 (06.12.2026):* Umgesetzt mit `CREATE TABLE IF NOT EXISTS`, ohne Migration. Eine untersuchte Datei mit alter Tabelle `modul` behielt ihre Daten, erhielt die fehlenden Tabellen, aber nicht die CHECK-Bedingung ([Lauf 7](../testing/testlaeufe.md#lauf-7--datenbank-schema-und-persistenz-issue-23)). Bisher gibt es keine solche Datei: Die Anwendung war noch nie startbar, und `lernzeit.db` existiert nicht. **Entschieden am 06.12.2026:** Eine Migration alter Schemata und eine zusätzliche Schemaerkennung gehören nicht zum MVP. Die Einschränkung bleibt als bekannt dokumentiert; bestehende Daten werden nicht gelöscht. |
 | T-2 | Soll SQLite die Eindeutigkeit der Modulnamen zusätzlich absichern (`UNIQUE COLLATE NOCASE`)? | **Nein.** Die Prüfung mit `casefold()` und die Transaktion `BEGIN IMMEDIATE` bleiben maßgeblich. | Keine Codeänderung |
 | T-3 | Wird ein Index auf `aktivitaet.datum` angelegt? | **Bewusst verschoben.** Der Index wird nur ergänzt, wenn die spätere Messung von NFR-02 mit 1.000 Einträgen den Bedarf zeigt. | Gegebenenfalls eine zusätzliche Zeile in `datenbank.tabellen_anlegen` |
 | T-4 | Wie werden Verletzungen von Datenbankbedingungen behandelt? | **Gezielt übersetzen.** Erwartete, fachlich erklärbare Verletzungen, z. B. ein nicht vorhandenes Modul, übersetzt das zuständige Repository in einen `ValueError` mit verständlicher Meldung. Unerwartete Datenbankfehler werden weder als Eingabefehler behandelt noch verschluckt. | Betrifft die Umsetzung von `AktivitaetRepository.speichern`; die Signaturen bleiben gleich |
@@ -388,3 +417,11 @@ Die Fragen T-1 bis T-4 habe ich als Vorschläge dieses Entwurfs gestellt. Ich ha
   Python-Code nachgetragen (seit #49 und #8). Vermerkt, dass die CHECK-Bedingung abweichend
   von T-1 noch fehlt (TC-I-DB-06 gehört laut Testkonzept zu #23). Entwurf und
   SQL-Definitionen sind unverändert.
+- **06.12.2026 (Issue #23):** Umsetzungsstand nachgetragen: alle drei Tabellen mit
+  Bedingungen und `verbindung_oeffnen` mit Fremdschlüsselprüfung implementiert; Verweise
+  auf die Tests TC-I-DB-01, 02 und 06 bis 08; Ergebnis der Untersuchung einer Datei mit
+  altem Schema und offene Entscheidung dazu bei T-1. Der frühere Stand bleibt erhalten.
+  Entwurf und SQL-Definitionen sind unverändert.
+- **06.12.2026 (Issue #23, Entscheidung):** Bei T-1 eingetragen: keine Migration und
+  keine Schemaerkennung im MVP; die Einschränkung bleibt dokumentiert, bestehende Daten
+  werden nicht gelöscht.

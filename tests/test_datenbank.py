@@ -1,0 +1,137 @@
+"""Tests der Datenbank: Verbindung, Tabellen und Persistenz (REQ-06)."""
+import sqlite3
+import tempfile
+import unittest
+from pathlib import Path
+
+from src.datenobjekte import Modul
+from src.speicherung.datenbank import tabellen_anlegen, verbindung_oeffnen
+from src.speicherung.modul_repository import ModulRepository
+
+
+def _dateipfad_erzeugen(testfall) -> str:
+    """Liefert den Pfad einer Datenbankdatei in einem leeren Ordner.
+
+    Der Ordner wird nach dem Test gelöscht; lernzeit.db wird nie
+    benutzt (Coding-Standard, Abschnitt 10).
+    """
+    ordner = tempfile.TemporaryDirectory()
+    testfall.addCleanup(ordner.cleanup)
+    return str(Path(ordner.name) / "test.db")
+
+
+def _oeffnen(testfall, dateipfad: str) -> sqlite3.Connection:
+    """Öffnet die Datenbank und schließt sie nach dem Test.
+
+    Die Verbindung muss vor dem Löschen des Ordners geschlossen
+    sein; addCleanup arbeitet in umgekehrter Reihenfolge.
+    """
+    verbindung = verbindung_oeffnen(dateipfad)
+    testfall.addCleanup(verbindung.close)
+    return verbindung
+
+
+class TestDatenbankAnlegen(unittest.TestCase):
+
+    # TC-I-DB-01 · AC-06.2
+    def test_neue_datei_mit_leeren_tabellen(self):
+        dateipfad = _dateipfad_erzeugen(self)
+        self.assertFalse(Path(dateipfad).exists())
+
+        verbindung = _oeffnen(self, dateipfad)
+        tabellen_anlegen(verbindung)
+
+        self.assertTrue(Path(dateipfad).exists())
+        self.assertEqual(
+            verbindung.execute("PRAGMA foreign_keys").fetchone()[0], 1
+        )
+        self.assertEqual(ModulRepository(verbindung).alle_laden(), [])
+        # Für Aktivitäten und Wochenziele gibt es noch keine
+        # Repositories (#19, #21); deshalb hier direkt per SQL.
+        for sql in ("SELECT COUNT(*) FROM aktivitaet",
+                    "SELECT COUNT(*) FROM wochenziel"):
+            with self.subTest(sql=sql):
+                self.assertEqual(verbindung.execute(sql).fetchone()[0], 0)
+
+    # TC-I-DB-02 · AC-06.2
+    def test_tabellen_zweimal_anlegen(self):
+        verbindung = _oeffnen(self, _dateipfad_erzeugen(self))
+        tabellen_anlegen(verbindung)
+        ModulRepository(verbindung).speichern("Mathematik")
+
+        tabellen_anlegen(verbindung)
+
+        self.assertEqual(
+            ModulRepository(verbindung).alle_laden(),
+            [Modul(modul_id=1, name="Mathematik")]
+        )
+
+
+class TestPersistenz(unittest.TestCase):
+
+    # TC-I-DB-07 · AC-06.1 (nur Module), REQ-06.1
+    def test_module_nach_neuem_oeffnen(self):
+        dateipfad = _dateipfad_erzeugen(self)
+        verbindung = verbindung_oeffnen(dateipfad)
+        tabellen_anlegen(verbindung)
+        modul_repository = ModulRepository(verbindung)
+        modul_repository.speichern("Mathematik")
+        modul_repository.speichern("BWL")
+        modul_repository.umbenennen(2, "BWL 1")
+        verbindung.close()
+
+        # Neustart nachstellen: neue Verbindung, Tabellen anlegen
+        # wie beim Programmstart (S-7)
+        neue_verbindung = _oeffnen(self, dateipfad)
+        tabellen_anlegen(neue_verbindung)
+
+        self.assertEqual(
+            ModulRepository(neue_verbindung).alle_laden(),
+            [Modul(modul_id=1, name="Mathematik"),
+             Modul(modul_id=2, name="BWL 1")]
+        )
+
+
+class TestDatenbankbedingungen(unittest.TestCase):
+
+    def setUp(self):
+        self.verbindung = _oeffnen(self, _dateipfad_erzeugen(self))
+        tabellen_anlegen(self.verbindung)
+        self.verbindung.execute(
+            "INSERT INTO modul (name) VALUES (?)", ("Mathematik",)
+        )
+
+    # TC-I-DB-06 · Datenmodell (T-1)
+    def test_bedingungen_lehnen_ungueltige_daten_ab(self):
+        faelle = (
+            ("Name mit 51 Zeichen",
+             "INSERT INTO modul (name) VALUES (?)",
+             ("M" * 51,)),
+            ("Dauer 0",
+             "INSERT INTO aktivitaet "
+             "(datum, dauer_minuten, kategorie, modul_id) "
+             "VALUES (?, ?, ?, ?)",
+             ("2026-11-12", 0, "Lernen", 1)),
+            ("Lernen ohne Modul",
+             "INSERT INTO aktivitaet "
+             "(datum, dauer_minuten, kategorie, modul_id) "
+             "VALUES (?, ?, ?, ?)",
+             ("2026-11-12", 45, "Lernen", None)),
+        )
+        for fall, sql, werte in faelle:
+            with self.subTest(fall=fall):
+                with self.assertRaises(sqlite3.IntegrityError):
+                    self.verbindung.execute(sql, werte)
+
+    # TC-I-DB-08 · Datenmodell (Fremdschlüssel), REQ-03
+    def test_fremdschluessel_wirkt(self):
+        sql = (
+            "INSERT INTO aktivitaet "
+            "(datum, dauer_minuten, kategorie, modul_id) "
+            "VALUES (?, ?, ?, ?)"
+        )
+        # Gegenprobe: mit vorhandenem Modul 1 wird gespeichert
+        self.verbindung.execute(sql, ("2026-11-12", 45, "Lernen", 1))
+
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.verbindung.execute(sql, ("2026-11-12", 45, "Lernen", 99))
