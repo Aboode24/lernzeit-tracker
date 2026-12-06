@@ -10,13 +10,16 @@ from typing import List
 from ..datenobjekte import Modul
 from ..speicherung.modul_repository import ModulRepository
 
+# Höchstlänge eines Modulnamens nach dem Bereinigen (E14)
+MAX_MODULNAME_LAENGE = 50
+
 
 def modulname_pruefen(name: str) -> str:
     """Prüft einen Modulnamen und gibt ihn bereinigt zurück.
 
-    Entfernt Leerraum am Anfang und Ende des Namens (E19). Die
-    Längengrenze von 50 Zeichen (E14) prüft die Funktion noch nicht;
-    sie folgt mit Issue #8.
+    Entfernt Leerraum am Anfang und Ende des Namens (E19) und prüft
+    danach die Länge von 1 bis 50 Zeichen (E14). Randleerzeichen
+    zählen also nicht mit.
 
     Parameter:
         name: Eingegebener Modulname.
@@ -25,11 +28,17 @@ def modulname_pruefen(name: str) -> str:
         Der Name ohne Leerraum am Anfang und Ende.
 
     Ausnahmen:
-        ValueError: Der Name ist leer oder besteht nur aus Leerraum.
+        ValueError: Der Name ist leer, besteht nur aus Leerraum
+            oder hat mehr als 50 Zeichen.
     """
     bereinigter_name = name.strip()
     if bereinigter_name == "":
         raise ValueError("Bitte gib einen Modulnamen ein.")
+    if len(bereinigter_name) > MAX_MODULNAME_LAENGE:
+        raise ValueError(
+            "Der Modulname darf höchstens "
+            f"{MAX_MODULNAME_LAENGE} Zeichen haben."
+        )
     return bereinigter_name
 
 
@@ -46,10 +55,10 @@ class ModulService:
             name: Eingegebener Modulname.
 
         Ausnahmen:
-            ValueError: Der Name ist leer oder besteht nur aus
-                Leerraum, oder es gibt schon ein Modul mit diesem
-                Namen, unabhängig von Groß- und Kleinschreibung
-                (E14). Dann wird nichts gespeichert.
+            ValueError: Der Name ist leer, besteht nur aus Leerraum
+                oder hat mehr als 50 Zeichen, oder es gibt schon ein
+                Modul mit diesem Namen, unabhängig von Groß- und
+                Kleinschreibung (E14). Dann wird nichts gespeichert.
         """
         self._modul_repository.speichern(modulname_pruefen(name))
 
@@ -61,10 +70,10 @@ class ModulService:
             neuer_name: Eingegebener neuer Modulname.
 
         Ausnahmen:
-            ValueError: Der neue Name ist leer oder besteht nur aus
-                Leerraum, ein anderes Modul hat schon diesen Namen
-                (E14) oder es gibt kein Modul mit dieser ID. Dann
-                bleibt der Name unverändert.
+            ValueError: Der neue Name ist leer, besteht nur aus
+                Leerraum oder hat mehr als 50 Zeichen, ein anderes
+                Modul hat schon diesen Namen (E14) oder es gibt kein
+                Modul mit dieser ID. Dann bleibt der Name unverändert.
         """
         self._modul_repository.umbenennen(
             modul_id, modulname_pruefen(neuer_name)

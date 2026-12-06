@@ -14,8 +14,17 @@ Vorgesehen für `v0.9`.
   bestehendes Verhalten:
   Namen mit 1, 2, 49 und 50 Zeichen, Leerzeichen am Rand, eigenen Namen anders schreiben,
   unbekannte Modul-ID, Anlegen und Umbenennen mit 50 Zeichen (#49).
+- Längengrenze für Modulnamen nach E14: Namen mit mehr als 50 Zeichen (nach Entfernen der
+  Leerzeichen am Rand) werden beim Anlegen und Umbenennen mit einer Meldung abgelehnt;
+  dabei wird nichts gespeichert (AC-01.7, AC-01.9; TC-U-NAM-05, TC-I-MOD-09) (#8).
+- Integrationstests TC-I-MOD-10 und TC-I-MOD-11: Ein Name mit Leerzeichen am Rand wird
+  bereinigt gespeichert (AC-01.10), ein leerer Name wird nicht gespeichert (AC-01.2) (#8).
 
 ### Geändert
+
+- TC-U-NAM-03 und TC-I-MOD-05 prüfen jetzt die Eingaben aus dem Testkonzept
+  („  Statistik  “; drei Module in der Reihenfolge des Anlegens) und sind damit vollständig
+  abgedeckt (#8).
 
 - Modulverwaltung nach ADR-004 umgebaut, ohne das fachliche Verhalten zu ändern:
   Pakete `src/logik/` und `src/speicherung/`, Klassen `ModulService` und

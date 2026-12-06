@@ -15,7 +15,7 @@ Code: `src/speicherung.py`) ([ADR-002](../architecture/adr-002-schichtenarchitek
 
 | Tabelle | Fachlicher Begriff | Status am 03.12.2026 |
 |---|---|---|
-| `modul` | Modul | **implementiert** in `src/speicherung.py`, Funktion `modultabelle_anlegen` (nach ADR-004 geplant als Teil von `datenbank.tabellen_anlegen`, Umbau in #49; Spalten `modul_id` und `name`, `name` mit NOT NULL). Die CHECK-Bedingung für die Länge des Namens ist **nur entworfen**; sie wird zusammen mit der Längengrenze in der Anwendungslogik umgesetzt (Entscheidung T-1). |
+| `modul` | Modul | **implementiert** in `src/speicherung.py`, Funktion `modultabelle_anlegen` (nach ADR-004 geplant als Teil von `datenbank.tabellen_anlegen`, Umbau in #49; Spalten `modul_id` und `name`, `name` mit NOT NULL). Die CHECK-Bedingung für die Länge des Namens ist **nur entworfen**; sie wird zusammen mit der Längengrenze in der Anwendungslogik umgesetzt (Entscheidung T-1). *Stand 06.12.2026 (#49, #8):* Die Tabelle legt jetzt `datenbank.tabellen_anlegen` in `src/speicherung/datenbank.py` an, weiterhin ohne CHECK-Bedingung. Die Längengrenze in der Anwendungslogik ist seit #8 umgesetzt, die CHECK-Bedingung noch nicht: Das Testkonzept ordnet ihren Test TC-I-DB-06 Issue #23 zu. Damit weicht die Umsetzung vom Zeitpunkt in T-1 ab. Entschieden am 06.12.2026: Die CHECK-Bedingung wird mit #23 umgesetzt und mit TC-I-DB-06 geprüft. |
 | `aktivitaet` | Aktivität | **nur entworfen** |
 | `wochenziel` | Wochenziel | **nur entworfen** |
 
@@ -195,8 +195,8 @@ Meldung ist nicht für die Lernenden gedacht.
 
 | Regel | REQ / E | Prüfung im Python-Code | Absicherung in SQLite |
 |---|---|---|---|
-| Modulname 1 bis 50 Zeichen nach Entfernen der Leerzeichen am Anfang und Ende | REQ-01; E14 | `module.modulname_pruefen` (geplant). Heute im Code `anwendungslogik.modulname_pruefen`: Leerzeichen entfernen und leeren Namen ablehnen ist implementiert; die Grenze von 50 Zeichen ist geplant. | `NOT NULL` implementiert; `CHECK (length(name) BETWEEN 1 AND 50)` entworfen (T-1). Leerzeichen am Rand erkennt SQLite nicht. |
-| Modulname eindeutig, unabhängig von Groß- und Kleinschreibung | REQ-01; E14 | `ModulRepository._name_verfuegbar_pruefen` vergleicht mit `casefold()`, innerhalb einer Transaktion `BEGIN IMMEDIATE` in `ModulRepository.speichern` und `ModulRepository.umbenennen` (geplant). Heute im Code implementiert als `speicherung._modulname_verfuegbar_pruefen` in `modul_speichern` und `modulname_aendern`. | Keine (bewusst, siehe unten und T-2) |
+| Modulname 1 bis 50 Zeichen nach Entfernen der Leerzeichen am Anfang und Ende | REQ-01; E14 | `module.modulname_pruefen`, implementiert in `src/logik/module.py`: Leerzeichen entfernen und leeren Namen ablehnen seit #49, die Grenze von 50 Zeichen (`MAX_MODULNAME_LAENGE`) seit #8. *Bis #49* hieß die Funktion `anwendungslogik.modulname_pruefen` und prüfte die Grenze nicht. | `NOT NULL` implementiert; `CHECK (length(name) BETWEEN 1 AND 50)` entworfen (T-1). Leerzeichen am Rand erkennt SQLite nicht. |
+| Modulname eindeutig, unabhängig von Groß- und Kleinschreibung | REQ-01; E14 | `ModulRepository._name_verfuegbar_pruefen` vergleicht mit `casefold()`, innerhalb einer Transaktion `BEGIN IMMEDIATE` in `ModulRepository.speichern` und `ModulRepository.umbenennen`, implementiert seit #49 in `src/speicherung/modul_repository.py`. *Bis #49* implementiert als `speicherung._modulname_verfuegbar_pruefen` in `modul_speichern` und `modulname_aendern`. | Keine (bewusst, siehe unten und T-2) |
 | Dauer: ganze Minuten, 1 bis 1440 | REQ-02; E12 | `aktivitaeten.dauer_pruefen` (geplant) | `typeof` und `BETWEEN` (entworfen) |
 | Datum gültig | REQ-02 | `aktivitaeten.datum_pruefen` (geplant), Eingabe `TT.MM.JJJJ` | `date(datum, '+0 days') IS datum` und Jahr nicht `0000` (entworfen) |
 | Datum nicht in der Zukunft | REQ-02; E13 | `aktivitaeten.datum_pruefen` mit `heute: date` (geplant, S-3) | **Keine.** SQLite erlaubt `date('now')` nicht in einer CHECK-Bedingung, weil das Ergebnis vom Tag abhängt. |
@@ -384,3 +384,7 @@ Die Fragen T-1 bis T-4 habe ich als Vorschläge dieses Entwurfs gestellt. Ich ha
   → `AktivitaetRepository.speichern` und `wochenziel_pruefen` → `wochenziele.stunden_pruefen`.
   Wo es heute Code gibt, steht zusätzlich der heutige Name. Tabellen, Spalten, Schlüssel,
   SQL-Definitionen und fachliche Regeln sind unverändert.
+- **06.12.2026 (Issue #8):** Umsetzungsstand der Tabelle `modul` und der Längenprüfung im
+  Python-Code nachgetragen (seit #49 und #8). Vermerkt, dass die CHECK-Bedingung abweichend
+  von T-1 noch fehlt (TC-I-DB-06 gehört laut Testkonzept zu #23). Entwurf und
+  SQL-Definitionen sind unverändert.

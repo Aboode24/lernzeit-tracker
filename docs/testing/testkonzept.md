@@ -1,8 +1,8 @@
 # Testkonzept – Lernzeit-Tracker
 
-**Stand:** 06.12.2026 (Issue #18; Ausführungsstand nach #49 ergänzt). **Die Testfälle in
-diesem Dokument sind geplant.** Ausgeführt sind bisher nur die Testfälle der
-Modulverwaltung und der Architekturtest aus Issue #49, zwei davon nur teilweise
+**Stand:** 06.12.2026 (Issue #18; Ausführungsstand nach #49 und #8 ergänzt). **Die
+Testfälle in diesem Dokument sind geplant.** Ausgeführt sind bisher nur die Testfälle der
+Modulverwaltung aus den Issues #49 und #8 und der Architekturtest
 (Abschnitt 12; Läufe in [testlaeufe.md](testlaeufe.md)). Ergebnisse stehen nie hier,
 sondern nur in `testlaeufe.md` und später im Testbericht (Abschnitt 11).
 
@@ -173,7 +173,7 @@ Abnahmetest, `NT-…` Qualitätsanforderung. **VE** = `ValueError` mit Meldung
 |---|---|---|---|---|
 | TC-U-NAM-01 | `""` | VE | NAME-U1 | AC-01.2 (bestehend: `test_leerer_name`) |
 | TC-U-NAM-02 | `"   "` | VE | NAME-U1 | AC-01.2 (bestehend: `test_nur_leerzeichen`) |
-| TC-U-NAM-03 | `"  Statistik  "` | `"Statistik"` | NAME-G1 | AC-01.10 (bestehend: `test_leerzeichen_entfernen`, **nur teilweise abgedeckt:** geprüft wird `"  Mathematik  "` → `"Mathematik"`, gleiche Klasse NAME-G1, aber nicht die Eingabe aus AC-01.10) |
+| TC-U-NAM-03 | `"  Statistik  "` | `"Statistik"` | NAME-G1 | AC-01.10 (bestehend: `test_leerzeichen_entfernen`; bis #8 nur teilweise abgedeckt mit `"  Mathematik  "`, seit #8 mit der Eingabe aus AC-01.10) |
 | TC-U-NAM-04 | 1, 2, 49, 50 Zeichen | unverändert zurück | GW | AC-01.6 |
 | TC-U-NAM-05 | 51 Zeichen | VE | NAME-U2, GW | AC-01.7 |
 | TC-U-NAM-06 | 49 Zeichen mit je einem Randleerzeichen | 49 Zeichen | GW-Sonderfall | – |
@@ -255,11 +255,13 @@ Abnahmetest, `NT-…` Qualitätsanforderung. **VE** = `ValueError` mit Meldung
 | TC-I-MOD-02 | „Mathe“ → „Mathematik 1“ | neuer Name | UMB-G1 | AC-01.4 (bestehend: `test_modul_umbenennen`) |
 | TC-I-MOD-03 | „BWL“ → „Mathematik“ (vergeben) | VE; „BWL“ bleibt | UMB-U3 | AC-01.5 (bestehend: `test_umbenennen_doppelter_name`) |
 | TC-I-MOD-04 | „BWL“ → `"   "` | VE; „BWL“ bleibt | UMB-U1 | AC-01.11 (bestehend: `test_umbenennen_leerer_name`) |
-| TC-I-MOD-05 | drei Module anlegen, laden | Reihenfolge des Anlegens | – | AC-01.1, E22 (bestehend: `test_module_laden`, **nur teilweise abgedeckt:** geprüft werden zwei Module, „Mathematik“ und „BWL“, mit der Erwartung IDs 1 und 2 in dieser Reihenfolge) |
+| TC-I-MOD-05 | drei Module anlegen, laden | Reihenfolge des Anlegens | – | AC-01.1, E22 (bestehend: `test_module_laden`; bis #8 nur teilweise abgedeckt mit zwei Modulen, seit #8 mit „Mathematik“, „BWL“, „Statistik“, also nicht alphabetisch) |
 | TC-I-MOD-06 | „Mathe“ → „MATHE“ (dasselbe Modul) | erlaubt | UMB-G2 | AC-01.12 |
 | TC-I-MOD-07 | Modul-ID 99 umbenennen | VE | UMB-U4 | – |
 | TC-I-MOD-08 | 50 Zeichen anlegen; „BWL“ in 50 Zeichen umbenennen | gespeichert | GW | AC-01.6, AC-01.8 |
 | TC-I-MOD-09 | 51 Zeichen anlegen; „BWL“ in 51 Zeichen umbenennen | VE; nichts geändert | NAME-U2, GW | AC-01.7, AC-01.9 |
+| TC-I-MOD-10 | „  Statistik  “ anlegen (ergänzt mit #8) | gespeichert als „Statistik“ | NAME-G1 | AC-01.10 |
+| TC-I-MOD-11 | `""` und `"   "` anlegen (ergänzt mit #8) | VE; kein Modul gespeichert | NAME-U1 | AC-01.2 |
 
 **Aktivitäten** (`AktivitaetService` mit Repositories; `heute = 13.11.2026`; Modul
 „Mathematik“ mit ID 1; Basis nach Abschnitt 5; `tests/test_aktivitaeten.py`)
@@ -338,7 +340,7 @@ Abnahmetest, `NT-…` Qualitätsanforderung. **VE** = `ValueError` mit Meldung
 | Issue | Testfälle (zuerst schreiben) |
 |---|---|
 | #49 Refactoring Module | TC-U-NAM-01 bis 04, TC-U-NAM-06, TC-I-MOD-01 bis 08, TC-I-ARC-01 (bestehendes Verhalten, keine Verhaltensänderung) |
-| #8 REQ-01, Längengrenze nach E14 | TC-U-NAM-05, TC-I-MOD-09 (neues Verhalten: 51 Zeichen ablehnen) |
+| #8 REQ-01, Längengrenze nach E14 | TC-U-NAM-05, TC-I-MOD-09 (neues Verhalten: 51 Zeichen ablehnen); dazu TC-I-MOD-10 und 11 sowie die vollständige Fassung von TC-U-NAM-03 und TC-I-MOD-05 |
 | #23 Datenbank | TC-I-DB-01, 02, 06 |
 | #50 Datum und Dauer | TC-U-DAU-01 bis 13, TC-U-DAT-01 bis 10 |
 | #51 Kalenderwoche | TC-U-KW-01 bis 05 |
@@ -434,8 +436,8 @@ Ruff vor jedem Pull Request; jeder Befund wird einzeln bewertet
 
 | Stufe | geplant | ausgeführt (Stand 06.12.2026) |
 |---|---|---|
-| Unit (TC-U) | 47 Testfälle, viele mit mehreren Werten | 5 (TC-U-NAM-01 bis 04 und 06, davon TC-U-NAM-03 nur teilweise) |
-| Integration (TC-I) | 60 Testfälle | 9 (TC-I-MOD-01 bis 08 und TC-I-ARC-01, davon TC-I-MOD-05 nur teilweise) |
+| Unit (TC-U) | 47 Testfälle, viele mit mehreren Werten | 6 (TC-U-NAM-01 bis 06) |
+| Integration (TC-I) | 62 Testfälle (60 bis zur Ergänzung von TC-I-MOD-10 und 11 mit #8) | 12 (TC-I-MOD-01 bis 11 und TC-I-ARC-01) |
 | System (ST) | 10 | 0 |
 | Abnahme (AT) | 65 | 0 |
 | Qualität (NT) | 4 | 0 |
@@ -450,8 +452,14 @@ Testfall nur teilweise ab, weil ihre bisherigen Eingaben erhalten bleiben:
 - TC-U-NAM-03 prüft `"  Mathematik  "` statt `"  Statistik  "`.
 - TC-I-MOD-05 prüft zwei statt drei Module.
 
-Die vollständige Fassung beider Testfälle ist offen. Ergebnisse stehen in
+Die vollständige Fassung beider Testfälle war bis #8 offen. Ergebnisse stehen in
 [testlaeufe.md](testlaeufe.md#lauf-5--modulverwaltung-nach-adr-004-issue-49).
+
+*Seit #8:* TC-U-NAM-05 und TC-I-MOD-09 prüfen die Längengrenze (neues Verhalten).
+TC-U-NAM-03 und TC-I-MOD-05 sind vollständig abgedeckt. TC-I-MOD-10 und TC-I-MOD-11 sind
+neu: Sie prüfen für AC-01.10 und AC-01.2 den Zustand der Datenbank, den die Unit-Tests
+nicht erfassen. Ergebnisse stehen in
+[testlaeufe.md](testlaeufe.md#lauf-6--längengrenze-und-vollständige-modultests-issue-8).
 
 ## Änderungen
 
@@ -463,3 +471,7 @@ Die vollständige Fassung beider Testfälle ist offen. Ergebnisse stehen in
   in der Issue-Zuordnung von #49 zu #8 verschoben, weil #49 das Verhalten nicht ändert.
   Teilweise Abdeckung von TC-U-NAM-03 und TC-I-MOD-05 durch die bestehenden Tests
   vermerkt. Stand der Ausführung in Abschnitt 12 aktualisiert.
+- **06.12.2026 (Issue #8):** TC-I-MOD-10 (AC-01.10) und TC-I-MOD-11 (AC-01.2) ergänzt,
+  weil für beide AC kein Test den gespeicherten Zustand prüfte. Kennzeichnung „nur
+  teilweise“ bei TC-U-NAM-03 und TC-I-MOD-05 aufgehoben; Issue-Zuordnung von #8 und
+  Abschnitt 12 aktualisiert.
