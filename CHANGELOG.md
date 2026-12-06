@@ -27,6 +27,15 @@ Vorgesehen für `v0.9`.
   wiederholtes Anlegen ohne Datenverlust, Module nach Schließen und erneutem Öffnen,
   Datenbankbedingungen und Fremdschlüssel direkt per SQL (TC-I-DB-01, 02, 06 bis 08) sowie
   ein Architekturtest ohne Netzwerkmodule in `src/` (TC-I-ARC-02) (#23).
+- Prüfung von Dauer und Datum in `src/logik/aktivitaeten.py`: `dauer_pruefen` nimmt nur
+  ganze Minuten aus den Ziffern 0 bis 9 von 1 bis 1440 an (E12, E19);
+  `datum_pruefen` nimmt nur ein existierendes Datum im Format TT.MM.JJJJ an, das nicht
+  nach dem übergebenen heutigen Tag liegt (E13, E18). Ungültige Eingaben lösen einen
+  `ValueError` mit verständlicher deutscher Meldung aus. Noch ohne Speichern und
+  Oberfläche (REQ-02.2, REQ-02.3) (#50).
+- 23 Unit-Tests TC-U-DAU-01 bis 13 und TC-U-DAT-01 bis 10 aus dem Testkonzept mit den
+  Grenzwerten 0, 1, 2, 1439, 1440, 1441 Minuten, gestern, heute, morgen und
+  Kalendergrenzen einschließlich Schaltjahr (#50).
 
 ### Geändert
 

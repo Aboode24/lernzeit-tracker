@@ -4,8 +4,9 @@
 Signaturen aus dem [UML-Klassendiagramm](klassendiagramm.md) und dem
 [Schnittstellenentwurf](schnittstellen.md) nach
 [ADR-004](../architecture/adr-004-verfeinerung-der-schichten.md). Alle gezeigten Klassen und
-Methoden sind **geplant, noch nicht implementiert**. Die Entscheidungen L-1 und L-2 vom
-03.12.2026 sind berücksichtigt. Der fachliche Ablauf ist gegenüber dem Stand vom
+Methoden sind **geplant, noch nicht implementiert**, außer `aktivitaeten.datum_pruefen` und
+`aktivitaeten.dauer_pruefen` (implementiert seit #50, 06.12.2026). Die Entscheidungen L-1
+und L-2 vom 03.12.2026 sind berücksichtigt. Der fachliche Ablauf ist gegenüber dem Stand vom
 03.12.2026 unverändert.
 
 **Anwendungsfall:** [UC-01 – Aktivität eintragen](../requirements/use-cases.md#uc-01--aktivität-eintragen)
@@ -118,7 +119,8 @@ sequenceDiagram
 - **Fehlerfälle:** Jeder `ValueError` enthält eine verständliche Meldung. Die Ansicht fängt
   ihn ab und zeigt die Meldung mit `dialoge.meldung_zeigen` an; es wird nichts gespeichert
   (AC-02.2, AC-02.4, AC-02.5, AC-02.8, AC-03.2, AC-03.3). Die genauen Meldungstexte werden
-  bei der Umsetzung festgelegt.
+  bei der Umsetzung festgelegt. *Seit #50* stehen die Texte für Dauer und Datum im
+  [Schnittstellenentwurf](schnittstellen.md) unter „Stand der Umsetzung“.
 - **Modul nicht vorhanden:** Existiert die übergebene `modul_id` nicht mehr, verhindert
   der Fremdschlüssel das Speichern, wenn `PRAGMA foreign_keys = ON` gesetzt ist
   ([Datenmodell](datenmodell.md#fremdschlüssel-nur-mit-pragma-foreign_keys--on)).
@@ -173,3 +175,6 @@ Anforderungen und in der Nachbedingung von UC-01 festgehalten.
   sichtbar ist; bisher standen alle Prüfungen vor einem gemeinsamen alt-Fragment. Die
   fachlichen Fälle sind unverändert. Die Anzeige der Woche nach dem Speichern verweist auf
   UC-02, Diagramm 2.
+- **06.12.2026 (Issue #50):** Stand ergänzt: `aktivitaeten.datum_pruefen` und
+  `aktivitaeten.dauer_pruefen` sind implementiert; Verweis auf die festgelegten
+  Meldungstexte im Schnittstellenentwurf. Diagramm und fachlicher Ablauf sind unverändert.

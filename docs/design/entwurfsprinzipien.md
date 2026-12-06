@@ -1,7 +1,8 @@
 # Entwurfsprinzipien und Muster
 
 **Stand:** 05.12.2026 (Issue #16); Belege aus dem Code am 06.12.2026 nach dem Umbau der
-Modulverwaltung ergänzt (Issue #49), Stand von `datenbank` nach Issue #23 nachgetragen.
+Modulverwaltung ergänzt (Issue #49), Stand von `datenbank` nach Issue #23 und der
+Prüffunktionen für Dauer und Datum nach Issue #50 nachgetragen.
 Grundlage sind
 [ADR-004](../architecture/adr-004-verfeinerung-der-schichten.md), das
 [UML-Klassendiagramm](klassendiagramm.md) und der [Schnittstellenentwurf](schnittstellen.md).
@@ -20,7 +21,9 @@ nach ADR-004 implementiert:
 - `ModulRepository` in `src/speicherung/modul_repository.py`;
 - `tabellen_anlegen` in `src/speicherung/datenbank.py`, bis #23 nur für die Tabelle
   `modul`, seit #23 für alle drei Tabellen, dazu `verbindung_oeffnen`;
-- das Datenobjekt `Modul` in `src/datenobjekte.py`.
+- das Datenobjekt `Modul` in `src/datenobjekte.py`;
+- *seit #50* die reinen Prüffunktionen `dauer_pruefen` und `datum_pruefen` in
+  `src/logik/aktivitaeten.py`.
 
 Alles andere aus dem Entwurf ist **geplant**. Dazu gehören die Oberfläche, `main`, die
 Aktivitäten, die Wochenziele und die Wochenübersicht. Bis #49 lag die Modulverwaltung als
@@ -59,7 +62,7 @@ verfeinert jede Schicht zu einem Paket mit Klassen und Funktionsmodulen:
 | Schicht im Kursbuch | Paket | Inhalt (Entwurf) | Heute im Code (seit #49) |
 |---|---|---|---|
 | Presentation Layer | `src/oberflaeche/` | `Hauptfenster`, vier Ansichten, `dialoge`, `formatierung` | fehlt noch |
-| Business Logic Layer | `src/logik/` | vier Services, `module`, `aktivitaeten`, `wochenziele`, `wochenauswertung`, `kalenderwoche` | `logik/module.py` mit `ModulService` und `modulname_pruefen` (Teil von REQ-01); bis #49 `src/anwendungslogik.py` |
+| Business Logic Layer | `src/logik/` | vier Services, `module`, `aktivitaeten`, `wochenziele`, `wochenauswertung`, `kalenderwoche` | `logik/module.py` mit `ModulService` und `modulname_pruefen` (Teil von REQ-01); seit #50 `logik/aktivitaeten.py` mit `dauer_pruefen` und `datum_pruefen` (Teil von REQ-02); bis #49 `src/anwendungslogik.py` |
 | Data Access Layer | `src/speicherung/` | drei Repositories, `datenbank` | `ModulRepository` und `datenbank` (`verbindung_oeffnen`, `tabellen_anlegen` für alle drei Tabellen seit #23; davor nur Tabelle `modul`); bis #49 `src/speicherung.py` |
 
 - **Regel:** Ansichten rufen Services auf, Services rufen Repositories auf. Die Oberfläche
@@ -386,3 +389,6 @@ Verbindung noch als Parameter gereicht wurde.
 - **06.12.2026 (Issue #23):** Stand von `datenbank` nachgetragen (alle drei Tabellen,
   `verbindung_oeffnen`); bei den Grenzen der doppelten Regeln die Länge der Modulnamen als
   Beispiel im Code ergänzt.
+- **06.12.2026 (Issue #50):** Stand nachgetragen: `dauer_pruefen` und `datum_pruefen` in
+  `src/logik/aktivitaeten.py` sind implementiert. Die Prinzipien und ihre Belege sind
+  sonst unverändert.

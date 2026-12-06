@@ -110,6 +110,12 @@ Das Diagramm selbst ist unverändert.
 (`verbindung_oeffnen`, `tabellen_anlegen` für alle drei Tabellen), mit den Signaturen aus
 dem Diagramm. Das Diagramm selbst ist unverändert.
 
+*Seit Issue #50:* Im Funktionsmodul `aktivitaeten` sind `dauer_pruefen` und
+`datum_pruefen` mit den Signaturen aus dem Diagramm implementiert. `KATEGORIEN` und der
+`AktivitaetService` sind noch geplant (#19). Die Grenzen 1 und 1440 Minuten stehen als
+Konstanten in `logik/aktivitaeten.py` und sind, wie `MAX_MODULNAME_LAENGE`, nicht
+eingezeichnet. Das Diagramm selbst ist unverändert.
+
 ## Quelle
 
 Das Bild `klassendiagramm.svg` wird mit dem Skript
@@ -132,3 +138,6 @@ py -3.9 docs/design/diagramme_erzeugen.py
   entfernt und in der Git-Historie erhalten. Die Funktionen des Moduldiagramms sind den
   Klassen und Funktionsmodulen zugeordnet; die «enumeration» `Kategorie` entfällt, die
   Kategorien stehen als Konstante `aktivitaeten.KATEGORIEN`.
+- **06.12.2026 (Issue #50):** Unter „Umgesetzt und geplant“ ergänzt, dass
+  `aktivitaeten.dauer_pruefen` und `aktivitaeten.datum_pruefen` implementiert sind. Das
+  Diagramm ist unverändert.

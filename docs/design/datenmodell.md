@@ -3,7 +3,7 @@
 **Stand:** 03.12.2026 (Paket 6; Entscheidungen T-1 bis T-4, robustere Datumsprüfung und
 Schemaprüfung mit SQLite 3.33.0 am selben Tag ergänzt; Funktions- und Methodennamen am
 05.12.2026 an das [Klassendiagramm](klassendiagramm.md) angepasst, Issue #16; Stand der
-Umsetzung am 06.12.2026 nach Issue #23 ergänzt). Grundlage sind die Entscheidungen E1 bis E17 in den
+Umsetzung am 06.12.2026 nach Issue #23 und #50 ergänzt). Grundlage sind die Entscheidungen E1 bis E17 in den
 [Anforderungen](../requirements/anforderungen.md), die Datenspeicherung aus
 [ADR-003](../architecture/adr-003-datenspeicherung.md) und der
 [Schnittstellenentwurf](schnittstellen.md).
@@ -215,9 +215,9 @@ Die Angaben „geplant“ in der Spalte „Prüfung im Python-Code“ gelten wei
 |---|---|---|---|
 | Modulname 1 bis 50 Zeichen nach Entfernen der Leerzeichen am Anfang und Ende | REQ-01; E14 | `module.modulname_pruefen`, implementiert in `src/logik/module.py`: Leerzeichen entfernen und leeren Namen ablehnen seit #49, die Grenze von 50 Zeichen (`MAX_MODULNAME_LAENGE`) seit #8. *Bis #49* hieß die Funktion `anwendungslogik.modulname_pruefen` und prüfte die Grenze nicht. | `NOT NULL` implementiert; `CHECK (length(name) BETWEEN 1 AND 50)` entworfen (T-1). Leerzeichen am Rand erkennt SQLite nicht. |
 | Modulname eindeutig, unabhängig von Groß- und Kleinschreibung | REQ-01; E14 | `ModulRepository._name_verfuegbar_pruefen` vergleicht mit `casefold()`, innerhalb einer Transaktion `BEGIN IMMEDIATE` in `ModulRepository.speichern` und `ModulRepository.umbenennen`, implementiert seit #49 in `src/speicherung/modul_repository.py`. *Bis #49* implementiert als `speicherung._modulname_verfuegbar_pruefen` in `modul_speichern` und `modulname_aendern`. | Keine (bewusst, siehe unten und T-2) |
-| Dauer: ganze Minuten, 1 bis 1440 | REQ-02; E12 | `aktivitaeten.dauer_pruefen` (geplant) | `typeof` und `BETWEEN` (entworfen) |
-| Datum gültig | REQ-02 | `aktivitaeten.datum_pruefen` (geplant), Eingabe `TT.MM.JJJJ` | `date(datum, '+0 days') IS datum` und Jahr nicht `0000` (entworfen) |
-| Datum nicht in der Zukunft | REQ-02; E13 | `aktivitaeten.datum_pruefen` mit `heute: date` (geplant, S-3) | **Keine.** SQLite erlaubt `date('now')` nicht in einer CHECK-Bedingung, weil das Ergebnis vom Tag abhängt. |
+| Dauer: ganze Minuten, 1 bis 1440 | REQ-02; E12 | `aktivitaeten.dauer_pruefen`, implementiert seit #50 in `src/logik/aktivitaeten.py` (`MIN_DAUER_MINUTEN`, `MAX_DAUER_MINUTEN`; nur Ziffern 0 bis 9 nach E19) | `typeof` und `BETWEEN` (entworfen) |
+| Datum gültig | REQ-02 | `aktivitaeten.datum_pruefen` (implementiert seit #50), Eingabe `TT.MM.JJJJ` (E18) | `date(datum, '+0 days') IS datum` und Jahr nicht `0000` (entworfen) |
+| Datum nicht in der Zukunft | REQ-02; E13 | `aktivitaeten.datum_pruefen` mit `heute: date` (S-3; implementiert seit #50) | **Keine.** SQLite erlaubt `date('now')` nicht in einer CHECK-Bedingung, weil das Ergebnis vom Tag abhängt. |
 | Vier feste Kategorien | REQ-02; E3 | `AktivitaetService.eintragen` prüft gegen `aktivitaeten.KATEGORIEN` (geplant) | `kategorie IN (...)` (entworfen) |
 | Bei „Lernen“ genau ein Modul, sonst keins | REQ-03; E4 | `AktivitaetService.eintragen` (geplant) | Tabellenbedingung (entworfen) |
 | Das gewählte Modul existiert | REQ-03 | `AktivitaetRepository.speichern` übersetzt die Verletzung des Fremdschlüssels in einen `ValueError` (geplant, T-4) | Fremdschlüssel; wirkt nur mit `PRAGMA foreign_keys = ON` |
@@ -425,3 +425,6 @@ Die Fragen T-1 bis T-4 habe ich als Vorschläge dieses Entwurfs gestellt. Ich ha
 - **06.12.2026 (Issue #23, Entscheidung):** Bei T-1 eingetragen: keine Migration und
   keine Schemaerkennung im MVP; die Einschränkung bleibt dokumentiert, bestehende Daten
   werden nicht gelöscht.
+- **06.12.2026 (Issue #50):** In der Tabelle der Regeln die Prüfungen von Dauer und Datum
+  im Python-Code als implementiert eingetragen (`aktivitaeten.dauer_pruefen`,
+  `aktivitaeten.datum_pruefen`). Entwurf und SQL-Definitionen sind unverändert.

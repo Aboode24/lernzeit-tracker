@@ -1,9 +1,9 @@
 # Schnittstellenentwurf
 
 **Stand:** 05.12.2026 (Issue #16); Stand der Umsetzung am 06.12.2026 ergänzt (Issues #49,
-#8 und #23).
-**Überwiegend geplant;** implementiert sind bisher nur die Modulverwaltung und das
-Funktionsmodul `datenbank` (siehe unten). Grundlage sind
+#8, #23 und #50).
+**Überwiegend geplant;** implementiert sind bisher nur die Modulverwaltung, das
+Funktionsmodul `datenbank` und die Prüffunktionen für Dauer und Datum (siehe unten). Grundlage sind
 [ADR-004](../architecture/adr-004-verfeinerung-der-schichten.md) und das
 [UML-Klassendiagramm](klassendiagramm.md). Dieses Dokument ersetzt den Schnittstellenentwurf
 vom 03.12.2026 mit vier Python-Modulen und Funktionen nach
@@ -35,6 +35,28 @@ Einschränkungen:
   [Datenmodell](datenmodell.md#technische-entscheidungen).
 - `main` und die Konstante `DATENBANKDATEI` (S-5, S-7) sind noch nicht implementiert. Bis
   dahin ruft nur der Testcode `verbindung_oeffnen` auf, immer mit einer temporären Datei.
+
+*Seit #50 (06.12.2026)* sind außerdem `aktivitaeten.dauer_pruefen` und
+`aktivitaeten.datum_pruefen` (`src/logik/aktivitaeten.py`) implementiert, mit Parametern,
+Rückgaben und Ausnahmen wie unten im Funktionsmodul `aktivitaeten`. Die Konstante
+`KATEGORIEN` und der `AktivitaetService` in derselben Datei sind noch geplant (#19). Die
+Grenzen stehen als Konstanten `MIN_DAUER_MINUTEN = 1` und `MAX_DAUER_MINUTEN = 1440` am
+Anfang der Datei; wie `MAX_MODULNAME_LAENGE` sind sie keine Schnittstelle dieses
+Dokuments. Der [Ablauf UC-01](ablauf-uc-01.md) ließ die genauen Meldungstexte für die
+Umsetzung offen. Festgelegt sind diese Texte des `ValueError`:
+
+| Funktion | Fall (Klasse) | Meldung |
+|---|---|---|
+| `dauer_pruefen` | leer (DAU-U1) | „Bitte gib eine Dauer in Minuten ein.“ |
+| `dauer_pruefen` | keine ganze Zahl aus Ziffern (DAU-U2) | „Die Dauer muss eine ganze Zahl in Minuten sein, z. B. 45.“ |
+| `dauer_pruefen` | unter 1 oder über 1440 (DAU-U3, U4) | „Die Dauer muss zwischen 1 und 1440 Minuten liegen.“ |
+| `datum_pruefen` | leer (DAT-U1) | „Bitte gib ein Datum im Format TT.MM.JJJJ ein.“ |
+| `datum_pruefen` | nicht `TT.MM.JJJJ` (DAT-U2) | „Das Datum muss im Format TT.MM.JJJJ stehen, z. B. 05.11.2026.“ |
+| `datum_pruefen` | Tag existiert nicht (DAT-U3) | „Dieses Datum gibt es nicht. Bitte gib ein gültiges Datum im Format TT.MM.JJJJ ein.“ |
+| `datum_pruefen` | nach heute (DAT-U4) | „Das Datum darf nicht in der Zukunft liegen. Erlaubt sind heute und vergangene Tage.“ |
+
+Die drei Meldungen aus AC-02.10 (leer, falsches Format, Tag existiert nicht) nennen das
+erwartete Format TT.MM.JJJJ.
 
 Alle anderen Klassen, Methoden und Funktionen dieses Dokuments sind **geplant**. Die
 früheren Funktionsnamen zeigt die
@@ -466,3 +488,7 @@ Eintrags ist inzwischen als Entscheidung E23 in den
 - **06.12.2026 (Issue #23):** „Stand der Umsetzung“ ergänzt: `datenbank.verbindung_oeffnen`
   und das vollständige `datenbank.tabellen_anlegen` umgesetzt; `main` weiterhin geplant.
   Parameter, Rückgaben und Ausnahmen des Funktionsmoduls `datenbank` sind unverändert.
+- **06.12.2026 (Issue #50):** „Stand der Umsetzung“ ergänzt: `aktivitaeten.dauer_pruefen`
+  und `aktivitaeten.datum_pruefen` umgesetzt; die im Ablauf UC-01 offen gelassenen
+  Meldungstexte für Dauer und Datum festgelegt. Parameter, Rückgaben und Ausnahmen sind
+  unverändert; `KATEGORIEN` und `AktivitaetService` weiterhin geplant.
