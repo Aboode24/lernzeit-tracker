@@ -674,6 +674,134 @@ hochgestellte `"\xb2"` die Meldung „ganze Zahl“, `"01.01.0000"` die Meldung 
 nicht“, `"31.12.9999"` und `"29.02.2028"` die Meldung zur Zukunft (mit heute =
 13.11.2026), eine Dauer aus 5000 Ziffern die Meldung zum Bereich.
 
+## Lauf 9 – Kalenderwochen (Issue #51)
+
+| Merkmal | Wert |
+|---|---|
+| Datum | 06.12.2026 |
+| Branch | `kalenderwochen-51` |
+| Geprüfter Stand | Arbeitsstand **vor dem Commit**: Commit `bf90e93` (Merge von PR #64) plus die noch nicht committeten neuen Dateien `src/logik/kalenderwoche.py` und `tests/test_kalenderwoche.py` |
+| Art des Laufs | von Claude Code auf meinem Windows-PC ausgeführt; Ausgabe unverändert übernommen. Ein eigener Kontrolllauf nach dem Commit steht noch aus. |
+| Umgebung | Windows-PC, Python 3.9.1 (`py -3.9`), SQLite 3.33.0 |
+| Bezug | Issue #51; REQ-05.1; E10, E11; AC-04.9, AC-05.3, AC-05.6, AC-05.7 |
+| Gesamtergebnis | 59 von 59 bestanden, Ausgabe `OK` |
+| Laufzeit | 0,208 Sekunden |
+
+Neu gegenüber Lauf 8 (die 51 bisherigen Tests sind unverändert):
+
+- `tests/test_kalenderwoche.py` mit 8 Unit-Tests ohne Datenbank: TC-U-KW-01 bis 05 aus dem
+  Testkonzept und die mit #51 ergänzten TC-U-KW-06 (AC-04.9: Start am 07.12.2026 zeigt
+  KW 50), TC-U-KW-07 (KW 52 aus AC-05.7) und TC-U-KW-08 (Monatswechsel, Schalttag
+  29.02.2024, 31.12.2024 in KW 1/2025).
+
+**Lauf vor der Implementierung (Test-First, Red):** Zuerst die Tests geschrieben.
+`kalenderwoche.py` enthielt dabei nur eine Hülle, deren drei Funktionen `None` zurückgaben.
+Befehl `py -3.9 -m unittest tests.test_kalenderwoche`, tatsächliches Ergebnis:
+`Ran 8 tests`, `FAILED (failures=13)`, keine `errors`. Alle 8 Testmethoden schlugen
+fachlich mit `AssertionError` fehl (z. B. `None != (2026, 53)`); die 13 Fehlschläge sind
+die einzelnen `subTest`-Werte und Methoden ohne `subTest`. Danach wurde die Hülle durch die
+Umsetzung ersetzt.
+
+### Befehle
+
+```powershell
+git --no-pager log -1 --oneline
+py -3.9 --version
+py -3.9 -c "import sqlite3; print(sqlite3.sqlite_version)"
+py -3.9 -m unittest discover -s tests -t . -v
+```
+
+### Tatsächliche Konsolenausgabe
+
+```text
+bf90e93 Merge pull request #64 from Aboode24/eingabevalidierung-50
+Python 3.9.1
+3.33.0
+test_falsches_format_aus_ac (tests.test_aktivitaeten.TestDatumPruefen) ... ok
+test_gestern (tests.test_aktivitaeten.TestDatumPruefen) ... ok
+test_gueltige_kalendertage (tests.test_aktivitaeten.TestDatumPruefen) ... ok
+test_heute (tests.test_aktivitaeten.TestDatumPruefen) ... ok
+test_leeres_datum (tests.test_aktivitaeten.TestDatumPruefen) ... ok
+test_leerzeichen_am_rand_entfernen (tests.test_aktivitaeten.TestDatumPruefen) ... ok
+test_morgen (tests.test_aktivitaeten.TestDatumPruefen) ... ok
+test_tag_gibt_es_nicht (tests.test_aktivitaeten.TestDatumPruefen) ... ok
+test_weitere_falsche_formate (tests.test_aktivitaeten.TestDatumPruefen) ... ok
+test_weitere_ungueltige_tage (tests.test_aktivitaeten.TestDatumPruefen) ... ok
+test_1441_minuten (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_andere_ziffernzeichen (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_dezimalzahl (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_exponent (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_fuehrende_null_erlaubt (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_gueltige_dauer (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_gueltige_grenzwerte (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_leere_dauer (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_leerzeichen_am_rand_entfernen (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_null_minuten (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_text (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_trennzeichen (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_vorzeichen (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_importe_nur_von_oben_nach_unten (tests.test_architektur.TestArchitektur) ... ok
+test_keine_netzwerkmodule (tests.test_architektur.TestArchitektur) ... ok
+test_pruefung_erkennt_netzwerkimporte (tests.test_architektur.TestArchitektur) ... ok
+test_pruefung_erkennt_verstoesse (tests.test_architektur.TestArchitektur) ... ok
+test_neue_datei_mit_leeren_tabellen (tests.test_datenbank.TestDatenbankAnlegen) ... ok
+test_tabellen_zweimal_anlegen (tests.test_datenbank.TestDatenbankAnlegen) ... ok
+test_bedingungen_lehnen_ungueltige_daten_ab (tests.test_datenbank.TestDatenbankbedingungen) ... ok
+test_fremdschluessel_wirkt (tests.test_datenbank.TestDatenbankbedingungen) ... ok
+test_module_nach_neuem_oeffnen (tests.test_datenbank.TestPersistenz) ... ok
+test_kw_52 (tests.test_kalenderwoche.TestErgaenzteGrenzfaelle) ... ok
+test_start_am_07_12_2026 (tests.test_kalenderwoche.TestErgaenzteGrenzfaelle) ... ok
+test_weitere_wochengrenzen (tests.test_kalenderwoche.TestErgaenzteGrenzfaelle) ... ok
+test_kw_nach_iso_8601 (tests.test_kalenderwoche.TestKalenderwoche) ... ok
+test_wechsel_ueber_jahreswechsel (tests.test_kalenderwoche.TestWocheWechseln) ... ok
+test_montag_beginnt_neue_woche (tests.test_kalenderwoche.TestWochenbeginn) ... ok
+test_tage_einer_woche (tests.test_kalenderwoche.TestWochenbeginn) ... ok
+test_woche_ueber_jahreswechsel (tests.test_kalenderwoche.TestWochenbeginn) ... ok
+test_doppelter_modulname (tests.test_module.TestModulAnlegen) ... ok
+test_leeren_namen_nicht_anlegen (tests.test_module.TestModulAnlegen) ... ok
+test_name_mit_50_zeichen_anlegen (tests.test_module.TestModulAnlegen) ... ok
+test_name_mit_51_zeichen_nicht_anlegen (tests.test_module.TestModulAnlegen) ... ok
+test_name_ohne_randleerzeichen_speichern (tests.test_module.TestModulAnlegen) ... ok
+test_eigenen_namen_anders_schreiben (tests.test_module.TestModulUmbenennen) ... ok
+test_modul_umbenennen (tests.test_module.TestModulUmbenennen) ... ok
+test_umbenennen_doppelter_name (tests.test_module.TestModulUmbenennen) ... ok
+test_umbenennen_in_50_zeichen (tests.test_module.TestModulUmbenennen) ... ok
+test_umbenennen_in_51_zeichen (tests.test_module.TestModulUmbenennen) ... ok
+test_umbenennen_leerer_name (tests.test_module.TestModulUmbenennen) ... ok
+test_unbekannte_modul_id (tests.test_module.TestModulUmbenennen) ... ok
+test_module_laden (tests.test_module.TestModulliste) ... ok
+test_gueltige_laengen (tests.test_module.TestModulname) ... ok
+test_leerer_name (tests.test_module.TestModulname) ... ok
+test_leerzeichen_entfernen (tests.test_module.TestModulname) ... ok
+test_name_mit_51_zeichen (tests.test_module.TestModulname) ... ok
+test_nur_leerzeichen (tests.test_module.TestModulname) ... ok
+test_randleerzeichen_zaehlen_nicht (tests.test_module.TestModulname) ... ok
+
+----------------------------------------------------------------------
+Ran 59 tests in 0.208s
+
+OK
+```
+
+Der Architekturtest allein (`py -3.9 -m unittest tests.test_architektur`) ergab
+`Ran 4 tests in 0.014s`, `OK`; er prüft auch die neue Datei `src/logik/kalenderwoche.py`.
+Nach dem Lauf gab es im Projektordner keine Datei `lernzeit.db` (`ls *.db`: keine Datei).
+Die erwarteten Daten und KW-Nummern der Tests hat Claude Code vorher mit
+`date.weekday()` und `date.isocalendar()` nachgerechnet; das ist dieselbe Bibliothek wie im
+Code und deshalb nur eine Plausibilitätsprüfung. Unabhängig davon stehen die Werte aus
+AC-05.6, AC-05.7 und E10 in den Anforderungen.
+
+### Auswertung
+
+- Alle 51 bisherigen Tests bestehen unverändert.
+- Geprüft sind die Wochengrenze Sonntag/Montag (15./16.11.2026), der Jahreswechsel mit
+  KW 52/2026, KW 53/2026 und KW 1/2027, der Wechsel um +1 und −2 Wochen, der
+  Monatswechsel, ein Schalttag und ein 31.12., der nach ISO 8601 zur KW 1 des Folgejahres
+  gehört.
+- Geprüft ist die **Logik**. Anzeige von KW und Datumsbereich, Start mit der aktuellen
+  Woche und die Schaltflächen zum Wechseln gehören zu `Hauptfenster` und
+  `WochenuebersichtService` (#22, #26); dafür sind TC-I-UEB-11 und ST-10 geplant.
+
 ## Statische Prüfung mit Ruff
 
 ### Ruff-Lauf 1 – erster Lauf auf dem vorhandenen Code
@@ -909,6 +1037,44 @@ All checks passed!
 
 Ruff meldete keine Befunde. Zusätzlich wurde geprüft, was Ruff nicht prüft: In den beiden
 neuen Dateien ist keine Zeile länger als 79 Zeichen und kein Kommentar oder Docstring
+länger als 72 Zeichen.
+
+### Ruff-Lauf 8 – Kalenderwochen (Issue #51)
+
+| Merkmal | Wert |
+|---|---|
+| Datum | 06.12.2026 |
+| Geprüfter Stand | derselbe Arbeitsstand wie in [Lauf 9](#lauf-9--kalenderwochen-issue-51), vor dem Commit |
+| Art des Laufs | von Claude Code auf meinem Windows-PC ausgeführt |
+| Werkzeug | Ruff 0.17.6, Einstellungen aus `ruff.toml` (unverändert) |
+| Ergebnis | erster Lauf 1 Befund, nach der Korrektur keine Befunde |
+
+#### Befund im ersten Lauf
+
+| Regel | Datei | Befund | Bewertung und Maßnahme |
+|---|---|---|---|
+| `I001` | `tests/test_kalenderwoche.py`, Zeile 2 | Importblock nicht sortiert: `woche_wechseln` muss vor `wochenbeginn_bestimmen` stehen (der Unterstrich sortiert vor dem Buchstaben `n`) | berechtigt; Reihenfolge von Hand korrigiert, nicht mit `--fix` |
+
+#### Befehl
+
+```powershell
+py -3.9 -m ruff --version
+py -3.9 -m ruff check src tests
+```
+
+#### Tatsächliche Ausgabe nach der Korrektur
+
+```text
+ruff 0.17.6
+All checks passed!
+```
+
+#### Auswertung
+
+Nach der Korrektur meldete Ruff keine Befunde. Zusätzlich wurde geprüft, was Ruff nicht
+prüft: Der Klassen-Docstring von `TestErgaenzteGrenzfaelle` war mit 76 Zeichen länger als
+die 72 Zeichen für Docstrings aus dem Coding-Standard und wurde gekürzt. Danach ist in den
+beiden neuen Dateien keine Zeile länger als 79 Zeichen und kein Kommentar oder Docstring
 länger als 72 Zeichen.
 
 ## Schemaprüfung des Datenbankentwurfs

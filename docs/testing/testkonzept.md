@@ -233,6 +233,9 @@ Abnahmetest, `NT-…` Qualitätsanforderung. **VE** = `ValueError` mit Meldung
 | TC-U-KW-03 | `wochenbeginn_bestimmen` für 31.12.2026 und 03.01.2027 | 28.12.2026 | AC-05.6 |
 | TC-U-KW-04 | `woche_wechseln(28.12.2026, +1)`; danach `(04.01.2027, −2)` | 04.01.2027; 21.12.2026 | AC-05.7 |
 | TC-U-KW-05 | `kalenderwoche_bestimmen` für 28.12.2026, 04.01.2027, 30.11.2026 | (2026, 53), (2027, 1), (2026, 49) | AC-05.6, AC-05.7, E10 |
+| TC-U-KW-06 | `wochenbeginn_bestimmen(07.12.2026)`, danach `kalenderwoche_bestimmen` (ergänzt mit #51) | 07.12.2026; (2026, 50) | AC-04.9 (nur Bestimmung der Woche) |
+| TC-U-KW-07 | `kalenderwoche_bestimmen(21.12.2026)` (ergänzt mit #51) | (2026, 52) | AC-05.7, E10 |
+| TC-U-KW-08 | `wochenbeginn_bestimmen` für Sa 31.10.2026, Do 29.02.2024, Di 31.12.2024; `woche_wechseln(26.02.2024, +1)`; `kalenderwoche_bestimmen(30.12.2024)` (ergänzt mit #51) | 26.10.2026, 26.02.2024, 30.12.2024; 04.03.2024; (2025, 1) | E10 |
 
 **`wochenauswertung.fehlende_minuten_berechnen`** (`tests/test_wochenauswertung.py`) und
 **`formatierung`** (`tests/test_formatierung.py`)
@@ -346,7 +349,7 @@ Abnahmetest, `NT-…` Qualitätsanforderung. **VE** = `ValueError` mit Meldung
 | #8 REQ-01, Längengrenze nach E14 | TC-U-NAM-05, TC-I-MOD-09 (neues Verhalten: 51 Zeichen ablehnen); dazu TC-I-MOD-10 und 11 sowie die vollständige Fassung von TC-U-NAM-03 und TC-I-MOD-05 |
 | #23 Datenbank | TC-I-DB-01, 02, 06; dazu TC-I-DB-07, TC-I-DB-08 und TC-I-ARC-02 (ergänzt mit #23) |
 | #50 Datum und Dauer | TC-U-DAU-01 bis 13, TC-U-DAT-01 bis 10 |
-| #51 Kalenderwoche | TC-U-KW-01 bis 05 |
+| #51 Kalenderwoche | TC-U-KW-01 bis 05; dazu TC-U-KW-06 bis 08 (ergänzt mit #51) |
 | #19, #20 Aktivität, Modulzuordnung | TC-I-AKT-01 bis 16 |
 | #24 Eintrag löschen | TC-I-AKT-17, 18, TC-I-DB-04 |
 | #21 Wochenziel | TC-U-ZIE-01 bis 08, TC-I-ZIE-01 bis 13, TC-I-DB-05 |
@@ -439,7 +442,7 @@ Ruff vor jedem Pull Request; jeder Befund wird einzeln bewertet
 
 | Stufe | geplant | ausgeführt (Stand 06.12.2026) |
 |---|---|---|
-| Unit (TC-U) | 47 Testfälle, viele mit mehreren Werten | 29 (TC-U-NAM-01 bis 06, TC-U-DAU-01 bis 13, TC-U-DAT-01 bis 10) |
+| Unit (TC-U) | 50 Testfälle, viele mit mehreren Werten (47 in der ersten Fassung; TC-U-KW-06 bis 08 mit #51 ergänzt) | 37 (TC-U-NAM-01 bis 06, TC-U-DAU-01 bis 13, TC-U-DAT-01 bis 10, TC-U-KW-01 bis 08) |
 | Integration (TC-I) | 65 Testfälle (60 in der ersten Fassung; TC-I-MOD-10 und 11 mit #8, TC-I-DB-07, TC-I-DB-08 und TC-I-ARC-02 mit #23 ergänzt) | 18 (TC-I-MOD-01 bis 11, TC-I-DB-01, 02, 06, 07, 08, TC-I-ARC-01 und 02) |
 | System (ST) | 10 | 0 |
 | Abnahme (AT) | 65 | 0 |
@@ -477,6 +480,14 @@ ergänzt. Dass bei ungültiger Dauer oder ungültigem Datum nichts gespeichert w
 erst TC-I-AKT-14 (#19). Ergebnisse stehen in
 [testlaeufe.md](testlaeufe.md#lauf-8--prüfung-von-dauer-und-datum-issue-50).
 
+*Seit #51:* TC-U-KW-01 bis 05 sind unverändert in `tests/test_kalenderwoche.py` umgesetzt
+und ausgeführt. Neu ergänzt sind TC-U-KW-06 (AC-04.9 ist #51 zugeordnet, hatte aber keinen
+Unit-Test), TC-U-KW-07 (die KW 52 aus AC-05.7 prüfte kein Testfall als Nummer) und
+TC-U-KW-08 (Monatswechsel, Schaltjahr und ein 31.12., der zur KW 1 des Folgejahres
+gehört; in #51 ausdrücklich verlangt). Sie verwenden nur die Regel E10 und enthalten keine
+neue fachliche Entscheidung. Ergebnisse stehen in
+[testlaeufe.md](testlaeufe.md#lauf-9--kalenderwochen-issue-51).
+
 ## Änderungen
 
 - **06.12.2026 (Issue #18):** Erste Fassung nach dem Feedback vom 04.12.2026, auf
@@ -497,3 +508,5 @@ erst TC-I-AKT-14 (#19). Ergebnisse stehen in
   prüft. Issue-Zuordnung von #23 und Abschnitt 12 aktualisiert.
 - **06.12.2026 (Issue #50):** Stand der Ausführung in Abschnitt 12 aktualisiert
   (TC-U-DAU-01 bis 13, TC-U-DAT-01 bis 10). Die Testfälle selbst sind unverändert.
+- **06.12.2026 (Issue #51):** TC-U-KW-06 bis 08 ergänzt (AC-04.9, KW 52, Monatswechsel,
+  Schaltjahr, 31.12. in KW 1); Issue-Zuordnung von #51 und Abschnitt 12 aktualisiert.
