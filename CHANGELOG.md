@@ -4,7 +4,12 @@ Alle wichtigen Änderungen an diesem Projekt werden hier je Release festgehalten
 
 ## [Unveröffentlicht]
 
-Vorgesehen für `v0.3`. Versionsüberschrift und Datum werden beim Release eingetragen.
+Vorgesehen für `v0.9`.
+
+## [v0.3] – 2026-12-06
+
+Anforderungen, Architektur und Detailentwurf nach dem Feedback vom 04.12.2026
+überarbeitet; Coding-Standard und Testkonzept als Grundlage für die Implementierung.
 
 ### Hinzugefügt
 
@@ -51,6 +56,11 @@ Vorgesehen für `v0.3`. Versionsüberschrift und Datum werden beim Release einge
   auch in den Unterpaketen, Klassen-Docstrings, vier Kommentararten, Umgang mit
   Ruff-Befunden, Code Smells aus den Folien und Code-Review-Checkliste; `ruff.toml`
   unverändert (#48).
+- Testkonzept `docs/testing/testkonzept.md`: Teststufen, Test-First je Issue, Äquivalenzklassen
+  und Grenzwerte mit Unterfällen, Kombinationsstrategie, 47 Unit- und 60
+  Integrationstestfälle mit IDs (geplant), 10 Systemtests, Abnahmetests für alle 65 AC,
+  Messung von NFR-01, NFR-02, NFR-04 und NFR-05, Anweisungs- und Zweigüberdeckung mit
+  `coverage.py` (#18).
 - ADR-004: Verfeinerung der drei Schichten in Ansichten, Services und Repositories mit
   neutralem Modul `datenobjekte.py`; Vermerk in ADR-002 (#47).
 
@@ -81,7 +91,9 @@ Vorgesehen für `v0.3`. Versionsüberschrift und Datum werden beim Release einge
   AC-01.9), der Erhalt der Einträge beim Umbenennen (AC-01.4) und die Oberfläche fehlen.
 - REQ-02 bis REQ-07 sind nur entworfen, nicht implementiert.
 - Die Anwendung ist noch nicht startbar (keine Oberfläche, kein Startmodul).
-- Testkonzept, Akzeptanztests, Messung der Qualitätsanforderungen und Testbericht fehlen.
+- Das Testkonzept liegt vor (#18); seine Testfälle sind bis auf die acht bestehenden Tests
+  geplant, nicht ausgeführt. Akzeptanztests, Messung der Qualitätsanforderungen und
+  Testbericht fehlen.
 
 ## v0.2 – Architektur und technischer Entwurf
 
