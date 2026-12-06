@@ -14,7 +14,7 @@ Die Matrix verbindet Anforderungen und Akzeptanzkriterien mit ihrer Quelle, Abh�
 - **Teilweise geprüft:** Ein automatisierter Test prüft nur einen Teil des Akzeptanzkriteriums. Was fehlt, steht in der Zeile.
 - **Offen:** Weder umgesetzt noch getestet.
 
-Es gibt noch keine TC-IDs; bis zu ihrer Vergabe (#18) dienen die Namen der Testmethoden als Referenz. Alle genannten Testmethoden stehen in `tests/test_anwendungslogik.py`. Use-Case-IDs werden nur genannt, wenn der Use Case existiert.
+*Bis 06.12.2026:* Es gab noch keine TC-IDs; die Namen der Testmethoden dienten als Referenz. *Seit 06.12.2026:* Die TC-IDs stehen im [Testkonzept](testing/testkonzept.md) (#18); die acht bestehenden Testmethoden sind dort TC-U-NAM-01 bis 03 und TC-I-MOD-01 bis 05 zugeordnet. Die Spalte „Tests“ wird mit dem Umbau (#49) und in #31 auf die TC-IDs umgestellt. Alle genannten Testmethoden stehen in `tests/test_anwendungslogik.py`. Use-Case-IDs werden nur genannt, wenn der Use Case existiert.
 
 ## Übersicht
 
@@ -97,7 +97,7 @@ Die Anforderungen und ihre Prüfmethoden stehen in [qualitaetsanforderungen.md](
 
 - Die acht Testmethoden bestanden zuletzt in [Lauf 4](testing/testlaeufe.md#lauf-4--kontrolllauf-auf-dem-stand-von-main-nach-pr-46) vom 03.12.2026 auf Commit `c3de902` (8/8, Python 3.9). Ruff meldete auf demselben Stand keine Befunde ([Ruff-Lauf 3](testing/testlaeufe.md#ruff-lauf-3--kontrolllauf-auf-dem-stand-von-main-nach-pr-46)). Frühere Läufe: [Lauf 1](testing/testlaeufe.md#lauf-1--projektstruktur-nach-dem-merge) (01.12.2026, `14b8baa`), [Lauf 2](testing/testlaeufe.md#lauf-2--kontrolllauf-vor-paket-3) (03.12.2026, `d4bc219`) und [Lauf 3](testing/testlaeufe.md#lauf-3--lokaler-testlauf-nach-der-überarbeitung-des-codes) (03.12.2026, vor dem Commit von PR #46).
 - Die Tabellendefinition aus dem Datenmodell wurde am 03.12.2026 auf Commit `f81e6da` mit Python 3.9.1 und SQLite 3.33.0 geprüft: 75 von 75 Prüffällen wie erwartet ([Schemaprüfung 1](testing/testlaeufe.md#schemaprüfung-1--tabellendefinition-mit-sqlite-3330-auf-dem-windows-pc), Skript [`schema_pruefung.py`](testing/schema_pruefung.py)). Diese Prüffälle betreffen den **Entwurf** der Tabellen für REQ-01 bis REQ-06 und sind keine automatisierten Anwendungstests; sie werden in dieser Matrix nicht als Test eines Akzeptanzkriteriums gezählt. Für AC-04.11 wurde beim Löschen eines Wochenziels nur die Anzahl der Aktivitäten verglichen; das Akzeptanzkriterium ist damit nicht getestet.
-- Die TC-IDs werden in #18 vergeben; bis dahin dienen die Methodennamen als Referenz.
+- Die TC-IDs sind seit 06.12.2026 im [Testkonzept](testing/testkonzept.md) vergeben (#18); alle dort genannten Testfälle außer den acht bestehenden sind geplant, nicht ausgeführt.
 - Der Detailentwurf ist mit dieser Matrix abgeglichen (#15, #16). Die Rückmeldung des Professors vom 04.12.2026 steht noch aus.
 - Die Use-Case-Zuordnung für REQ-01, REQ-04 (Festlegen, Ändern, Löschen) und REQ-07 ist offen (#12).
 - Die Zuordnung der Anforderungen zu einzelnen Interviewaussagen wird bei #10 ergänzt, soweit sie belegbar ist.
@@ -110,3 +110,4 @@ Die Anforderungen und ihre Prüfmethoden stehen in [qualitaetsanforderungen.md](
 - **03.12.2026 (abends):** Ergebnis der Schemaprüfung des Datenbankentwurfs ergänzt und von den automatisierten Tests abgegrenzt.
 - **04.12.2026:** NFR-03 als REQ-06.3 mit AC-06.5 in die funktionalen Anforderungen verschoben; NFR-04 und NFR-05 ergänzt; Prioritäten der NFR eingetragen.
 - **05.12.2026 (#16):** Spalte „Entwurf“ für REQ-01 bis REQ-07 auf die Klassen, Methoden und Funktionsmodule nach ADR-004 umgestellt; ADR-004 in die Architekturangaben aufgenommen; Verweis von AC-01.4 auf den neuen Abschnitt des Schnittstellenentwurfs korrigiert; ADR-004 als direkter Beitrag zu NFR-05 ergänzt, wie in der Zuordnung ADR → NFR der Architekturübersicht. Die Spalten „Code“ und „Tests“ sind unverändert, weil der Code noch die alten Namen hat (Umbau in #49).
+- **06.12.2026 (#18):** Verweis auf die TC-IDs im Testkonzept ergänzt; die Spalten selbst sind unverändert.

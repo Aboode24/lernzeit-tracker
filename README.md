@@ -104,6 +104,7 @@ Die Dokumente sind nach den Artefakten der Projektaufgabe gegliedert.
 | Datei | Inhalt |
 |---|---|
 | `tests/` | Automatisierte Tests |
+| [testkonzept.md](docs/testing/testkonzept.md) | Testkonzept: Teststufen, Äquivalenzklassen, Grenzwerte, Testfälle mit IDs (geplant) |
 | [testlaeufe.md](docs/testing/testlaeufe.md) | Protokolle der Testläufe und der Ruff-Prüfungen |
 
 ### Traceability, Versionen und KI-Nutzung

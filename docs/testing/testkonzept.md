@@ -1,0 +1,449 @@
+# Testkonzept – Lernzeit-Tracker
+
+**Stand:** 06.12.2026 (Issue #18). **Alle Testfälle in diesem Dokument sind geplant.**
+Ausgeführt sind bisher nur die acht bestehenden Tests der Modulverwaltung (Zuordnung in
+Abschnitt 6.1, Läufe in [testlaeufe.md](testlaeufe.md)). Ergebnisse stehen nie hier,
+sondern nur in `testlaeufe.md` und später im Testbericht (Abschnitt 11).
+
+Grundlagen:
+
+- Projektaufgabe: automatisierte Unit-Tests der Kernlogik, Integrations- oder Systemtests,
+  Akzeptanztests aus den Akzeptanzkriterien mit Eingabe und erwartetem Ergebnis, Testbericht.
+- Feedback vom 04.12.2026: Tests vor der Implementierung planen, Werte aus den Regeln
+  herleiten (Äquivalenzklassen und Grenzwerte wie in der Testübung).
+- Folien Qualitätssicherung I (06-1) und II (06-2), Folien Scrum/XP (07) zu Test-First;
+  Übungsblatt 6.2.
+- [Anforderungen](../requirements/anforderungen.md) mit 65 Akzeptanzkriterien und dem
+  Abschnitt „Eingaberegeln und Äquivalenzklassen“,
+  [Qualitätsanforderungen](../requirements/qualitaetsanforderungen.md),
+  [Use Cases](../requirements/use-cases.md),
+  [Klassendiagramm](../design/klassendiagramm.md) und
+  [Schnittstellenentwurf](../design/schnittstellen.md).
+
+## 1. Kursgrundlagen und Anwendung
+
+| Verfahren | Folien | Übung | Abschnitt |
+|---|---|---|---|
+| Teststufen Unit, Integration, System, Abnahme | 06-1, Folien 55–59 | Ü 6.1 | 2 |
+| Testorakel: erwartetes Ergebnis aus Spezifikation | 06-1, Folie 50 | Ü 6.1 | 6 (Spalte Erwartung) |
+| Äquivalenzklassen mit IDs, höchstens eine ungültige Klasse je Testfall | 06-2, Folien 6–13 | Ü 6.2, A1 | 4 |
+| Grenzwertanalyse mit direkten Nachbarn | 06-2, Folien 15–17 | Ü 6.2, A2 | 4.2 |
+| Kombinationsstrategien (All Combinations, Each Choice, Base Choice) | 06-2, Folien 19–23 | Ü 6.2, A3 | 5 |
+| Kontrollflussgraph, Anweisungs- und Zweigüberdeckung (C0, C1) | 06-2, Folien 29–38 | Ü 6.2, A5, A6 | 9 |
+| Bedingungsüberdeckung | 06-2, Folien 40–50 | Ü 6.2, A7 | 9 |
+| Test-First (Red, Green, Refactor) | 07, Folien 52–58 | – | 3 |
+
+**Black-Box** (Abschnitte 4 bis 8): Testfälle allein aus Anforderungen, AC und
+Eingaberegeln. **White-Box** (Abschnitt 9): Überdeckung der Kernfunktionen nach der
+Implementierung messen und Lücken gezielt schließen.
+
+## 2. Teststufen
+
+| Stufe | Testobjekt | Datenbank | Werkzeug, Ort | Orakel |
+|---|---|---|---|---|
+| **Unit** | reine Funktionen: `module.modulname_pruefen`, `aktivitaeten` (`dauer_pruefen`, `datum_pruefen`), `wochenziele.stunden_pruefen`, `wochenauswertung.fehlende_minuten_berechnen`, `kalenderwoche`, `formatierung` | keine | `unittest`, `tests/test_<modul>.py` | Eingaberegeln, E-Regeln, AC |
+| **Integration** | Services mit ihren Repositories; Repositories; `datenbank`; Architekturtest | SQLite im Arbeitsspeicher (`":memory:"`); für REQ-06 eine temporäre Datei | `unittest` | AC, Schnittstellenentwurf |
+| **System** | ganze App mit Oberfläche, gestartet nach README | eigene Testkopie mit eigener `lernzeit.db` | manuell, Protokoll im Testbericht | Use-Case-Abläufe |
+| **Abnahme** | jedes AC in Given-When-Then-Form | wie System | manuell, `docs/testing/akzeptanztests.md` (#28) | AC wörtlich |
+| **Qualität** | NFR-01, NFR-02, NFR-04, NFR-05 | wie System; NFR-05 automatisch | Abschnitt 8 | Messgröße der NFR |
+
+- **Integrations- statt Unit-Tests für Services:** Ein Service ohne Datenbank bräuchte ein
+  nachgebautes Repository. Die echte SQLite-Datenbank im Arbeitsspeicher ist schnell und
+  prüft zusätzlich die Schnittstelle zwischen Logik und Speicherung (06-1, Folie 58;
+  ADR-004, Konsequenzen).
+- **Die Oberfläche** wird nicht automatisiert getestet, sondern im System- und
+  Abnahmetest. Das wird im Testbericht offen genannt.
+- **System- und Abnahmetest unterscheiden sich:** Der Systemtest folgt einem Use Case von
+  Anfang bis Ende, der Abnahmetest prüft je ein AC (06-1, Folie 59).
+- **Feste Datumsangaben in AC** (z. B. „Heute ist der 13.11.2026“): Automatisierte Tests
+  übergeben genau dieses Datum als `heute` (S-3). Im manuellen Abnahmetest wird
+  gleichwertig mit dem echten Datum geprüft (z. B. „morgen“ statt 14.11.2026); die
+  Umrechnung steht im Protokoll. Eine Funktion zum Verstellen des Datums in der App gibt es
+  nicht.
+
+## 3. Test-First je Issue
+
+Für jedes Code-Issue (#49 bis #26):
+
+1. Testfälle des Issues aus Abschnitt 6 auswählen; fehlt einer, zuerst hier ergänzen.
+2. **Red:** Testmethoden schreiben; sie schlagen fehl, weil der Code fehlt.
+3. **Green:** nur so viel Code, dass alle Tests grün sind.
+4. **Refactor:** nur bei grünen Tests.
+5. Gesamte Testsuite, Ruff und Code-Review-Checkliste ([Coding-Standard](../coding-standard.md),
+   Abschnitt 13).
+6. Lauf in `testlaeufe.md` festhalten, dann Pull Request.
+
+**Kennzeichnung im Code:** Über jeder Testmethode steht ein Kommentar mit TC-ID, AC und
+Klasse, z. B. `# TC-U-DAU-06 · AC-02.4 · DAU-U4`. Mehrere Werte einer Grenzwertreihe stehen
+in einer Methode mit je einem `self.subTest(...)`, damit jeder Wert im Lauf sichtbar ist.
+
+## 4. Äquivalenzklassen und Grenzwerte
+
+### 4.1 Klassen
+
+Die Klassen der Eingaben sind in den
+[Anforderungen](../requirements/anforderungen.md#eingaberegeln-und-äquivalenzklassen)
+festgelegt und werden hier nur verwendet: **NAME**, **DAU**, **DAT**, **MOD**, **ZIEL**,
+**VGL**. Geprüft wird die Eingabe ohne Leerzeichen am Anfang und Ende (E19).
+
+Für Abläufe, die nicht aus einer Eingabe bestehen, leite ich hier weitere Klassen aus den
+genannten Regeln ab. Sie enthalten keine neue fachliche Entscheidung:
+
+| Merkmal | Gültig | Ungültig | Quelle |
+|---|---|---|---|
+| Umbenennen eines Moduls | UMB-G1: freier Name; UMB-G2: eigener Name in anderer Schreibweise | UMB-U1 bis U3 wie NAME-U1 bis U3 (U3: Name eines *anderen* Moduls); UMB-U4: Modul-ID existiert nicht | E14; AC-01.5, 01.11, 01.12; Schnittstellenentwurf |
+| Kategorie und Modul, Logikebene | – | MOD-U3: Arbeit, Freizeit oder Sonstiges mit Modul; MOD-U4: Lernen mit nicht vorhandener Modul-ID | E4; AC-03.4; T-4 |
+| Kategorie, Logikebene | KAT-G1: einer der vier Werte aus `KATEGORIEN` | KAT-U1: anderer Text, z. B. „Sport“; KAT-U2: anderes Groß-/Kleinschreiben, z. B. „lernen“; KAT-U3: leer | E3; AC-02.6 |
+| Wochenart zu heute | WO-G1: vergangen; WO-G2: aktuell; WO-G3: künftig | – (alle erlaubt) | E11, E16 |
+| Wochenziel vorhanden | ZV-G1: kein Ziel; ZV-G2: Ziel vorhanden | – | E9 |
+| Parameter `montag` | MON-G1: Montag | MON-U1: anderer Wochentag (Programmierfehler) | Schnittstellenentwurf |
+| Eintrag löschen | LOE-G1: vorhanden | LOE-U1: ID existiert nicht | REQ-07 |
+
+MOD-U3, MOD-U4 und KAT-U1 bis U3 sind über die Oberfläche nicht erreichbar (AC-02.6,
+AC-03.4); die Logik prüft sie trotzdem, damit die Regel ohne Fenster testbar ist.
+
+**Unterfälle von DAU-U2 und ZIEL-U2** („keine ganze Zahl aus Ziffern“, E19): Jeder Unterfall
+bekommt einen eigenen Testfall, weil die naheliegende Umsetzung mit `int()` einige davon
+fälschlich annimmt.
+
+| Unterfall | Dauer | Wochenziel | Warum prüfen |
+|---|---|---|---|
+| a Text | `"abc"` | `"abc"` | AC-02.2, AC-04.2 |
+| b Dezimalzahl | `"2,5"`, `"2.5"` | `"2,5"` | AC-02.8, AC-04.2 |
+| c Vorzeichen | `"-5"`, `"+45"` | `"-3"`, `"+20"` | `int("+45")` ergibt 45 |
+| d Trennzeichen | `"1_000"`, `"4 5"` | `"2 0"` | `int("1_000")` ergibt 1000 |
+| e andere Ziffernzeichen | `"٤٥"` (arabisch-indische Ziffern) | – | `int("٤٥")` ergibt 45 |
+| f Exponent | `"1e3"` | `"2e1"` | – |
+
+**Unterfälle von DAT-U2** (nicht `TT.MM.JJJJ`, E18): `"2026-11-12"`, `"1.2.2026"`,
+`"12.11.26"`, `"12/11/2026"`, `"heute"`. `datetime.strptime` nimmt `"1.2.2026"` mit
+`"%d.%m.%Y"` an; deshalb wird das Format zusätzlich geprüft.
+
+### 4.2 Grenzwerte mit direkten Nachbarn
+
+| Merkmal | Testwerte | erwartete Klasse | Quelle |
+|---|---|---|---|
+| Modulname (Zeichen nach Bereinigung) | 0 · 1 · 2 · 49 · 50 · 51 | NAME-U1 · G1 · G1 · G1 · G1 · U2 | E14; AC-01.6, 01.7 |
+| Modulname, Sonderfall | 49 Zeichen mit je einem Leerzeichen am Anfang und Ende | NAME-G1 (49 Zeichen) | E19 |
+| Dauer (Minuten) | 0 · 1 · 2 · 1439 · 1440 · 1441 | DAU-U3 · G1 · G1 · G1 · G1 · U4 | E12; AC-02.2, 02.3, 02.4, 02.7 |
+| Wochenziel (Stunden) | 0 · 1 · 2 · 167 · 168 · 169 | ZIEL-U3 · G1 · G1 · G1 · G1 · U4 | E15; AC-04.2, 04.16, 04.17 |
+| Datum (heute = 13.11.2026) | 12.11. · 13.11. · 14.11.2026 | DAT-G1 · G2 · U4 | E13; AC-02.5, 02.9 |
+| Datum, Kalender | 28.02.2026 · 29.02.2026 · 29.02.2024 · 30.09.2026 · 31.09.2026 · 00.11.2026 · 12.13.2026 · 31.02.2026 | G1 · U3 · G1 · G1 · U3 · U3 · U3 · U3 | E18; AC-02.10 |
+| Wochenbeginn | Mo 09.11. · Fr 13.11. · So 15.11. · Mo 16.11.2026 | Montag 09.11. · 09.11. · 09.11. · 16.11. | E10; AC-05.3 |
+| Jahreswechsel | Do 31.12.2026 · So 03.01.2027 · Mo 04.01.2027 | Montag 28.12.2026 (KW 53/2026) · 28.12.2026 · 04.01.2027 (KW 1/2027) | E10; AC-05.6, 05.7 |
+| Lernzeit gegen Ziel 180 Minuten | 179 · 180 · 181 | VGL-1 (offen 1) · VGL-2 (erreicht, offen 0) · VGL-3 (erreicht, offen 0) | E20; AC-04.22 |
+
+Die Werte zum Jahreswechsel sind mit `date.isocalendar()` nachgerechnet.
+
+## 5. Kombinationsstrategie
+
+**Aktivität eintragen** (Datum, Dauer, Kategorie, Modul):
+
+| Teil | Strategie (06-2, Folien 19–23) | Begründung |
+|---|---|---|
+| Kategorie × Modul | **All Combinations** auf diesem Paar | Die beiden Merkmale hängen fachlich zusammen (E4). Fehler entstehen im Zusammenspiel. Die Menge ist klein: 4 Kategorien × {mit Modul, ohne Modul}, dazu Lernen ohne Modul bei leerer Modulliste und Lernen mit unbekanntem Modul = 10 Testfälle. |
+| Datum, Dauer | **Base Choice** | Datum und Dauer sind von den anderen Merkmalen unabhängig. Je Testfall wird ein Merkmal von der Basis abgewichen; alle anderen Werte bleiben auf der Basis. |
+| Basis | Lernen, Modul „Mathematik“, Datum = heute, Dauer 45 | häufigster Fall: direkt nach dem Lernen eintragen (G-02; Begründung von NFR-01) |
+| Ungültige Klassen | je ein Testfall mit genau einer ungültigen Klasse | 06-2, Folie 13 |
+
+All Combinations über alle vier Merkmale wäre mit den ungültigen Datums- und
+Dauerklassen sehr groß, ohne eine weitere Wechselwirkung zu prüfen.
+
+**Wochenziel:** All Combinations aus Wochenart (WO-G1 bis G3) × Aktion (festlegen bei
+ZV-G1, ändern und löschen bei ZV-G2) = 9 Testfälle. Alle neun sind schon als AC vorhanden
+(AC-04.1, 04.7, 04.8, 04.10 bis 04.14, 04.19). Sie zeigen, dass die Logik nicht nach
+Wochenart unterscheidet (E11, E16).
+
+**Wochenübersicht:** Each Choice über Einträge (keine / nur Lernen / gemischt) × Ziel
+(keins / unter / gleich / über), ergänzt um die Grenzwerte 179, 180 und 181. Die einzige
+Wechselwirkung („nur Lernen zählt“, AC-04.5) bekommt einen eigenen Testfall.
+
+## 6. Testfallkatalog (automatisiert)
+
+ID-Schema: `TC-U-…` Unit, `TC-I-…` Integration, `ST-…` Systemtest, `AT-<AC-ID>`
+Abnahmetest, `NT-…` Qualitätsanforderung. **VE** = `ValueError` mit Meldung
+(`assertRaisesRegex`). „bestehend“ = einer der acht vorhandenen Tests.
+
+### 6.1 Unit-Tests ohne Datenbank
+
+**`module.modulname_pruefen`** (`tests/test_module.py`)
+
+| TC | Eingabe | Erwartung | Klasse / GW | AC |
+|---|---|---|---|---|
+| TC-U-NAM-01 | `""` | VE | NAME-U1 | AC-01.2 (bestehend: `test_leerer_name`) |
+| TC-U-NAM-02 | `"   "` | VE | NAME-U1 | AC-01.2 (bestehend: `test_nur_leerzeichen`) |
+| TC-U-NAM-03 | `"  Statistik  "` | `"Statistik"` | NAME-G1 | AC-01.10 (bestehend: `test_leerzeichen_entfernen`) |
+| TC-U-NAM-04 | 1, 2, 49, 50 Zeichen | unverändert zurück | GW | AC-01.6 |
+| TC-U-NAM-05 | 51 Zeichen | VE | NAME-U2, GW | AC-01.7 |
+| TC-U-NAM-06 | 49 Zeichen mit je einem Randleerzeichen | 49 Zeichen | GW-Sonderfall | – |
+
+**`aktivitaeten.dauer_pruefen`** (`tests/test_aktivitaeten.py`)
+
+| TC | Eingabe | Erwartung | Klasse / GW | AC |
+|---|---|---|---|---|
+| TC-U-DAU-01 | `"45"` | 45 | DAU-G1 (Basis) | AC-03.1 |
+| TC-U-DAU-02 | `" 45 "` | 45 | DAU-G1 | AC-02.11 |
+| TC-U-DAU-03 | `"045"` | 45 | DAU-G1 | E19 |
+| TC-U-DAU-04 | `"1"`, `"2"`, `"1439"`, `"1440"` | Wert | GW | AC-02.7, AC-02.3 |
+| TC-U-DAU-05 | `"0"` | VE | DAU-U3, GW | AC-02.2 |
+| TC-U-DAU-06 | `"1441"` | VE | DAU-U4, GW | AC-02.4 |
+| TC-U-DAU-07 | `""`, `"   "` | VE | DAU-U1 | AC-02.2 |
+| TC-U-DAU-08 | `"abc"` | VE | DAU-U2a | AC-02.2 |
+| TC-U-DAU-09 | `"2,5"`, `"2.5"` | VE | DAU-U2b | AC-02.8 |
+| TC-U-DAU-10 | `"-5"`, `"+45"` | VE | DAU-U2c | AC-02.2 |
+| TC-U-DAU-11 | `"1_000"`, `"4 5"` | VE | DAU-U2d | E19 |
+| TC-U-DAU-12 | `"٤٥"` | VE | DAU-U2e | E19 |
+| TC-U-DAU-13 | `"1e3"` | VE | DAU-U2f | E19 |
+
+**`aktivitaeten.datum_pruefen`** (`heute = date(2026, 11, 13)`)
+
+| TC | Eingabe | Erwartung | Klasse / GW | AC |
+|---|---|---|---|---|
+| TC-U-DAT-01 | `"13.11.2026"` | 13.11.2026 | DAT-G2, GW | AC-02.9 |
+| TC-U-DAT-02 | `"12.11.2026"` | 12.11.2026 | DAT-G1, GW | AC-02.1 |
+| TC-U-DAT-03 | `"14.11.2026"` | VE | DAT-U4, GW | AC-02.5 |
+| TC-U-DAT-04 | `" 12.11.2026 "` | 12.11.2026 | DAT-G1 | E19 |
+| TC-U-DAT-05 | `""` | VE mit Format TT.MM.JJJJ | DAT-U1 | AC-02.10 |
+| TC-U-DAT-06 | `"2026-11-12"`, `"1.2.2026"` | VE mit Format TT.MM.JJJJ | DAT-U2 | AC-02.10 |
+| TC-U-DAT-07 | `"12.11.26"`, `"12/11/2026"`, `"heute"` | VE | DAT-U2 | E18 |
+| TC-U-DAT-08 | `"31.02.2026"` | VE mit Format TT.MM.JJJJ | DAT-U3 | AC-02.10 |
+| TC-U-DAT-09 | `"29.02.2026"`, `"31.09.2026"`, `"00.11.2026"`, `"12.13.2026"` | VE | DAT-U3, GW | E18 |
+| TC-U-DAT-10 | `"28.02.2026"`, `"29.02.2024"`, `"30.09.2026"` | Datum | DAT-G1, GW | E18 |
+
+**`wochenziele.stunden_pruefen`** (`tests/test_wochenziele.py`)
+
+| TC | Eingabe | Erwartung | Klasse / GW | AC |
+|---|---|---|---|---|
+| TC-U-ZIE-01 | `"20"` | 20 | ZIEL-G1 | AC-04.1 |
+| TC-U-ZIE-02 | `" 20 "` | 20 | ZIEL-G1 | AC-04.18 |
+| TC-U-ZIE-03 | `"1"`, `"2"`, `"167"`, `"168"` | Wert | GW | AC-04.16, AC-04.17 |
+| TC-U-ZIE-04 | `"0"` | VE | ZIEL-U3, GW | AC-04.2 |
+| TC-U-ZIE-05 | `"169"` | VE | ZIEL-U4, GW | AC-04.2 |
+| TC-U-ZIE-06 | `""` | VE | ZIEL-U1 | AC-04.2 |
+| TC-U-ZIE-07 | `"abc"`, `"2,5"`, `"-3"` | VE | ZIEL-U2a–c | AC-04.2 |
+| TC-U-ZIE-08 | `"+20"`, `"2 0"`, `"2e1"` | VE | ZIEL-U2c, d, f | E19 |
+
+**`kalenderwoche`** (`tests/test_kalenderwoche.py`)
+
+| TC | Aufruf | Erwartung | AC |
+|---|---|---|---|
+| TC-U-KW-01 | `wochenbeginn_bestimmen` für Mo 09.11., Fr 13.11., So 15.11.2026 | 09.11.2026 | AC-05.3 |
+| TC-U-KW-02 | `wochenbeginn_bestimmen(16.11.2026)` | 16.11.2026 | AC-05.3 |
+| TC-U-KW-03 | `wochenbeginn_bestimmen` für 31.12.2026 und 03.01.2027 | 28.12.2026 | AC-05.6 |
+| TC-U-KW-04 | `woche_wechseln(28.12.2026, +1)`; danach `(04.01.2027, −2)` | 04.01.2027; 21.12.2026 | AC-05.7 |
+| TC-U-KW-05 | `kalenderwoche_bestimmen` für 28.12.2026, 04.01.2027, 30.11.2026 | (2026, 53), (2027, 1), (2026, 49) | AC-05.6, AC-05.7, E10 |
+
+**`wochenauswertung.fehlende_minuten_berechnen`** (`tests/test_wochenauswertung.py`) und
+**`formatierung`** (`tests/test_formatierung.py`)
+
+| TC | Aufruf | Erwartung | AC |
+|---|---|---|---|
+| TC-U-VGL-01 | `(75, 180)` | 105 | AC-04.3 |
+| TC-U-VGL-02 | `(179, 180)`, `(180, 180)`, `(181, 180)` | 1, 0, 0 | AC-04.22, E20 |
+| TC-U-VGL-03 | `(200, 180)` | 0 (nie negativ) | AC-04.4 |
+| TC-U-FMT-01 | `stunden_text_erzeugen` für 75, 105, 180, 0, 59, 60, 10080 | `"1:15"`, `"1:45"`, `"3:00"`, `"0:00"`, `"0:59"`, `"1:00"`, `"168:00"` | AC-04.3 |
+| TC-U-FMT-02 | `datum_text_erzeugen` für 12.11.2026 und 01.02.2026 | `"12.11.2026"`, `"01.02.2026"` | E18 |
+
+### 6.2 Integrationstests mit SQLite
+
+**Module** (`ModulService` mit `ModulRepository`, `":memory:"`; `tests/test_module.py`)
+
+| TC | Ablauf | Erwartung | Klasse | AC |
+|---|---|---|---|---|
+| TC-I-MOD-01 | „Mathematik“ anlegen, dann „mathematik“ | VE; Liste unverändert | NAME-U3 | AC-01.3 (bestehend: `test_doppelter_modulname`) |
+| TC-I-MOD-02 | „Mathe“ → „Mathematik 1“ | neuer Name | UMB-G1 | AC-01.4 (bestehend: `test_modul_umbenennen`) |
+| TC-I-MOD-03 | „BWL“ → „Mathematik“ (vergeben) | VE; „BWL“ bleibt | UMB-U3 | AC-01.5 (bestehend: `test_umbenennen_doppelter_name`) |
+| TC-I-MOD-04 | „BWL“ → `"   "` | VE; „BWL“ bleibt | UMB-U1 | AC-01.11 (bestehend: `test_umbenennen_leerer_name`) |
+| TC-I-MOD-05 | drei Module anlegen, laden | Reihenfolge des Anlegens | – | AC-01.1, E22 (bestehend: `test_module_laden`) |
+| TC-I-MOD-06 | „Mathe“ → „MATHE“ (dasselbe Modul) | erlaubt | UMB-G2 | AC-01.12 |
+| TC-I-MOD-07 | Modul-ID 99 umbenennen | VE | UMB-U4 | – |
+| TC-I-MOD-08 | 50 Zeichen anlegen; „BWL“ in 50 Zeichen umbenennen | gespeichert | GW | AC-01.6, AC-01.8 |
+| TC-I-MOD-09 | 51 Zeichen anlegen; „BWL“ in 51 Zeichen umbenennen | VE; nichts geändert | NAME-U2, GW | AC-01.7, AC-01.9 |
+
+**Aktivitäten** (`AktivitaetService` mit Repositories; `heute = 13.11.2026`; Modul
+„Mathematik“ mit ID 1; Basis nach Abschnitt 5; `tests/test_aktivitaeten.py`)
+
+| TC | Abweichung von der Basis | Erwartung | Klasse | AC |
+|---|---|---|---|---|
+| TC-I-AKT-01 | – (Lernen, ID 1, `"13.11.2026"`, `"45"`) | gespeichert; Rückgabe 13.11.2026; Eintrag mit Modulname | MOD-G1, Basis | AC-03.1 |
+| TC-I-AKT-02 | Arbeit ohne Modul, `"12.11.2026"`, `"120"` | gespeichert mit genau diesen Werten | MOD-G2, DAT-G1 | AC-02.1 |
+| TC-I-AKT-03/04 | Freizeit / Sonstiges ohne Modul | gespeichert, `modul_id` `None` | MOD-G2 | AC-03.4 |
+| TC-I-AKT-05 | Lernen ohne Modul, Module vorhanden | VE „Modul wählen“; nichts gespeichert | MOD-U1 | AC-03.2 |
+| TC-I-AKT-06 | Lernen ohne Modul, keine Module | VE „zuerst ein Modul anlegen“ | MOD-U2 | AC-03.3 |
+| TC-I-AKT-07 | Lernen, Modul-ID 99 | VE; nichts gespeichert | MOD-U4 | – (T-4) |
+| TC-I-AKT-08/09/10 | Arbeit / Freizeit / Sonstiges **mit** Modul 1 | VE; nichts gespeichert | MOD-U3 | AC-03.4 |
+| TC-I-AKT-11/12/13 | Kategorie `"Sport"` / `"lernen"` / `""` | VE | KAT-U1/U2/U3 | AC-02.6 |
+| TC-I-AKT-14 | Datum `"14.11.2026"`; einzeln Dauer `"0"` | VE; **keine Zeile** in `aktivitaet` | DAT-U4 / DAU-U3 | AC-02.5, AC-02.2 |
+| TC-I-AKT-15 | Dauer `"1440"` bzw. `"1"` | gespeichert | GW | AC-02.3, AC-02.7 |
+| TC-I-AKT-16 | 75 Min. zu „Mathe“, dann „Mathe“ → „Mathematik 1“ | Einträge zeigen den neuen Namen; Summe 75 | – | AC-01.4 (Rest) |
+| TC-I-AKT-17 | Eintrag mit 30 Min. löschen (45 und 30 vorhanden) | nur 45 bleibt | LOE-G1 | AC-07.1 |
+| TC-I-AKT-18 | ID 99 löschen | VE | LOE-U1 | – |
+
+**Wochenziele** (`WochenzielService` mit `WochenzielRepository`; KW 47 = 16.11., KW 48 =
+23.11., KW 49 = 30.11., KW 50 = 07.12.2026; `tests/test_wochenziele.py`)
+
+| TC | Ablauf | Erwartung | Klassen | AC |
+|---|---|---|---|---|
+| TC-I-ZIE-01 | KW 49 ohne Ziel, `"20"` festlegen | 1200 Minuten gespeichert | WO-G2, ZV-G1 | AC-04.1 |
+| TC-I-ZIE-02 | KW 49 25 → 30; KW 48 hat 20 | KW 49 = 30 h, KW 48 = 20 h | WO-G2, ZV-G2 | AC-04.7 |
+| TC-I-ZIE-03 | KW 50 festlegen 30; KW 49 hat 25 | nur KW 50 neu | WO-G3, ZV-G1 | AC-04.8 |
+| TC-I-ZIE-04 | KW 48 ändern auf 15 | nur KW 48 | WO-G1, ZV-G2 | AC-04.10 |
+| TC-I-ZIE-05 | KW 49 löschen; zwei Einträge vorhanden | kein Ziel; Einträge bleiben | WO-G2 | AC-04.11 |
+| TC-I-ZIE-06 | KW 48 löschen | nur KW 48 ohne Ziel | WO-G1 | AC-04.12 |
+| TC-I-ZIE-07/08 | KW 50 ändern auf 35 / löschen | nur KW 50 betroffen | WO-G3 | AC-04.13, AC-04.14 |
+| TC-I-ZIE-09 | KW 47 (nie Ziel) auf 10 festlegen | 10 h; KW 48 bleibt 20 | WO-G1, ZV-G1 | AC-04.19 |
+| TC-I-ZIE-10 | KW 48 gelöscht, dann 18 festlegen | 18 h | WO-G1 | AC-04.20 |
+| TC-I-ZIE-11 | KW 49 hat 20; je eine ungültige Eingabe aus ZIEL-U1 bis U4 | Ziel bleibt 20 | ZIEL-U1–U4 | AC-04.2 |
+| TC-I-ZIE-12 | Löschen ohne vorhandenes Ziel | kein Fehler, nichts geändert | – | Schnittstellenentwurf |
+| TC-I-ZIE-13 | Dienstag als `montag` bei `festlegen` und `loeschen` | VE | MON-U1 | – |
+
+**Wochenübersicht** (`WochenuebersichtService` mit Repositories; `tests/test_wochenauswertung.py`)
+
+| TC | Daten | Erwartung | AC |
+|---|---|---|---|
+| TC-I-UEB-01 | Mathematik 45 + 30, BWL 60 | Mathematik 75, BWL 60, Lernzeit 135 | AC-05.1 |
+| TC-I-UEB-02 | zusätzlich Arbeit 120, Freizeit 90 | Lernen 135, Arbeit 120, Freizeit 90, Sonstiges 0, in der Reihenfolge von `KATEGORIEN` | AC-05.2 |
+| TC-I-UEB-03 | So 15.11. 30 Min., Mo 16.11. 40 Min. | Woche 09.11.: 30; Woche 16.11.: 40 | AC-05.3 |
+| TC-I-UEB-04 | leere Woche | alle Summen 0, kein Fehler | AC-05.4 |
+| TC-I-UEB-05 | Ziel 3 h, Lernen 75 | fehlend 105, nicht erreicht | AC-04.3 |
+| TC-I-UEB-06 | Ziel 3 h, Lernen 179 / 180 / 181 / 200 | fehlend 1 / 0 / 0 / 0; erreicht nein / ja / ja / ja | AC-04.22, AC-04.4; E20 |
+| TC-I-UEB-07 | Ziel 3 h, Lernen 75, Arbeit 120 | Vergleich weiter 75 | AC-04.5 |
+| TC-I-UEB-08 | kein Ziel, Einträge vorhanden; KW 48 hat Ziel | `ziel_minuten`, `fehlende_minuten`, `ziel_erreicht` `None`; Summen da | AC-04.6 |
+| TC-I-UEB-09 | Ziel 5 h, Mathematik 45, BWL 30 | Lernzeit 75, fehlend 225 | AC-04.15 |
+| TC-I-UEB-10 | ein Modul ohne Lernzeit in der Woche | nicht in `lernzeit_je_modul` | E22 |
+| TC-I-UEB-11 | Montag 28.12.2026 | KW 53/2026, Sonntag 03.01.2027 | AC-05.6 |
+| TC-I-UEB-12 | Reihenfolge des Eintragens wie AC-05.8 | `eintraege`: 10.11. Arbeit; 12.11. Lernen; 12.11. Freizeit | AC-05.8; E21 |
+| TC-I-UEB-13 | Dienstag als `montag` | VE | MON-U1 |
+
+**Datenbank und Persistenz** (REQ-06; temporäre Datei, nie `lernzeit.db`; `tests/test_datenbank.py`)
+
+| TC | Ablauf | Erwartung | AC |
+|---|---|---|---|
+| TC-I-DB-01 | `verbindung_oeffnen` auf eine nicht vorhandene Datei, `tabellen_anlegen` | Datei angelegt; `PRAGMA foreign_keys` = 1; alle Listen leer | AC-06.2 |
+| TC-I-DB-02 | `tabellen_anlegen` zweimal, dazwischen Daten speichern | kein Fehler; Daten bleiben | AC-06.2 |
+| TC-I-DB-03 | 2 Module, 3 Einträge, Ziele KW 48 = 20 h und KW 50 = 30 h; schließen, neu öffnen | alles unverändert | AC-06.1 |
+| TC-I-DB-04 | Eintrag löschen; schließen, neu öffnen | bleibt gelöscht | AC-06.3 |
+| TC-I-DB-05 | Ziel KW 49 löschen; schließen, neu öffnen | bleibt gelöscht | AC-06.4 |
+| TC-I-DB-06 | direkt per SQL: Name mit 51 Zeichen; Dauer 0; Lernen ohne Modul | jeweils `sqlite3.IntegrityError` | Datenmodell (T-1) |
+
+**Architektur** (`tests/test_architektur.py`)
+
+| TC | Ablauf | Erwartung | NFR |
+|---|---|---|---|
+| TC-I-ARC-01 | Alle Dateien unter `src/` mit `ast` einlesen und die Importe gegen die Regeln von NFR-05 prüfen | 0 Verstöße; sonst Liste der Verstöße als Fehlermeldung | NFR-05 |
+
+### 6.3 Zuordnung zu den Issues
+
+| Issue | Testfälle (zuerst schreiben) |
+|---|---|
+| #49 Refactoring Module | TC-U-NAM-01 bis 06, TC-I-MOD-01 bis 09, TC-I-ARC-01 |
+| #23 Datenbank | TC-I-DB-01, 02, 06 |
+| #50 Datum und Dauer | TC-U-DAU-01 bis 13, TC-U-DAT-01 bis 10 |
+| #51 Kalenderwoche | TC-U-KW-01 bis 05 |
+| #19, #20 Aktivität, Modulzuordnung | TC-I-AKT-01 bis 16 |
+| #24 Eintrag löschen | TC-I-AKT-17, 18, TC-I-DB-04 |
+| #21 Wochenziel | TC-U-ZIE-01 bis 08, TC-I-ZIE-01 bis 13, TC-I-DB-05 |
+| #52 Zielvergleich | TC-U-VGL-01 bis 03, TC-I-UEB-05 bis 09 |
+| #22 Wochenübersicht | TC-I-UEB-01 bis 04, 10 bis 13, TC-I-DB-03 |
+| #25, #26 Oberfläche | TC-U-FMT-01, 02; Systemtests ST-01 bis ST-10 |
+
+## 7. System- und Abnahmetests (manuell)
+
+**Systemtests** (`ST-…`, ab `v0.9`): Testkopie des Projektordners mit eigener
+`lernzeit.db`, gestartet nach README. Protokoll je Schritt: Erwartung, Ergebnis, Datum,
+Commit.
+
+| ST | Ablauf | enthält |
+|---|---|---|
+| ST-01 | Erststart ohne Datenbank | AC-06.2 |
+| ST-02 | UC-04 Modul anlegen mit Fehlerfällen | AC-01.1–01.3, 01.6, 01.7, 01.10 |
+| ST-03 | UC-05 Modul umbenennen mit Fehlerfällen | AC-01.4, 01.5, 01.8, 01.9, 01.11, 01.12 |
+| ST-04 | UC-01 Lernaktivität eintragen, während eine andere Woche angezeigt ist | AC-03.1, AC-02.12, AC-05.5 |
+| ST-05 | UC-01 Alternativen: ungültige Dauer, ungültiges Datum, Lernen ohne Modul, kein Modul vorhanden, andere Kategorie | AC-02.2, 02.5, 02.10, 03.2–03.4 |
+| ST-06 | UC-02 und UC-03 Übersicht und Wochenwechsel über den Jahreswechsel | AC-05.1–05.8 |
+| ST-07 | UC-06 Ziel festlegen und ändern in vergangener, aktueller und künftiger Woche | AC-04.1, 04.7, 04.8, 04.10 |
+| ST-08 | UC-07 Ziel löschen, einmal bestätigt, einmal abgebrochen | AC-04.11, AC-04.21 |
+| ST-09 | UC-08 Eintrag löschen, bestätigt und abgebrochen | AC-07.1, AC-07.2 |
+| ST-10 | Neustart nach ST-02 bis ST-09 (auch in einer späteren Woche); Offline-Start | AC-04.9, AC-06.1, 06.3, 06.4, 06.5 |
+
+**Abnahmetests** (`AT-<AC-ID>`, #28): Datei `docs/testing/akzeptanztests.md` mit **einer
+Zeile je AC (65)**: Vorbedingung (wie hergestellt), Eingabe, erwartetes Ergebnis (aus dem
+AC), tatsächliches Ergebnis, Urteil, Datum, Commit/Tag, Issue bei Fehler. AC mit festem
+Datum werden gleichwertig mit dem echten Datum umgerechnet (Abschnitt 2). Fehler werden als
+Issue mit Label `bug` angelegt.
+
+## 8. Messung der Qualitätsanforderungen
+
+| NT | NFR | Durchführung | erfüllt, wenn |
+|---|---|---|---|
+| NT-01 | NFR-01 | Drei Testpersonen (anonym P1 bis P3) nach einer kurzen Einführung; ein Modul existiert. Stoppuhr vom Öffnen des Eingabeformulars bis zur Anzeige des gespeicherten Eintrags. | alle drei ≤ 60 s |
+| NT-02 | NFR-02 | Testkopie mit 1.000 vorbereiteten Einträgen (Hilfsskript in #29). Zwei Varianten: alle in der angezeigten Woche (ungünstigster Fall) und verteilt über 52 Wochen. Je 5 Messungen vom Öffnen der Übersicht bis zur Anzeige der Summen; Rechner und Python-Version notieren. | jede Messung ≤ 2 s; danach Entscheidung T-3 (Index) |
+| NT-04 | NFR-04 | 5 Versuche: Eintrag speichern, sobald er in der Liste steht den Prozess im Task-Manager beenden, neu starten. | in 5 von 5 Versuchen vorhanden |
+| NT-05 | NFR-05 | TC-I-ARC-01 grün; Konstruktoren im Review mit der Checkliste geprüft | 0 Verstöße |
+
+NFR-03 gibt es nicht mehr; die Offline-Nutzung ist REQ-06.3 und wird mit AT-AC-06.5 und
+ST-10 geprüft.
+
+## 9. White-Box-Tests und Überdeckung
+
+**Werkzeug:** `coverage.py`, nur Entwicklungswerkzeug wie Ruff. Installation durch mich:
+`py -3.9 -m pip install coverage`; die Version wird im Testbericht festgehalten.
+
+```powershell
+py -3.9 -m coverage run --branch --source=src -m unittest discover -s tests -t .
+py -3.9 -m coverage report --show-missing --omit="src/oberflaeche/*,src/main.py"
+```
+
+- Die Spalten `Stmts`/`Miss` entsprechen der **Anweisungsüberdeckung C0**, die Angaben
+  mit `--branch` der **Zweigüberdeckung C1** (06-2, Folien 35–37).
+- Die Oberfläche und `main.py` sind ausgenommen, weil sie im System- und Abnahmetest
+  geprüft werden. Das steht so im Testbericht.
+- **Ziel:** Jeder erreichbare Zweig in `logik/`, `speicherung/` und `datenobjekte.py` wird
+  von einem Test ausgeführt. Jede nicht ausgeführte Zeile wird im Testbericht einzeln
+  begründet oder durch einen Test geschlossen. Eine Prozentquote ist nicht vorgegeben; MC/DC
+  ist nur für kritische Software nötig (06-2, Folie 50).
+- **Manuelle Analyse** wie in Ü 6.2 (A5–A7): Für `aktivitaeten.dauer_pruefen` und
+  `AktivitaetService.eintragen` zeichne ich den Kontrollflussgraphen, leite Testfälle für
+  C0 und C1 ab und vergleiche sie mit dem Werkzeugbericht. Für die Bedingung „Lernen ohne
+  Modul“ (Kategorie = Lernen *und* keine Modul-ID) prüfe ich die minimale
+  Mehrfachbedingungsüberdeckung (06-2, Folie 43).
+- **Falls die Installation nicht klappt:** Modul `trace` der Standardbibliothek für C0;
+  C1 dann nur manuell. Das wird im Testbericht vermerkt.
+
+## 10. Statische Prüfung
+
+Ruff vor jedem Pull Request; jeder Befund wird einzeln bewertet
+([Coding-Standard](../coding-standard.md), Abschnitt 11). Code-Review mit der Checkliste
+(Abschnitt 13).
+
+## 11. Testbericht und Traceability
+
+- **Ausgeführte Läufe** stehen mit Befehl, Konsolenausgabe, Datum und Commit in
+  [testlaeufe.md](testlaeufe.md).
+- **Testbericht** `docs/testing/testbericht.md` (#30): Testgegenstand (Tag, Commit,
+  Python 3.9.1, SQLite 3.33.0, Windows), Ergebnisse je Stufe, Abnahme (x von 65 AC),
+  NFR-Messwerte, Überdeckung mit Begründung der Lücken, Ruff, gefundene Fehler mit Issue,
+  bekannte Einschränkungen. Nur tatsächlich ausgeführte Tests; keine geschätzten Werte.
+- **Traceability** ([traceability.md](../traceability.md), #31): je REQ die AC, die
+  Klassen und Methoden, die TC-IDs aus diesem Dokument, ST/AT und das Ergebnis mit Lauf.
+  Testfälle werden nur hier definiert, Ergebnisse nur im Testbericht; die Matrix verweist.
+
+## 12. Umfang und Stand
+
+| Stufe | geplant | ausgeführt (Stand 06.12.2026) |
+|---|---|---|
+| Unit (TC-U) | 47 Testfälle, viele mit mehreren Werten | 3 (TC-U-NAM-01 bis 03 als bestehende Tests) |
+| Integration (TC-I) | 60 Testfälle | 5 (TC-I-MOD-01 bis 05 als bestehende Tests) |
+| System (ST) | 10 | 0 |
+| Abnahme (AT) | 65 | 0 |
+| Qualität (NT) | 4 | 0 |
+
+Die acht bestehenden Tests werden beim Umbau (#49) mit unveränderten fachlichen
+Erwartungen in `tests/test_module.py` überführt und erhalten die TC-IDs aus Abschnitt 6.
+
+## Änderungen
+
+- **06.12.2026 (Issue #18):** Erste Fassung nach dem Feedback vom 04.12.2026, auf
+  Grundlage der Testplanung vom 04.12.2026 und abgeglichen mit dem aktuellen Stand:
+  Klassen aus `anforderungen.md` (NAME, DAU, DAT, MOD, ZIEL, VGL), 65 AC, Klassen und
+  Methoden nach ADR-004, NFR-03 als REQ-06.3.
