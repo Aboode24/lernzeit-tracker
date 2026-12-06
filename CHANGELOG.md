@@ -33,7 +33,13 @@ Vorgesehen für `v0.9`.
 - TC-U-NAM-03 und TC-I-MOD-05 prüfen jetzt die Eingaben aus dem Testkonzept
   („  Statistik  “; drei Module in der Reihenfolge des Anlegens) und sind damit vollständig
   abgedeckt (#8).
-
+- Dokumentationsstand nach #10, #12 und #13 nachgezogen: Abschnitt „Stand und offene
+  Aufgaben“ in `anforderungen.md` aktualisiert, frühere Angaben als historisch
+  gekennzeichnet; Use-Case-Zuordnung für REQ-01 (UC-04, UC-05), REQ-04 (UC-06, UC-07,
+  UC-02), REQ-05 (zusätzlich UC-03) und REQ-07 (UC-08) in der Traceability-Matrix
+  korrigiert; im README die Use-Case-Angabe auf UC-01 bis UC-08 und die Entscheidungen auf
+  E1 bis E23 aktualisiert. Die fachlichen Anforderungen sind unverändert
+  (#10).
 - Modulverwaltung nach ADR-004 umgebaut, ohne das fachliche Verhalten zu ändern:
   Pakete `src/logik/` und `src/speicherung/`, Klassen `ModulService` und
   `ModulRepository` mit der Verbindung im Konstruktor, Datenobjekt `Modul` in
