@@ -2,7 +2,8 @@
 
 **Stand:** zuletzt aktualisiert am 06.12.2026 (Implementierungsstand nach dem Umbau der
 Modulverwaltung, Issue #49, nach der Längengrenze, Issue #8, nach der Datenbank,
-Issue #23, und nach der Prüfung von Dauer und Datum, Issue #50); davor am 05.12.2026 (Verfeinerung der Schichten nach
+Issue #23, nach der Prüfung von Dauer und Datum, Issue #50, und nach den Kalenderwochen,
+Issue #51); davor am 05.12.2026 (Verfeinerung der Schichten nach
 [ADR-004](adr-004-verfeinerung-der-schichten.md), Issue #47); davor am 03.12.2026 (Wochenziele je Kalenderwoche,
 Aufrufrichtung, Tabelle ADR → NFR; UML-Komponentendiagramm mit Schnittstellen statt
 des bisherigen Flussdiagramms; Zuordnung der Artefakte zu den 4+1-Sichten, Prozesssicht
@@ -48,6 +49,8 @@ Aktivitäten und Wochenziele sind weiter geplant.
 *Ergänzt nach #50:* Aus der Zeile „Aktivitäten erfassen“ sind in der Anwendungslogik nur
 die Prüffunktionen `aktivitaeten.dauer_pruefen` und `aktivitaeten.datum_pruefen` umgesetzt;
 `AktivitaetService`, `AktivitaetRepository` und die Ansicht sind geplant.
+*Ergänzt nach #51:* Aus der Zeile „Fenster und Wochenwechsel“ ist das Funktionsmodul
+`kalenderwoche` umgesetzt; das `Hauptfenster` ist geplant.
 
 ## Beispiel: UC-01 – Aktivität eintragen
 
@@ -158,12 +161,13 @@ zusätzlich eine `__init__.py`.
 | `speicherung/aktivitaet_repository.py` | `AktivitaetRepository`: Tabelle der Aktivitäten, Summen einer Woche. |
 | `speicherung/wochenziel_repository.py` | `WochenzielRepository`: Tabelle der Wochenziele. |
 
-*Implementierungsstand 06.12.2026 (#49, ergänzt nach #8, #23 und #50):* Vorhanden sind:
+*Implementierungsstand 06.12.2026 (#49, ergänzt nach #8, #23, #50 und #51):* Vorhanden sind:
 
 - `datenobjekte.py`, bisher nur mit `Modul`;
 - `logik/module.py`, seit #8 mit der Längengrenze nach E14;
 - `logik/aktivitaeten.py`, seit #50 nur mit `dauer_pruefen` und `datum_pruefen`
   (`KATEGORIEN` und `AktivitaetService` geplant, #19);
+- `logik/kalenderwoche.py`, seit #51 vollständig;
 - `speicherung/modul_repository.py`;
 - `speicherung/datenbank.py`, seit #23 mit `verbindung_oeffnen` und `tabellen_anlegen`
   für alle drei Tabellen (*bis #23* nur `tabellen_anlegen` für die Tabelle `modul`);
@@ -216,7 +220,7 @@ eingeschränkte Teile sind ausdrücklich genannt.
 | Sicht | Inhalt nach Kursbuch | Dokumente im Projekt | Begründung und Stand |
 |---|---|---|---|
 | Logische Sicht | Funktionale Anforderungen; Klassen, Objekte und ihre Beziehungen; für Endnutzer und Fachexperten | [Datenmodell](../design/datenmodell.md) mit ER-Diagramm der fachlichen Begriffe Modul, Aktivität und Wochenziel; [Glossar](../requirements/anforderungen.md#glossar); fachliche Wertemenge «enumeration» Kategorie im Moduldiagramm (bis 05.12.2026; seit dem Konstante `KATEGORIEN` im [Klassendiagramm](../design/klassendiagramm.md)) | *Historischer Entwurfsstand vom 03.12.2026:* **Eingeschränkt:** Der Lernzeit-Tracker hat keine Klassen (ADR-002). Es gibt deshalb kein Klassen- oder Objektdiagramm der Fachobjekte. Die fachlichen Begriffe und ihre Beziehungen zeigt stattdessen das ER-Diagramm. *Ab 05.12.2026:* Mit [ADR-004](adr-004-verfeinerung-der-schichten.md) sind Klassen geplant; seit 06.12.2026 (#49) ist davon das Datenobjekt `Modul` implementiert; Klassendiagramm (Issue #15): [klassendiagramm.md](../design/klassendiagramm.md). |
-| Entwicklungssicht | Statische Softwarestruktur: Module, Schichten, Komponenten und ihre Schnittstellen; für Entwickler | [Komponentendiagramm](#komponentendiagramm) und [geplante Python-Module](#geplante-python-module) in diesem Dokument; [UML-Klassendiagramm](../design/klassendiagramm.md) (bis 05.12.2026 Moduldiagramm); [Schnittstellenentwurf](../design/schnittstellen.md); [ADR-002](adr-002-schichtenarchitektur.md); [Entwurfsprinzipien](../design/entwurfsprinzipien.md); [Coding-Standard](../coding-standard.md) | Am vollständigsten dokumentierte Sicht. *Historischer Entwurfsstand vom 03.12.2026:* Entworfen sind alle vier Module; im Code vorhanden sind `anwendungslogik.py` und `speicherung.py` mit einem Teil der Modulverwaltung. *Ab 05.12.2026:* Paketstruktur und Klassen nach [ADR-004](adr-004-verfeinerung-der-schichten.md) geplant. *Seit 06.12.2026 (#49):* Pakete `logik` und `speicherung` mit `ModulService`, `ModulRepository`, `datenbank.tabellen_anlegen` und `Modul` implementiert; die Importrichtung prüft der Architekturtest TC-I-ARC-01. *Seit #50:* dazu `aktivitaeten.dauer_pruefen` und `aktivitaeten.datum_pruefen`. Das Klassendiagramm ist seit 05.12.2026 angepasst (#15), ebenso Schnittstellenentwurf, Sequenzdiagramme, Entwurfsprinzipien und die Namen im Datenmodell (#16). |
+| Entwicklungssicht | Statische Softwarestruktur: Module, Schichten, Komponenten und ihre Schnittstellen; für Entwickler | [Komponentendiagramm](#komponentendiagramm) und [geplante Python-Module](#geplante-python-module) in diesem Dokument; [UML-Klassendiagramm](../design/klassendiagramm.md) (bis 05.12.2026 Moduldiagramm); [Schnittstellenentwurf](../design/schnittstellen.md); [ADR-002](adr-002-schichtenarchitektur.md); [Entwurfsprinzipien](../design/entwurfsprinzipien.md); [Coding-Standard](../coding-standard.md) | Am vollständigsten dokumentierte Sicht. *Historischer Entwurfsstand vom 03.12.2026:* Entworfen sind alle vier Module; im Code vorhanden sind `anwendungslogik.py` und `speicherung.py` mit einem Teil der Modulverwaltung. *Ab 05.12.2026:* Paketstruktur und Klassen nach [ADR-004](adr-004-verfeinerung-der-schichten.md) geplant. *Seit 06.12.2026 (#49):* Pakete `logik` und `speicherung` mit `ModulService`, `ModulRepository`, `datenbank.tabellen_anlegen` und `Modul` implementiert; die Importrichtung prüft der Architekturtest TC-I-ARC-01. *Seit #50:* dazu `aktivitaeten.dauer_pruefen` und `aktivitaeten.datum_pruefen`, *seit #51* das Funktionsmodul `kalenderwoche`. Das Klassendiagramm ist seit 05.12.2026 angepasst (#15), ebenso Schnittstellenentwurf, Sequenzdiagramme, Entwurfsprinzipien und die Namen im Datenmodell (#16). |
 | Prozesssicht | Verhalten zur Laufzeit: Nebenläufigkeit, Synchronisation, Performance; Prozesse und Threads | [Ablauf UC-01](../design/ablauf-uc-01.md) und [Ablauf UC-02](../design/ablauf-uc-02.md) als Sequenzdiagramme; NFR-02 in den [Qualitätsanforderungen](../requirements/qualitaetsanforderungen.md) | **Eingeschränkt relevant:** Die App läuft als ein Python-Prozess mit der Tkinter-Ereignisschleife. Der Entwurf sieht keine zusätzlichen Threads oder Prozesse vor; ein eigenes Prozess- oder Thread-Diagramm gibt es deshalb nicht. Die Sequenzdiagramme zeigen den Ablauf der Aufrufe zur Laufzeit. Die Transaktion `BEGIN IMMEDIATE` beim Speichern und Umbenennen von Modulen sichert Schreibtransaktionen in der Datenbank ab: Die Prüfung auf Doppelnamen und das Schreiben laufen ohne Schreibzugriffe anderer Verbindungen dazwischen. Sie ist kein Nachweis einer implementierten parallelen Prozessarchitektur; eine solche gibt es nicht. Die Antwortzeit (NFR-02) ist noch nicht gemessen. |
 | Physische Sicht | Verteilung der Software auf Hardware: Knoten und darauf installierte Artefakte | [Verteilungsdiagramm](verteilung.md); [ADR-001](adr-001-technologiewahl.md); [ADR-003](adr-003-datenspeicherung.md) | Ein einziger Knoten (Windows-PC) mit Python 3.9 und der Datei `lernzeit.db`. Es gibt keine Kommunikationspfade, weil kein Server beteiligt ist (REQ-06.3; bis 04.12.2026 NFR-03). |
 | Szenarien (+1) | Use Cases und Abläufe, die die anderen Sichten verbinden; für alle Stakeholder | [Anwendungsfälle](../requirements/use-cases.md) mit [Use-Case-Diagramm](../requirements/use-case-diagramm-vorschau.png); Akzeptanzkriterien in den [Anforderungen](../requirements/anforderungen.md); die beiden Sequenzdiagramme | Die Sequenzdiagramme verbinden die Szenarien UC-01 und UC-02 mit den Modulen der Entwicklungssicht. *Ab 05.12.2026:* acht Use Cases UC-01 bis UC-08; der Link zeigt auf das neue Use-Case-Diagramm. |
@@ -249,3 +253,5 @@ eingeschränkte Teile sind ausdrücklich genannt.
 - **06.12.2026 (Issue #50):** Implementierungsstand unter der Aufgabentabelle, bei den
   geplanten Python-Modulen und in der Entwicklungssicht ergänzt: In `logik/aktivitaeten.py`
   sind `dauer_pruefen` und `datum_pruefen` umgesetzt.
+- **06.12.2026 (Issue #51):** Implementierungsstand an denselben drei Stellen ergänzt:
+  `logik/kalenderwoche.py` ist umgesetzt.

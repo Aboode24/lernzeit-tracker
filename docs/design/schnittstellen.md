@@ -1,9 +1,10 @@
 # Schnittstellenentwurf
 
 **Stand:** 05.12.2026 (Issue #16); Stand der Umsetzung am 06.12.2026 ergänzt (Issues #49,
-#8, #23 und #50).
-**Überwiegend geplant;** implementiert sind bisher nur die Modulverwaltung, das
-Funktionsmodul `datenbank` und die Prüffunktionen für Dauer und Datum (siehe unten). Grundlage sind
+#8, #23, #50 und #51).
+**Überwiegend geplant;** implementiert sind bisher nur die Modulverwaltung, die
+Funktionsmodule `datenbank` und `kalenderwoche` und die Prüffunktionen für Dauer und Datum
+(siehe unten). Grundlage sind
 [ADR-004](../architecture/adr-004-verfeinerung-der-schichten.md) und das
 [UML-Klassendiagramm](klassendiagramm.md). Dieses Dokument ersetzt den Schnittstellenentwurf
 vom 03.12.2026 mit vier Python-Modulen und Funktionen nach
@@ -57,6 +58,12 @@ Umsetzung offen. Festgelegt sind diese Texte des `ValueError`:
 
 Die drei Meldungen aus AC-02.10 (leer, falsches Format, Tag existiert nicht) nennen das
 erwartete Format TT.MM.JJJJ.
+
+*Seit #51 (06.12.2026)* ist das Funktionsmodul `kalenderwoche` (`src/logik/kalenderwoche.py`)
+vollständig implementiert: `wochenbeginn_bestimmen`, `woche_wechseln` und
+`kalenderwoche_bestimmen` mit Parametern und Rückgaben wie unten. Wie im Entwurf lösen sie
+keine Ausnahmen aus; ob `montag` wirklich ein Montag ist, prüfen nach dem Entwurf erst
+`WochenzielService` und `WochenuebersichtService` (MON-U1, #21, #22).
 
 Alle anderen Klassen, Methoden und Funktionen dieses Dokuments sind **geplant**. Die
 früheren Funktionsnamen zeigt die
@@ -492,3 +499,6 @@ Eintrags ist inzwischen als Entscheidung E23 in den
   und `aktivitaeten.datum_pruefen` umgesetzt; die im Ablauf UC-01 offen gelassenen
   Meldungstexte für Dauer und Datum festgelegt. Parameter, Rückgaben und Ausnahmen sind
   unverändert; `KATEGORIEN` und `AktivitaetService` weiterhin geplant.
+- **06.12.2026 (Issue #51):** „Stand der Umsetzung“ ergänzt: Funktionsmodul
+  `kalenderwoche` vollständig umgesetzt. Parameter, Rückgaben und Ausnahmen sind
+  unverändert.

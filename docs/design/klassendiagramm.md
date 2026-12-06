@@ -116,6 +116,10 @@ dem Diagramm. Das Diagramm selbst ist unverändert.
 Konstanten in `logik/aktivitaeten.py` und sind, wie `MAX_MODULNAME_LAENGE`, nicht
 eingezeichnet. Das Diagramm selbst ist unverändert.
 
+*Seit Issue #51:* Das Funktionsmodul `kalenderwoche` ist vollständig implementiert
+(`wochenbeginn_bestimmen`, `woche_wechseln`, `kalenderwoche_bestimmen`), mit den
+Signaturen aus dem Diagramm. Das Diagramm selbst ist unverändert.
+
 ## Quelle
 
 Das Bild `klassendiagramm.svg` wird mit dem Skript
@@ -141,3 +145,5 @@ py -3.9 docs/design/diagramme_erzeugen.py
 - **06.12.2026 (Issue #50):** Unter „Umgesetzt und geplant“ ergänzt, dass
   `aktivitaeten.dauer_pruefen` und `aktivitaeten.datum_pruefen` implementiert sind. Das
   Diagramm ist unverändert.
+- **06.12.2026 (Issue #51):** Unter „Umgesetzt und geplant“ ergänzt, dass das
+  Funktionsmodul `kalenderwoche` implementiert ist. Das Diagramm ist unverändert.

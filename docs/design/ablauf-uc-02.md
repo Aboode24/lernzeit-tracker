@@ -4,7 +4,8 @@
 Signaturen aus dem [UML-Klassendiagramm](klassendiagramm.md) und dem
 [Schnittstellenentwurf](schnittstellen.md) nach
 [ADR-004](../architecture/adr-004-verfeinerung-der-schichten.md). Alle gezeigten Klassen und
-Methoden sind **geplant, noch nicht implementiert**. Der fachliche Ablauf ist gegenüber dem
+Methoden sind **geplant, noch nicht implementiert**, außer dem Funktionsmodul
+`kalenderwoche` (implementiert seit #51, 06.12.2026). Der fachliche Ablauf ist gegenüber dem
 Stand vom 03.12.2026 unverändert.
 
 **Anwendungsfall:** [UC-02 – Wochenübersicht anzeigen](../requirements/use-cases.md#uc-02--wochenübersicht-anzeigen),
@@ -202,3 +203,5 @@ UC-02; dafür sind `WochenzielService.festlegen` und `WochenzielService.loeschen
   Erzeugen der Objekte in `main`. Die KW kommt aus `kalenderwoche.kalenderwoche_bestimmen`;
   die Anzeige verteilt das `Hauptfenster` auf die drei Ansichten. Fachlicher Ablauf und
   alt-Fragmente sind unverändert.
+- **06.12.2026 (Issue #51):** Stand ergänzt: Das Funktionsmodul `kalenderwoche` ist
+  implementiert. Diagramme und fachlicher Ablauf sind unverändert.

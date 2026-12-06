@@ -36,6 +36,14 @@ Vorgesehen für `v0.9`.
 - 23 Unit-Tests TC-U-DAU-01 bis 13 und TC-U-DAT-01 bis 10 aus dem Testkonzept mit den
   Grenzwerten 0, 1, 2, 1439, 1440, 1441 Minuten, gestern, heute, morgen und
   Kalendergrenzen einschließlich Schaltjahr (#50).
+- Kalenderwochen nach ISO 8601 in `src/logik/kalenderwoche.py`:
+  `wochenbeginn_bestimmen` liefert den Montag der Woche eines Datums,
+  `woche_wechseln` den Montag einer früheren oder späteren Woche und
+  `kalenderwoche_bestimmen` das Paar aus KW-Jahr und KW-Nummer (E10, E11). Noch ohne
+  Anzeige und Wochenübersicht (REQ-05.1) (#51).
+- 8 Unit-Tests TC-U-KW-01 bis 08: Wochengrenze Sonntag/Montag, KW 52 und 53/2026,
+  KW 1/2027, Wechsel über den Jahreswechsel, Monatswechsel, Schalttag und ein 31.12. in
+  KW 1 des Folgejahres; TC-U-KW-06 bis 08 sind mit #51 im Testkonzept ergänzt (#51).
 
 ### Geändert
 
