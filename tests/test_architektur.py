@@ -14,6 +14,13 @@ VERBOTEN = (
     ("src.speicherung", ("src.oberflaeche", "tkinter", "src.logik")),
 )
 
+# Module der Standardbibliothek für Netzwerkzugriffe; kein Modul in
+# src/ darf sie importieren (REQ-06.3, Offline-Nutzung).
+NETZWERKMODULE = (
+    "socket", "ssl", "http", "urllib", "ftplib", "smtplib",
+    "poplib", "imaplib", "xmlrpc", "socketserver",
+)
+
 
 def _modulname(datei: Path) -> str:
     """Liefert den Modulnamen, z. B. src.logik.module."""
@@ -67,6 +74,15 @@ def verstoesse_finden(modulname: str, quelltext: str) -> list:
     return verstoesse
 
 
+def netzwerkimporte_finden(modulname: str, quelltext: str) -> list:
+    """Liefert die Importe eines Moduls, die Netzwerkmodule sind."""
+    return [
+        f"{modulname} importiert {ziel}"
+        for ziel in _importziele(modulname, quelltext)
+        if any(_gehoert_zu(ziel, netz) for netz in NETZWERKMODULE)
+    ]
+
+
 class TestArchitektur(unittest.TestCase):
 
     # TC-I-ARC-01 · NFR-05
@@ -100,3 +116,33 @@ class TestArchitektur(unittest.TestCase):
                 self.assertEqual(
                     len(verstoesse_finden(modulname, quelltext)), 1
                 )
+
+    # TC-I-ARC-02 · REQ-06.3 (Offline-Nutzung)
+    def test_keine_netzwerkmodule(self):
+        dateien = sorted(SRC.rglob("*.py"))
+        self.assertIn(SRC / "speicherung" / "datenbank.py", dateien)
+
+        funde = []
+        for datei in dateien:
+            funde += netzwerkimporte_finden(
+                _modulname(datei), datei.read_text(encoding="utf-8")
+            )
+
+        self.assertEqual(funde, [], "\n".join(funde))
+
+    # Selbstprüfung zu TC-I-ARC-02: erkennt Netzwerkimporte
+    def test_pruefung_erkennt_netzwerkimporte(self):
+        faelle = (
+            "import socket",
+            "from urllib.request import urlopen",
+            "import http.client",
+        )
+        for quelltext in faelle:
+            with self.subTest(quelltext=quelltext):
+                self.assertEqual(
+                    len(netzwerkimporte_finden("src.main", quelltext)), 1
+                )
+        # Gegenprobe: sqlite3 ist kein Netzwerkmodul
+        self.assertEqual(
+            netzwerkimporte_finden("src.main", "import sqlite3"), []
+        )

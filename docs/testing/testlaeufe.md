@@ -419,6 +419,135 @@ Der Architekturtest allein (`py -3.9 -m unittest tests.test_architektur -v`) erg
 - Weiter offen: die CHECK-Bedingung in der Datenbank (TC-I-DB-06, #23), der Erhalt der
   Lernzeit beim Umbenennen (AC-01.4, TC-I-AKT-16, #19/#20) und die Oberfläche (#25).
 
+## Lauf 7 – Datenbank, Schema und Persistenz (Issue #23)
+
+| Merkmal | Wert |
+|---|---|
+| Datum | 06.12.2026 |
+| Branch | `datenbank-23` |
+| Geprüfter Stand | Arbeitsstand **vor dem Commit**: Commit `cfdda1e` (Merge von PR #61) plus die noch nicht committeten Änderungen von #23 in `src/speicherung/datenbank.py`, `tests/test_datenbank.py` und `tests/test_architektur.py` |
+| Art des Laufs | von Claude Code auf meinem Windows-PC ausgeführt; Ausgabe unverändert übernommen. Ein eigener Kontrolllauf nach dem Commit steht noch aus. |
+| Umgebung | Windows-PC, Python 3.9.1 (`py -3.9`), SQLite 3.33.0 |
+| Bezug | Issue #23; REQ-06 (AC-06.1 nur Module, AC-06.2), REQ-06.3; Datenmodell (T-1); NFR-05 |
+| Gesamtergebnis | 28 von 28 bestanden, Ausgabe `OK` |
+| Laufzeit | 0,234 Sekunden |
+
+Neu gegenüber Lauf 6 (die 21 bisherigen Tests sind unverändert):
+
+- `tests/test_datenbank.py` mit fünf Testmethoden in einer temporären Datei, nie
+  `lernzeit.db`: TC-I-DB-01, TC-I-DB-02, TC-I-DB-06 aus dem Testkonzept sowie die mit #23
+  ergänzten TC-I-DB-07 (Module nach Schließen und erneutem Öffnen) und TC-I-DB-08
+  (Fremdschlüssel wirkt, mit Gegenprobe).
+- In `tests/test_architektur.py` der mit #23 ergänzte TC-I-ARC-02 (kein Modul in `src/`
+  importiert ein Netzwerkmodul, REQ-06.3) und seine Selbstprüfung.
+
+**Lauf vor der Implementierung (Test-First, Red), in zwei Schritten:**
+
+1. Nur die Tests geschrieben, Code unverändert: `Ran 24 tests`, `FAILED (errors=1)`.
+   `tests.test_datenbank` ließ sich nicht laden
+   (`ImportError: cannot import name 'verbindung_oeffnen'`). Das zeigt nur, dass die
+   Schnittstelle fehlte, und ist **kein** Nachweis einer fachlichen Fehlererkennung. Die
+   übrigen 23 Tests, darunter TC-I-ARC-02 und seine Selbstprüfung, bestanden.
+2. Nur `verbindung_oeffnen` ergänzt, Tabellendefinition noch wie vor #23:
+   `Ran 28 tests`, `FAILED (failures=1, errors=5)`. Fachlich fehlgeschlagen:
+   - TC-I-DB-06, Fall „Name mit 51 Zeichen“: `AssertionError: IntegrityError not raised`,
+     weil die CHECK-Bedingung fehlte;
+   - TC-I-DB-01 (beide Teilprüfungen), TC-I-DB-06 (Dauer 0, Lernen ohne Modul) und
+     TC-I-DB-08: `sqlite3.OperationalError: no such table`, weil die Tabellen
+     `aktivitaet` und `wochenziel` fehlten.
+
+   TC-I-DB-02 und TC-I-DB-07 bestanden schon in Schritt 2: Die Tabelle `modul` und das
+   dauerhafte Speichern in einer Datei gab es bereits. Sie sichern bestehendes Verhalten
+   ab und sind kein Nachweis für den neuen Code. TC-I-ARC-02 bestand von Anfang an, weil
+   `src/` keine Netzwerkmodule importiert; dass die Prüfung solche Importe erkennt, zeigt
+   nur ihre Selbstprüfung.
+
+### Befehle
+
+```powershell
+git --no-pager log -1 --oneline
+py -3.9 --version
+py -3.9 -c "import sqlite3; print(sqlite3.sqlite_version)"
+py -3.9 -m unittest discover -s tests -t . -v
+```
+
+### Tatsächliche Konsolenausgabe
+
+```text
+cfdda1e Merge pull request #61 from Aboode24/modulverwaltung-8
+Python 3.9.1
+3.33.0
+test_importe_nur_von_oben_nach_unten (tests.test_architektur.TestArchitektur) ... ok
+test_keine_netzwerkmodule (tests.test_architektur.TestArchitektur) ... ok
+test_pruefung_erkennt_netzwerkimporte (tests.test_architektur.TestArchitektur) ... ok
+test_pruefung_erkennt_verstoesse (tests.test_architektur.TestArchitektur) ... ok
+test_neue_datei_mit_leeren_tabellen (tests.test_datenbank.TestDatenbankAnlegen) ... ok
+test_tabellen_zweimal_anlegen (tests.test_datenbank.TestDatenbankAnlegen) ... ok
+test_bedingungen_lehnen_ungueltige_daten_ab (tests.test_datenbank.TestDatenbankbedingungen) ... ok
+test_fremdschluessel_wirkt (tests.test_datenbank.TestDatenbankbedingungen) ... ok
+test_module_nach_neuem_oeffnen (tests.test_datenbank.TestPersistenz) ... ok
+test_doppelter_modulname (tests.test_module.TestModulAnlegen) ... ok
+test_leeren_namen_nicht_anlegen (tests.test_module.TestModulAnlegen) ... ok
+test_name_mit_50_zeichen_anlegen (tests.test_module.TestModulAnlegen) ... ok
+test_name_mit_51_zeichen_nicht_anlegen (tests.test_module.TestModulAnlegen) ... ok
+test_name_ohne_randleerzeichen_speichern (tests.test_module.TestModulAnlegen) ... ok
+test_eigenen_namen_anders_schreiben (tests.test_module.TestModulUmbenennen) ... ok
+test_modul_umbenennen (tests.test_module.TestModulUmbenennen) ... ok
+test_umbenennen_doppelter_name (tests.test_module.TestModulUmbenennen) ... ok
+test_umbenennen_in_50_zeichen (tests.test_module.TestModulUmbenennen) ... ok
+test_umbenennen_in_51_zeichen (tests.test_module.TestModulUmbenennen) ... ok
+test_umbenennen_leerer_name (tests.test_module.TestModulUmbenennen) ... ok
+test_unbekannte_modul_id (tests.test_module.TestModulUmbenennen) ... ok
+test_module_laden (tests.test_module.TestModulliste) ... ok
+test_gueltige_laengen (tests.test_module.TestModulname) ... ok
+test_leerer_name (tests.test_module.TestModulname) ... ok
+test_leerzeichen_entfernen (tests.test_module.TestModulname) ... ok
+test_name_mit_51_zeichen (tests.test_module.TestModulname) ... ok
+test_nur_leerzeichen (tests.test_module.TestModulname) ... ok
+test_randleerzeichen_zaehlen_nicht (tests.test_module.TestModulname) ... ok
+
+----------------------------------------------------------------------
+Ran 28 tests in 0.234s
+
+OK
+```
+
+Der Architekturtest allein (`py -3.9 -m unittest tests.test_architektur -v`) ergab
+`Ran 4 tests in 0.012s`, `OK`. Nach dem Lauf gab es im Projektordner keine Datei
+`lernzeit.db` (`ls *.db`: keine Datei).
+
+### Auswertung
+
+- Alle 21 bisherigen Tests bestehen unverändert; das Verhalten der Modulverwaltung ist
+  erhalten, auch mit der neuen CHECK-Bedingung.
+- Die Tabellendefinition im Code entspricht dem SQL-Block des Datenmodells. Die
+  Datenbankbedingungen sind im Code nur mit den Fällen aus TC-I-DB-06 und TC-I-DB-08
+  geprüft; die 75 Fälle der [Schemaprüfung 1](#schemaprüfung-1--tabellendefinition-mit-sqlite-3330-auf-dem-windows-pc)
+  betrafen den Entwurf, nicht den Code.
+- TC-I-ARC-01 meldet 0 Verstöße, TC-I-ARC-02 0 Netzwerkimporte.
+- Nicht enthalten: TC-I-DB-03 bis 05 (Persistenz von Einträgen und Wochenzielen) gehören
+  laut Testkonzept zu #19, #21, #22 und #24, weil es die Repositories dafür noch nicht gibt.
+
+**Einmalige Untersuchung einer Datenbank mit altem Schema (kein automatisierter Test):**
+Claude Code hat am 06.12.2026 in einem temporären Ordner eine Datei mit der Tabelle `modul`
+in der Form vor #23 (ohne CHECK-Bedingung) und dem Modul „Mathematik“ angelegt und danach
+`verbindung_oeffnen` und `tabellen_anlegen` aufgerufen. Tatsächliches Ergebnis:
+
+```text
+Daten: [(1, 'Mathematik')]
+Tabellen: ['aktivitaet', 'modul', 'wochenziel']
+Schema modul: CREATE TABLE modul (modul_id INTEGER PRIMARY KEY, name TEXT NOT NULL)
+51 Zeichen per SQL: angenommen
+```
+
+Die Daten bleiben also erhalten, und die fehlenden Tabellen werden ergänzt. Die alte
+Tabelle `modul` erhält die CHECK-Bedingung aber nicht; ein Name mit 51 Zeichen wird dort
+direkt per SQL weiterhin angenommen. Über die Anwendung lehnt `modulname_pruefen` ihn
+trotzdem ab. Wie mit solchen Dateien umgegangen wird, ist eine offene Entscheidung zu T-1
+(siehe [Datenmodell](../design/datenmodell.md#technische-entscheidungen)).
+*Entschieden am 06.12.2026:* keine Migration und keine Schemaerkennung im MVP; die
+Einschränkung bleibt dokumentiert, bestehende Daten werden nicht gelöscht.
+
 ## Statische Prüfung mit Ruff
 
 ### Ruff-Lauf 1 – erster Lauf auf dem vorhandenen Code
@@ -595,6 +724,37 @@ Ruff meldete auch während der Arbeit an #8 keine Befunde. Die Zahl 50 steht im 
 noch als Konstante `MAX_MODULNAME_LAENGE` (keine Magic Number, Coding-Standard
 Abschnitt 12); das prüft Ruff nicht, sondern das Code-Review.
 
+### Ruff-Lauf 6 – Datenbank (Issue #23)
+
+| Merkmal | Wert |
+|---|---|
+| Datum | 06.12.2026 |
+| Geprüfter Stand | derselbe Arbeitsstand wie in [Lauf 7](#lauf-7--datenbank-schema-und-persistenz-issue-23), vor dem Commit |
+| Art des Laufs | von Claude Code auf meinem Windows-PC ausgeführt |
+| Werkzeug | Ruff 0.17.6, Einstellungen aus `ruff.toml` (unverändert) |
+| Ergebnis | keine Befunde |
+
+#### Befehl
+
+```powershell
+py -3.9 -m ruff --version
+py -3.9 -m ruff check src tests
+```
+
+#### Tatsächliche Ausgabe
+
+```text
+ruff 0.17.6
+All checks passed!
+```
+
+#### Auswertung
+
+Ruff meldete während der Arbeit an #23 keine Befunde. Eine Kommentarzeile in
+`tests/test_architektur.py` war mit 73 Zeichen länger als die 72 Zeichen für Kommentare
+aus dem Coding-Standard; das prüft Ruff nicht (Grenze dort 79). Sie wurde im Review
+gekürzt.
+
 ## Schemaprüfung des Datenbankentwurfs
 
 Die Schemaprüfung prüft die **entworfene** Tabellendefinition aus dem
@@ -611,6 +771,12 @@ den automatisierten Anwendungstests getrennt:
 Die Schemaprüfung ist kein Nachweis eines Akzeptanzkriteriums: Die Funktionen, die diese
 Tabellen nutzen sollen, sind noch nicht implementiert, und die implementierte Tabelle
 `modul` hat die CHECK-Bedingung für die Länge des Namens noch nicht (Entscheidung T-1).
+
+*Ergänzt am 06.12.2026 (#23):* Seit #23 legt `datenbank.tabellen_anlegen` die Tabellen mit
+dieser Definition an, auch mit der CHECK-Bedingung für `modul`. Die automatisierten Tests
+dazu stehen in [Lauf 7](#lauf-7--datenbank-schema-und-persistenz-issue-23). Die
+Schemaprüfung bleibt ein Nachweis für den Entwurf; die Zahl „8 Tests“ in der Tabelle
+oben beschreibt den Stand vom 03.12.2026.
 
 ### Schemaprüfung 1 – Tabellendefinition mit SQLite 3.33.0 auf dem Windows-PC
 

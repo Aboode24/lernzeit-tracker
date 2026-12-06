@@ -1,7 +1,8 @@
 # Architekturübersicht
 
 **Stand:** zuletzt aktualisiert am 06.12.2026 (Implementierungsstand nach dem Umbau der
-Modulverwaltung, Issue #49, und nach der Längengrenze, Issue #8); davor am 05.12.2026 (Verfeinerung der Schichten nach
+Modulverwaltung, Issue #49, nach der Längengrenze, Issue #8, und nach der Datenbank,
+Issue #23); davor am 05.12.2026 (Verfeinerung der Schichten nach
 [ADR-004](adr-004-verfeinerung-der-schichten.md), Issue #47); davor am 03.12.2026 (Wochenziele je Kalenderwoche,
 Aufrufrichtung, Tabelle ADR → NFR; UML-Komponentendiagramm mit Schnittstellen statt
 des bisherigen Flussdiagramms; Zuordnung der Artefakte zu den 4+1-Sichten, Prozesssicht
@@ -41,6 +42,9 @@ Repositories.
 in Anwendungslogik und Datenspeicherung: `ModulService` und `ModulRepository`, dazu
 `datenbank.tabellen_anlegen` (bisher nur Tabelle `modul`) und das Datenobjekt `Modul`. Die
 Oberfläche, `main.py` und alle anderen Teile sind geplant.
+*Ergänzt nach #23:* `datenbank.verbindung_oeffnen` und `datenbank.tabellen_anlegen` sind
+vollständig; die Datenspeicherung legt damit alle drei Tabellen an. Die Repositories für
+Aktivitäten und Wochenziele sind weiter geplant.
 
 ## Beispiel: UC-01 – Aktivität eintragen
 
@@ -151,13 +155,13 @@ zusätzlich eine `__init__.py`.
 | `speicherung/aktivitaet_repository.py` | `AktivitaetRepository`: Tabelle der Aktivitäten, Summen einer Woche. |
 | `speicherung/wochenziel_repository.py` | `WochenzielRepository`: Tabelle der Wochenziele. |
 
-*Implementierungsstand 06.12.2026 (#49, ergänzt nach #8):* Vorhanden sind:
+*Implementierungsstand 06.12.2026 (#49, ergänzt nach #8 und #23):* Vorhanden sind:
 
 - `datenobjekte.py`, bisher nur mit `Modul`;
 - `logik/module.py`, seit #8 mit der Längengrenze nach E14;
 - `speicherung/modul_repository.py`;
-- `speicherung/datenbank.py`, bisher nur `tabellen_anlegen` für die Tabelle `modul`;
-  `verbindung_oeffnen` und die übrigen Tabellen folgen mit #23;
+- `speicherung/datenbank.py`, seit #23 mit `verbindung_oeffnen` und `tabellen_anlegen`
+  für alle drei Tabellen (*bis #23* nur `tabellen_anlegen` für die Tabelle `modul`);
 - die `__init__.py` von `logik/` und `speicherung/`.
 
 Alle anderen Dateien der Tabelle sind geplant. `anwendungslogik.py` und `speicherung.py`
@@ -235,3 +239,5 @@ eingeschränkte Teile sind ausdrücklich genannt.
   historischer Stand erhalten.
 - **06.12.2026 (Issue #8):** Hinweis zu `logik/module.py` in der Entwicklungssicht
   aktualisiert: Die Längengrenze nach E14 ist umgesetzt.
+- **06.12.2026 (Issue #23):** Implementierungsstand unter der Aufgabentabelle und in der
+  Entwicklungssicht ergänzt: `datenbank` ist vollständig.

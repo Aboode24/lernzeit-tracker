@@ -19,6 +19,14 @@ Vorgesehen für `v0.9`.
   dabei wird nichts gespeichert (AC-01.7, AC-01.9; TC-U-NAM-05, TC-I-MOD-09) (#8).
 - Integrationstests TC-I-MOD-10 und TC-I-MOD-11: Ein Name mit Leerzeichen am Rand wird
   bereinigt gespeichert (AC-01.10), ein leerer Name wird nicht gespeichert (AC-01.2) (#8).
+- Datenbank nach dem Datenmodell: `datenbank.verbindung_oeffnen` öffnet die SQLite-Datei
+  und schaltet die Fremdschlüsselprüfung ein; `datenbank.tabellen_anlegen` legt die
+  Tabellen `modul`, `aktivitaet` und `wochenziel` mit allen Schlüsseln und
+  CHECK-Bedingungen an, auch `length(name) BETWEEN 1 AND 50` für Modulnamen (#23).
+- Tests für REQ-06 in einer temporären Datei: neue Datenbank mit leeren Tabellen,
+  wiederholtes Anlegen ohne Datenverlust, Module nach Schließen und erneutem Öffnen,
+  Datenbankbedingungen und Fremdschlüssel direkt per SQL (TC-I-DB-01, 02, 06 bis 08) sowie
+  ein Architekturtest ohne Netzwerkmodule in `src/` (TC-I-ARC-02) (#23).
 
 ### Geändert
 

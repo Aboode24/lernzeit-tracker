@@ -262,7 +262,7 @@ Ein Kommentar, der nur wiederholt, was der Code sagt, ist der Code Smell „Comm
   [Datenmodell](design/datenmodell.md).
 - Mehrzeiliges SQL in dreifachen Anführungszeichen, eingerückt wie der umgebende Code.
 - Jede Verbindung schaltet die Fremdschlüsselprüfung mit `PRAGMA foreign_keys = ON` ein
-  (geplant in `verbindung_oeffnen`).
+  (in `datenbank.verbindung_oeffnen`; bis #23 geplant).
 
 ## 10. Tests
 
@@ -493,3 +493,5 @@ Ruff 0.17.6): Ruff-Lauf 2 meldet keine Befunde, und alle acht Tests bestehen
   auch für die Unterpakete; kein veränderlicher Zustand auf Modulebene; Beispiele auf
   Klassen und Methoden umgestellt. Die bisherigen
   Angaben zu Funktionen nach ADR-002 bleiben als Stand vom 03.12.2026 erhalten.
+- **06.12.2026 (Issue #23):** In Abschnitt 9 vermerkt, dass `datenbank.verbindung_oeffnen`
+  die Fremdschlüsselprüfung jetzt einschaltet. Die Regeln selbst sind unverändert.
