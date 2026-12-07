@@ -64,9 +64,29 @@ Vorgesehen für `v0.9`.
   unbekannte und schon gelöschte ID, Eintrag ohne Modul löschen, Löschung bleibt nach
   Schließen und erneutem Öffnen bestehen; TC-I-AKT-19 ist mit #24 im Testkonzept ergänzt
   (#24).
+- Wochenziel festlegen, ändern und löschen: `wochenziele.stunden_pruefen` nimmt nur ganze
+  Stunden aus den Ziffern 0 bis 9 von 1 bis 168 an (E15, E19); `WochenzielService`
+  prüft zusätzlich, dass die Woche durch ihren Montag angegeben ist, und speichert das
+  Ziel in Minuten mit `WochenzielRepository` (anlegen oder ersetzen, laden, löschen) für
+  vergangene, aktuelle und künftige Wochen, ohne andere Wochen oder Einträge zu ändern
+  (E9, E11, E16). Bei ungültiger Eingabe bleibt ein vorhandenes Ziel erhalten. Noch ohne
+  Anzeige, Sicherheitsabfrage, Zielvergleich und Oberfläche (REQ-04.1, REQ-04.2, AC-06.4)
+  (#21).
+- Tests TC-U-ZIE-01 bis 09, TC-I-ZIE-01 bis 15, TC-I-DB-05 und TC-I-DB-10: Grenzwerte 0,
+  1, 2, 167, 168, 169 Stunden, alle ungültigen Eingaben aus AC-04.2, alle neun
+  Kombinationen aus Wochenart und Aktion, Woche über den Jahreswechsel, Löschen einer
+  Aktivität ändert keine Wochenziele, Ziele und Löschung bleiben nach Schließen und
+  erneutem Öffnen erhalten; TC-U-ZIE-09, TC-I-ZIE-14, 15 und TC-I-DB-10 sind mit #21 im
+  Testkonzept ergänzt (#21).
+- Test TC-I-DB-11: CHECK-Bedingungen und Primärschlüssel der Tabelle `wochenziel` direkt
+  am implementierten Schema (Grenzwerte 60 und 10080 Minuten, 59, 10140, 90 und 60.5
+  Minuten, kein Montag, kein gültiges Datum, falsches Format, zweites Ziel derselben
+  Woche) (#21).
 
 ### Geändert
 
+- Klassendiagramm: Abhängigkeit «use» von `WochenzielService` zu `kalenderwoche` ergänzt,
+  weil die Montagsprüfung `kalenderwoche.wochenbeginn_bestimmen` nutzt (#21).
 - TC-U-NAM-03 und TC-I-MOD-05 prüfen jetzt die Eingaben aus dem Testkonzept
   („  Statistik  “; drei Module in der Reihenfolge des Anlegens) und sind damit vollständig
   abgedeckt (#8).

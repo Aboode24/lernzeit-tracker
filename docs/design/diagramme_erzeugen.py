@@ -466,6 +466,13 @@ def klassendiagramm() -> str:
     y2 = lage["kalenderwoche"][1] + 30
     teile += abhaengigkeit([(rechts("WochenuebersichtService"), y1), (xs, y1), (xs, y2),
                             (rechts("kalenderwoche"), y2)], "«use»", xs + 6, (y1 + y2) / 2)
+    # WochenzielService -> kalenderwoche (Montagsprüfung, seit #21);
+    # weiter außen als die Linie darüber, damit sie sich nicht kreuzen
+    xz = rechts("WochenzielService") + 40
+    yz1 = lage["WochenzielService"][1] + 14
+    yz2 = lage["kalenderwoche"][1] + 60
+    teile += abhaengigkeit([(rechts("WochenzielService"), yz1), (xz, yz1), (xz, yz2),
+                            (rechts("kalenderwoche"), yz2)], "«use»", xz + 6, yz2 + 18)
     # Hauptfenster -> kalenderwoche
     y_hf = lage["kalenderwoche"][1] + element_hoehe("kalenderwoche") - 16
     y_hf_start = min(y_hf, unten("Hauptfenster") - 16)

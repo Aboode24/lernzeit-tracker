@@ -1414,6 +1414,486 @@ nicht getestet. coverage.py zählt Ausnahmewege nicht als Zweige.
   Löschen gehören zur Oberfläche in #26, Liste und Summen in der Logik zu #22, die Abnahme
   zu #28.
 
+## Lauf 13 – Wochenziele (Issue #21)
+
+| Merkmal | Wert |
+|---|---|
+| Datum | 07.12.2026 |
+| Branch | `wochenziele-21` |
+| Geprüfter Stand | Arbeitsstand **vor dem Commit**: Commit `8ca9d4f` (Merge von PR #67) plus die noch nicht committeten neuen Dateien `src/logik/wochenziele.py`, `src/speicherung/wochenziel_repository.py`, `tests/test_wochenziele.py` und die Änderung in `tests/test_datenbank.py` |
+| Art des Laufs | von Claude Code auf meinem Windows-PC ausgeführt; Ausgabe unverändert übernommen. Ein eigener Kontrolllauf nach dem Commit steht noch aus. |
+| Umgebung | Windows-PC, Python 3.9.1 (`py -3.9`), SQLite 3.33.0, coverage.py 7.10.7 (keine neue Installation) |
+| Bezug | Issue #21; REQ-04.1, REQ-04.2, REQ-06.1 (AC-06.1 Teil Ziele, AC-06.4); E9, E10, E11, E15, E16, E17, E19 |
+| Gesamtergebnis | 103 von 103 bestanden, Ausgabe `OK` |
+| Laufzeit | 0,510 Sekunden |
+
+Neu gegenüber Lauf 12 (die 77 bisherigen Tests sind unverändert):
+
+- `tests/test_wochenziele.py` mit der Klasse `TestStundenPruefen` (TC-U-ZIE-01 bis 09,
+  ohne Datenbank) und der Klasse `TestWochenzielVerwalten` (TC-I-ZIE-01 bis 15, SQLite im
+  Speicher). Die Wochen und Werte stammen aus den Akzeptanzkriterien (Testkonzept 6.2,
+  „heute“ = 02.12.2026).
+- In `tests/test_datenbank.py` TC-I-DB-05 (gelöschtes Ziel bleibt nach Schließen und
+  erneutem Öffnen gelöscht) und der mit #21 ergänzte TC-I-DB-10 (Ziele und eine Änderung
+  bleiben nach Schließen und erneutem Öffnen erhalten).
+- Mit #21 ergänzt (Vorschlag, Bestätigung steht aus): TC-U-ZIE-09 (führende Null),
+  TC-I-ZIE-14 (Löschen einer Aktivität ändert die Wochenziele nicht, Klarstellung aus #24),
+  TC-I-ZIE-15 (Wochen über den Jahreswechsel) und TC-I-DB-10. *Am 07.12.2026 von mir
+  bestätigt.*
+
+**Lauf vor der Implementierung (Test-First, Red):** Zuerst die Tests geschrieben. Damit
+der Red-Lauf nicht an fehlenden Modulen scheitert, gab es `stunden_pruefen`,
+`WochenzielService` und `WochenzielRepository` nur als Hüllen mit Docstring und ohne
+Anweisung (`laden` gab `None` zurück). Befehl
+`py -3.9 -m unittest discover -s tests -t .`, tatsächliches Ergebnis: `Ran 103 tests`,
+`FAILED (failures=38)`, **keine** `errors`. Betroffen waren genau die 26 neuen
+Testmethoden; die 77 bisherigen bestanden. Die Zahl 38 ist größer als 26, weil
+unittest jeden fehlgeschlagenen Untertest (`subTest`) einzeln zählt. Alle Fehlschläge
+sind fachlich (`AssertionError`):
+
+| Art des Fehlschlags | Anzahl | Ursache in der Hülle |
+|---|---|---|
+| `ValueError not raised` | 16 | `stunden_pruefen` und `festlegen` prüfen nichts (TC-U-ZIE-04 bis 08, TC-I-ZIE-11, 13) |
+| `None != <erwarteter Wert>`, z. B. `None != 1200` | 22 | `stunden_pruefen` gibt nichts zurück; `speichern` speichert nichts, `laden` liefert `None` |
+
+Ein technischer Testfehler (Error) wäre z. B. ein `ImportError`, weil es die Module noch
+nicht gibt. Solche Fehler gab es in diesem Red-Lauf nicht, weil die Hüllen vorhanden
+waren.
+
+**Green-Lauf:** Nach der Implementierung 103 von 103 bestanden; das ist der protokollierte
+Lauf.
+
+### Befehle
+
+```powershell
+git --no-pager log -1 --oneline
+py -3.9 --version
+py -3.9 -c "import sqlite3; print(sqlite3.sqlite_version)"
+py -3.9 -m unittest discover -s tests -t . -v
+py -3.9 -m unittest tests.test_architektur -v
+```
+
+### Tatsächliche Konsolenausgabe
+
+```text
+8ca9d4f Merge pull request #67 from Aboode24/aktivitaeten-loeschen-24
+Python 3.9.1
+3.33.0
+test_andere_kategorie_mit_modul (tests.test_aktivitaeten.TestAktivitaetEintragen) ... ok
+test_arbeit_ohne_modul (tests.test_aktivitaeten.TestAktivitaetEintragen) ... ok
+test_freizeit_und_sonstiges_ohne_modul (tests.test_aktivitaeten.TestAktivitaetEintragen) ... ok
+test_grenzwerte_der_dauer_werden_gespeichert (tests.test_aktivitaeten.TestAktivitaetEintragen) ... ok
+test_lernaktivitaet_mit_modul (tests.test_aktivitaeten.TestAktivitaetEintragen) ... ok
+test_lernen_mit_unbekanntem_modul (tests.test_aktivitaeten.TestAktivitaetEintragen) ... ok
+test_lernen_ohne_modul_keine_module (tests.test_aktivitaeten.TestAktivitaetEintragen) ... ok
+test_lernen_ohne_modul_module_vorhanden (tests.test_aktivitaeten.TestAktivitaetEintragen) ... ok
+test_umbenennen_erhaelt_lernzeit (tests.test_aktivitaeten.TestAktivitaetEintragen) ... ok
+test_unbekannte_kategorie (tests.test_aktivitaeten.TestAktivitaetEintragen) ... ok
+test_ungueltiges_datum_oder_dauer_speichert_nichts (tests.test_aktivitaeten.TestAktivitaetEintragen) ... ok
+test_denselben_eintrag_zweimal_loeschen (tests.test_aktivitaeten.TestAktivitaetLoeschen) ... ok
+test_eintrag_mit_30_minuten_loeschen (tests.test_aktivitaeten.TestAktivitaetLoeschen) ... ok
+test_eintrag_ohne_modul_loeschen (tests.test_aktivitaeten.TestAktivitaetLoeschen) ... ok
+test_unbekannte_id (tests.test_aktivitaeten.TestAktivitaetLoeschen) ... ok
+test_falsches_format_aus_ac (tests.test_aktivitaeten.TestDatumPruefen) ... ok
+test_gestern (tests.test_aktivitaeten.TestDatumPruefen) ... ok
+test_gueltige_kalendertage (tests.test_aktivitaeten.TestDatumPruefen) ... ok
+test_heute (tests.test_aktivitaeten.TestDatumPruefen) ... ok
+test_leeres_datum (tests.test_aktivitaeten.TestDatumPruefen) ... ok
+test_leerzeichen_am_rand_entfernen (tests.test_aktivitaeten.TestDatumPruefen) ... ok
+test_morgen (tests.test_aktivitaeten.TestDatumPruefen) ... ok
+test_tag_gibt_es_nicht (tests.test_aktivitaeten.TestDatumPruefen) ... ok
+test_weitere_falsche_formate (tests.test_aktivitaeten.TestDatumPruefen) ... ok
+test_weitere_ungueltige_tage (tests.test_aktivitaeten.TestDatumPruefen) ... ok
+test_1441_minuten (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_andere_ziffernzeichen (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_dezimalzahl (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_exponent (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_fuehrende_null_erlaubt (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_gueltige_dauer (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_gueltige_grenzwerte (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_leere_dauer (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_leerzeichen_am_rand_entfernen (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_null_minuten (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_text (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_trennzeichen (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_vorzeichen (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_vier_feste_kategorien (tests.test_aktivitaeten.TestKategorien) ... ok
+test_importe_nur_von_oben_nach_unten (tests.test_architektur.TestArchitektur) ... ok
+test_keine_netzwerkmodule (tests.test_architektur.TestArchitektur) ... ok
+test_pruefung_erkennt_netzwerkimporte (tests.test_architektur.TestArchitektur) ... ok
+test_pruefung_erkennt_verstoesse (tests.test_architektur.TestArchitektur) ... ok
+test_neue_datei_mit_leeren_tabellen (tests.test_datenbank.TestDatenbankAnlegen) ... ok
+test_tabellen_zweimal_anlegen (tests.test_datenbank.TestDatenbankAnlegen) ... ok
+test_bedingungen_lehnen_ungueltige_daten_ab (tests.test_datenbank.TestDatenbankbedingungen) ... ok
+test_fremdschluessel_wirkt (tests.test_datenbank.TestDatenbankbedingungen) ... ok
+test_eintraege_nach_neuem_oeffnen (tests.test_datenbank.TestPersistenz) ... ok
+test_geloeschter_eintrag_nach_neuem_oeffnen (tests.test_datenbank.TestPersistenz) ... ok
+test_geloeschtes_ziel_nach_neuem_oeffnen (tests.test_datenbank.TestPersistenz) ... ok
+test_module_nach_neuem_oeffnen (tests.test_datenbank.TestPersistenz) ... ok
+test_ziele_nach_neuem_oeffnen (tests.test_datenbank.TestPersistenz) ... ok
+test_kw_52 (tests.test_kalenderwoche.TestErgaenzteGrenzfaelle) ... ok
+test_start_am_07_12_2026 (tests.test_kalenderwoche.TestErgaenzteGrenzfaelle) ... ok
+test_weitere_wochengrenzen (tests.test_kalenderwoche.TestErgaenzteGrenzfaelle) ... ok
+test_kw_nach_iso_8601 (tests.test_kalenderwoche.TestKalenderwoche) ... ok
+test_wechsel_ueber_jahreswechsel (tests.test_kalenderwoche.TestWocheWechseln) ... ok
+test_montag_beginnt_neue_woche (tests.test_kalenderwoche.TestWochenbeginn) ... ok
+test_tage_einer_woche (tests.test_kalenderwoche.TestWochenbeginn) ... ok
+test_woche_ueber_jahreswechsel (tests.test_kalenderwoche.TestWochenbeginn) ... ok
+test_doppelter_modulname (tests.test_module.TestModulAnlegen) ... ok
+test_leeren_namen_nicht_anlegen (tests.test_module.TestModulAnlegen) ... ok
+test_name_mit_50_zeichen_anlegen (tests.test_module.TestModulAnlegen) ... ok
+test_name_mit_51_zeichen_nicht_anlegen (tests.test_module.TestModulAnlegen) ... ok
+test_name_ohne_randleerzeichen_speichern (tests.test_module.TestModulAnlegen) ... ok
+test_eigenen_namen_anders_schreiben (tests.test_module.TestModulUmbenennen) ... ok
+test_modul_umbenennen (tests.test_module.TestModulUmbenennen) ... ok
+test_umbenennen_doppelter_name (tests.test_module.TestModulUmbenennen) ... ok
+test_umbenennen_in_50_zeichen (tests.test_module.TestModulUmbenennen) ... ok
+test_umbenennen_in_51_zeichen (tests.test_module.TestModulUmbenennen) ... ok
+test_umbenennen_leerer_name (tests.test_module.TestModulUmbenennen) ... ok
+test_unbekannte_modul_id (tests.test_module.TestModulUmbenennen) ... ok
+test_module_laden (tests.test_module.TestModulliste) ... ok
+test_gueltige_laengen (tests.test_module.TestModulname) ... ok
+test_leerer_name (tests.test_module.TestModulname) ... ok
+test_leerzeichen_entfernen (tests.test_module.TestModulname) ... ok
+test_name_mit_51_zeichen (tests.test_module.TestModulname) ... ok
+test_nur_leerzeichen (tests.test_module.TestModulname) ... ok
+test_randleerzeichen_zaehlen_nicht (tests.test_module.TestModulname) ... ok
+test_169_stunden (tests.test_wochenziele.TestStundenPruefen) ... ok
+test_fuehrende_null_erlaubt (tests.test_wochenziele.TestStundenPruefen) ... ok
+test_gueltige_grenzwerte (tests.test_wochenziele.TestStundenPruefen) ... ok
+test_gueltiges_ziel (tests.test_wochenziele.TestStundenPruefen) ... ok
+test_leeres_ziel (tests.test_wochenziele.TestStundenPruefen) ... ok
+test_leerzeichen_am_rand_entfernen (tests.test_wochenziele.TestStundenPruefen) ... ok
+test_null_stunden (tests.test_wochenziele.TestStundenPruefen) ... ok
+test_text_dezimalzahl_minus (tests.test_wochenziele.TestStundenPruefen) ... ok
+test_vorzeichen_trennzeichen_exponent (tests.test_wochenziele.TestStundenPruefen) ... ok
+test_aktivitaet_loeschen_aendert_ziele_nicht (tests.test_wochenziele.TestWochenzielVerwalten) ... ok
+test_aktuelle_woche_aendern (tests.test_wochenziele.TestWochenzielVerwalten) ... ok
+test_aktuelle_woche_loeschen_eintraege_bleiben (tests.test_wochenziele.TestWochenzielVerwalten) ... ok
+test_dienstag_als_montag (tests.test_wochenziele.TestWochenzielVerwalten) ... ok
+test_kuenftige_woche_aendern (tests.test_wochenziele.TestWochenzielVerwalten) ... ok
+test_kuenftige_woche_festlegen (tests.test_wochenziele.TestWochenzielVerwalten) ... ok
+test_kuenftige_woche_loeschen (tests.test_wochenziele.TestWochenzielVerwalten) ... ok
+test_loeschen_ohne_ziel (tests.test_wochenziele.TestWochenzielVerwalten) ... ok
+test_nach_loeschen_neu_festlegen (tests.test_wochenziele.TestWochenzielVerwalten) ... ok
+test_ungueltige_eingabe_aendert_ziel_nicht (tests.test_wochenziele.TestWochenzielVerwalten) ... ok
+test_vergangene_woche_aendern (tests.test_wochenziele.TestWochenzielVerwalten) ... ok
+test_vergangene_woche_loeschen (tests.test_wochenziele.TestWochenzielVerwalten) ... ok
+test_vergangene_woche_ohne_ziel_festlegen (tests.test_wochenziele.TestWochenzielVerwalten) ... ok
+test_wochen_ueber_den_jahreswechsel (tests.test_wochenziele.TestWochenzielVerwalten) ... ok
+test_ziel_erstmals_festlegen (tests.test_wochenziele.TestWochenzielVerwalten) ... ok
+
+----------------------------------------------------------------------
+Ran 103 tests in 0.510s
+
+OK
+```
+
+Der Architekturtest allein ergab `Ran 4 tests in 0.020s`, `OK`: `logik/wochenziele.py`
+importiert nur `speicherung` und `logik.kalenderwoche`, `speicherung/wochenziel_repository.py`
+importiert nichts aus `logik`. Nach dem Lauf gab es im Projektordner keine Datei
+`lernzeit.db`.
+
+### Überdeckungsmessung (C0 und C1) nach #21
+
+```powershell
+py -3.9 -m coverage run --branch --source=src -m unittest discover -s tests -t .
+py -3.9 -m coverage report --show-missing --omit="src/oberflaeche/*,src/main.py"
+```
+
+```text
+Name                                       Stmts   Miss Branch BrPart  Cover   Missing
+--------------------------------------------------------------------------------------
+src\__init__.py                                0      0      0      0   100%
+src\datenobjekte.py                            5      0      0      0   100%
+src\logik\__init__.py                          0      0      0      0   100%
+src\logik\aktivitaeten.py                     59      0     22      0   100%
+src\logik\kalenderwoche.py                     9      0      0      0   100%
+src\logik\module.py                           20      0      4      0   100%
+src\logik\wochenziele.py                      31      0      8      0   100%
+src\speicherung\__init__.py                    0      0      0      0   100%
+src\speicherung\aktivitaet_repository.py      21      0      6      0   100%
+src\speicherung\datenbank.py                  11      0      0      0   100%
+src\speicherung\modul_repository.py           25      0      6      0   100%
+src\speicherung\wochenziel_repository.py      17      0      2      0   100%
+--------------------------------------------------------------------------------------
+TOTAL                                        198      0     48      0   100%
+```
+
+**Messgrundlage:** C0 ist die Anweisungsmessung von coverage.py (`Stmts`/`Miss`:
+ausführbare Anweisungen nach Zeilen, ohne Kommentare und Docstrings). C1 ist die
+Zweigmessung mit `--branch` (`Branch`/`BrPart`). **Messumfang:** alle Dateien in `src/`;
+`src/oberflaeche/` und `src/main.py` sind ausgenommen (gibt es noch nicht). Die
+einzelnen Zweige wurden zusätzlich mit `py -3.9 -m coverage json` gelesen. Die Datei
+`.coverage` und die JSON-Datei wurden nach der Messung gelöscht.
+
+| Datei | C0 (Anweisungen) | C1 (Zweige) |
+|---|---|---|
+| `src/logik/wochenziele.py` | 31 von 31 (100 %) | 8 von 8 (100 %) |
+| `src/speicherung/wochenziel_repository.py` | 17 von 17 (100 %) | 2 von 2 (100 %) |
+| übrige Dateien in `src/` (unverändert) | 150 von 150 (100 %) | 38 von 38 (100 %) |
+| **gesamt** | **198 von 198 (100 %)** | **48 von 48 (100 %), 0 nur teilweise** |
+
+Gegenüber Lauf 12 (150/150, 38/38) kamen 48 Anweisungen und 10 Zweige hinzu:
+
+| Entscheidung (Zeile) | Zweig | ausgeführt durch |
+|---|---|---|
+| `wochenziele.py` 46: Eingabe leer? | 46→47 (leer) | TC-U-ZIE-06, TC-I-ZIE-11 (`""`) |
+| | 46→48 (nicht leer) | z. B. TC-U-ZIE-01 |
+| `wochenziele.py` 48: nur Ziffern? | 48→49 (nein) | TC-U-ZIE-07, 08, TC-I-ZIE-11 |
+| | 48→53 (ja) | z. B. TC-U-ZIE-01 |
+| `wochenziele.py` 54: 1 bis 168? | 54→55 (nein) | TC-U-ZIE-04, 05, TC-I-ZIE-11 |
+| | 54→59 (ja) | TC-U-ZIE-01 bis 03, 09 |
+| `wochenziele.py` 73: kein Montag? | 73→74 (Fehler) | TC-I-ZIE-13 |
+| | 73→Ende (Montag) | alle übrigen TC-I-ZIE |
+| `wochenziel_repository.py` 53: keine Zeile? | 53→54 (`None`) | z. B. TC-I-ZIE-05, 06, TC-I-DB-05 |
+| | 53→55 (Wert) | z. B. TC-I-ZIE-01 |
+
+Es gibt keine nicht ausgeführte Anweisung und keinen nicht ausgeführten Zweig.
+
+**Nicht getestete Ausnahmewege:**
+
+- Ein `sqlite3.Error` beim `INSERT OR REPLACE` oder `DELETE` (z. B. gesperrte Datei)
+  wird nicht abgefangen; der `with`-Block rollt die Transaktion dann zurück. Das ist
+  nicht getestet.
+- Ruft man `WochenzielRepository.speichern` direkt mit ungültigen Minuten oder einem
+  anderen Tag als Montag auf, lehnt die Datenbank das mit `sqlite3.IntegrityError` ab
+  (CHECK-Bedingungen). Diese Bedingungen der Tabelle `wochenziel` wurden nur in der
+  [Schemaprüfung 1](#schemaprüfung-1--tabellendefinition-mit-sqlite-3330-auf-dem-windows-pc)
+  geprüft, nicht mit einem automatisierten Test. Im Programm prüft der Service vorher.
+  *Seit [Lauf 14](#lauf-14--check-bedingungen-der-wochenziele-issue-21):* mit TC-I-DB-11
+  am implementierten Schema getestet.
+- coverage.py zählt Ausnahmewege nicht als Zweige.
+
+### Auswertung
+
+- Alle 77 bisherigen Tests bestehen unverändert.
+- **Äquivalenzklassen und Grenzwerte** (Testkonzept 5): gültig ZIEL-G1 (20, mit
+  Randleerzeichen, mit führender Null), Grenzwerte 1, 2, 167, 168 gültig und 0, 169
+  ungültig; ungültig ZIEL-U1 (leer), ZIEL-U2 (Text, Dezimalzahl, Minus, Plus, Leerzeichen
+  in der Zahl, Exponent), ZIEL-U3 (0) und ZIEL-U4 (169); MON-U1 (Dienstag statt Montag).
+- **Kombinationen Wochenart × Aktion:** alle neun Paare sind abgedeckt.
+
+  | Aktion | vergangene Woche | aktuelle Woche | künftige Woche |
+  |---|---|---|---|
+  | festlegen (noch kein Ziel) | TC-I-ZIE-09 | TC-I-ZIE-01 | TC-I-ZIE-03 |
+  | ändern | TC-I-ZIE-04 | TC-I-ZIE-02 | TC-I-ZIE-07 |
+  | löschen | TC-I-ZIE-06 | TC-I-ZIE-05 | TC-I-ZIE-08 |
+
+  Dazu: neu festlegen nach dem Löschen (TC-I-ZIE-10, E16), ungültige Eingabe bei
+  vorhandenem Ziel (TC-I-ZIE-11), Löschen ohne Ziel (TC-I-ZIE-12) und Wochen über den
+  Jahreswechsel (TC-I-ZIE-15). Außer in TC-I-ZIE-01, 11 und 13 (dort gibt es nur eine
+  Woche mit Ziel) wird jeweils mindestens eine andere Woche mitgeprüft (E9).
+- **Klarstellung aus #24:** TC-I-ZIE-14 bestanden. Nach dem Löschen einer Aktivität mit
+  `AktivitaetService.loeschen` gibt es keinen Eintrag mehr; die Ziele von KW 48 (1200
+  Minuten) und KW 50 (1800 Minuten) sind unverändert. Das ist nicht der vollständige
+  Persistenztest TC-I-DB-03; dieser bleibt bei #22.
+- **Persistenz:** Ziele, eine Änderung und eine Löschung bleiben nach Schließen und
+  erneutem Öffnen erhalten (TC-I-DB-10, TC-I-DB-05). Ein Neustart des Programms mit
+  Oberfläche ist das nicht; der folgt mit #25 und der Abnahme in #28.
+- Nicht Teil dieses Laufs: Zielvergleich (#52), Wochenübersicht mit Summen (#22),
+  Eingabefeld, Anzeige, Sicherheitsabfrage und Abbruch beim Löschen (#26), Abnahme
+  (#28).
+
+## Lauf 14 – CHECK-Bedingungen der Wochenziele (Issue #21)
+
+| Merkmal | Wert |
+|---|---|
+| Datum | 07.12.2026 |
+| Branch | `wochenziele-21` |
+| Geprüfter Stand | Arbeitsstand **vor dem Commit**: Commit `8ca9d4f` (Merge von PR #67) plus alle noch nicht committeten Änderungen zu #21 wie in Lauf 13, dazu TC-I-DB-11 in `tests/test_datenbank.py` |
+| Art des Laufs | von Claude Code auf meinem Windows-PC ausgeführt; Ausgabe unverändert übernommen. Ein eigener Kontrolllauf nach dem Commit steht noch aus. |
+| Umgebung | Windows-PC, Python 3.9.1 (`py -3.9`), SQLite 3.33.0, coverage.py 7.10.7 (keine neue Installation) |
+| Bezug | Issue #21; Datenmodell (Tabelle `wochenziel`); E9, E10, E15 |
+| Gesamtergebnis | 104 von 104 bestanden, Ausgabe `OK` |
+| Laufzeit | 0,550 Sekunden |
+
+Neu gegenüber Lauf 13 ist nur TC-I-DB-11
+(`TestDatenbankbedingungen.test_bedingungen_der_wochenziele`): Er prüft die
+CHECK-Bedingungen und den Primärschlüssel der Tabelle `wochenziel` direkt per SQL am
+Schema, das `tabellen_anlegen` tatsächlich anlegt. Bis dahin waren diese Bedingungen nur in
+der [Schemaprüfung 1](#schemaprüfung-1--tabellendefinition-mit-sqlite-3330-auf-dem-windows-pc)
+am Entwurf geprüft.
+
+**Kein Red-Lauf:** Der Test prüft ein schon vorhandenes Schema und bestand deshalb beim
+ersten Lauf. Damit er Fehler erkennen kann, hat Claude Code eine Gegenprobe außerhalb des
+Projekts gemacht: dieselben Fälle gegen eine Tabelle `wochenziel` **ohne**
+CHECK-Bedingungen in einer Datenbank im Speicher. Ergebnis: Sieben der acht Fälle wurden
+angenommen, nur das zweite Ziel derselben Woche scheiterte am Primärschlüssel. Ohne die
+Bedingungen würde TC-I-DB-11 also fehlschlagen. Dabei fiel auf, dass im ersten Entwurf
+des Tests vier Fälle denselben Montag nutzten; ein fälschlich angenommener Fall hätte die
+folgenden über den Primärschlüssel scheitern lassen und so verdeckt. Jeder Fall hat jetzt
+einen eigenen Montag.
+
+### Befehle
+
+```powershell
+git --no-pager log -1 --oneline
+py -3.9 -m unittest discover -s tests -t . -v
+py -3.9 -m unittest tests.test_architektur -v
+```
+
+### Tatsächliche Konsolenausgabe
+
+```text
+8ca9d4f Merge pull request #67 from Aboode24/aktivitaeten-loeschen-24
+test_andere_kategorie_mit_modul (tests.test_aktivitaeten.TestAktivitaetEintragen) ... ok
+test_arbeit_ohne_modul (tests.test_aktivitaeten.TestAktivitaetEintragen) ... ok
+test_freizeit_und_sonstiges_ohne_modul (tests.test_aktivitaeten.TestAktivitaetEintragen) ... ok
+test_grenzwerte_der_dauer_werden_gespeichert (tests.test_aktivitaeten.TestAktivitaetEintragen) ... ok
+test_lernaktivitaet_mit_modul (tests.test_aktivitaeten.TestAktivitaetEintragen) ... ok
+test_lernen_mit_unbekanntem_modul (tests.test_aktivitaeten.TestAktivitaetEintragen) ... ok
+test_lernen_ohne_modul_keine_module (tests.test_aktivitaeten.TestAktivitaetEintragen) ... ok
+test_lernen_ohne_modul_module_vorhanden (tests.test_aktivitaeten.TestAktivitaetEintragen) ... ok
+test_umbenennen_erhaelt_lernzeit (tests.test_aktivitaeten.TestAktivitaetEintragen) ... ok
+test_unbekannte_kategorie (tests.test_aktivitaeten.TestAktivitaetEintragen) ... ok
+test_ungueltiges_datum_oder_dauer_speichert_nichts (tests.test_aktivitaeten.TestAktivitaetEintragen) ... ok
+test_denselben_eintrag_zweimal_loeschen (tests.test_aktivitaeten.TestAktivitaetLoeschen) ... ok
+test_eintrag_mit_30_minuten_loeschen (tests.test_aktivitaeten.TestAktivitaetLoeschen) ... ok
+test_eintrag_ohne_modul_loeschen (tests.test_aktivitaeten.TestAktivitaetLoeschen) ... ok
+test_unbekannte_id (tests.test_aktivitaeten.TestAktivitaetLoeschen) ... ok
+test_falsches_format_aus_ac (tests.test_aktivitaeten.TestDatumPruefen) ... ok
+test_gestern (tests.test_aktivitaeten.TestDatumPruefen) ... ok
+test_gueltige_kalendertage (tests.test_aktivitaeten.TestDatumPruefen) ... ok
+test_heute (tests.test_aktivitaeten.TestDatumPruefen) ... ok
+test_leeres_datum (tests.test_aktivitaeten.TestDatumPruefen) ... ok
+test_leerzeichen_am_rand_entfernen (tests.test_aktivitaeten.TestDatumPruefen) ... ok
+test_morgen (tests.test_aktivitaeten.TestDatumPruefen) ... ok
+test_tag_gibt_es_nicht (tests.test_aktivitaeten.TestDatumPruefen) ... ok
+test_weitere_falsche_formate (tests.test_aktivitaeten.TestDatumPruefen) ... ok
+test_weitere_ungueltige_tage (tests.test_aktivitaeten.TestDatumPruefen) ... ok
+test_1441_minuten (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_andere_ziffernzeichen (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_dezimalzahl (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_exponent (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_fuehrende_null_erlaubt (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_gueltige_dauer (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_gueltige_grenzwerte (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_leere_dauer (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_leerzeichen_am_rand_entfernen (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_null_minuten (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_text (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_trennzeichen (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_vorzeichen (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_vier_feste_kategorien (tests.test_aktivitaeten.TestKategorien) ... ok
+test_importe_nur_von_oben_nach_unten (tests.test_architektur.TestArchitektur) ... ok
+test_keine_netzwerkmodule (tests.test_architektur.TestArchitektur) ... ok
+test_pruefung_erkennt_netzwerkimporte (tests.test_architektur.TestArchitektur) ... ok
+test_pruefung_erkennt_verstoesse (tests.test_architektur.TestArchitektur) ... ok
+test_neue_datei_mit_leeren_tabellen (tests.test_datenbank.TestDatenbankAnlegen) ... ok
+test_tabellen_zweimal_anlegen (tests.test_datenbank.TestDatenbankAnlegen) ... ok
+test_bedingungen_der_wochenziele (tests.test_datenbank.TestDatenbankbedingungen) ... ok
+test_bedingungen_lehnen_ungueltige_daten_ab (tests.test_datenbank.TestDatenbankbedingungen) ... ok
+test_fremdschluessel_wirkt (tests.test_datenbank.TestDatenbankbedingungen) ... ok
+test_eintraege_nach_neuem_oeffnen (tests.test_datenbank.TestPersistenz) ... ok
+test_geloeschter_eintrag_nach_neuem_oeffnen (tests.test_datenbank.TestPersistenz) ... ok
+test_geloeschtes_ziel_nach_neuem_oeffnen (tests.test_datenbank.TestPersistenz) ... ok
+test_module_nach_neuem_oeffnen (tests.test_datenbank.TestPersistenz) ... ok
+test_ziele_nach_neuem_oeffnen (tests.test_datenbank.TestPersistenz) ... ok
+test_kw_52 (tests.test_kalenderwoche.TestErgaenzteGrenzfaelle) ... ok
+test_start_am_07_12_2026 (tests.test_kalenderwoche.TestErgaenzteGrenzfaelle) ... ok
+test_weitere_wochengrenzen (tests.test_kalenderwoche.TestErgaenzteGrenzfaelle) ... ok
+test_kw_nach_iso_8601 (tests.test_kalenderwoche.TestKalenderwoche) ... ok
+test_wechsel_ueber_jahreswechsel (tests.test_kalenderwoche.TestWocheWechseln) ... ok
+test_montag_beginnt_neue_woche (tests.test_kalenderwoche.TestWochenbeginn) ... ok
+test_tage_einer_woche (tests.test_kalenderwoche.TestWochenbeginn) ... ok
+test_woche_ueber_jahreswechsel (tests.test_kalenderwoche.TestWochenbeginn) ... ok
+test_doppelter_modulname (tests.test_module.TestModulAnlegen) ... ok
+test_leeren_namen_nicht_anlegen (tests.test_module.TestModulAnlegen) ... ok
+test_name_mit_50_zeichen_anlegen (tests.test_module.TestModulAnlegen) ... ok
+test_name_mit_51_zeichen_nicht_anlegen (tests.test_module.TestModulAnlegen) ... ok
+test_name_ohne_randleerzeichen_speichern (tests.test_module.TestModulAnlegen) ... ok
+test_eigenen_namen_anders_schreiben (tests.test_module.TestModulUmbenennen) ... ok
+test_modul_umbenennen (tests.test_module.TestModulUmbenennen) ... ok
+test_umbenennen_doppelter_name (tests.test_module.TestModulUmbenennen) ... ok
+test_umbenennen_in_50_zeichen (tests.test_module.TestModulUmbenennen) ... ok
+test_umbenennen_in_51_zeichen (tests.test_module.TestModulUmbenennen) ... ok
+test_umbenennen_leerer_name (tests.test_module.TestModulUmbenennen) ... ok
+test_unbekannte_modul_id (tests.test_module.TestModulUmbenennen) ... ok
+test_module_laden (tests.test_module.TestModulliste) ... ok
+test_gueltige_laengen (tests.test_module.TestModulname) ... ok
+test_leerer_name (tests.test_module.TestModulname) ... ok
+test_leerzeichen_entfernen (tests.test_module.TestModulname) ... ok
+test_name_mit_51_zeichen (tests.test_module.TestModulname) ... ok
+test_nur_leerzeichen (tests.test_module.TestModulname) ... ok
+test_randleerzeichen_zaehlen_nicht (tests.test_module.TestModulname) ... ok
+test_169_stunden (tests.test_wochenziele.TestStundenPruefen) ... ok
+test_fuehrende_null_erlaubt (tests.test_wochenziele.TestStundenPruefen) ... ok
+test_gueltige_grenzwerte (tests.test_wochenziele.TestStundenPruefen) ... ok
+test_gueltiges_ziel (tests.test_wochenziele.TestStundenPruefen) ... ok
+test_leeres_ziel (tests.test_wochenziele.TestStundenPruefen) ... ok
+test_leerzeichen_am_rand_entfernen (tests.test_wochenziele.TestStundenPruefen) ... ok
+test_null_stunden (tests.test_wochenziele.TestStundenPruefen) ... ok
+test_text_dezimalzahl_minus (tests.test_wochenziele.TestStundenPruefen) ... ok
+test_vorzeichen_trennzeichen_exponent (tests.test_wochenziele.TestStundenPruefen) ... ok
+test_aktivitaet_loeschen_aendert_ziele_nicht (tests.test_wochenziele.TestWochenzielVerwalten) ... ok
+test_aktuelle_woche_aendern (tests.test_wochenziele.TestWochenzielVerwalten) ... ok
+test_aktuelle_woche_loeschen_eintraege_bleiben (tests.test_wochenziele.TestWochenzielVerwalten) ... ok
+test_dienstag_als_montag (tests.test_wochenziele.TestWochenzielVerwalten) ... ok
+test_kuenftige_woche_aendern (tests.test_wochenziele.TestWochenzielVerwalten) ... ok
+test_kuenftige_woche_festlegen (tests.test_wochenziele.TestWochenzielVerwalten) ... ok
+test_kuenftige_woche_loeschen (tests.test_wochenziele.TestWochenzielVerwalten) ... ok
+test_loeschen_ohne_ziel (tests.test_wochenziele.TestWochenzielVerwalten) ... ok
+test_nach_loeschen_neu_festlegen (tests.test_wochenziele.TestWochenzielVerwalten) ... ok
+test_ungueltige_eingabe_aendert_ziel_nicht (tests.test_wochenziele.TestWochenzielVerwalten) ... ok
+test_vergangene_woche_aendern (tests.test_wochenziele.TestWochenzielVerwalten) ... ok
+test_vergangene_woche_loeschen (tests.test_wochenziele.TestWochenzielVerwalten) ... ok
+test_vergangene_woche_ohne_ziel_festlegen (tests.test_wochenziele.TestWochenzielVerwalten) ... ok
+test_wochen_ueber_den_jahreswechsel (tests.test_wochenziele.TestWochenzielVerwalten) ... ok
+test_ziel_erstmals_festlegen (tests.test_wochenziele.TestWochenzielVerwalten) ... ok
+
+----------------------------------------------------------------------
+Ran 104 tests in 0.550s
+
+OK
+```
+
+Der Architekturtest allein ergab `Ran 4 tests in 0.021s`, `OK`. Nach dem Lauf gab es im
+Projektordner keine Datei `lernzeit.db`.
+
+### Überdeckungsmessung (C0 und C1) nach TC-I-DB-11
+
+```powershell
+py -3.9 -m coverage run --branch --source=src -m unittest discover -s tests -t .
+py -3.9 -m coverage report --show-missing --omit="src/oberflaeche/*,src/main.py"
+```
+
+```text
+Name                                       Stmts   Miss Branch BrPart  Cover   Missing
+--------------------------------------------------------------------------------------
+src\__init__.py                                0      0      0      0   100%
+src\datenobjekte.py                            5      0      0      0   100%
+src\logik\__init__.py                          0      0      0      0   100%
+src\logik\aktivitaeten.py                     59      0     22      0   100%
+src\logik\kalenderwoche.py                     9      0      0      0   100%
+src\logik\module.py                           20      0      4      0   100%
+src\logik\wochenziele.py                      31      0      8      0   100%
+src\speicherung\__init__.py                    0      0      0      0   100%
+src\speicherung\aktivitaet_repository.py      21      0      6      0   100%
+src\speicherung\datenbank.py                  11      0      0      0   100%
+src\speicherung\modul_repository.py           25      0      6      0   100%
+src\speicherung\wochenziel_repository.py      17      0      2      0   100%
+--------------------------------------------------------------------------------------
+TOTAL                                        198      0     48      0   100%
+```
+
+Messgrundlage und Messumfang wie in Lauf 13; die Datei `.coverage` wurde danach gelöscht.
+C0 198 von 198 (100 %), C1 48 von 48 (100 %), unverändert gegenüber Lauf 13, weil
+TC-I-DB-11 nur SQL auf das Schema ausführt und keinen Code in `src/` neu durchläuft.
+
+### Auswertung
+
+- Alle 103 Tests aus Lauf 13 bestehen unverändert.
+- TC-I-DB-11 bestanden: Die Grenzwerte 60 und 10080 Minuten an Montagen werden
+  gespeichert. 59 und 10140 Minuten, 90 Minuten (nicht durch 60 teilbar), 60.5 Minuten
+  (keine ganze Zahl), ein Dienstag, der 30.02.2026, das Format `07.12.2026` und ein
+  zweites Ziel derselben Woche lösen jeweils `sqlite3.IntegrityError` aus. In der Tabelle
+  stehen danach nur die zwei Zeilen der Gegenprobe.
+- Nicht geprüft ist ein Text wie `'60'` als Minutenwert: SQLite wandelt ihn wegen der
+  Spaltenart `INTEGER` vor der Prüfung in die Zahl 60 um. Das ist kein Fehler des
+  Schemas, sondern Verhalten von SQLite. *Am 07.12.2026 von mir als bekannte technische
+  Eigenschaft übernommen;* TC-I-DB-11 mit der Gegenprobe ist bestätigt.
+
 ## Statische Prüfung mit Ruff
 
 ### Ruff-Lauf 1 – erster Lauf auf dem vorhandenen Code
@@ -1762,6 +2242,35 @@ Zusätzlich geprüft, was Ruff nicht prüft: In den vier geänderten Dateien ist
 länger als 79 Zeichen und keine Kommentar- oder Docstring-Zeile länger als 72 Zeichen.
 Dabei fiel der Modul-Docstring von `tests/test_aktivitaeten.py` auf (73 Zeichen, seit
 #19); er wurde gekürzt.
+
+### Ruff-Lauf 12 – Wochenziele (Issue #21)
+
+| Merkmal | Wert |
+|---|---|
+| Datum | 07.12.2026 |
+| Geprüfter Stand | derselbe Arbeitsstand wie in [Lauf 13](#lauf-13--wochenziele-issue-21), vor dem Commit |
+| Art des Laufs | von Claude Code auf meinem Windows-PC ausgeführt |
+| Werkzeug | Ruff 0.17.6, Einstellungen aus `ruff.toml` (unverändert) |
+| Befehl | `py -3.9 -m ruff check src tests` |
+| Tatsächliche Ausgabe | `All checks passed!` |
+
+Während der Arbeit an #21 gab es keinen Ruff-Befund. Zusätzlich geprüft, was Ruff nicht
+prüft: In den vier neuen oder geänderten Dateien ist keine Zeile länger als 79 Zeichen
+und keine Kommentar- oder Docstring-Zeile länger als 72 Zeichen.
+
+### Ruff-Lauf 13 – CHECK-Bedingungen der Wochenziele (Issue #21)
+
+| Merkmal | Wert |
+|---|---|
+| Datum | 07.12.2026 |
+| Geprüfter Stand | derselbe Arbeitsstand wie in [Lauf 14](#lauf-14--check-bedingungen-der-wochenziele-issue-21), vor dem Commit |
+| Art des Laufs | von Claude Code auf meinem Windows-PC ausgeführt |
+| Werkzeug | Ruff 0.17.6, Einstellungen aus `ruff.toml` (unverändert) |
+| Befehl | `py -3.9 -m ruff check src tests` |
+| Tatsächliche Ausgabe | `All checks passed!` |
+
+Kein Befund. In den neuen Zeilen von `tests/test_datenbank.py` ist keine Zeile länger als
+79 Zeichen und kein Kommentar länger als 72 Zeichen.
 
 ## Schemaprüfung des Datenbankentwurfs
 

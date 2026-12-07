@@ -57,6 +57,9 @@ Summen (#22), Löschen (#24) und die Ansicht sind geplant.
 *Ergänzt nach #24:* Das Löschen (`AktivitaetService.loeschen`,
 `AktivitaetRepository.loeschen`) ist umgesetzt; Lesen, Summen (#22) und die Ansicht sind
 geplant.
+*Ergänzt nach #21:* Aus der Zeile „Wochenziel festlegen, ändern, löschen“ sind `WochenzielService` mit `festlegen`
+und `loeschen`, `wochenziele.stunden_pruefen` und `WochenzielRepository` umgesetzt; die
+Ansicht (#26), die Wochenübersicht (#22) und der Zielvergleich (#52) sind geplant.
 
 ## Beispiel: UC-01 – Aktivität eintragen
 
@@ -167,7 +170,7 @@ zusätzlich eine `__init__.py`.
 | `speicherung/aktivitaet_repository.py` | `AktivitaetRepository`: Tabelle der Aktivitäten, Summen einer Woche. |
 | `speicherung/wochenziel_repository.py` | `WochenzielRepository`: Tabelle der Wochenziele. |
 
-*Implementierungsstand 06.12.2026 (#49, ergänzt nach #8, #23, #50, #51 und #19):* Vorhanden sind:
+*Implementierungsstand 06.12.2026 (#49, ergänzt nach #8, #23, #50, #51, #19, #24 und #21):* Vorhanden sind:
 
 - `datenobjekte.py`, bisher nur mit `Modul`;
 - `logik/module.py`, seit #8 mit der Längengrenze nach E14;
@@ -176,9 +179,12 @@ zusätzlich eine `__init__.py`.
   `KATEGORIEN` und `AktivitaetService.eintragen` (`loeschen` geplant, #24; *seit #24*
   umgesetzt);
 - `logik/kalenderwoche.py`, seit #51 vollständig;
+- `logik/wochenziele.py`, seit #21 mit `stunden_pruefen` und `WochenzielService`
+  (`festlegen`, `loeschen`);
 - `speicherung/modul_repository.py`;
 - `speicherung/aktivitaet_repository.py`, seit #19 nur mit `speichern` (lesende Methoden
   #22, `loeschen` #24); *seit #24* auch mit `loeschen`;
+- `speicherung/wochenziel_repository.py`, seit #21 mit `speichern`, `laden` und `loeschen`;
 - `speicherung/datenbank.py`, seit #23 mit `verbindung_oeffnen` und `tabellen_anlegen`
   für alle drei Tabellen (*bis #23* nur `tabellen_anlegen` für die Tabelle `modul`);
 - die `__init__.py` von `logik/` und `speicherung/`.
@@ -270,3 +276,5 @@ eingeschränkte Teile sind ausdrücklich genannt.
   `speicherung/aktivitaet_repository.py` mit `speichern` sind umgesetzt.
 - **07.12.2026 (Issue #24):** Implementierungsstand an denselben zwei Stellen ergänzt:
   Die beiden Methoden `loeschen` sind umgesetzt.
+- **07.12.2026 (Issue #21):** Implementierungsstand an denselben zwei Stellen ergänzt:
+  `logik/wochenziele.py` und `speicherung/wochenziel_repository.py` sind umgesetzt.

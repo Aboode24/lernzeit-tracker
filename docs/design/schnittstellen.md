@@ -1,10 +1,11 @@
 # Schnittstellenentwurf
 
 **Stand:** 05.12.2026 (Issue #16); Stand der Umsetzung am 06.12.2026 ergänzt (Issues #49,
-#8, #23, #50 und #51) und am 07.12.2026 (Issues #19 und #24).
+#8, #23, #50 und #51) und am 07.12.2026 (Issues #19, #24 und #21).
 **Überwiegend geplant;** implementiert sind bisher nur die Modulverwaltung, die
-Funktionsmodule `datenbank` und `kalenderwoche`, die Prüffunktionen für Dauer und Datum
-und das Eintragen und Löschen einer Aktivität (siehe unten). Grundlage sind
+Funktionsmodule `datenbank` und `kalenderwoche`, die Prüffunktionen für Dauer und Datum,
+das Eintragen und Löschen einer Aktivität und das Festlegen, Ändern und Löschen eines
+Wochenziels (siehe unten). Grundlage sind
 [ADR-004](../architecture/adr-004-verfeinerung-der-schichten.md) und das
 [UML-Klassendiagramm](klassendiagramm.md). Dieses Dokument ersetzt den Schnittstellenentwurf
 vom 03.12.2026 mit vier Python-Modulen und Funktionen nach
@@ -63,7 +64,8 @@ erwartete Format TT.MM.JJJJ.
 vollständig implementiert: `wochenbeginn_bestimmen`, `woche_wechseln` und
 `kalenderwoche_bestimmen` mit Parametern und Rückgaben wie unten. Wie im Entwurf lösen sie
 keine Ausnahmen aus; ob `montag` wirklich ein Montag ist, prüfen nach dem Entwurf erst
-`WochenzielService` und `WochenuebersichtService` (MON-U1, #21, #22).
+`WochenzielService` und `WochenuebersichtService` (MON-U1, #21, #22). *Seit #21* prüft
+`WochenzielService` das (siehe unten).
 
 *Seit #19 (07.12.2026)* sind die Konstante `aktivitaeten.KATEGORIEN`,
 `AktivitaetService.eintragen` (`src/logik/aktivitaeten.py`) und
@@ -94,6 +96,42 @@ dem Entwurf in der Oberfläche (`AktivitaetAnsicht._loeschen_klicken`, #26). Neu
 | Methode | Fall | Meldung |
 |---|---|---|
 | `AktivitaetRepository.loeschen` (über `AktivitaetService.loeschen`) | keine Aktivität mit dieser ID (LOE-U1) | „Dieser Eintrag wurde nicht gefunden.“ |
+
+*Seit #21 (07.12.2026)* sind `WochenzielService` (`festlegen`, `loeschen`),
+`wochenziele.stunden_pruefen` (`src/logik/wochenziele.py`) und `WochenzielRepository`
+(`speichern`, `laden`, `loeschen`; `src/speicherung/wochenziel_repository.py`)
+implementiert, mit Parametern, Rückgaben und Ausnahmen wie unten. Umsetzung im Einzelnen:
+
+- `festlegen` prüft zuerst den Montag, dann die Eingabe mit `stunden_pruefen` und speichert
+  erst danach Stunden × 60 Minuten. Bei ungültiger Eingabe bleibt ein vorhandenes Ziel
+  deshalb erhalten (AC-04.2).
+- `stunden_pruefen` ist wie `dauer_pruefen` aufgebaut (E19: nur die Ziffern 0 bis 9 nach
+  dem Entfernen des Randleerraums, führende Nullen erlaubt). Die Grenzen stehen als
+  Konstanten `MIN_ZIEL_STUNDEN = 1` und `MAX_ZIEL_STUNDEN = 168` am Anfang der Datei; wie
+  die übrigen Grenzwert-Konstanten sind sie keine Schnittstelle dieses Dokuments.
+- Die Montagsprüfung (MON-U1) steht als interne Funktion `_montag_pruefen` in
+  `logik/wochenziele.py`. Sie verwendet `kalenderwoche.wochenbeginn_bestimmen` wieder: Nur
+  ein Montag ist sein eigener Wochenbeginn. *Entschieden am 07.12.2026:*
+  `_montag_pruefen` bleibt privat; `WochenuebersichtService` (#22) importiert sie nicht,
+  sondern verwendet die öffentlichen Funktionen von `kalenderwoche` (siehe
+  [Entwurfsprinzipien](entwurfsprinzipien.md)).
+- `WochenzielRepository.speichern` legt das Ziel mit `INSERT OR REPLACE` an oder ersetzt
+  es; der Primärschlüssel `montag` lässt je Woche nur eine Zeile zu (E9). *Bestätigt am
+  07.12.2026*, nachdem geprüft war, dass keine Tabelle per Fremdschlüssel auf `wochenziel`
+  verweist und es keine Trigger gibt: Das Ersetzen betrifft nur die Zeile dieser Woche. `speichern` und
+  `loeschen` schreiben in einer Transaktion (`with`-Block). Keine der drei Methoden fängt
+  `sqlite3.Error` ab.
+- Die Sicherheitsabfrage vor dem Löschen bleibt nach dem Entwurf in der Oberfläche
+  (`WochenzielAnsicht._loeschen_klicken`, #26).
+
+Neue Meldungstexte des `ValueError` (Vorschlag von Claude Code; *bestätigt am 07.12.2026*):
+
+| Funktion / Methode | Fall (Klasse) | Meldung |
+|---|---|---|
+| `stunden_pruefen` | leer (ZIEL-U1) | „Bitte gib ein Wochenziel in Stunden ein.“ |
+| `stunden_pruefen` | keine ganze Zahl aus Ziffern (ZIEL-U2) | „Das Wochenziel muss eine ganze Zahl in Stunden sein, z. B. 20.“ |
+| `stunden_pruefen` | unter 1 oder über 168 (ZIEL-U3, U4) | „Das Wochenziel muss zwischen 1 und 168 Stunden liegen.“ |
+| `WochenzielService.festlegen`, `loeschen` | `montag` ist kein Montag (MON-U1) | „Eine Woche wird durch ihren Montag angegeben; der TT.MM.JJJJ ist kein Montag.“ (mit dem übergebenen Datum) |
 
 Alle anderen Klassen, Methoden und Funktionen dieses Dokuments sind **geplant**. Die
 früheren Funktionsnamen zeigt die
@@ -543,3 +581,10 @@ Eintrags ist inzwischen als Entscheidung E23 in den
 - **07.12.2026 (Issue #24):** „Stand der Umsetzung“ ergänzt: `AktivitaetService.loeschen`
   und `AktivitaetRepository.loeschen` umgesetzt; Meldungstext für eine unbekannte ID
   festgelegt. Parameter, Rückgaben und Ausnahmen sind unverändert.
+- **07.12.2026 (Issue #21):** „Stand der Umsetzung“ ergänzt: `WochenzielService`,
+  `wochenziele.stunden_pruefen` und `WochenzielRepository` umgesetzt; `INSERT OR REPLACE`,
+  die interne Montagsprüfung `_montag_pruefen` und vier Meldungstexte als Vorschlag
+  eingetragen. Parameter, Rückgaben und Ausnahmen sind unverändert. Am selben Tag meine
+  Entscheidungen zu `INSERT OR REPLACE` und zur Montagsprüfung eingetragen; die
+  Meldungstexte waren zunächst noch nicht bestätigt. Danach die Bestätigung der vier
+  Meldungstexte eingetragen.
