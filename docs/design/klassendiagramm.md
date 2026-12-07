@@ -131,6 +131,16 @@ Diagramm selbst ist unverändert.
 *Seit Issue #24:* `AktivitaetService.loeschen` und `AktivitaetRepository.loeschen` sind
 mit den Signaturen aus dem Diagramm implementiert. Das Diagramm selbst ist unverändert.
 
+*Seit Issue #21:* `WochenzielService` (`festlegen`, `loeschen`), `wochenziele.stunden_pruefen`
+und `WochenzielRepository` (`speichern`, `laden`, `loeschen`) sind mit den Signaturen aus
+dem Diagramm implementiert. Die Konstanten und die private Funktion `_montag_pruefen` sind,
+wie die übrigen Grenzwert-Konstanten und Hilfsmethoden, nicht eingezeichnet.
+`_montag_pruefen` nutzt `kalenderwoche.wochenbeginn_bestimmen`. *Bis #21* fehlte die
+Abhängigkeit `WochenzielService` → `kalenderwoche` («use») im Diagramm. *Seit #21*
+(entschieden am 07.12.2026) ist sie eingezeichnet: als gestrichelter Pfeil rechts an der
+Spalte `logik` vorbei; die Ergänzung ist am selben Tag bestätigt. Sonst ist das Diagramm
+unverändert.
+
 ## Quelle
 
 Das Bild `klassendiagramm.svg` wird mit dem Skript
@@ -163,3 +173,10 @@ py -3.9 docs/design/diagramme_erzeugen.py
   Das Diagramm ist unverändert.
 - **07.12.2026 (Issue #24):** Unter „Umgesetzt und geplant“ ergänzt, dass die beiden
   Methoden `loeschen` implementiert sind. Das Diagramm ist unverändert.
+- **07.12.2026 (Issue #21):** Unter „Umgesetzt und geplant“ ergänzt, dass
+  `WochenzielService`, `stunden_pruefen` und `WochenzielRepository` implementiert sind, und
+  die im Diagramm fehlende Abhängigkeit zu `kalenderwoche` vermerkt. Das Diagramm ist
+  unverändert. Am selben Tag die Abhängigkeit `WochenzielService` → `kalenderwoche`
+  («use») in `diagramme_erzeugen.py` ergänzt und `klassendiagramm.svg` neu erzeugt;
+  Komponenten- und Verteilungsdiagramm sind dabei unverändert geblieben. Die Ergänzung
+  ist danach von mir bestätigt.

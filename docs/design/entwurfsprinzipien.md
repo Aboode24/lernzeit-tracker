@@ -29,10 +29,12 @@ nach ADR-004 implementiert:
 - *seit #19* `KATEGORIEN` und `AktivitaetService.eintragen` in
   `src/logik/aktivitaeten.py` sowie `AktivitaetRepository.speichern` in
   `src/speicherung/aktivitaet_repository.py`;
-- *seit #24* `AktivitaetService.loeschen` und `AktivitaetRepository.loeschen`.
+- *seit #24* `AktivitaetService.loeschen` und `AktivitaetRepository.loeschen`;
+- *seit #21* `WochenzielService` und `stunden_pruefen` in `src/logik/wochenziele.py` sowie
+  `WochenzielRepository` in `src/speicherung/wochenziel_repository.py`.
 
 Alles andere aus dem Entwurf ist **geplant**. Dazu gehören die Oberfläche, `main`, das
-Lesen von Aktivitäten (*bis #24* auch das Löschen), die Wochenziele und die Wochenübersicht. Bis #49 lag die Modulverwaltung als
+Lesen von Aktivitäten (*bis #24* auch das Löschen), *bis #21* die Wochenziele, der Zielvergleich und die Wochenübersicht. Bis #49 lag die Modulverwaltung als
 Funktionen in `src/anwendungslogik.py` und `src/speicherung.py`.
 
 Jeder Abschnitt trennt deshalb:
@@ -327,6 +329,17 @@ und `_modulname_verfuegbar_pruefen`.
   `WochenuebersichtService`, also an zwei Stellen. Wie sie bei der Umsetzung nur einmal
   geschrieben wird, ist noch nicht entschieden. #49 betraf nur die Modulverwaltung; die
   Frage bleibt für die Umsetzung von Wochenziel und Wochenübersicht (#21, #22) offen.
+  *Seit #21:* Die Prüfung steht als private Funktion `_montag_pruefen` in
+  `logik/wochenziele.py` und schreibt keine eigene Regel, sondern nutzt
+  `kalenderwoche.wochenbeginn_bestimmen` (nur ein Montag ist sein eigener Wochenbeginn).
+  *Entschieden am 07.12.2026:* `_montag_pruefen` bleibt privat. #22 importiert keine
+  private Funktion aus `wochenziele.py`, sondern verwendet die öffentlichen Funktionen von
+  `kalenderwoche`. Die Regel selbst steht damit nur einmal im Code
+  (`wochenbeginn_bestimmen`); die kurze Prüfung darauf darf in #22 erneut stehen.
+- *Seit #21:* `wochenziele.stunden_pruefen` ist ähnlich aufgebaut wie
+  `aktivitaeten.dauer_pruefen` (Leerraum entfernen, nur Ziffern, Bereich prüfen), mit
+  eigenen Grenzen und Meldungen. Eine gemeinsame Hilfsfunktion wurde bewusst nicht
+  eingeführt, um den mit #50 abgeschlossenen Code nicht zu ändern.
 - *Stand vor #49 (historisch):* In `tests/test_anwendungslogik.py` wiederholten fünf
   Tests den Aufbau der Datenbank. Seit #49 übernimmt das die Hilfsfunktion
   `_modul_service_erzeugen` (siehe oben).
@@ -405,3 +418,8 @@ Verbindung noch als Parameter gereicht wurde.
   sind sonst unverändert.
 - **07.12.2026 (Issue #24):** Stand nachgetragen: Die beiden Methoden `loeschen` sind
   implementiert. Die Prinzipien und ihre Belege sind sonst unverändert.
+- **07.12.2026 (Issue #21):** Stand nachgetragen: `WochenzielService`, `stunden_pruefen`
+  und `WochenzielRepository` sind implementiert. Bei den Grenzen von DRY ergänzt, wo die
+  Montagsprüfung jetzt steht, und dass `stunden_pruefen` und `dauer_pruefen` ähnlich
+  aufgebaut sind. Die Prinzipien sind sonst unverändert. Am selben Tag meine Entscheidung
+  zur Montagsprüfung für #22 eingetragen.

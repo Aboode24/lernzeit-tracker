@@ -229,6 +229,7 @@ Abnahmetest, `NT-…` Qualitätsanforderung. **VE** = `ValueError` mit Meldung
 | TC-U-ZIE-06 | `""` | VE | ZIEL-U1 | AC-04.2 |
 | TC-U-ZIE-07 | `"abc"`, `"2,5"`, `"-3"` | VE | ZIEL-U2a–c | AC-04.2 |
 | TC-U-ZIE-08 | `"+20"`, `"2 0"`, `"2e1"` | VE | ZIEL-U2c, d, f | E19 |
+| TC-U-ZIE-09 | `"020"` (ergänzt mit #21) | 20 | ZIEL-G1 (führende Null) | E19 |
 
 **`kalenderwoche`** (`tests/test_kalenderwoche.py`)
 
@@ -306,9 +307,11 @@ Abnahmetest, `NT-…` Qualitätsanforderung. **VE** = `ValueError` mit Meldung
 | TC-I-ZIE-07/08 | KW 50 ändern auf 35 / löschen | nur KW 50 betroffen | WO-G3 | AC-04.13, AC-04.14 |
 | TC-I-ZIE-09 | KW 47 (nie Ziel) auf 10 festlegen | 10 h; KW 48 bleibt 20 | WO-G1, ZV-G1 | AC-04.19 |
 | TC-I-ZIE-10 | KW 48 gelöscht, dann 18 festlegen | 18 h | WO-G1 | AC-04.20 |
-| TC-I-ZIE-11 | KW 49 hat 20; je eine ungültige Eingabe aus ZIEL-U1 bis U4 | Ziel bleibt 20 | ZIEL-U1–U4 | AC-04.2 |
+| TC-I-ZIE-11 | KW 49 hat 20; je eine ungültige Eingabe aus ZIEL-U1 bis U4. *Konkretisiert mit #21:* alle sechs Eingaben aus AC-04.2 (`"0"`, `"-3"`, `"169"`, `"2,5"`, `"abc"`, `""`) | Ziel bleibt 20 | ZIEL-U1–U4 | AC-04.2 |
 | TC-I-ZIE-12 | Löschen ohne vorhandenes Ziel | kein Fehler, nichts geändert | – | Schnittstellenentwurf |
 | TC-I-ZIE-13 | Dienstag als `montag` bei `festlegen` und `loeschen` | VE | MON-U1 | – |
+| TC-I-ZIE-14 | KW 48 = 20 h, KW 50 = 30 h; eine Lernaktivität eintragen und über den `AktivitaetService` löschen (ergänzt mit #21) | Aktivität gelöscht; beide Ziele unverändert | LOE-G1, ZV-G2 | REQ-07, E9; Klarstellung aus #24 (nicht TC-I-DB-03) |
+| TC-I-ZIE-15 | KW 53/2026 (28.12.2026) = 10 h, KW 1/2027 (04.01.2027) = 12 h; KW 53 auf 15 ändern, KW 1 löschen (ergänzt mit #21) | KW 53 = 15 h; KW 1 ohne Ziel | ZV-G2 | E9, E10 (Jahreswechsel) |
 
 **Wochenübersicht** (`WochenuebersichtService` mit Repositories; `tests/test_wochenauswertung.py`)
 
@@ -341,6 +344,8 @@ Abnahmetest, `NT-…` Qualitätsanforderung. **VE** = `ValueError` mit Meldung
 | TC-I-DB-07 | 2 Module anlegen, eins umbenennen; schließen, neu öffnen, `tabellen_anlegen` (ergänzt mit #23) | beide Module mit IDs und neuem Namen unverändert | AC-06.1 (nur Module), REQ-06.1 |
 | TC-I-DB-08 | direkt per SQL: Lernen mit Modul 1 (vorhanden), dann mit Modul 99 (ergänzt mit #23) | erster Eintrag gespeichert; zweiter `sqlite3.IntegrityError` | Datenmodell (Fremdschlüssel), REQ-03 |
 | TC-I-DB-09 | 2 Module, 3 Einträge über den `AktivitaetService`; schließen, neu öffnen, `tabellen_anlegen` (ergänzt mit #19) | Module und Einträge unverändert | AC-06.1 (Module und Einträge), REQ-06.1 |
+| TC-I-DB-10 | Ziele KW 48 = 20 h und KW 50 = 30 h über den `WochenzielService`, KW 50 auf 35 h ändern; schließen, neu öffnen, `tabellen_anlegen` (ergänzt mit #21) | KW 48 = 20 h, KW 50 = 35 h | AC-06.1 (nur Ziele), REQ-06.1 |
+| TC-I-DB-11 | direkt per SQL in `wochenziel`: Gegenprobe Montag mit 60 und 10080 Minuten; dann 59, 10140, 90, 60.5 Minuten, Dienstag 01.12.2026, 30.02.2026, Format `07.12.2026`, zweites Ziel derselben Woche (ergänzt mit #21) | Gegenprobe gespeichert; jeder andere Fall `sqlite3.IntegrityError`; nur die zwei Zeilen der Gegenprobe in der Tabelle | Datenmodell (`wochenziel`), E9, E10, E15 |
 
 **Architektur** (`tests/test_architektur.py`)
 
@@ -360,7 +365,7 @@ Abnahmetest, `NT-…` Qualitätsanforderung. **VE** = `ValueError` mit Meldung
 | #51 Kalenderwoche | TC-U-KW-01 bis 05; dazu TC-U-KW-06 bis 08 (ergänzt mit #51) |
 | #19, #20 Aktivität, Modulzuordnung | TC-I-AKT-01 bis 16; dazu TC-U-KAT-01 und TC-I-DB-09 (ergänzt mit #19). *Seit #19* alle ausgeführt. |
 | #24 Eintrag löschen | TC-I-AKT-17, 18, TC-I-DB-04; dazu TC-I-AKT-19 (ergänzt mit #24). *Seit #24* alle ausgeführt. |
-| #21 Wochenziel | TC-U-ZIE-01 bis 08, TC-I-ZIE-01 bis 13, TC-I-DB-05 |
+| #21 Wochenziel | TC-U-ZIE-01 bis 08, TC-I-ZIE-01 bis 13, TC-I-DB-05; dazu TC-U-ZIE-09, TC-I-ZIE-14, 15, TC-I-DB-10 und 11 (ergänzt mit #21). *Seit #21* alle ausgeführt. |
 | #52 Zielvergleich | TC-U-VGL-01 bis 03, TC-I-UEB-05 bis 09 |
 | #22 Wochenübersicht | TC-I-UEB-01 bis 04, 10 bis 13, TC-I-DB-03 |
 | #25, #26 Oberfläche | TC-U-FMT-01, 02; Systemtests ST-01 bis ST-10 |
@@ -453,8 +458,8 @@ Ruff vor jedem Pull Request; jeder Befund wird einzeln bewertet
 
 | Stufe | geplant | ausgeführt (Stand 07.12.2026) |
 |---|---|---|
-| Unit (TC-U) | 51 Testfälle, viele mit mehreren Werten (47 in der ersten Fassung; TC-U-KW-06 bis 08 mit #51, TC-U-KAT-01 mit #19 ergänzt) | 38 (TC-U-NAM-01 bis 06, TC-U-DAU-01 bis 13, TC-U-DAT-01 bis 10, TC-U-KW-01 bis 08, TC-U-KAT-01) |
-| Integration (TC-I) | 67 Testfälle (60 in der ersten Fassung; TC-I-MOD-10 und 11 mit #8, TC-I-DB-07, TC-I-DB-08 und TC-I-ARC-02 mit #23, TC-I-DB-09 mit #19, TC-I-AKT-19 mit #24 ergänzt) | 39 (TC-I-MOD-01 bis 11, TC-I-AKT-01 bis 19, TC-I-DB-01, 02, 04, 06 bis 09, TC-I-ARC-01 und 02) |
+| Unit (TC-U) | 52 Testfälle, viele mit mehreren Werten (47 in der ersten Fassung; TC-U-KW-06 bis 08 mit #51, TC-U-KAT-01 mit #19, TC-U-ZIE-09 mit #21 ergänzt) | 47 (TC-U-NAM-01 bis 06, TC-U-DAU-01 bis 13, TC-U-DAT-01 bis 10, TC-U-KW-01 bis 08, TC-U-KAT-01, TC-U-ZIE-01 bis 09) |
+| Integration (TC-I) | 71 Testfälle (60 in der ersten Fassung; TC-I-MOD-10 und 11 mit #8, TC-I-DB-07, TC-I-DB-08 und TC-I-ARC-02 mit #23, TC-I-DB-09 mit #19, TC-I-AKT-19 mit #24, TC-I-ZIE-14, 15, TC-I-DB-10 und 11 mit #21 ergänzt) | 57 (TC-I-MOD-01 bis 11, TC-I-AKT-01 bis 19, TC-I-ZIE-01 bis 15, TC-I-DB-01, 02, 04 bis 11, TC-I-ARC-01 und 02) |
 | System (ST) | 10 | 0 |
 | Abnahme (AT) | 65 | 0 |
 | Qualität (NT) | 4 | 0 |
@@ -515,6 +520,36 @@ Löschen eines Eintrags ohne Modul ab (Kombination LOE-G1 × MOD-G2 nach Abschni
 Ergebnisse stehen in
 [testlaeufe.md](testlaeufe.md#lauf-12--aktivität-löschen-issue-24).
 
+*Seit #21:* TC-U-ZIE-01 bis 08, TC-I-ZIE-01 bis 13 und TC-I-DB-05 sind in
+`tests/test_wochenziele.py` und `tests/test_datenbank.py` umgesetzt und ausgeführt. Die
+neun Kombinationen aus Wochenart und Aktion (Abschnitt 5) sind damit alle getestet.
+TC-I-ZIE-11 verwendet alle sechs Eingaben aus AC-04.2. Neu ergänzt sind:
+
+- TC-U-ZIE-09: ZIEL-G1 erlaubt führende Nullen (E19), aber kein Testfall prüfte das; wie
+  TC-U-DAU-03 für die Dauer.
+- TC-I-ZIE-14: die Klarstellung aus #24, dass das Löschen einer Aktivität die
+  Wochenziele nicht verändert. Er ist vom vollständigen Persistenztest TC-I-DB-03 zu
+  unterscheiden, der bei #22 bleibt.
+- TC-I-ZIE-15: Wochen über den Jahreswechsel (KW 53/2026 und KW 1/2027, E10), in #21
+  ausdrücklich verlangt.
+- TC-I-DB-10: Persistenz nur der Ziele (AC-06.1, Teil Ziele, in #21 verlangt); wie
+  TC-I-DB-07 und 09. TC-I-DB-03 prüft Module, Einträge und Ziele gemeinsam und bleibt
+  bei #22.
+- TC-I-DB-11: die CHECK-Bedingungen und der Primärschlüssel der Tabelle `wochenziel` am
+  tatsächlich implementierten Schema, wie TC-I-DB-06 für `modul` und `aktivitaet`. Bisher
+  waren sie nur in der Schemaprüfung 1 am Entwurf geprüft. Jeder Fall hat einen eigenen
+  Montag, damit nicht der Primärschlüssel einen Fehler einer CHECK-Bedingung verdeckt.
+
+*Entschieden am 07.12.2026:* TC-U-ZIE-09, TC-I-ZIE-14, TC-I-ZIE-15 und TC-I-DB-10 sowie
+die Konkretisierung von TC-I-ZIE-11 sind bestätigt. TC-I-DB-03 bleibt bei #22. TC-I-DB-11
+wurde danach auf meinen Auftrag ergänzt und ist mit seiner Gegenprobe (Lauf 14) am selben
+Tag bestätigt. Die automatische Typumwandlung von SQLite (Text `'60'` wird als Zahl 60
+gespeichert) prüft TC-I-DB-11 nicht; sie ist als bekannte technische Eigenschaft
+übernommen.
+
+Ergebnisse stehen in
+[testlaeufe.md](testlaeufe.md#lauf-13--wochenziele-issue-21).
+
 ## Änderungen
 
 - **06.12.2026 (Issue #18):** Erste Fassung nach dem Feedback vom 04.12.2026, auf
@@ -544,3 +579,8 @@ Ergebnisse stehen in
   Kontrollflussanalyse in Abschnitt 9 ergänzt.
 - **07.12.2026 (Issue #24):** TC-I-AKT-19 ergänzt; TC-I-AKT-18 um einen zweiten Vertreter
   von LOE-U1 konkretisiert; Issue-Zuordnung von #24 und Abschnitt 12 aktualisiert.
+- **07.12.2026 (Issue #21):** TC-U-ZIE-09, TC-I-ZIE-14, TC-I-ZIE-15 und TC-I-DB-10
+  ergänzt; TC-I-ZIE-11 mit den Eingaben aus AC-04.2 konkretisiert; Issue-Zuordnung von #21
+  und Abschnitt 12 aktualisiert. Am selben Tag die neuen Testfälle von mir bestätigt und
+  TC-I-DB-11 (CHECK-Bedingungen der Tabelle `wochenziel`) ergänzt; TC-I-DB-11 danach
+  ebenfalls bestätigt.

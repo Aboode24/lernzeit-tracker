@@ -7,9 +7,16 @@ from pathlib import Path
 
 from src.datenobjekte import Modul
 from src.logik.aktivitaeten import AktivitaetService
+from src.logik.wochenziele import WochenzielService
 from src.speicherung.aktivitaet_repository import AktivitaetRepository
 from src.speicherung.datenbank import tabellen_anlegen, verbindung_oeffnen
 from src.speicherung.modul_repository import ModulRepository
+from src.speicherung.wochenziel_repository import WochenzielRepository
+
+# Montage von KW 48 und KW 50/2026 wie im Testkonzept 6.2
+KW_48 = date(2026, 11, 23)
+KW_49 = date(2026, 11, 30)
+KW_50 = date(2026, 12, 7)
 
 
 def _dateipfad_erzeugen(testfall) -> str:
@@ -166,6 +173,43 @@ class TestPersistenz(unittest.TestCase):
             [Modul(modul_id=1, name="Mathematik")]
         )
 
+    # TC-I-DB-05 · AC-06.4, REQ-06.1, REQ-04.2
+    def test_geloeschtes_ziel_nach_neuem_oeffnen(self):
+        dateipfad = _dateipfad_erzeugen(self)
+        verbindung = verbindung_oeffnen(dateipfad)
+        tabellen_anlegen(verbindung)
+        service = WochenzielService(WochenzielRepository(verbindung))
+        service.festlegen(KW_48, "20")
+        service.festlegen(KW_49, "25")
+        service.loeschen(KW_49)
+        verbindung.close()
+
+        neue_verbindung = _oeffnen(self, dateipfad)
+        tabellen_anlegen(neue_verbindung)
+
+        repository = WochenzielRepository(neue_verbindung)
+        self.assertIsNone(repository.laden(KW_49))
+        self.assertEqual(repository.laden(KW_48), 1200)
+
+    # TC-I-DB-10 · AC-06.1 (nur Ziele), REQ-06.1 (ergänzt mit #21)
+    def test_ziele_nach_neuem_oeffnen(self):
+        dateipfad = _dateipfad_erzeugen(self)
+        verbindung = verbindung_oeffnen(dateipfad)
+        tabellen_anlegen(verbindung)
+        service = WochenzielService(WochenzielRepository(verbindung))
+        service.festlegen(KW_48, "20")
+        service.festlegen(KW_50, "30")
+        # Auch eine Änderung muss dauerhaft gespeichert sein.
+        service.festlegen(KW_50, "35")
+        verbindung.close()
+
+        neue_verbindung = _oeffnen(self, dateipfad)
+        tabellen_anlegen(neue_verbindung)
+
+        repository = WochenzielRepository(neue_verbindung)
+        self.assertEqual(repository.laden(KW_48), 1200)
+        self.assertEqual(repository.laden(KW_50), 2100)
+
 
 class TestDatenbankbedingungen(unittest.TestCase):
 
@@ -197,6 +241,38 @@ class TestDatenbankbedingungen(unittest.TestCase):
             with self.subTest(fall=fall):
                 with self.assertRaises(sqlite3.IntegrityError):
                     self.verbindung.execute(sql, werte)
+
+    # TC-I-DB-11 · Datenmodell (wochenziel), E9, E10, E15 (ergänzt
+    # mit #21)
+    def test_bedingungen_der_wochenziele(self):
+        sql = "INSERT INTO wochenziel (montag, ziel_minuten) VALUES (?, ?)"
+        # Gegenprobe: die Grenzwerte 60 und 10080 an Montagen sind
+        # erlaubt
+        self.verbindung.execute(sql, ("2026-12-07", 60))
+        self.verbindung.execute(sql, ("2026-12-28", 10080))
+        # Jeder Fall hat einen eigenen Montag, damit nicht der
+        # Primärschlüssel einen Fehler einer CHECK-Bedingung verdeckt.
+        faelle = (
+            ("59 Minuten", ("2027-01-04", 59)),
+            ("10140 Minuten", ("2027-01-11", 10140)),
+            ("nicht durch 60 teilbar", ("2027-01-18", 90)),
+            ("keine ganze Zahl", ("2027-01-25", 60.5)),
+            ("Dienstag", ("2026-12-01", 600)),
+            ("Tag gibt es nicht", ("2026-02-30", 600)),
+            ("falsches Format", ("07.12.2026", 600)),
+            ("zweites Ziel derselben Woche", ("2026-12-07", 600)),
+        )
+        for fall, werte in faelle:
+            with self.subTest(fall=fall):
+                with self.assertRaises(sqlite3.IntegrityError):
+                    self.verbindung.execute(sql, werte)
+        self.assertEqual(
+            self.verbindung.execute(
+                "SELECT montag, ziel_minuten FROM wochenziel "
+                "ORDER BY montag"
+            ).fetchall(),
+            [("2026-12-07", 60), ("2026-12-28", 10080)]
+        )
 
     # TC-I-DB-08 · Datenmodell (Fremdschlüssel), REQ-03
     def test_fremdschluessel_wirkt(self):
