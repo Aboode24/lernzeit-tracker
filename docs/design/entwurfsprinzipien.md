@@ -25,10 +25,13 @@ nach ADR-004 implementiert:
 - das Datenobjekt `Modul` in `src/datenobjekte.py`;
 - *seit #50* die reinen Prüffunktionen `dauer_pruefen` und `datum_pruefen` in
   `src/logik/aktivitaeten.py`;
-- *seit #51* das Funktionsmodul `kalenderwoche` in `src/logik/kalenderwoche.py`.
+- *seit #51* das Funktionsmodul `kalenderwoche` in `src/logik/kalenderwoche.py`;
+- *seit #19* `KATEGORIEN` und `AktivitaetService.eintragen` in
+  `src/logik/aktivitaeten.py` sowie `AktivitaetRepository.speichern` in
+  `src/speicherung/aktivitaet_repository.py`.
 
-Alles andere aus dem Entwurf ist **geplant**. Dazu gehören die Oberfläche, `main`, die
-Aktivitäten, die Wochenziele und die Wochenübersicht. Bis #49 lag die Modulverwaltung als
+Alles andere aus dem Entwurf ist **geplant**. Dazu gehören die Oberfläche, `main`, das
+Lesen und Löschen von Aktivitäten, die Wochenziele und die Wochenübersicht. Bis #49 lag die Modulverwaltung als
 Funktionen in `src/anwendungslogik.py` und `src/speicherung.py`.
 
 Jeder Abschnitt trennt deshalb:
@@ -396,3 +399,6 @@ Verbindung noch als Parameter gereicht wurde.
   sonst unverändert.
 - **06.12.2026 (Issue #51):** Stand nachgetragen: `src/logik/kalenderwoche.py` ist
   implementiert. Die Prinzipien und ihre Belege sind sonst unverändert.
+- **07.12.2026 (Issue #19):** Stand nachgetragen: `AktivitaetService.eintragen` und
+  `AktivitaetRepository.speichern` sind implementiert. Die Prinzipien und ihre Belege
+  sind sonst unverändert.

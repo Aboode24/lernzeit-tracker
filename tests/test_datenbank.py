@@ -2,9 +2,12 @@
 import sqlite3
 import tempfile
 import unittest
+from datetime import date
 from pathlib import Path
 
 from src.datenobjekte import Modul
+from src.logik.aktivitaeten import AktivitaetService
+from src.speicherung.aktivitaet_repository import AktivitaetRepository
 from src.speicherung.datenbank import tabellen_anlegen, verbindung_oeffnen
 from src.speicherung.modul_repository import ModulRepository
 
@@ -89,6 +92,42 @@ class TestPersistenz(unittest.TestCase):
             ModulRepository(neue_verbindung).alle_laden(),
             [Modul(modul_id=1, name="Mathematik"),
              Modul(modul_id=2, name="BWL 1")]
+        )
+
+    # TC-I-DB-09 · AC-06.1 (Module und Einträge), REQ-06.1 (ergänzt
+    # mit #19; Wochenziele folgen mit TC-I-DB-03 in #21 und #22)
+    def test_eintraege_nach_neuem_oeffnen(self):
+        dateipfad = _dateipfad_erzeugen(self)
+        verbindung = verbindung_oeffnen(dateipfad)
+        tabellen_anlegen(verbindung)
+        modul_repository = ModulRepository(verbindung)
+        modul_repository.speichern("Mathematik")
+        modul_repository.speichern("BWL")
+        service = AktivitaetService(
+            AktivitaetRepository(verbindung), modul_repository
+        )
+        heute = date(2026, 11, 13)
+        service.eintragen("12.11.2026", "45", "Lernen", 1, heute)
+        service.eintragen("13.11.2026", "60", "Lernen", 2, heute)
+        service.eintragen("13.11.2026", "120", "Arbeit", None, heute)
+        verbindung.close()
+
+        neue_verbindung = _oeffnen(self, dateipfad)
+        tabellen_anlegen(neue_verbindung)
+
+        self.assertEqual(
+            len(ModulRepository(neue_verbindung).alle_laden()), 2
+        )
+        # Ein Repository zum Laden der Einträge folgt mit #22;
+        # deshalb hier direkt per SQL (Coding-Standard, Abschnitt 9).
+        self.assertEqual(
+            neue_verbindung.execute(
+                "SELECT datum, dauer_minuten, kategorie, modul_id "
+                "FROM aktivitaet ORDER BY aktivitaet_id"
+            ).fetchall(),
+            [("2026-11-12", 45, "Lernen", 1),
+             ("2026-11-13", 60, "Lernen", 2),
+             ("2026-11-13", 120, "Arbeit", None)]
         )
 
 

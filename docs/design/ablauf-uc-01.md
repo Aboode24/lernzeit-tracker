@@ -5,7 +5,9 @@ Signaturen aus dem [UML-Klassendiagramm](klassendiagramm.md) und dem
 [Schnittstellenentwurf](schnittstellen.md) nach
 [ADR-004](../architecture/adr-004-verfeinerung-der-schichten.md). Alle gezeigten Klassen und
 Methoden sind **geplant, noch nicht implementiert**, außer `aktivitaeten.datum_pruefen` und
-`aktivitaeten.dauer_pruefen` (implementiert seit #50, 06.12.2026). Die Entscheidungen L-1
+`aktivitaeten.dauer_pruefen` (implementiert seit #50, 06.12.2026) sowie
+`AktivitaetService.eintragen` und `AktivitaetRepository.speichern` (implementiert seit
+#19, 07.12.2026). Die Entscheidungen L-1
 und L-2 vom 03.12.2026 sind berücksichtigt. Der fachliche Ablauf ist gegenüber dem Stand vom
 03.12.2026 unverändert.
 
@@ -120,11 +122,14 @@ sequenceDiagram
   ihn ab und zeigt die Meldung mit `dialoge.meldung_zeigen` an; es wird nichts gespeichert
   (AC-02.2, AC-02.4, AC-02.5, AC-02.8, AC-03.2, AC-03.3). Die genauen Meldungstexte werden
   bei der Umsetzung festgelegt. *Seit #50* stehen die Texte für Dauer und Datum im
-  [Schnittstellenentwurf](schnittstellen.md) unter „Stand der Umsetzung“.
+  [Schnittstellenentwurf](schnittstellen.md) unter „Stand der Umsetzung“, *seit #19* auch
+  die Texte für Kategorie und Modul.
 - **Modul nicht vorhanden:** Existiert die übergebene `modul_id` nicht mehr, verhindert
   der Fremdschlüssel das Speichern, wenn `PRAGMA foreign_keys = ON` gesetzt ist
   ([Datenmodell](datenmodell.md#fremdschlüssel-nur-mit-pragma-foreign_keys--on)).
   `AktivitaetRepository.speichern` meldet das als `ValueError` (T-4 im Datenmodell).
+  *Seit #19* prüft `speichern` das Modul vorher in derselben Transaktion; der
+  Fremdschlüssel bleibt als Absicherung.
 - **Kein Modul gewählt oder keins vorhanden (L-1):** Fehlt bei „Lernen“ die Modul-ID, lädt
   der `AktivitaetService` die Module mit `ModulRepository.alle_laden()`. Ist die Liste
   leer, lautet der Hinweis, dass zuerst ein Modul angelegt werden muss (AC-03.3); sonst,
@@ -178,3 +183,6 @@ Anforderungen und in der Nachbedingung von UC-01 festgehalten.
 - **06.12.2026 (Issue #50):** Stand ergänzt: `aktivitaeten.datum_pruefen` und
   `aktivitaeten.dauer_pruefen` sind implementiert; Verweis auf die festgelegten
   Meldungstexte im Schnittstellenentwurf. Diagramm und fachlicher Ablauf sind unverändert.
+- **07.12.2026 (Issue #19):** Stand ergänzt: `AktivitaetService.eintragen` und
+  `AktivitaetRepository.speichern` sind implementiert; T-4 als Vorabprüfung. Diagramm und
+  fachlicher Ablauf sind unverändert.
