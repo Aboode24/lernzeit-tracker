@@ -120,6 +120,14 @@ eingezeichnet. Das Diagramm selbst ist unverändert.
 (`wochenbeginn_bestimmen`, `woche_wechseln`, `kalenderwoche_bestimmen`), mit den
 Signaturen aus dem Diagramm. Das Diagramm selbst ist unverändert.
 
+*Seit Issue #19:* `aktivitaeten.KATEGORIEN`, `AktivitaetService` mit `eintragen` und
+`AktivitaetRepository` mit `speichern` sind mit den Signaturen aus dem Diagramm
+implementiert. `AktivitaetService.loeschen` (#24), die lesenden Methoden des
+`AktivitaetRepository` und `Aktivitaet` (#22) sind geplant. Die Konstante
+`KATEGORIE_LERNEN` und die privaten Hilfsmethoden `_modul_pruefen` und
+`_modul_vorhanden_pruefen` sind, wie die Grenzwert-Konstanten, nicht eingezeichnet. Das
+Diagramm selbst ist unverändert.
+
 ## Quelle
 
 Das Bild `klassendiagramm.svg` wird mit dem Skript
@@ -147,3 +155,6 @@ py -3.9 docs/design/diagramme_erzeugen.py
   Diagramm ist unverändert.
 - **06.12.2026 (Issue #51):** Unter „Umgesetzt und geplant“ ergänzt, dass das
   Funktionsmodul `kalenderwoche` implementiert ist. Das Diagramm ist unverändert.
+- **07.12.2026 (Issue #19):** Unter „Umgesetzt und geplant“ ergänzt, dass `KATEGORIEN`,
+  `AktivitaetService.eintragen` und `AktivitaetRepository.speichern` implementiert sind.
+  Das Diagramm ist unverändert.

@@ -802,6 +802,400 @@ AC-05.6, AC-05.7 und E10 in den Anforderungen.
   Woche und die Schaltflächen zum Wechseln gehören zu `Hauptfenster` und
   `WochenuebersichtService` (#22, #26); dafür sind TC-I-UEB-11 und ST-10 geplant.
 
+## Lauf 10 – Aktivität speichern (Issue #19)
+
+| Merkmal | Wert |
+|---|---|
+| Datum | 07.12.2026 |
+| Branch | `aktivitaeten-19` |
+| Geprüfter Stand | Arbeitsstand **vor dem Commit**: Commit `b23a4a2` (Merge von PR #65) plus die noch nicht committeten Änderungen in `src/logik/aktivitaeten.py`, `tests/test_aktivitaeten.py`, `tests/test_datenbank.py` und die neue Datei `src/speicherung/aktivitaet_repository.py` |
+| Art des Laufs | von Claude Code auf meinem Windows-PC ausgeführt; Ausgabe unverändert übernommen. Ein eigener Kontrolllauf nach dem Commit steht noch aus. |
+| Umgebung | Windows-PC, Python 3.9.1 (`py -3.9`), SQLite 3.33.0 |
+| Bezug | Issue #19; REQ-02.1, REQ-02.4, REQ-03.1 (Logik), REQ-06.1 (Einträge); E3, E4, L-1, L-2, T-4 |
+| Gesamtergebnis | 72 von 72 bestanden, Ausgabe `OK` |
+| Laufzeit | 0,783 Sekunden |
+
+Neu gegenüber Lauf 9 (die 59 bisherigen Tests sind unverändert):
+
+- In `tests/test_aktivitaeten.py` die Klasse `TestKategorien` mit dem mit #19 ergänzten
+  TC-U-KAT-01 (AC-02.6 auf Logikebene; die TC-ID wurde nach diesem Lauf nur im Kommentar
+  des Tests nachgetragen) und die Klasse `TestAktivitaetEintragen` mit TC-I-AKT-01 bis 16 aus dem Testkonzept
+  (11 Testmethoden, mehrere Werte mit `subTest`), jeweils mit einer Datenbank im
+  Arbeitsspeicher und eingeschalteter Fremdschlüsselprüfung.
+- In `tests/test_datenbank.py` der mit #19 ergänzte TC-I-DB-09 (Module und Einträge nach
+  Schließen und erneutem Öffnen in einer temporären Datei).
+
+**Lauf vor der Implementierung (Test-First, Red):** Zuerst die Tests geschrieben. Damit
+der Red-Lauf nicht nur an einem Importfehler scheitert, gab es dabei nur Hüllen:
+`KATEGORIEN = ()`, ein `AktivitaetService`, dessen `eintragen` nichts prüft und `None`
+zurückgibt, und ein `AktivitaetRepository`, dessen `speichern` nichts speichert. Befehl
+`py -3.9 -m unittest discover -s tests -t .`, tatsächliches Ergebnis: `Ran 72 tests`,
+`FAILED (failures=16, errors=4)`. Betroffen waren nur die 13 neuen Testmethoden; die 59
+bisherigen bestanden. Die 16 Fehlschläge sind `AssertionError` (11-mal
+`ValueError not raised`, dazu fehlende Zeilen, falsche Rückgabe `None` und leere
+`KATEGORIEN`). Die 4 `errors` sind `IndexError: list index out of range` in TC-I-AKT-03/04
+und TC-I-AKT-15: Der Test liest die zuletzt gespeicherte Zeile, und die Hülle hatte keine
+gespeichert. Auch sie zeigen also das fehlende Verhalten, keinen Ladefehler.
+
+### Befehle
+
+```powershell
+git --no-pager log -1 --oneline
+py -3.9 --version
+py -3.9 -c "import sqlite3; print(sqlite3.sqlite_version)"
+py -3.9 -m unittest discover -s tests -t . -v
+```
+
+### Tatsächliche Konsolenausgabe
+
+```text
+b23a4a2 Merge pull request #65 from Aboode24/kalenderwochen-51
+Python 3.9.1
+3.33.0
+test_andere_kategorie_mit_modul (tests.test_aktivitaeten.TestAktivitaetEintragen) ... ok
+test_arbeit_ohne_modul (tests.test_aktivitaeten.TestAktivitaetEintragen) ... ok
+test_freizeit_und_sonstiges_ohne_modul (tests.test_aktivitaeten.TestAktivitaetEintragen) ... ok
+test_grenzwerte_der_dauer_werden_gespeichert (tests.test_aktivitaeten.TestAktivitaetEintragen) ... ok
+test_lernaktivitaet_mit_modul (tests.test_aktivitaeten.TestAktivitaetEintragen) ... ok
+test_lernen_mit_unbekanntem_modul (tests.test_aktivitaeten.TestAktivitaetEintragen) ... ok
+test_lernen_ohne_modul_keine_module (tests.test_aktivitaeten.TestAktivitaetEintragen) ... ok
+test_lernen_ohne_modul_module_vorhanden (tests.test_aktivitaeten.TestAktivitaetEintragen) ... ok
+test_umbenennen_erhaelt_lernzeit (tests.test_aktivitaeten.TestAktivitaetEintragen) ... ok
+test_unbekannte_kategorie (tests.test_aktivitaeten.TestAktivitaetEintragen) ... ok
+test_ungueltiges_datum_oder_dauer_speichert_nichts (tests.test_aktivitaeten.TestAktivitaetEintragen) ... ok
+test_falsches_format_aus_ac (tests.test_aktivitaeten.TestDatumPruefen) ... ok
+test_gestern (tests.test_aktivitaeten.TestDatumPruefen) ... ok
+test_gueltige_kalendertage (tests.test_aktivitaeten.TestDatumPruefen) ... ok
+test_heute (tests.test_aktivitaeten.TestDatumPruefen) ... ok
+test_leeres_datum (tests.test_aktivitaeten.TestDatumPruefen) ... ok
+test_leerzeichen_am_rand_entfernen (tests.test_aktivitaeten.TestDatumPruefen) ... ok
+test_morgen (tests.test_aktivitaeten.TestDatumPruefen) ... ok
+test_tag_gibt_es_nicht (tests.test_aktivitaeten.TestDatumPruefen) ... ok
+test_weitere_falsche_formate (tests.test_aktivitaeten.TestDatumPruefen) ... ok
+test_weitere_ungueltige_tage (tests.test_aktivitaeten.TestDatumPruefen) ... ok
+test_1441_minuten (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_andere_ziffernzeichen (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_dezimalzahl (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_exponent (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_fuehrende_null_erlaubt (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_gueltige_dauer (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_gueltige_grenzwerte (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_leere_dauer (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_leerzeichen_am_rand_entfernen (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_null_minuten (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_text (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_trennzeichen (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_vorzeichen (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_vier_feste_kategorien (tests.test_aktivitaeten.TestKategorien) ... ok
+test_importe_nur_von_oben_nach_unten (tests.test_architektur.TestArchitektur) ... ok
+test_keine_netzwerkmodule (tests.test_architektur.TestArchitektur) ... ok
+test_pruefung_erkennt_netzwerkimporte (tests.test_architektur.TestArchitektur) ... ok
+test_pruefung_erkennt_verstoesse (tests.test_architektur.TestArchitektur) ... ok
+test_neue_datei_mit_leeren_tabellen (tests.test_datenbank.TestDatenbankAnlegen) ... ok
+test_tabellen_zweimal_anlegen (tests.test_datenbank.TestDatenbankAnlegen) ... ok
+test_bedingungen_lehnen_ungueltige_daten_ab (tests.test_datenbank.TestDatenbankbedingungen) ... ok
+test_fremdschluessel_wirkt (tests.test_datenbank.TestDatenbankbedingungen) ... ok
+test_eintraege_nach_neuem_oeffnen (tests.test_datenbank.TestPersistenz) ... ok
+test_module_nach_neuem_oeffnen (tests.test_datenbank.TestPersistenz) ... ok
+test_kw_52 (tests.test_kalenderwoche.TestErgaenzteGrenzfaelle) ... ok
+test_start_am_07_12_2026 (tests.test_kalenderwoche.TestErgaenzteGrenzfaelle) ... ok
+test_weitere_wochengrenzen (tests.test_kalenderwoche.TestErgaenzteGrenzfaelle) ... ok
+test_kw_nach_iso_8601 (tests.test_kalenderwoche.TestKalenderwoche) ... ok
+test_wechsel_ueber_jahreswechsel (tests.test_kalenderwoche.TestWocheWechseln) ... ok
+test_montag_beginnt_neue_woche (tests.test_kalenderwoche.TestWochenbeginn) ... ok
+test_tage_einer_woche (tests.test_kalenderwoche.TestWochenbeginn) ... ok
+test_woche_ueber_jahreswechsel (tests.test_kalenderwoche.TestWochenbeginn) ... ok
+test_doppelter_modulname (tests.test_module.TestModulAnlegen) ... ok
+test_leeren_namen_nicht_anlegen (tests.test_module.TestModulAnlegen) ... ok
+test_name_mit_50_zeichen_anlegen (tests.test_module.TestModulAnlegen) ... ok
+test_name_mit_51_zeichen_nicht_anlegen (tests.test_module.TestModulAnlegen) ... ok
+test_name_ohne_randleerzeichen_speichern (tests.test_module.TestModulAnlegen) ... ok
+test_eigenen_namen_anders_schreiben (tests.test_module.TestModulUmbenennen) ... ok
+test_modul_umbenennen (tests.test_module.TestModulUmbenennen) ... ok
+test_umbenennen_doppelter_name (tests.test_module.TestModulUmbenennen) ... ok
+test_umbenennen_in_50_zeichen (tests.test_module.TestModulUmbenennen) ... ok
+test_umbenennen_in_51_zeichen (tests.test_module.TestModulUmbenennen) ... ok
+test_umbenennen_leerer_name (tests.test_module.TestModulUmbenennen) ... ok
+test_unbekannte_modul_id (tests.test_module.TestModulUmbenennen) ... ok
+test_module_laden (tests.test_module.TestModulliste) ... ok
+test_gueltige_laengen (tests.test_module.TestModulname) ... ok
+test_leerer_name (tests.test_module.TestModulname) ... ok
+test_leerzeichen_entfernen (tests.test_module.TestModulname) ... ok
+test_name_mit_51_zeichen (tests.test_module.TestModulname) ... ok
+test_nur_leerzeichen (tests.test_module.TestModulname) ... ok
+test_randleerzeichen_zaehlen_nicht (tests.test_module.TestModulname) ... ok
+
+----------------------------------------------------------------------
+Ran 72 tests in 0.783s
+
+OK
+```
+
+Der Architekturtest allein (`py -3.9 -m unittest tests.test_architektur`) ergab
+`Ran 4 tests in 0.030s`, `OK`; er prüft auch die neue Datei
+`src/speicherung/aktivitaet_repository.py` und die neuen Importe in
+`src/logik/aktivitaeten.py`. Nach dem Lauf gab es im Projektordner keine Datei
+`lernzeit.db` (`ls *.db`: keine Datei).
+
+### Überdeckungsmessung (C0 und C1)
+
+Erste tatsächliche Messung im Projekt, nach Testkonzept, Abschnitt 9. `coverage.py` war
+vorher nicht installiert; Claude Code hat es am 07.12.2026 auf meinem PC installiert
+(`py -3.9 -m pip install coverage`, Version 7.10.7 with C extension). Die Datei `.coverage`
+wurde nach der Messung gelöscht.
+
+```powershell
+py -3.9 -m coverage run --branch --source=src -m unittest discover -s tests -t .
+py -3.9 -m coverage report --show-missing --omit="src/oberflaeche/*,src/main.py"
+```
+
+```text
+Name                                       Stmts   Miss Branch BrPart  Cover   Missing
+--------------------------------------------------------------------------------------
+src\__init__.py                                0      0      0      0   100%
+src\datenobjekte.py                            5      0      0      0   100%
+src\logik\__init__.py                          0      0      0      0   100%
+src\logik\aktivitaeten.py                     57      0     22      0   100%
+src\logik\kalenderwoche.py                     9      0      0      0   100%
+src\logik\module.py                           20      0      4      0   100%
+src\speicherung\__init__.py                    0      0      0      0   100%
+src\speicherung\aktivitaet_repository.py      16      0      4      0   100%
+src\speicherung\datenbank.py                  11      0      0      0   100%
+src\speicherung\modul_repository.py           25      0      6      0   100%
+--------------------------------------------------------------------------------------
+TOTAL                                        143      0     36      0   100%
+```
+
+| Maß | Ergebnis | Bewertung |
+|---|---|---|
+| Anweisungsüberdeckung C0 (`Stmts`/`Miss`) | 143 von 143 Anweisungen ausgeführt | keine ungetestete Anweisung |
+| Zweigüberdeckung C1 (`Branch`/`BrPart`) | 36 von 36 Zweigen, 0 nur teilweise ausgeführt | jeder Zweig jeder Bedingung ausgeführt |
+
+Die Spalte `Cover` von coverage.py fasst C0 und C1 zusammen; deshalb sind beide oben
+getrennt ausgewiesen. `src/oberflaeche/` und `src/main.py` gibt es noch nicht; der
+Ausschluss ist wirkungslos. 100 % Überdeckung heißt nur, dass jede Anweisung und jeder
+Zweig mindestens einmal lief, nicht, dass jede fachliche Kombination geprüft ist.
+
+**Mehrfachbedingung „Lernen ohne Modul“** (Testkonzept, Abschnitt 9): Die beiden
+Bedingungen „Kategorie ist Lernen“ und „Modul-ID fehlt“ sind in allen vier Kombinationen
+getestet: Lernen ohne Modul (TC-I-AKT-05, 06), Lernen mit Modul (TC-I-AKT-01), andere
+Kategorie ohne Modul (TC-I-AKT-02 bis 04), andere Kategorie mit Modul (TC-I-AKT-08
+bis 10). Den Kontrollflussgraphen von Hand zu zeichnen (Testkonzept, Abschnitt 9) ist
+eine Aufgabe für mich und noch nicht erledigt. *Seit 07.12.2026:* siehe
+[Kontrollflussanalyse](#kontrollflussanalyse-manuell-testkonzept-abschnitt-9).
+
+### Auswertung
+
+- Alle 59 bisherigen Tests bestehen unverändert.
+- **Kombination Kategorie × Modul** (Testkonzept, Abschnitt 5, All Combinations): alle
+  10 Fälle getestet: 4 Kategorien mit Modul (TC-I-AKT-01, 08 bis 10), 4 ohne Modul
+  (TC-I-AKT-02 bis 05), Lernen ohne Modul bei leerer Modulliste (TC-I-AKT-06), Lernen mit
+  unbekanntem Modul (TC-I-AKT-07). **Datum und Dauer** nach Base Choice: je eine
+  ungültige Klasse gegenüber der Basis (TC-I-AKT-14) und die Grenzwerte 1 und 1440
+  (TC-I-AKT-15); alle Klassen sind schon auf Unit-Ebene geprüft (Lauf 8).
+- In jedem Fehlerfall prüft der Test zusätzlich, dass die Tabelle `aktivitaet` leer
+  bleibt.
+- Geprüft sind Logik und Speicherung. Anzeige der Liste, sichtbare Meldungen und das
+  Anzeigen der Woche nach dem Speichern gehören zu #22, #25 und #26.
+
+## Lauf 11 – Nicht-Speichern bei allen ungültigen Klassen (Issue #19)
+
+| Merkmal | Wert |
+|---|---|
+| Datum | 07.12.2026 |
+| Branch | `aktivitaeten-19` |
+| Geprüfter Stand | Arbeitsstand **vor dem Commit**: derselbe wie in [Lauf 10](#lauf-10--aktivität-speichern-issue-19), dazu die Erweiterung von TC-I-AKT-14 in `tests/test_aktivitaeten.py`; `src/` unverändert |
+| Art des Laufs | von Claude Code auf meinem Windows-PC ausgeführt; Ausgabe verglichen. Ein eigener Kontrolllauf nach dem Commit steht noch aus. |
+| Umgebung | Windows-PC, Python 3.9.1 (`py -3.9`), SQLite 3.33.0, coverage.py 7.10.7 (keine neue Installation) |
+| Bezug | Issue #19; AC-02.2, AC-02.4, AC-02.5, AC-02.10 (Nicht-Speichern) |
+| Gesamtergebnis | 72 von 72 bestanden, Ausgabe `OK` |
+| Laufzeit | 0,571 Sekunden |
+
+**Änderung:** TC-I-AKT-14 (`test_ungueltiges_datum_oder_dauer_speichert_nichts`) prüfte
+in Lauf 10 nur DAT-U4 und DAU-U3. Jetzt prüft er außerdem je einen Vertreter von DAT-U1
+(`""`), DAT-U2 (`"2026-11-12"`), DAT-U3 (`"31.02.2026"`), DAU-U4 (`"1441"`), DAU-U1
+(`""`) und DAU-U2a (`"abc"`), mit den Eingaben aus TC-U-DAT-05, 06, 08 und
+TC-U-DAU-06, 07, 08. In jedem Fall erwartet er den `ValueError` mit der passenden Meldung
+und eine leere Tabelle `aktivitaet`. Die übrigen Integrationstests für ungültige Eingaben
+(TC-I-AKT-05 bis 13) prüfen die leere Tabelle schon seit Lauf 10.
+
+**Kein Red-Lauf:** Die Erweiterung prüft vorhandenes Verhalten; `src/` wurde nicht
+geändert. Die neuen Fälle bestanden deshalb sofort. Das ist kein Test-First-Nachweis,
+sondern eine Ergänzung der Prüfung.
+
+**Ausgabe:** Befehl `py -3.9 -m unittest discover -s tests -t . -v`. Die Ausgabe ist
+Zeile für Zeile gleich der Ausgabe von Lauf 10 (mit `diff` verglichen), bis auf die
+letzte Zeile `Ran 72 tests in 0.571s`; die Anzahl der Testmethoden ist gleich, weil nur
+Untertests hinzukamen. Architekturtest allein: `Ran 4 tests in 0.016s`, `OK`. Keine Datei
+`lernzeit.db`.
+
+**Überdeckung (C0 und C1):** dieselben Befehle wie in Lauf 10; `.coverage` danach
+gelöscht. Ergebnis unverändert:
+
+```text
+Name                                       Stmts   Miss Branch BrPart  Cover   Missing
+--------------------------------------------------------------------------------------
+src\__init__.py                                0      0      0      0   100%
+src\datenobjekte.py                            5      0      0      0   100%
+src\logik\__init__.py                          0      0      0      0   100%
+src\logik\aktivitaeten.py                     57      0     22      0   100%
+src\logik\kalenderwoche.py                     9      0      0      0   100%
+src\logik\module.py                           20      0      4      0   100%
+src\speicherung\__init__.py                    0      0      0      0   100%
+src\speicherung\aktivitaet_repository.py      16      0      4      0   100%
+src\speicherung\datenbank.py                  11      0      0      0   100%
+src\speicherung\modul_repository.py           25      0      6      0   100%
+--------------------------------------------------------------------------------------
+TOTAL                                        143      0     36      0   100%
+```
+
+| Maß | Ergebnis |
+|---|---|
+| C0 (Anweisungen) | 143 von 143 |
+| C1 (Zweige) | 36 von 36, 0 nur teilweise |
+
+Die Überdeckung ändert sich nicht, weil die neuen Fälle nur schon ausgeführte Zweige
+nehmen. Der Nutzen liegt darin, dass das Nicht-Speichern jetzt für jede ungültige Klasse
+von Datum und Dauer in der Datenbank geprüft ist und nicht nur aus dem Ablauf folgt.
+
+**Eigener Kontrolllauf (07.12.2026, nach meinen Angaben):** Auf demselben Arbeitsstand
+habe ich in PowerShell 72 von 72 Tests, 4 von 4 Architekturtests, Ruff ohne Befunde,
+`git diff --check` ohne Fehler und C0 143/143, C1 36/36 (ohne Oberfläche und `main.py`)
+erhalten; die Coverage-Dateien habe ich danach entfernt. Die Konsolenausgabe ist hier nicht
+abgelegt.
+
+## Kontrollflussanalyse (manuell, Testkonzept Abschnitt 9)
+
+| Merkmal | Wert |
+|---|---|
+| Datum | 07.12.2026 |
+| Geprüfter Stand | derselbe Arbeitsstand wie in [Lauf 11](#lauf-11--nicht-speichern-bei-allen-ungültigen-klassen-issue-19), vor dem Commit |
+| Funktionen | `aktivitaeten.dauer_pruefen`, `AktivitaetService.eintragen` mit der privaten Hilfsmethode `_modul_pruefen` |
+| Vergleich mit | Zweigdaten von coverage.py 7.10.7 je Zeile (`coverage json`, derselbe Befehl wie in Abschnitt 9 des Testkonzepts), ausgeführt von Claude Code am 07.12.2026; `.coverage` danach gelöscht |
+| Entstehung | Ich habe die beiden Graphen mit ChatGPT am tatsächlichen Code erarbeitet. Diese Fassung lag Claude Code nicht vor. Die Graphen, Pfade und Zuordnungen unten hat **Claude Code aus dem Code abgeleitet** und mit den Zweigdaten verglichen. Ein Abgleich mit der ChatGPT-Fassung durch mich steht aus. |
+
+Zeilennummern beziehen sich auf `src/logik/aktivitaeten.py` auf diesem Stand.
+
+**Unterscheidung:** *Direkte Entscheidungen* sind `if`-Bedingungen in der Funktion selbst.
+Nur sie zählt coverage.py als Zweige (C1). *Ausnahmewege* entstehen, wenn eine aufgerufene
+Funktion einen `ValueError` auslöst; die Ausführung verlässt die Funktion dann an der
+Aufrufstelle. coverage.py zählt sie nicht als Zweig. Sie sind deshalb unten getrennt
+aufgeführt und gesondert Testfällen zugeordnet.
+
+### Kontrollflussgraph `dauer_pruefen`
+
+```mermaid
+flowchart TD
+    S([Start]) --> N1["54: text = eingabe.strip()"]
+    N1 --> D1{"55: text == ''"}
+    D1 -- ja --> E1(["56: ValueError leer"])
+    D1 -- nein --> D2{"57: fullmatch(DAUER_MUSTER) is None"}
+    D2 -- ja --> E2(["58: ValueError keine ganze Zahl"])
+    D2 -- nein --> N2["62: minuten = int(text)"]
+    N2 --> D3{"63: not 1 <= minuten <= 1440"}
+    D3 -- ja --> E3(["64: ValueError Bereich"])
+    D3 -- nein --> R(["68: return minuten"])
+```
+
+Drei direkte Entscheidungen, keine aufgerufene Funktion mit fachlichem Ausnahmeweg
+(`int(text)` kann nach der Musterprüfung keinen Fehler mehr auslösen). Zyklomatische
+Zahl 3 + 1 = 4, also vier Pfade:
+
+| Pfad | Entscheidungen | Ergebnis | Testfälle |
+|---|---|---|---|
+| P1 | D1 ja | ValueError leer | TC-U-DAU-07; integriert TC-I-AKT-14 (`""`) |
+| P2 | D1 nein, D2 ja | ValueError keine ganze Zahl | TC-U-DAU-08 bis 13; integriert TC-I-AKT-14 (`"abc"`) |
+| P3 | D1 nein, D2 nein, D3 ja | ValueError Bereich | TC-U-DAU-05 (`"0"`), TC-U-DAU-06 (`"1441"`); integriert TC-I-AKT-14 |
+| P4 | D1 nein, D2 nein, D3 nein | Rückgabe | TC-U-DAU-01 bis 04 |
+
+**C0:** P1 bis P4 zusammen führen jede Anweisung aus. **C1:** Die sechs Zweige sind
+55→56, 55→57, 57→58, 57→62, 63→64, 63→68; P1 bis P4 nehmen jeden mindestens einmal.
+**Mehrfachbedingung in D3:** `1 <= minuten <= 1440` besteht aus zwei Vergleichen.
+Unterschritten (`"0"`, TC-U-DAU-05), überschritten (`"1441"`, TC-U-DAU-06) und beide
+erfüllt (TC-U-DAU-04 mit 1 und 1440) sind getestet; beide verletzt ist unmöglich.
+coverage.py zählt D3 nur als einen Zweigpunkt.
+
+### Kontrollflussgraph `AktivitaetService.eintragen`
+
+```mermaid
+flowchart TD
+    S([Start]) --> A1["163: datum = datum_pruefen(...)"]
+    A1 -. ValueError .-> X1([Ausnahmeweg X1])
+    A1 --> A2["164: dauer_minuten = dauer_pruefen(...)"]
+    A2 -. ValueError .-> X2([Ausnahmeweg X2])
+    A2 --> D1{"167: kategorie not in KATEGORIEN"}
+    D1 -- ja --> E1(["168: ValueError Kategorie"])
+    D1 -- nein --> A3["172: _modul_pruefen(...)"]
+    A3 -. ValueError .-> X3([Ausnahmeweg X3])
+    A3 --> A4["173: speichern(...)"]
+    A4 -. ValueError .-> X4([Ausnahmeweg X4, T-4])
+    A4 --> R(["176: return datum"])
+```
+
+```mermaid
+flowchart TD
+    S([Start _modul_pruefen]) --> M1{"190: kategorie != 'Lernen'"}
+    M1 -- ja --> M2{"191: modul_id is not None"}
+    M2 -- ja --> F1(["192: ValueError Nur Lernaktivitäten"])
+    M2 -- nein --> R1(["196: return"])
+    M1 -- nein --> M3{"197: modul_id is None"}
+    M3 -- nein --> R2(["Ende ohne return"])
+    M3 -- ja --> M4{"201: alle_laden() nicht leer"}
+    M4 -- ja --> F2(["202: ValueError Modul wählen"])
+    M4 -- nein --> F3(["205: ValueError zuerst Modul anlegen"])
+```
+
+**Direkte Entscheidungen:** eine in `eintragen` (D1, Zeile 167) und vier in
+`_modul_pruefen` (M1 bis M4). Zyklomatische Zahl: `eintragen` 1 + 1 = 2,
+`_modul_pruefen` 4 + 1 = 5.
+
+**Ausnahmewege aufgerufener Funktionen** (keine C1-Zweige):
+
+| Weg | Aufruf | Auslöser | Testfälle |
+|---|---|---|---|
+| X1 | `datum_pruefen` (Zeile 163) | DAT-U1 bis U4 | TC-I-AKT-14 (`"14.11.2026"`, `""`, `"2026-11-12"`, `"31.02.2026"`); die Entscheidungen in `datum_pruefen` selbst prüfen TC-U-DAT-01 bis 10 |
+| X2 | `dauer_pruefen` (Zeile 164) | DAU-U1 bis U4 | TC-I-AKT-14 (`"0"`, `"1441"`, `""`, `"abc"`); Entscheidungen siehe oben |
+| X3 | `_modul_pruefen` (Zeile 172) | Wege F1, F2, F3 | TC-I-AKT-08/09/10, 05, 06 |
+| X4 | `AktivitaetRepository.speichern` (Zeile 173) | Modul existiert nicht (T-4) | TC-I-AKT-07 |
+
+Ein `sqlite3.Error` aus `speichern` wäre ein weiterer, unerwarteter Ausnahmeweg. Er wird
+nach T-4 nicht abgefangen und ist nicht getestet.
+
+**Pfade durch `eintragen`:**
+
+| Pfad | Verlauf | Ergebnis | Testfälle |
+|---|---|---|---|
+| P1 | X1 | ValueError Datum, nichts gespeichert | TC-I-AKT-14 |
+| P2 | A1, X2 | ValueError Dauer, nichts gespeichert | TC-I-AKT-14 |
+| P3 | A1, A2, D1 ja | ValueError Kategorie, nichts gespeichert | TC-I-AKT-11/12/13 |
+| P4 | … D1 nein, M1 ja, M2 ja (F1) | ValueError, nichts gespeichert | TC-I-AKT-08/09/10 |
+| P5 | … D1 nein, M1 ja, M2 nein (R1), A4 | gespeichert ohne Modul | TC-I-AKT-02, 03/04, TC-I-DB-09 |
+| P6 | … D1 nein, M1 nein, M3 ja, M4 ja (F2) | ValueError, nichts gespeichert | TC-I-AKT-05 |
+| P7 | … D1 nein, M1 nein, M3 ja, M4 nein (F3) | ValueError, nichts gespeichert | TC-I-AKT-06 |
+| P8 | … D1 nein, M1 nein, M3 nein (R2), X4 | ValueError T-4, nichts gespeichert | TC-I-AKT-07 |
+| P9 | … D1 nein, M1 nein, M3 nein (R2), A4 | gespeichert mit Modul | TC-I-AKT-01, 15, 16, TC-I-DB-09 |
+
+### Vergleich mit der Messung
+
+| Funktion | Zweige laut Graph | Zweige laut coverage.py (Zeilenpaare) | nicht ausgeführt |
+|---|---|---|---|
+| `dauer_pruefen` | 6 | 55→56, 55→57, 57→58, 57→62, 63→64, 63→68 | keine |
+| `eintragen` | 2 | 167→168, 167→172 | keine |
+| `_modul_pruefen` | 8 | 190→191, 190→197, 191→192, 191→196, 197→Ende, 197→201, 201→202, 201→205 | keine |
+
+Die übrigen 6 der 22 Zweige in `aktivitaeten.py` gehören zu `datum_pruefen` (92, 97,
+113). Die 4 Zweige in `aktivitaet_repository.py` (46→47, 46→48, 64→65, 64→Ende) liegen
+hinter dem Aufruf in Zeile 173: Zeile 46 ist „Modul-ID vorhanden?“ (P5 gegen P8/P9), Zeile
+64 ist der Ausnahmeweg X4 (P8) gegen das Speichern (P9).
+
+**Ergebnis:** Die aus den Graphen abgeleiteten Zweige stimmen mit den von coverage.py
+gemeldeten überein; es gibt keinen Zweig, den das Werkzeug kennt und der Graph nicht,
+und umgekehrt. Das Ende ohne `return` von `_modul_pruefen` (197→Ende) zeigt das Werkzeug
+als eigenen Zweig; es entspricht R2. Die Ausnahmewege X1 bis X4 erscheinen in der Messung
+nicht als Zweige. Dass sie ausgeführt werden, zeigen nur die Testfälle der Tabelle oben.
+Die Mehrfachbedingung „Lernen ohne Modul“ ist in [Lauf 10](#überdeckungsmessung-c0-und-c1)
+ausgewertet (vier Kombinationen).
+
 ## Statische Prüfung mit Ruff
 
 ### Ruff-Lauf 1 – erster Lauf auf dem vorhandenen Code
@@ -1076,6 +1470,58 @@ prüft: Der Klassen-Docstring von `TestErgaenzteGrenzfaelle` war mit 76 Zeichen 
 die 72 Zeichen für Docstrings aus dem Coding-Standard und wurde gekürzt. Danach ist in den
 beiden neuen Dateien keine Zeile länger als 79 Zeichen und kein Kommentar oder Docstring
 länger als 72 Zeichen.
+
+### Ruff-Lauf 9 – Aktivität speichern (Issue #19)
+
+| Merkmal | Wert |
+|---|---|
+| Datum | 07.12.2026 |
+| Geprüfter Stand | derselbe Arbeitsstand wie in [Lauf 10](#lauf-10--aktivität-speichern-issue-19), vor dem Commit |
+| Art des Laufs | von Claude Code auf meinem Windows-PC ausgeführt |
+| Werkzeug | Ruff 0.17.6, Einstellungen aus `ruff.toml` (unverändert) |
+| Ergebnis | keine Befunde |
+
+#### Befund während der Arbeit
+
+| Regel | Datei | Befund | Bewertung und Maßnahme |
+|---|---|---|---|
+| `I001` | `tests/test_aktivitaeten.py`, Zeile 2 | Importblock nicht sortiert; Ruff wollte `src.speicherung.aktivitaet_repository` als eigene Gruppe vor die Projektimporte stellen | nicht berechtigt: Das Modul existierte beim Schreiben der Tests noch nicht, deshalb hielt Ruff es für eine fremde Bibliothek. Nicht geändert; nach dem Anlegen der Datei verschwand der Befund. |
+
+#### Befehl
+
+```powershell
+py -3.9 -m ruff --version
+py -3.9 -m ruff check src tests
+```
+
+#### Tatsächliche Ausgabe
+
+```text
+ruff 0.17.6
+All checks passed!
+```
+
+#### Auswertung
+
+Ruff meldete auf dem fertigen Stand keine Befunde. Zusätzlich wurde geprüft, was Ruff nicht
+prüft: Ein Docstring in `AktivitaetService.eintragen` war mit 76 Zeichen länger als die
+72 Zeichen aus dem Coding-Standard und wurde gekürzt. Danach ist in den geänderten Dateien
+in `src/` keine Zeile länger als 79 Zeichen und kein Kommentar oder Docstring länger als
+72 Zeichen.
+
+### Ruff-Lauf 10 – Erweiterung von TC-I-AKT-14 (Issue #19)
+
+| Merkmal | Wert |
+|---|---|
+| Datum | 07.12.2026 |
+| Geprüfter Stand | derselbe Arbeitsstand wie in [Lauf 11](#lauf-11--nicht-speichern-bei-allen-ungültigen-klassen-issue-19), vor dem Commit |
+| Art des Laufs | von Claude Code auf meinem Windows-PC ausgeführt |
+| Werkzeug | Ruff 0.17.6, Einstellungen aus `ruff.toml` (unverändert) |
+| Befehl | `py -3.9 -m ruff check src tests` |
+| Tatsächliche Ausgabe | `All checks passed!` |
+
+In den geänderten Zeilen von `tests/test_aktivitaeten.py` ist keine Zeile länger als 79
+Zeichen und kein Kommentar länger als 72 Zeichen.
 
 ## Schemaprüfung des Datenbankentwurfs
 

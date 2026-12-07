@@ -1,12 +1,28 @@
-"""Tests der Prüffunktionen für Dauer und Datum: aktivitaeten."""
+"""Tests der Aktivitäten: aktivitaeten, AktivitaetService, Repository."""
 import unittest
 from datetime import date
 
-from src.logik.aktivitaeten import datum_pruefen, dauer_pruefen
+from src.logik.aktivitaeten import (
+    KATEGORIEN,
+    AktivitaetService,
+    datum_pruefen,
+    dauer_pruefen,
+)
+from src.logik.module import ModulService
+from src.speicherung.aktivitaet_repository import AktivitaetRepository
+from src.speicherung.datenbank import tabellen_anlegen, verbindung_oeffnen
+from src.speicherung.modul_repository import ModulRepository
 
 # Festes Datum statt date.today(), damit die Tests an jedem Tag
 # gleich laufen (S-3); entspricht „heute“ in AC-02.5 und AC-02.9.
 HEUTE = date(2026, 11, 13)
+
+# Abfrage des gespeicherten Zustands, nur für die Prüfung in Tests
+# (Coding-Standard, Abschnitt 9)
+ZEILEN_SQL = (
+    "SELECT datum, dauer_minuten, kategorie, modul_id "
+    "FROM aktivitaet ORDER BY aktivitaet_id"
+)
 
 
 class TestDauerPruefen(unittest.TestCase):
@@ -171,3 +187,189 @@ class TestDatumPruefen(unittest.TestCase):
                 self.assertEqual(
                     datum_pruefen(eingabe, HEUTE), erwartet
                 )
+
+
+class TestKategorien(unittest.TestCase):
+
+    # TC-U-KAT-01 · AC-02.6 (Logikebene) · KAT-G1, E3
+    def test_vier_feste_kategorien(self):
+        self.assertEqual(
+            KATEGORIEN, ("Lernen", "Arbeit", "Freizeit", "Sonstiges")
+        )
+
+
+class TestAktivitaetEintragen(unittest.TestCase):
+    """Integrationstests nach Testkonzept 6.2 mit Basis aus Abschnitt 5.
+
+    Basis: Lernen, Modul „Mathematik“ (ID 1), Datum = heute, 45 Min.
+    """
+
+    def setUp(self):
+        # Verbindung wie später in main: Fremdschlüssel eingeschaltet
+        self.verbindung = verbindung_oeffnen(":memory:")
+        self.addCleanup(self.verbindung.close)
+        tabellen_anlegen(self.verbindung)
+        modul_repository = ModulRepository(self.verbindung)
+        self.modul_service = ModulService(modul_repository)
+        self.service = AktivitaetService(
+            AktivitaetRepository(self.verbindung), modul_repository
+        )
+
+    def _mathematik_anlegen(self):
+        self.modul_service.anlegen("Mathematik")
+
+    def _zeilen(self):
+        return self.verbindung.execute(ZEILEN_SQL).fetchall()
+
+    # TC-I-AKT-01 · AC-03.1, AC-02.12 (Rückgabe, L-2) · MOD-G1, Basis
+    def test_lernaktivitaet_mit_modul(self):
+        self._mathematik_anlegen()
+
+        rueckgabe = self.service.eintragen(
+            "13.11.2026", "45", "Lernen", 1, HEUTE
+        )
+
+        self.assertEqual(rueckgabe, date(2026, 11, 13))
+        self.assertEqual(
+            self._zeilen(), [("2026-11-13", 45, "Lernen", 1)]
+        )
+        # Der Eintrag gehört zum Modul „Mathematik“
+        self.assertEqual(
+            self.verbindung.execute(
+                "SELECT m.name FROM aktivitaet a "
+                "JOIN modul m ON a.modul_id = m.modul_id"
+            ).fetchall(),
+            [("Mathematik",)]
+        )
+
+    # TC-I-AKT-02 · AC-02.1 · MOD-G2, DAT-G1
+    def test_arbeit_ohne_modul(self):
+        self._mathematik_anlegen()
+
+        rueckgabe = self.service.eintragen(
+            "12.11.2026", "120", "Arbeit", None, HEUTE
+        )
+
+        self.assertEqual(rueckgabe, date(2026, 11, 12))
+        self.assertEqual(
+            self._zeilen(), [("2026-11-12", 120, "Arbeit", None)]
+        )
+
+    # TC-I-AKT-03/04 · AC-03.4 · MOD-G2
+    def test_freizeit_und_sonstiges_ohne_modul(self):
+        self._mathematik_anlegen()
+        for kategorie in ("Freizeit", "Sonstiges"):
+            with self.subTest(kategorie=kategorie):
+                self.service.eintragen(
+                    "13.11.2026", "45", kategorie, None, HEUTE
+                )
+                self.assertEqual(
+                    self._zeilen()[-1],
+                    ("2026-11-13", 45, kategorie, None)
+                )
+
+    # TC-I-AKT-05 · AC-03.2 · MOD-U1
+    def test_lernen_ohne_modul_module_vorhanden(self):
+        self._mathematik_anlegen()
+
+        with self.assertRaisesRegex(ValueError, "wähle ein Modul"):
+            self.service.eintragen(
+                "13.11.2026", "45", "Lernen", None, HEUTE
+            )
+        self.assertEqual(self._zeilen(), [])
+
+    # TC-I-AKT-06 · AC-03.3 · MOD-U2
+    def test_lernen_ohne_modul_keine_module(self):
+        with self.assertRaisesRegex(ValueError, "zuerst ein Modul an"):
+            self.service.eintragen(
+                "13.11.2026", "45", "Lernen", None, HEUTE
+            )
+        self.assertEqual(self._zeilen(), [])
+
+    # TC-I-AKT-07 · Datenmodell T-4 · MOD-U4
+    def test_lernen_mit_unbekanntem_modul(self):
+        self._mathematik_anlegen()
+
+        with self.assertRaisesRegex(ValueError, "nicht gefunden"):
+            self.service.eintragen(
+                "13.11.2026", "45", "Lernen", 99, HEUTE
+            )
+        self.assertEqual(self._zeilen(), [])
+
+    # TC-I-AKT-08/09/10 · AC-03.4 · MOD-U3
+    def test_andere_kategorie_mit_modul(self):
+        self._mathematik_anlegen()
+        for kategorie in ("Arbeit", "Freizeit", "Sonstiges"):
+            with self.subTest(kategorie=kategorie):
+                with self.assertRaisesRegex(
+                    ValueError, "Nur Lernaktivitäten"
+                ):
+                    self.service.eintragen(
+                        "13.11.2026", "45", kategorie, 1, HEUTE
+                    )
+                self.assertEqual(self._zeilen(), [])
+
+    # TC-I-AKT-11/12/13 · AC-02.6 · KAT-U1, KAT-U2, KAT-U3
+    def test_unbekannte_kategorie(self):
+        self._mathematik_anlegen()
+        for kategorie in ("Sport", "lernen", ""):
+            with self.subTest(kategorie=kategorie):
+                with self.assertRaisesRegex(ValueError, "Kategorie"):
+                    self.service.eintragen(
+                        "13.11.2026", "45", kategorie, None, HEUTE
+                    )
+                self.assertEqual(self._zeilen(), [])
+
+    # TC-I-AKT-14 · AC-02.5, AC-02.2, AC-02.4, AC-02.10
+    # DAT-U1 bis U4, DAU-U1 bis U4; je ein Vertreter mit der Eingabe
+    # aus TC-U-DAT-03, 05, 06, 08 und TC-U-DAU-05 bis 08
+    def test_ungueltiges_datum_oder_dauer_speichert_nichts(self):
+        self._mathematik_anlegen()
+        for datum_eingabe, dauer_eingabe, meldung in (
+            ("14.11.2026", "45", "Zukunft"),
+            ("", "45", "Bitte gib ein Datum"),
+            ("2026-11-12", "45", "muss im Format"),
+            ("31.02.2026", "45", "gibt es nicht"),
+            ("13.11.2026", "0", "zwischen 1 und 1440"),
+            ("13.11.2026", "1441", "zwischen 1 und 1440"),
+            ("13.11.2026", "", "Bitte gib eine Dauer"),
+            ("13.11.2026", "abc", "ganze Zahl"),
+        ):
+            with self.subTest(datum=datum_eingabe, dauer=dauer_eingabe):
+                with self.assertRaisesRegex(ValueError, meldung):
+                    self.service.eintragen(
+                        datum_eingabe, dauer_eingabe, "Lernen", 1, HEUTE
+                    )
+                self.assertEqual(self._zeilen(), [])
+
+    # TC-I-AKT-15 · AC-02.3, AC-02.7 · Grenzwerte DAU-G1
+    def test_grenzwerte_der_dauer_werden_gespeichert(self):
+        self._mathematik_anlegen()
+        for dauer_eingabe, minuten in (("1440", 1440), ("1", 1)):
+            with self.subTest(dauer=dauer_eingabe):
+                self.service.eintragen(
+                    "13.11.2026", dauer_eingabe, "Lernen", 1, HEUTE
+                )
+                self.assertEqual(
+                    self._zeilen()[-1],
+                    ("2026-11-13", minuten, "Lernen", 1)
+                )
+
+    # TC-I-AKT-16 · AC-01.4 (Rest, Datenbankebene)
+    def test_umbenennen_erhaelt_lernzeit(self):
+        self.modul_service.anlegen("Mathe")
+        self.service.eintragen("12.11.2026", "45", "Lernen", 1, HEUTE)
+        self.service.eintragen("13.11.2026", "30", "Lernen", 1, HEUTE)
+
+        self.modul_service.umbenennen(1, "Mathematik 1")
+
+        # Die Einträge verweisen über modul_id auf das Modul und
+        # zeigen deshalb den neuen Namen; die Summe bleibt 75.
+        self.assertEqual(
+            self.verbindung.execute(
+                "SELECT m.name, SUM(a.dauer_minuten) FROM aktivitaet a "
+                "JOIN modul m ON a.modul_id = m.modul_id "
+                "GROUP BY m.name"
+            ).fetchall(),
+            [("Mathematik 1", 75)]
+        )

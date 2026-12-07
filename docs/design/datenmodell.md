@@ -3,7 +3,7 @@
 **Stand:** 03.12.2026 (Paket 6; Entscheidungen T-1 bis T-4, robustere Datumsprüfung und
 Schemaprüfung mit SQLite 3.33.0 am selben Tag ergänzt; Funktions- und Methodennamen am
 05.12.2026 an das [Klassendiagramm](klassendiagramm.md) angepasst, Issue #16; Stand der
-Umsetzung am 06.12.2026 nach Issue #23 und #50 ergänzt). Grundlage sind die Entscheidungen E1 bis E17 in den
+Umsetzung am 06.12.2026 nach Issue #23 und #50 und am 07.12.2026 nach Issue #19 ergänzt). Grundlage sind die Entscheidungen E1 bis E17 in den
 [Anforderungen](../requirements/anforderungen.md), die Datenspeicherung aus
 [ADR-003](../architecture/adr-003-datenspeicherung.md) und der
 [Schnittstellenentwurf](schnittstellen.md).
@@ -18,7 +18,7 @@ seit #49: `src/speicherung/`; bis #49 `src/speicherung.py`)
 | Tabelle | Fachlicher Begriff | Status am 03.12.2026 |
 |---|---|---|
 | `modul` | Modul | **implementiert** in `src/speicherung.py`, Funktion `modultabelle_anlegen` (nach ADR-004 geplant als Teil von `datenbank.tabellen_anlegen`, Umbau in #49; Spalten `modul_id` und `name`, `name` mit NOT NULL). Die CHECK-Bedingung für die Länge des Namens ist **nur entworfen**; sie wird zusammen mit der Längengrenze in der Anwendungslogik umgesetzt (Entscheidung T-1). *Stand 06.12.2026 (#49, #8):* Die Tabelle legt jetzt `datenbank.tabellen_anlegen` in `src/speicherung/datenbank.py` an, weiterhin ohne CHECK-Bedingung. Die Längengrenze in der Anwendungslogik ist seit #8 umgesetzt, die CHECK-Bedingung noch nicht: Das Testkonzept ordnet ihren Test TC-I-DB-06 Issue #23 zu. Damit weicht die Umsetzung vom Zeitpunkt in T-1 ab. Entschieden am 06.12.2026: Die CHECK-Bedingung wird mit #23 umgesetzt und mit TC-I-DB-06 geprüft. *Seit #23:* **implementiert mit CHECK-Bedingung** in neuen Datenbankdateien; eine schon vorhandene Tabelle `modul` ohne Bedingung bleibt unverändert (bekannte Einschränkung, entschieden am 06.12.2026 zu T-1, siehe [Technische Entscheidungen](#technische-entscheidungen)). |
-| `aktivitaet` | Aktivität | **nur entworfen**. *Seit #23:* **Tabelle implementiert** mit allen Bedingungen und dem Fremdschlüssel; Repository und Service folgen mit #19, #20 und #24. |
+| `aktivitaet` | Aktivität | **nur entworfen**. *Seit #23:* **Tabelle implementiert** mit allen Bedingungen und dem Fremdschlüssel; Repository und Service folgen mit #19, #20 und #24. *Seit #19:* `AktivitaetRepository.speichern` und `AktivitaetService.eintragen` implementiert; Lesen, Summen (#22) und Löschen (#24) folgen. |
 | `wochenziel` | Wochenziel | **nur entworfen**. *Seit #23:* **Tabelle implementiert** mit allen Bedingungen; Repository und Service folgen mit #21. |
 
 Angelegt werden sollen alle Tabellen über die geplante Funktion
@@ -218,10 +218,10 @@ Die Angaben „geplant“ in der Spalte „Prüfung im Python-Code“ gelten wei
 | Dauer: ganze Minuten, 1 bis 1440 | REQ-02; E12 | `aktivitaeten.dauer_pruefen`, implementiert seit #50 in `src/logik/aktivitaeten.py` (`MIN_DAUER_MINUTEN`, `MAX_DAUER_MINUTEN`; nur Ziffern 0 bis 9 nach E19) | `typeof` und `BETWEEN` (entworfen) |
 | Datum gültig | REQ-02 | `aktivitaeten.datum_pruefen` (implementiert seit #50), Eingabe `TT.MM.JJJJ` (E18) | `date(datum, '+0 days') IS datum` und Jahr nicht `0000` (entworfen) |
 | Datum nicht in der Zukunft | REQ-02; E13 | `aktivitaeten.datum_pruefen` mit `heute: date` (S-3; implementiert seit #50) | **Keine.** SQLite erlaubt `date('now')` nicht in einer CHECK-Bedingung, weil das Ergebnis vom Tag abhängt. |
-| Vier feste Kategorien | REQ-02; E3 | `AktivitaetService.eintragen` prüft gegen `aktivitaeten.KATEGORIEN` (geplant) | `kategorie IN (...)` (entworfen) |
-| Bei „Lernen“ genau ein Modul, sonst keins | REQ-03; E4 | `AktivitaetService.eintragen` (geplant) | Tabellenbedingung (entworfen) |
-| Das gewählte Modul existiert | REQ-03 | `AktivitaetRepository.speichern` übersetzt die Verletzung des Fremdschlüssels in einen `ValueError` (geplant, T-4) | Fremdschlüssel; wirkt nur mit `PRAGMA foreign_keys = ON` |
-| Es gibt noch kein Modul (AC-03.3) | REQ-03 | `AktivitaetService.eintragen` lädt bei „Lernen“ ohne Modul-ID die Module mit `ModulRepository.alle_laden` und unterscheidet so fehlende Auswahl und leere Modulliste (geplant, Entscheidung L-1, [Ablauf UC-01](ablauf-uc-01.md)) | Keine |
+| Vier feste Kategorien | REQ-02; E3 | `AktivitaetService.eintragen` prüft gegen `aktivitaeten.KATEGORIEN` (geplant; implementiert seit #19) | `kategorie IN (...)` (entworfen) |
+| Bei „Lernen“ genau ein Modul, sonst keins | REQ-03; E4 | `AktivitaetService.eintragen` (geplant; implementiert seit #19 in `_modul_pruefen`) | Tabellenbedingung (entworfen) |
+| Das gewählte Modul existiert | REQ-03 | `AktivitaetRepository.speichern` übersetzt die Verletzung des Fremdschlüssels in einen `ValueError` (geplant, T-4). *Seit #19 implementiert als Vorabprüfung:* `AktivitaetRepository.speichern` sucht das Modul in derselben Transaktion `BEGIN IMMEDIATE` vor dem `INSERT` und löst sonst `ValueError` aus, wie `ModulRepository` beim Namen. So muss kein englischer SQLite-Fehlertext ausgewertet werden; der Fremdschlüssel bleibt als Absicherung. | Fremdschlüssel; wirkt nur mit `PRAGMA foreign_keys = ON` |
+| Es gibt noch kein Modul (AC-03.3) | REQ-03 | `AktivitaetService.eintragen` lädt bei „Lernen“ ohne Modul-ID die Module mit `ModulRepository.alle_laden` und unterscheidet so fehlende Auswahl und leere Modulliste (geplant, Entscheidung L-1, [Ablauf UC-01](ablauf-uc-01.md); implementiert seit #19) | Keine |
 | Wochenziel: ganze Stunden 1 bis 168 | REQ-04; E15 | `wochenziele.stunden_pruefen` (geplant); `WochenzielService.festlegen` rechnet in Minuten um | 60 bis 10.080 Minuten, ganze Zahl, durch 60 teilbar (entworfen) |
 | Wochenziel gehört zu einem Montag | REQ-04; E10 | `WochenzielService.festlegen`, `WochenzielService.loeschen` und `WochenuebersichtService.berechnen` lösen `ValueError` aus, wenn `montag` kein Montag ist (geplant) | gültiger Kalendertag, Jahr nicht `0000` und `strftime('%w', montag) = '1'` (entworfen) |
 | Höchstens ein Wochenziel je Woche; Ändern ersetzt das Ziel | REQ-04; E9 | `WochenzielRepository.speichern` legt an oder ersetzt (geplant) | Primärschlüssel `montag` (entworfen) |
@@ -394,6 +394,14 @@ Die Fragen T-1 bis T-4 habe ich als Vorschläge dieses Entwurfs gestellt. Ich ha
 | T-3 | Wird ein Index auf `aktivitaet.datum` angelegt? | **Bewusst verschoben.** Der Index wird nur ergänzt, wenn die spätere Messung von NFR-02 mit 1.000 Einträgen den Bedarf zeigt. | Gegebenenfalls eine zusätzliche Zeile in `datenbank.tabellen_anlegen` |
 | T-4 | Wie werden Verletzungen von Datenbankbedingungen behandelt? | **Gezielt übersetzen.** Erwartete, fachlich erklärbare Verletzungen, z. B. ein nicht vorhandenes Modul, übersetzt das zuständige Repository in einen `ValueError` mit verständlicher Meldung. Unerwartete Datenbankfehler werden weder als Eingabefehler behandelt noch verschluckt. | Betrifft die Umsetzung von `AktivitaetRepository.speichern`; die Signaturen bleiben gleich |
 
+**Umsetzung von T-4 (bestätigt am 07.12.2026, #19):** `AktivitaetRepository.speichern`
+prüft in derselben Transaktion `BEGIN IMMEDIATE` vor dem `INSERT`, ob das Modul
+existiert, und löst sonst `ValueError` („Dieses Modul wurde nicht gefunden.“) aus. Der
+englische SQLite-Fehlertext wird also nicht ausgewertet. Der Fremdschlüssel bleibt als
+Absicherung; ein trotzdem auftretender `sqlite3.IntegrityError` wird nicht abgefangen.
+Die Entscheidung T-4 (verständlicher `ValueError`, unerwartete Fehler nicht verschlucken)
+gilt unverändert.
+
 ## Änderungen
 
 - **24.11.2026:** Erste Fassung in `docs/architecture/datenmodell.md` mit einem einzigen
@@ -428,3 +436,8 @@ Die Fragen T-1 bis T-4 habe ich als Vorschläge dieses Entwurfs gestellt. Ich ha
 - **06.12.2026 (Issue #50):** In der Tabelle der Regeln die Prüfungen von Dauer und Datum
   im Python-Code als implementiert eingetragen (`aktivitaeten.dauer_pruefen`,
   `aktivitaeten.datum_pruefen`). Entwurf und SQL-Definitionen sind unverändert.
+- **07.12.2026 (Issue #19):** Kategorien, Modulregel E4, L-1 und T-4 im Python-Code als
+  implementiert eingetragen; T-4 ist als Vorabprüfung in derselben Transaktion umgesetzt
+  statt durch Übersetzen der Fremdschlüssel-Verletzung. Tabelle `aktivitaet`: Speichern
+  implementiert. Entwurf und SQL-Definitionen sind unverändert. Am selben Tag die
+  bestätigte Umsetzung von T-4 unter den technischen Entscheidungen eingetragen.

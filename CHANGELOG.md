@@ -44,6 +44,17 @@ Vorgesehen für `v0.9`.
 - 8 Unit-Tests TC-U-KW-01 bis 08: Wochengrenze Sonntag/Montag, KW 52 und 53/2026,
   KW 1/2027, Wechsel über den Jahreswechsel, Monatswechsel, Schalttag und ein 31.12. in
   KW 1 des Folgejahres; TC-U-KW-06 bis 08 sind mit #51 im Testkonzept ergänzt (#51).
+- Aktivität eintragen: `AktivitaetService.eintragen` prüft Datum, Dauer, Kategorie
+  (`KATEGORIEN`: Lernen, Arbeit, Freizeit, Sonstiges) und Modul (nur bei Lernen, dann
+  Pflicht; L-1 unterscheidet „kein Modul gewählt“ und „noch kein Modul angelegt“),
+  speichert erst danach mit `AktivitaetRepository.speichern` und gibt das Datum zurück
+  (L-2). Ein nicht vorhandenes Modul wird mit einer Meldung abgelehnt (T-4). Noch ohne
+  Liste, Wochensummen und Oberfläche (REQ-02.1, REQ-02.4, REQ-03.1) (#19).
+- Tests TC-U-KAT-01, TC-I-AKT-01 bis 16 (alle 10 Kombinationen aus Kategorie und Modul,
+  Grenzwerte 1 und 1440 Minuten, nichts gespeichert bei jeder ungültigen Klasse von
+  Kategorie, Modul, Datum und Dauer, Lernzeit
+  bleibt beim Umbenennen erhalten) und TC-I-DB-09 (Einträge nach Schließen und erneutem
+  Öffnen); TC-U-KAT-01 und TC-I-DB-09 sind mit #19 im Testkonzept ergänzt (#19).
 
 ### Geändert
 

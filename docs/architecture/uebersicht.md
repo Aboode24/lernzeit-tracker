@@ -51,6 +51,9 @@ die Prüffunktionen `aktivitaeten.dauer_pruefen` und `aktivitaeten.datum_pruefen
 `AktivitaetService`, `AktivitaetRepository` und die Ansicht sind geplant.
 *Ergänzt nach #51:* Aus der Zeile „Fenster und Wochenwechsel“ ist das Funktionsmodul
 `kalenderwoche` umgesetzt; das `Hauptfenster` ist geplant.
+*Ergänzt nach #19:* Aus der Zeile „Aktivitäten erfassen“ sind jetzt auch
+`AktivitaetService.eintragen` und `AktivitaetRepository.speichern` umgesetzt; Lesen,
+Summen (#22), Löschen (#24) und die Ansicht sind geplant.
 
 ## Beispiel: UC-01 – Aktivität eintragen
 
@@ -161,14 +164,17 @@ zusätzlich eine `__init__.py`.
 | `speicherung/aktivitaet_repository.py` | `AktivitaetRepository`: Tabelle der Aktivitäten, Summen einer Woche. |
 | `speicherung/wochenziel_repository.py` | `WochenzielRepository`: Tabelle der Wochenziele. |
 
-*Implementierungsstand 06.12.2026 (#49, ergänzt nach #8, #23, #50 und #51):* Vorhanden sind:
+*Implementierungsstand 06.12.2026 (#49, ergänzt nach #8, #23, #50, #51 und #19):* Vorhanden sind:
 
 - `datenobjekte.py`, bisher nur mit `Modul`;
 - `logik/module.py`, seit #8 mit der Längengrenze nach E14;
-- `logik/aktivitaeten.py`, seit #50 nur mit `dauer_pruefen` und `datum_pruefen`
-  (`KATEGORIEN` und `AktivitaetService` geplant, #19);
+- `logik/aktivitaeten.py`, seit #50 mit `dauer_pruefen` und `datum_pruefen`
+  (*bis #19:* `KATEGORIEN` und `AktivitaetService` geplant); seit #19 auch mit
+  `KATEGORIEN` und `AktivitaetService.eintragen` (`loeschen` geplant, #24);
 - `logik/kalenderwoche.py`, seit #51 vollständig;
 - `speicherung/modul_repository.py`;
+- `speicherung/aktivitaet_repository.py`, seit #19 nur mit `speichern` (lesende Methoden
+  #22, `loeschen` #24);
 - `speicherung/datenbank.py`, seit #23 mit `verbindung_oeffnen` und `tabellen_anlegen`
   für alle drei Tabellen (*bis #23* nur `tabellen_anlegen` für die Tabelle `modul`);
 - die `__init__.py` von `logik/` und `speicherung/`.
@@ -255,3 +261,6 @@ eingeschränkte Teile sind ausdrücklich genannt.
   sind `dauer_pruefen` und `datum_pruefen` umgesetzt.
 - **06.12.2026 (Issue #51):** Implementierungsstand an denselben drei Stellen ergänzt:
   `logik/kalenderwoche.py` ist umgesetzt.
+- **07.12.2026 (Issue #19):** Implementierungsstand unter der Aufgabentabelle und bei den
+  geplanten Python-Modulen ergänzt: `AktivitaetService.eintragen` und
+  `speicherung/aktivitaet_repository.py` mit `speichern` sind umgesetzt.

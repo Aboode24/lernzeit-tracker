@@ -196,6 +196,12 @@ Abnahmetest, `NT-…` Qualitätsanforderung. **VE** = `ValueError` mit Meldung
 | TC-U-DAU-12 | `"٤٥"` | VE | DAU-U2e | E19 |
 | TC-U-DAU-13 | `"1e3"` | VE | DAU-U2f | E19 |
 
+**`aktivitaeten.KATEGORIEN`** (ergänzt mit #19)
+
+| TC | Prüfung | Erwartung | Klasse | AC |
+|---|---|---|---|---|
+| TC-U-KAT-01 | Inhalt und Reihenfolge der Konstante | `("Lernen", "Arbeit", "Freizeit", "Sonstiges")` | KAT-G1 | AC-02.6 (Logikebene), E3 |
+
 **`aktivitaeten.datum_pruefen`** (`heute = date(2026, 11, 13)`)
 
 | TC | Eingabe | Erwartung | Klasse / GW | AC |
@@ -279,7 +285,7 @@ Abnahmetest, `NT-…` Qualitätsanforderung. **VE** = `ValueError` mit Meldung
 | TC-I-AKT-07 | Lernen, Modul-ID 99 | VE; nichts gespeichert | MOD-U4 | – (T-4) |
 | TC-I-AKT-08/09/10 | Arbeit / Freizeit / Sonstiges **mit** Modul 1 | VE; nichts gespeichert | MOD-U3 | AC-03.4 |
 | TC-I-AKT-11/12/13 | Kategorie `"Sport"` / `"lernen"` / `""` | VE | KAT-U1/U2/U3 | AC-02.6 |
-| TC-I-AKT-14 | Datum `"14.11.2026"`; einzeln Dauer `"0"` | VE; **keine Zeile** in `aktivitaet` | DAT-U4 / DAU-U3 | AC-02.5, AC-02.2 |
+| TC-I-AKT-14 | Datum `"14.11.2026"`; einzeln Dauer `"0"`. *Ergänzt am 07.12.2026 (#19):* je ein Vertreter der übrigen ungültigen Klassen mit der Eingabe aus den Unit-Tests: Datum `""`, `"2026-11-12"`, `"31.02.2026"`; Dauer `"1441"`, `""`, `"abc"` | VE; **keine Zeile** in `aktivitaet` | DAT-U4 / DAU-U3; ergänzt DAT-U1, U2, U3, DAU-U4, U1, U2a | AC-02.5, AC-02.2; ergänzt AC-02.10, AC-02.4 |
 | TC-I-AKT-15 | Dauer `"1440"` bzw. `"1"` | gespeichert | GW | AC-02.3, AC-02.7 |
 | TC-I-AKT-16 | 75 Min. zu „Mathe“, dann „Mathe“ → „Mathematik 1“ | Einträge zeigen den neuen Namen; Summe 75 | – | AC-01.4 (Rest) |
 | TC-I-AKT-17 | Eintrag mit 30 Min. löschen (45 und 30 vorhanden) | nur 45 bleibt | LOE-G1 | AC-07.1 |
@@ -333,6 +339,7 @@ Abnahmetest, `NT-…` Qualitätsanforderung. **VE** = `ValueError` mit Meldung
 | TC-I-DB-06 | direkt per SQL: Name mit 51 Zeichen; Dauer 0; Lernen ohne Modul | jeweils `sqlite3.IntegrityError` | Datenmodell (T-1) |
 | TC-I-DB-07 | 2 Module anlegen, eins umbenennen; schließen, neu öffnen, `tabellen_anlegen` (ergänzt mit #23) | beide Module mit IDs und neuem Namen unverändert | AC-06.1 (nur Module), REQ-06.1 |
 | TC-I-DB-08 | direkt per SQL: Lernen mit Modul 1 (vorhanden), dann mit Modul 99 (ergänzt mit #23) | erster Eintrag gespeichert; zweiter `sqlite3.IntegrityError` | Datenmodell (Fremdschlüssel), REQ-03 |
+| TC-I-DB-09 | 2 Module, 3 Einträge über den `AktivitaetService`; schließen, neu öffnen, `tabellen_anlegen` (ergänzt mit #19) | Module und Einträge unverändert | AC-06.1 (Module und Einträge), REQ-06.1 |
 
 **Architektur** (`tests/test_architektur.py`)
 
@@ -350,7 +357,7 @@ Abnahmetest, `NT-…` Qualitätsanforderung. **VE** = `ValueError` mit Meldung
 | #23 Datenbank | TC-I-DB-01, 02, 06; dazu TC-I-DB-07, TC-I-DB-08 und TC-I-ARC-02 (ergänzt mit #23) |
 | #50 Datum und Dauer | TC-U-DAU-01 bis 13, TC-U-DAT-01 bis 10 |
 | #51 Kalenderwoche | TC-U-KW-01 bis 05; dazu TC-U-KW-06 bis 08 (ergänzt mit #51) |
-| #19, #20 Aktivität, Modulzuordnung | TC-I-AKT-01 bis 16 |
+| #19, #20 Aktivität, Modulzuordnung | TC-I-AKT-01 bis 16; dazu TC-U-KAT-01 und TC-I-DB-09 (ergänzt mit #19). *Seit #19* alle ausgeführt. |
 | #24 Eintrag löschen | TC-I-AKT-17, 18, TC-I-DB-04 |
 | #21 Wochenziel | TC-U-ZIE-01 bis 08, TC-I-ZIE-01 bis 13, TC-I-DB-05 |
 | #52 Zielvergleich | TC-U-VGL-01 bis 03, TC-I-UEB-05 bis 09 |
@@ -416,7 +423,10 @@ py -3.9 -m coverage report --show-missing --omit="src/oberflaeche/*,src/main.py"
   `AktivitaetService.eintragen` zeichne ich den Kontrollflussgraphen, leite Testfälle für
   C0 und C1 ab und vergleiche sie mit dem Werkzeugbericht. Für die Bedingung „Lernen ohne
   Modul“ (Kategorie = Lernen *und* keine Modul-ID) prüfe ich die minimale
-  Mehrfachbedingungsüberdeckung (06-2, Folie 43).
+  Mehrfachbedingungsüberdeckung (06-2, Folie 43). *Durchgeführt am 07.12.2026 (#19):*
+  Ergebnis in den [Testläufen](testlaeufe.md#kontrollflussanalyse-manuell-testkonzept-abschnitt-9).
+  Die Graphen habe ich mit ChatGPT erarbeitet; die dort dokumentierte Fassung hat Claude
+  Code aus dem Code abgeleitet und mit coverage.py verglichen (Abgleich durch mich offen).
 - **Falls die Installation nicht klappt:** Modul `trace` der Standardbibliothek für C0;
   C1 dann nur manuell. Das wird im Testbericht vermerkt.
 
@@ -440,10 +450,10 @@ Ruff vor jedem Pull Request; jeder Befund wird einzeln bewertet
 
 ## 12. Umfang und Stand
 
-| Stufe | geplant | ausgeführt (Stand 06.12.2026) |
+| Stufe | geplant | ausgeführt (Stand 07.12.2026) |
 |---|---|---|
-| Unit (TC-U) | 50 Testfälle, viele mit mehreren Werten (47 in der ersten Fassung; TC-U-KW-06 bis 08 mit #51 ergänzt) | 37 (TC-U-NAM-01 bis 06, TC-U-DAU-01 bis 13, TC-U-DAT-01 bis 10, TC-U-KW-01 bis 08) |
-| Integration (TC-I) | 65 Testfälle (60 in der ersten Fassung; TC-I-MOD-10 und 11 mit #8, TC-I-DB-07, TC-I-DB-08 und TC-I-ARC-02 mit #23 ergänzt) | 18 (TC-I-MOD-01 bis 11, TC-I-DB-01, 02, 06, 07, 08, TC-I-ARC-01 und 02) |
+| Unit (TC-U) | 51 Testfälle, viele mit mehreren Werten (47 in der ersten Fassung; TC-U-KW-06 bis 08 mit #51, TC-U-KAT-01 mit #19 ergänzt) | 38 (TC-U-NAM-01 bis 06, TC-U-DAU-01 bis 13, TC-U-DAT-01 bis 10, TC-U-KW-01 bis 08, TC-U-KAT-01) |
+| Integration (TC-I) | 66 Testfälle (60 in der ersten Fassung; TC-I-MOD-10 und 11 mit #8, TC-I-DB-07, TC-I-DB-08 und TC-I-ARC-02 mit #23, TC-I-DB-09 mit #19 ergänzt) | 35 (TC-I-MOD-01 bis 11, TC-I-AKT-01 bis 16, TC-I-DB-01, 02, 06 bis 09, TC-I-ARC-01 und 02) |
 | System (ST) | 10 | 0 |
 | Abnahme (AT) | 65 | 0 |
 | Qualität (NT) | 4 | 0 |
@@ -488,6 +498,14 @@ gehört; in #51 ausdrücklich verlangt). Sie verwenden nur die Regel E10 und ent
 neue fachliche Entscheidung. Ergebnisse stehen in
 [testlaeufe.md](testlaeufe.md#lauf-9--kalenderwochen-issue-51).
 
+*Seit #19:* TC-I-AKT-01 bis 16 sind in `tests/test_aktivitaeten.py` umgesetzt und
+ausgeführt. TC-I-AKT-01 und 16 prüfen den Modulnamen und die Summe von 75 Minuten per SQL,
+weil die Lesemethoden des `AktivitaetRepository` erst mit #22 kommen. Neu ergänzt sind
+TC-U-KAT-01 (die Konstante `KATEGORIEN` hatte keinen eigenen Testfall) und TC-I-DB-09
+(Persistenz der Einträge, in #19 ausdrücklich verlangt; TC-I-DB-03 braucht zusätzlich
+Wochenziele und bleibt bei #22). Die erste Überdeckungsmessung nach Abschnitt 9 steht in
+[testlaeufe.md](testlaeufe.md#lauf-10--aktivität-speichern-issue-19).
+
 ## Änderungen
 
 - **06.12.2026 (Issue #18):** Erste Fassung nach dem Feedback vom 04.12.2026, auf
@@ -510,3 +528,8 @@ neue fachliche Entscheidung. Ergebnisse stehen in
   (TC-U-DAU-01 bis 13, TC-U-DAT-01 bis 10). Die Testfälle selbst sind unverändert.
 - **06.12.2026 (Issue #51):** TC-U-KW-06 bis 08 ergänzt (AC-04.9, KW 52, Monatswechsel,
   Schaltjahr, 31.12. in KW 1); Issue-Zuordnung von #51 und Abschnitt 12 aktualisiert.
+- **07.12.2026 (Issue #19):** TC-U-KAT-01 und TC-I-DB-09 ergänzt; Issue-Zuordnung von
+  #19 und Abschnitt 12 aktualisiert. TC-U-KAT-01 und TC-I-DB-09 am selben Tag von mir
+  bestätigt. TC-I-AKT-14 um je einen Vertreter der übrigen sechs ungültigen Klassen von
+  Datum und Dauer erweitert (keine neue TC-ID). Hinweis auf die durchgeführte
+  Kontrollflussanalyse in Abschnitt 9 ergänzt.

@@ -1,10 +1,10 @@
 # Schnittstellenentwurf
 
 **Stand:** 05.12.2026 (Issue #16); Stand der Umsetzung am 06.12.2026 ergänzt (Issues #49,
-#8, #23, #50 und #51).
+#8, #23, #50 und #51) und am 07.12.2026 (Issue #19).
 **Überwiegend geplant;** implementiert sind bisher nur die Modulverwaltung, die
-Funktionsmodule `datenbank` und `kalenderwoche` und die Prüffunktionen für Dauer und Datum
-(siehe unten). Grundlage sind
+Funktionsmodule `datenbank` und `kalenderwoche`, die Prüffunktionen für Dauer und Datum
+und das Eintragen einer Aktivität (siehe unten). Grundlage sind
 [ADR-004](../architecture/adr-004-verfeinerung-der-schichten.md) und das
 [UML-Klassendiagramm](klassendiagramm.md). Dieses Dokument ersetzt den Schnittstellenentwurf
 vom 03.12.2026 mit vier Python-Modulen und Funktionen nach
@@ -65,6 +65,25 @@ vollständig implementiert: `wochenbeginn_bestimmen`, `woche_wechseln` und
 keine Ausnahmen aus; ob `montag` wirklich ein Montag ist, prüfen nach dem Entwurf erst
 `WochenzielService` und `WochenuebersichtService` (MON-U1, #21, #22).
 
+*Seit #19 (07.12.2026)* sind die Konstante `aktivitaeten.KATEGORIEN`,
+`AktivitaetService.eintragen` (`src/logik/aktivitaeten.py`) und
+`AktivitaetRepository.speichern` (`src/speicherung/aktivitaet_repository.py`)
+implementiert, mit Parametern, Rückgaben und Ausnahmen wie unten. `eintragen` prüft
+Datum, Dauer, Kategorie und Modul in dieser Reihenfolge, speichert erst danach und gibt
+das Datum zurück (L-2). Noch geplant sind `AktivitaetService.loeschen` (#24), die
+lesenden Methoden des `AktivitaetRepository` und das Datenobjekt `Aktivitaet` (#22).
+T-4 ist als Vorabprüfung in derselben Transaktion umgesetzt (am 07.12.2026 bestätigt; siehe
+[Datenmodell](datenmodell.md#wo-welche-regel-geprüft-wird)). Die neuen
+Meldungstexte des `ValueError` sind:
+
+| Methode | Fall | Meldung |
+|---|---|---|
+| `AktivitaetService.eintragen` | Kategorie nicht in `KATEGORIEN` (E3) | „Bitte wähle eine Kategorie: Lernen, Arbeit, Freizeit oder Sonstiges.“ |
+| `AktivitaetService.eintragen` | andere Kategorie mit Modul (E4) | „Nur Lernaktivitäten können einem Modul zugeordnet werden.“ |
+| `AktivitaetService.eintragen` | Lernen ohne Modul, Module vorhanden (AC-03.2, L-1) | „Bitte wähle ein Modul für die Lernaktivität.“ |
+| `AktivitaetService.eintragen` | Lernen ohne Modul, kein Modul vorhanden (AC-03.3, L-1) | „Bitte lege zuerst ein Modul an. Eine Lernaktivität braucht ein Modul.“ |
+| `AktivitaetRepository.speichern` | Modul existiert nicht (T-4) | „Dieses Modul wurde nicht gefunden.“ |
+
 Alle anderen Klassen, Methoden und Funktionen dieses Dokuments sind **geplant**. Die
 früheren Funktionsnamen zeigt die
 [Umbenennungstabelle](#umbenennung-gegenüber-dem-stand-vom-03122026).
@@ -102,7 +121,10 @@ früheren Funktionsnamen zeigt die
      Repository nutzen. Sie werden nicht einzeln aufgeführt.
    - Erwartete, fachlich erklärbare Verletzungen von Datenbankbedingungen übersetzen die
      Repositories gezielt in einen `ValueError` (Entscheidung T-4 im
-     [Datenmodell](datenmodell.md#technische-entscheidungen)).
+     [Datenmodell](datenmodell.md#technische-entscheidungen)). *Seit #19, bestätigt am
+     07.12.2026:* Das geschieht als Vorabprüfung in derselben Transaktion
+     `BEGIN IMMEDIATE` vor dem Schreiben, nicht durch Auswerten des SQLite-Fehlers. Die
+     Bedingung in SQLite bleibt als Absicherung.
 8. **Wochenziele (E9–E11, E15–E17):**
    - Ein Wochenziel ist optional und gehört zu genau einer Kalenderwoche. Der Schlüssel ist
      das Datum ihres Montags (`montag: date`).
@@ -502,3 +524,8 @@ Eintrags ist inzwischen als Entscheidung E23 in den
 - **06.12.2026 (Issue #51):** „Stand der Umsetzung“ ergänzt: Funktionsmodul
   `kalenderwoche` vollständig umgesetzt. Parameter, Rückgaben und Ausnahmen sind
   unverändert.
+- **07.12.2026 (Issue #19):** „Stand der Umsetzung“ ergänzt: `KATEGORIEN`,
+  `AktivitaetService.eintragen` und `AktivitaetRepository.speichern` umgesetzt; T-4 als
+  Vorabprüfung; Meldungstexte für Kategorie und Modul festgelegt. Parameter, Rückgaben und
+  Ausnahmen sind unverändert. Am selben Tag die bestätigte Umsetzung von T-4 auch unter
+  „Grundsätze“, Punkt 7, nachgetragen.

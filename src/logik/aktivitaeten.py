@@ -1,11 +1,23 @@
-"""Prüfung von Aktivitäten (Schicht Anwendungslogik).
+"""Aktivitäten prüfen und eintragen (Schicht Anwendungslogik).
 
-Enthält die reinen Prüffunktionen dauer_pruefen und datum_pruefen
-für das Eintragen einer Aktivität (REQ-02). Sie brauchen keine
-Datenbank und sind ohne Fenster testbar (ADR-004).
+Enthält die Konstante KATEGORIEN, die reinen Prüffunktionen
+dauer_pruefen und datum_pruefen sowie die Klasse AktivitaetService,
+die eine Aktivität prüft und mit dem AktivitaetRepository speichert
+(REQ-02, REQ-03). Die Prüffunktionen brauchen keine Datenbank und
+sind ohne Fenster testbar (ADR-004).
 """
 import re
 from datetime import date
+from typing import Optional
+
+from ..speicherung.aktivitaet_repository import AktivitaetRepository
+from ..speicherung.modul_repository import ModulRepository
+
+# Die einzige Kategorie, zu der ein Modul gehört (E4)
+KATEGORIE_LERNEN = "Lernen"
+
+# Die vier festen Kategorien in der Reihenfolge der Anzeige (E3)
+KATEGORIEN = (KATEGORIE_LERNEN, "Arbeit", "Freizeit", "Sonstiges")
 
 # Erlaubter Bereich der Dauer in ganzen Minuten (E12)
 MIN_DAUER_MINUTEN = 1
@@ -104,3 +116,93 @@ def datum_pruefen(eingabe: str, heute: date) -> date:
             "sind heute und vergangene Tage."
         )
     return datum
+
+
+class AktivitaetService:
+    """Prüft und speichert Aktivitäten (REQ-02, REQ-03)."""
+
+    def __init__(
+        self,
+        aktivitaet_repository: AktivitaetRepository,
+        modul_repository: ModulRepository,
+    ) -> None:
+        self._aktivitaet_repository = aktivitaet_repository
+        self._modul_repository = modul_repository
+
+    def eintragen(
+        self,
+        datum_eingabe: str,
+        dauer_eingabe: str,
+        kategorie: str,
+        modul_id: Optional[int],
+        heute: date,
+    ) -> date:
+        """Prüft und speichert eine Aktivität; gibt ihr Datum zurück.
+
+        Geprüft wird nacheinander Datum, Dauer, Kategorie und Modul.
+        Die erste fehlgeschlagene Prüfung bricht ab; dann wird nichts
+        gespeichert (Ablauf UC-01).
+
+        Parameter:
+            datum_eingabe: Datum als Text im Format TT.MM.JJJJ.
+            dauer_eingabe: Dauer in Minuten als Text.
+            kategorie: Eine der vier Kategorien aus KATEGORIEN.
+            modul_id: Modul bei „Lernen“, sonst None.
+            heute: Heutiges Datum (S-3).
+
+        Rückgabe:
+            Das geprüfte Datum, damit die Oberfläche die Woche des
+            Eintrags anzeigen kann (L-2, E23).
+
+        Ausnahmen:
+            ValueError: Datum, Dauer oder Kategorie ungültig, Modul
+                fehlt oder ist nicht erlaubt, es gibt noch kein Modul
+                oder das Modul existiert nicht (E3, E4, E12, E13,
+                E18, E19; T-4).
+        """
+        datum = datum_pruefen(datum_eingabe, heute)
+        dauer_minuten = dauer_pruefen(dauer_eingabe)
+        # E3: Die Oberfläche bietet nur diese vier Werte an. Die Logik
+        # prüft trotzdem, damit die Regel ohne Fenster testbar ist.
+        if kategorie not in KATEGORIEN:
+            raise ValueError(
+                "Bitte wähle eine Kategorie: Lernen, Arbeit, Freizeit "
+                "oder Sonstiges."
+            )
+        self._modul_pruefen(kategorie, modul_id)
+        self._aktivitaet_repository.speichern(
+            datum, dauer_minuten, kategorie, modul_id
+        )
+        return datum
+
+    def _modul_pruefen(
+        self, kategorie: str, modul_id: Optional[int]
+    ) -> None:
+        """Prüft, ob Kategorie und Modul zusammenpassen (E4).
+
+        Ob ein angegebenes Modul existiert, prüft erst das
+        AktivitaetRepository beim Speichern (T-4).
+
+        Ausnahmen:
+            ValueError: Lernen ohne Modul oder eine andere Kategorie
+                mit Modul.
+        """
+        if kategorie != KATEGORIE_LERNEN:
+            if modul_id is not None:
+                raise ValueError(
+                    "Nur Lernaktivitäten können einem Modul zugeordnet "
+                    "werden."
+                )
+            return
+        if modul_id is None:
+            # L-1: Die Meldung unterscheidet, ob die Lernende nur
+            # kein Modul gewählt hat (AC-03.2) oder ob es noch gar
+            # keins gibt (AC-03.3).
+            if self._modul_repository.alle_laden():
+                raise ValueError(
+                    "Bitte wähle ein Modul für die Lernaktivität."
+                )
+            raise ValueError(
+                "Bitte lege zuerst ein Modul an. Eine Lernaktivität "
+                "braucht ein Modul."
+            )
