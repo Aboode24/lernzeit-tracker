@@ -1,10 +1,10 @@
-"""Aktivitäten prüfen und eintragen (Schicht Anwendungslogik).
+"""Aktivitäten prüfen, eintragen und löschen (Anwendungslogik).
 
 Enthält die Konstante KATEGORIEN, die reinen Prüffunktionen
 dauer_pruefen und datum_pruefen sowie die Klasse AktivitaetService,
 die eine Aktivität prüft und mit dem AktivitaetRepository speichert
-(REQ-02, REQ-03). Die Prüffunktionen brauchen keine Datenbank und
-sind ohne Fenster testbar (ADR-004).
+oder löscht (REQ-02, REQ-03, REQ-07). Die Prüffunktionen brauchen
+keine Datenbank und sind ohne Fenster testbar (ADR-004).
 """
 import re
 from datetime import date
@@ -119,7 +119,7 @@ def datum_pruefen(eingabe: str, heute: date) -> date:
 
 
 class AktivitaetService:
-    """Prüft und speichert Aktivitäten (REQ-02, REQ-03)."""
+    """Prüft, speichert und löscht Aktivitäten (REQ-02, -03, -07)."""
 
     def __init__(
         self,
@@ -174,6 +174,22 @@ class AktivitaetService:
             datum, dauer_minuten, kategorie, modul_id
         )
         return datum
+
+    def loeschen(self, aktivitaet_id: int) -> None:
+        """Löscht eine Aktivität (REQ-07).
+
+        Einträge werden nicht bearbeitet; zum Korrigieren wird
+        gelöscht und neu eingetragen (E6). Die Sicherheitsabfrage
+        stellt die Oberfläche vorher (dialoge.loeschen_bestaetigen);
+        bei Abbruch ruft sie diese Methode nicht auf (AC-07.2).
+
+        Parameter:
+            aktivitaet_id: ID des ausgewählten Eintrags.
+
+        Ausnahmen:
+            ValueError: Es gibt keinen Eintrag mit dieser ID.
+        """
+        self._aktivitaet_repository.loeschen(aktivitaet_id)
 
     def _modul_pruefen(
         self, kategorie: str, modul_id: Optional[int]

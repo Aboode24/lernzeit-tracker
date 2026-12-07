@@ -1,6 +1,7 @@
 """Zugriff auf die Tabelle aktivitaet (Schicht Datenspeicherung).
 
-Speichert geprüfte Aktivitäten in SQLite (REQ-02, REQ-03, REQ-06).
+Speichert und löscht Aktivitäten in SQLite (REQ-02, REQ-03, REQ-06,
+REQ-07).
 SQL steht nur im Paket speicherung (ADR-003, ADR-004). Fehler der
 Datenbank (sqlite3.Error) fängt dieses Modul nicht ab.
 """
@@ -10,7 +11,7 @@ from typing import Optional
 
 
 class AktivitaetRepository:
-    """Schreibt die Tabelle aktivitaet (REQ-02, REQ-06)."""
+    """Schreibt die Tabelle aktivitaet (REQ-02, REQ-06, REQ-07)."""
 
     def __init__(self, verbindung: Connection) -> None:
         self._verbindung = verbindung
@@ -51,6 +52,29 @@ class AktivitaetRepository:
                 "VALUES (?, ?, ?, ?)",
                 (datum.isoformat(), dauer_minuten, kategorie, modul_id),
             )
+
+    def loeschen(self, aktivitaet_id: int) -> None:
+        """Löscht genau die Aktivität mit dieser ID (REQ-07).
+
+        Module und andere Aktivitäten bleiben unverändert.
+
+        Parameter:
+            aktivitaet_id: ID der ausgewählten Aktivität.
+
+        Ausnahmen:
+            ValueError: Es gibt keine Aktivität mit dieser ID, z. B.
+                weil sie schon gelöscht ist. Dann ändert sich nichts.
+        """
+        # Ein einzelnes DELETE braucht keine Vorabprüfung wie bei T-4:
+        # rowcount zeigt, ob eine Zeile gelöscht wurde. Der with-Block
+        # schreibt die Löschung sofort dauerhaft (REQ-06.1).
+        with self._verbindung:
+            ergebnis = self._verbindung.execute(
+                "DELETE FROM aktivitaet WHERE aktivitaet_id = ?",
+                (aktivitaet_id,),
+            )
+            if ergebnis.rowcount == 0:
+                raise ValueError("Dieser Eintrag wurde nicht gefunden.")
 
     def _modul_vorhanden_pruefen(self, modul_id: int) -> None:
         """Prüft, ob es ein Modul mit dieser ID gibt (T-4).

@@ -28,10 +28,11 @@ nach ADR-004 implementiert:
 - *seit #51* das Funktionsmodul `kalenderwoche` in `src/logik/kalenderwoche.py`;
 - *seit #19* `KATEGORIEN` und `AktivitaetService.eintragen` in
   `src/logik/aktivitaeten.py` sowie `AktivitaetRepository.speichern` in
-  `src/speicherung/aktivitaet_repository.py`.
+  `src/speicherung/aktivitaet_repository.py`;
+- *seit #24* `AktivitaetService.loeschen` und `AktivitaetRepository.loeschen`.
 
 Alles andere aus dem Entwurf ist **geplant**. Dazu gehören die Oberfläche, `main`, das
-Lesen und Löschen von Aktivitäten, die Wochenziele und die Wochenübersicht. Bis #49 lag die Modulverwaltung als
+Lesen von Aktivitäten (*bis #24* auch das Löschen), die Wochenziele und die Wochenübersicht. Bis #49 lag die Modulverwaltung als
 Funktionen in `src/anwendungslogik.py` und `src/speicherung.py`.
 
 Jeder Abschnitt trennt deshalb:
@@ -402,3 +403,5 @@ Verbindung noch als Parameter gereicht wurde.
 - **07.12.2026 (Issue #19):** Stand nachgetragen: `AktivitaetService.eintragen` und
   `AktivitaetRepository.speichern` sind implementiert. Die Prinzipien und ihre Belege
   sind sonst unverändert.
+- **07.12.2026 (Issue #24):** Stand nachgetragen: Die beiden Methoden `loeschen` sind
+  implementiert. Die Prinzipien und ihre Belege sind sonst unverändert.

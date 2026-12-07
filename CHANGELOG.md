@@ -55,6 +55,15 @@ Vorgesehen für `v0.9`.
   Kategorie, Modul, Datum und Dauer, Lernzeit
   bleibt beim Umbenennen erhalten) und TC-I-DB-09 (Einträge nach Schließen und erneutem
   Öffnen); TC-U-KAT-01 und TC-I-DB-09 sind mit #19 im Testkonzept ergänzt (#19).
+- Eintrag löschen: `AktivitaetService.loeschen` und `AktivitaetRepository.loeschen`
+  löschen genau den Eintrag mit der übergebenen ID dauerhaft; andere Einträge und Module
+  bleiben unverändert. Eine unbekannte oder schon gelöschte ID wird mit einer Meldung
+  abgelehnt. Noch ohne Sicherheitsabfrage, Liste und Summen in der Oberfläche (REQ-07.1,
+  AC-06.3) (#24).
+- Tests TC-I-AKT-17 bis 19 und TC-I-DB-04: Eintrag mit 30 von 45 + 30 Minuten löschen,
+  unbekannte und schon gelöschte ID, Eintrag ohne Modul löschen, Löschung bleibt nach
+  Schließen und erneutem Öffnen bestehen; TC-I-AKT-19 ist mit #24 im Testkonzept ergänzt
+  (#24).
 
 ### Geändert
 

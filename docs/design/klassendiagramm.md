@@ -128,6 +128,9 @@ implementiert. `AktivitaetService.loeschen` (#24), die lesenden Methoden des
 `_modul_vorhanden_pruefen` sind, wie die Grenzwert-Konstanten, nicht eingezeichnet. Das
 Diagramm selbst ist unverändert.
 
+*Seit Issue #24:* `AktivitaetService.loeschen` und `AktivitaetRepository.loeschen` sind
+mit den Signaturen aus dem Diagramm implementiert. Das Diagramm selbst ist unverändert.
+
 ## Quelle
 
 Das Bild `klassendiagramm.svg` wird mit dem Skript
@@ -158,3 +161,5 @@ py -3.9 docs/design/diagramme_erzeugen.py
 - **07.12.2026 (Issue #19):** Unter „Umgesetzt und geplant“ ergänzt, dass `KATEGORIEN`,
   `AktivitaetService.eintragen` und `AktivitaetRepository.speichern` implementiert sind.
   Das Diagramm ist unverändert.
+- **07.12.2026 (Issue #24):** Unter „Umgesetzt und geplant“ ergänzt, dass die beiden
+  Methoden `loeschen` implementiert sind. Das Diagramm ist unverändert.

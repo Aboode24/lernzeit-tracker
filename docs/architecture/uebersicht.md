@@ -54,6 +54,9 @@ die Prüffunktionen `aktivitaeten.dauer_pruefen` und `aktivitaeten.datum_pruefen
 *Ergänzt nach #19:* Aus der Zeile „Aktivitäten erfassen“ sind jetzt auch
 `AktivitaetService.eintragen` und `AktivitaetRepository.speichern` umgesetzt; Lesen,
 Summen (#22), Löschen (#24) und die Ansicht sind geplant.
+*Ergänzt nach #24:* Das Löschen (`AktivitaetService.loeschen`,
+`AktivitaetRepository.loeschen`) ist umgesetzt; Lesen, Summen (#22) und die Ansicht sind
+geplant.
 
 ## Beispiel: UC-01 – Aktivität eintragen
 
@@ -170,11 +173,12 @@ zusätzlich eine `__init__.py`.
 - `logik/module.py`, seit #8 mit der Längengrenze nach E14;
 - `logik/aktivitaeten.py`, seit #50 mit `dauer_pruefen` und `datum_pruefen`
   (*bis #19:* `KATEGORIEN` und `AktivitaetService` geplant); seit #19 auch mit
-  `KATEGORIEN` und `AktivitaetService.eintragen` (`loeschen` geplant, #24);
+  `KATEGORIEN` und `AktivitaetService.eintragen` (`loeschen` geplant, #24; *seit #24*
+  umgesetzt);
 - `logik/kalenderwoche.py`, seit #51 vollständig;
 - `speicherung/modul_repository.py`;
 - `speicherung/aktivitaet_repository.py`, seit #19 nur mit `speichern` (lesende Methoden
-  #22, `loeschen` #24);
+  #22, `loeschen` #24); *seit #24* auch mit `loeschen`;
 - `speicherung/datenbank.py`, seit #23 mit `verbindung_oeffnen` und `tabellen_anlegen`
   für alle drei Tabellen (*bis #23* nur `tabellen_anlegen` für die Tabelle `modul`);
 - die `__init__.py` von `logik/` und `speicherung/`.
@@ -264,3 +268,5 @@ eingeschränkte Teile sind ausdrücklich genannt.
 - **07.12.2026 (Issue #19):** Implementierungsstand unter der Aufgabentabelle und bei den
   geplanten Python-Modulen ergänzt: `AktivitaetService.eintragen` und
   `speicherung/aktivitaet_repository.py` mit `speichern` sind umgesetzt.
+- **07.12.2026 (Issue #24):** Implementierungsstand an denselben zwei Stellen ergänzt:
+  Die beiden Methoden `loeschen` sind umgesetzt.
