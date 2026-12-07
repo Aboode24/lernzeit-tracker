@@ -130,6 +130,42 @@ class TestPersistenz(unittest.TestCase):
              ("2026-11-13", 120, "Arbeit", None)]
         )
 
+    # TC-I-DB-04 · AC-06.3, REQ-06.1, REQ-07
+    def test_geloeschter_eintrag_nach_neuem_oeffnen(self):
+        dateipfad = _dateipfad_erzeugen(self)
+        verbindung = verbindung_oeffnen(dateipfad)
+        tabellen_anlegen(verbindung)
+        modul_repository = ModulRepository(verbindung)
+        modul_repository.speichern("Mathematik")
+        service = AktivitaetService(
+            AktivitaetRepository(verbindung), modul_repository
+        )
+        heute = date(2026, 11, 13)
+        service.eintragen("12.11.2026", "45", "Lernen", 1, heute)
+        service.eintragen("13.11.2026", "30", "Lernen", 1, heute)
+        # Die ID wird per SQL gelesen, bis #22 Einträge mit ID lädt.
+        aktivitaet_id = verbindung.execute(
+            "SELECT aktivitaet_id FROM aktivitaet "
+            "WHERE dauer_minuten = ?", (30,)
+        ).fetchone()[0]
+        service.loeschen(aktivitaet_id)
+        verbindung.close()
+
+        neue_verbindung = _oeffnen(self, dateipfad)
+        tabellen_anlegen(neue_verbindung)
+
+        self.assertEqual(
+            neue_verbindung.execute(
+                "SELECT datum, dauer_minuten, kategorie, modul_id "
+                "FROM aktivitaet ORDER BY aktivitaet_id"
+            ).fetchall(),
+            [("2026-11-12", 45, "Lernen", 1)]
+        )
+        self.assertEqual(
+            ModulRepository(neue_verbindung).alle_laden(),
+            [Modul(modul_id=1, name="Mathematik")]
+        )
+
 
 class TestDatenbankbedingungen(unittest.TestCase):
 

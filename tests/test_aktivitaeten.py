@@ -1,4 +1,4 @@
-"""Tests der Aktivitäten: aktivitaeten, AktivitaetService, Repository."""
+"""Tests zu aktivitaeten, AktivitaetService und AktivitaetRepository."""
 import unittest
 from datetime import date
 
@@ -23,6 +23,23 @@ ZEILEN_SQL = (
     "SELECT datum, dauer_minuten, kategorie, modul_id "
     "FROM aktivitaet ORDER BY aktivitaet_id"
 )
+
+
+def _dienste_aufbauen(testfall):
+    """Baut Datenbank, ModulService und AktivitaetService auf.
+
+    Die Verbindung liegt im Arbeitsspeicher und hat wie später in
+    main die Fremdschlüsselprüfung eingeschaltet.
+    """
+    testfall.verbindung = verbindung_oeffnen(":memory:")
+    testfall.addCleanup(testfall.verbindung.close)
+    tabellen_anlegen(testfall.verbindung)
+    testfall.modul_repository = ModulRepository(testfall.verbindung)
+    testfall.modul_service = ModulService(testfall.modul_repository)
+    testfall.service = AktivitaetService(
+        AktivitaetRepository(testfall.verbindung),
+        testfall.modul_repository,
+    )
 
 
 class TestDauerPruefen(unittest.TestCase):
@@ -205,15 +222,7 @@ class TestAktivitaetEintragen(unittest.TestCase):
     """
 
     def setUp(self):
-        # Verbindung wie später in main: Fremdschlüssel eingeschaltet
-        self.verbindung = verbindung_oeffnen(":memory:")
-        self.addCleanup(self.verbindung.close)
-        tabellen_anlegen(self.verbindung)
-        modul_repository = ModulRepository(self.verbindung)
-        self.modul_service = ModulService(modul_repository)
-        self.service = AktivitaetService(
-            AktivitaetRepository(self.verbindung), modul_repository
-        )
+        _dienste_aufbauen(self)
 
     def _mathematik_anlegen(self):
         self.modul_service.anlegen("Mathematik")
@@ -373,3 +382,78 @@ class TestAktivitaetEintragen(unittest.TestCase):
             ).fetchall(),
             [("Mathematik 1", 75)]
         )
+
+
+class TestAktivitaetLoeschen(unittest.TestCase):
+    """Integrationstests zum Löschen nach Testkonzept 6.2 (REQ-07).
+
+    Ausgangslage wie AC-07.1: Mathematik mit 45 und 30 Minuten.
+    """
+
+    def setUp(self):
+        _dienste_aufbauen(self)
+        self.modul_service.anlegen("Mathematik")
+        self.service.eintragen("12.11.2026", "45", "Lernen", 1, HEUTE)
+        self.service.eintragen("13.11.2026", "30", "Lernen", 1, HEUTE)
+
+    def _zeilen(self):
+        return self.verbindung.execute(ZEILEN_SQL).fetchall()
+
+    def _id_mit_dauer(self, minuten):
+        # Eine Methode zum Laden der Einträge mit ID folgt mit #22;
+        # bis dahin wird die ID per SQL gelesen (Coding-Standard 9).
+        return self.verbindung.execute(
+            "SELECT aktivitaet_id FROM aktivitaet "
+            "WHERE dauer_minuten = ?", (minuten,)
+        ).fetchone()[0]
+
+    def _lernzeit_je_modul(self):
+        return self.verbindung.execute(
+            "SELECT m.name, SUM(a.dauer_minuten) FROM aktivitaet a "
+            "JOIN modul m ON a.modul_id = m.modul_id "
+            "GROUP BY m.name"
+        ).fetchall()
+
+    # TC-I-AKT-17 · AC-07.1 (Logik, Datenbank) · LOE-G1, MOD-G1
+    def test_eintrag_mit_30_minuten_loeschen(self):
+        self.service.loeschen(self._id_mit_dauer(30))
+
+        self.assertEqual(
+            self._zeilen(), [("2026-11-12", 45, "Lernen", 1)]
+        )
+        self.assertEqual(self._lernzeit_je_modul(), [("Mathematik", 45)])
+        # Das Modul des gelöschten Eintrags bleibt erhalten.
+        self.assertEqual(
+            [modul.name for modul in self.modul_service.alle_laden()],
+            ["Mathematik"]
+        )
+
+    # TC-I-AKT-18 · Schnittstellenentwurf · LOE-U1
+    def test_unbekannte_id(self):
+        with self.assertRaisesRegex(ValueError, "nicht gefunden"):
+            self.service.loeschen(99)
+        self.assertEqual(self._lernzeit_je_modul(), [("Mathematik", 75)])
+
+    # TC-I-AKT-18 · Schnittstellenentwurf · LOE-U1 (schon gelöscht)
+    def test_denselben_eintrag_zweimal_loeschen(self):
+        aktivitaet_id = self._id_mit_dauer(30)
+        self.service.loeschen(aktivitaet_id)
+
+        with self.assertRaisesRegex(ValueError, "nicht gefunden"):
+            self.service.loeschen(aktivitaet_id)
+        self.assertEqual(
+            self._zeilen(), [("2026-11-12", 45, "Lernen", 1)]
+        )
+
+    # TC-I-AKT-19 · REQ-07, E4 · LOE-G1, MOD-G2 (ergänzt mit #24)
+    def test_eintrag_ohne_modul_loeschen(self):
+        self.service.eintragen("13.11.2026", "120", "Arbeit", None, HEUTE)
+
+        self.service.loeschen(self._id_mit_dauer(120))
+
+        self.assertEqual(
+            self._zeilen(),
+            [("2026-11-12", 45, "Lernen", 1),
+             ("2026-11-13", 30, "Lernen", 1)]
+        )
+        self.assertEqual(self._lernzeit_je_modul(), [("Mathematik", 75)])

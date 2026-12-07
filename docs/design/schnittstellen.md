@@ -1,10 +1,10 @@
 # Schnittstellenentwurf
 
 **Stand:** 05.12.2026 (Issue #16); Stand der Umsetzung am 06.12.2026 ergänzt (Issues #49,
-#8, #23, #50 und #51) und am 07.12.2026 (Issue #19).
+#8, #23, #50 und #51) und am 07.12.2026 (Issues #19 und #24).
 **Überwiegend geplant;** implementiert sind bisher nur die Modulverwaltung, die
 Funktionsmodule `datenbank` und `kalenderwoche`, die Prüffunktionen für Dauer und Datum
-und das Eintragen einer Aktivität (siehe unten). Grundlage sind
+und das Eintragen und Löschen einer Aktivität (siehe unten). Grundlage sind
 [ADR-004](../architecture/adr-004-verfeinerung-der-schichten.md) und das
 [UML-Klassendiagramm](klassendiagramm.md). Dieses Dokument ersetzt den Schnittstellenentwurf
 vom 03.12.2026 mit vier Python-Modulen und Funktionen nach
@@ -70,8 +70,8 @@ keine Ausnahmen aus; ob `montag` wirklich ein Montag ist, prüfen nach dem Entwu
 `AktivitaetRepository.speichern` (`src/speicherung/aktivitaet_repository.py`)
 implementiert, mit Parametern, Rückgaben und Ausnahmen wie unten. `eintragen` prüft
 Datum, Dauer, Kategorie und Modul in dieser Reihenfolge, speichert erst danach und gibt
-das Datum zurück (L-2). Noch geplant sind `AktivitaetService.loeschen` (#24), die
-lesenden Methoden des `AktivitaetRepository` und das Datenobjekt `Aktivitaet` (#22).
+das Datum zurück (L-2). Noch geplant sind `AktivitaetService.loeschen` (#24, *seit #24*
+implementiert, siehe unten), die lesenden Methoden des `AktivitaetRepository` und das Datenobjekt `Aktivitaet` (#22).
 T-4 ist als Vorabprüfung in derselben Transaktion umgesetzt (am 07.12.2026 bestätigt; siehe
 [Datenmodell](datenmodell.md#wo-welche-regel-geprüft-wird)). Die neuen
 Meldungstexte des `ValueError` sind:
@@ -83,6 +83,17 @@ Meldungstexte des `ValueError` sind:
 | `AktivitaetService.eintragen` | Lernen ohne Modul, Module vorhanden (AC-03.2, L-1) | „Bitte wähle ein Modul für die Lernaktivität.“ |
 | `AktivitaetService.eintragen` | Lernen ohne Modul, kein Modul vorhanden (AC-03.3, L-1) | „Bitte lege zuerst ein Modul an. Eine Lernaktivität braucht ein Modul.“ |
 | `AktivitaetRepository.speichern` | Modul existiert nicht (T-4) | „Dieses Modul wurde nicht gefunden.“ |
+
+*Seit #24 (07.12.2026)* sind auch `AktivitaetService.loeschen` und
+`AktivitaetRepository.loeschen` implementiert, mit Parametern, Rückgaben und Ausnahmen wie
+unten. Der Service gibt die ID an das Repository weiter. Das Repository löscht in einer
+Transaktion mit `DELETE ... WHERE aktivitaet_id = ?` und erkennt eine nicht vorhandene ID
+an `rowcount == 0`, wie `ModulRepository.umbenennen`. Die Sicherheitsabfrage bleibt nach
+dem Entwurf in der Oberfläche (`AktivitaetAnsicht._loeschen_klicken`, #26). Neue Meldung:
+
+| Methode | Fall | Meldung |
+|---|---|---|
+| `AktivitaetRepository.loeschen` (über `AktivitaetService.loeschen`) | keine Aktivität mit dieser ID (LOE-U1) | „Dieser Eintrag wurde nicht gefunden.“ |
 
 Alle anderen Klassen, Methoden und Funktionen dieses Dokuments sind **geplant**. Die
 früheren Funktionsnamen zeigt die
@@ -529,3 +540,6 @@ Eintrags ist inzwischen als Entscheidung E23 in den
   Vorabprüfung; Meldungstexte für Kategorie und Modul festgelegt. Parameter, Rückgaben und
   Ausnahmen sind unverändert. Am selben Tag die bestätigte Umsetzung von T-4 auch unter
   „Grundsätze“, Punkt 7, nachgetragen.
+- **07.12.2026 (Issue #24):** „Stand der Umsetzung“ ergänzt: `AktivitaetService.loeschen`
+  und `AktivitaetRepository.loeschen` umgesetzt; Meldungstext für eine unbekannte ID
+  festgelegt. Parameter, Rückgaben und Ausnahmen sind unverändert.

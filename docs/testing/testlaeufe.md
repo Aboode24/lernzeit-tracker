@@ -1196,6 +1196,224 @@ nicht als Zweige. Dass sie ausgeführt werden, zeigen nur die Testfälle der Tab
 Die Mehrfachbedingung „Lernen ohne Modul“ ist in [Lauf 10](#überdeckungsmessung-c0-und-c1)
 ausgewertet (vier Kombinationen).
 
+## Lauf 12 – Aktivität löschen (Issue #24)
+
+| Merkmal | Wert |
+|---|---|
+| Datum | 07.12.2026 |
+| Branch | `aktivitaeten-loeschen-24` |
+| Geprüfter Stand | Arbeitsstand **vor dem Commit**: Commit `77430e2` (Merge von PR #66) plus die noch nicht committeten Änderungen in `src/logik/aktivitaeten.py`, `src/speicherung/aktivitaet_repository.py`, `tests/test_aktivitaeten.py` und `tests/test_datenbank.py` |
+| Art des Laufs | von Claude Code auf meinem Windows-PC ausgeführt; Ausgabe unverändert übernommen. Ein eigener Kontrolllauf nach dem Commit steht noch aus. |
+| Umgebung | Windows-PC, Python 3.9.1 (`py -3.9`), SQLite 3.33.0, coverage.py 7.10.7 (keine neue Installation) |
+| Bezug | Issue #24; REQ-07.1 (Logik und Speicherung), REQ-06.1 (AC-06.3); E6 |
+| Gesamtergebnis | 77 von 77 bestanden, Ausgabe `OK` |
+| Laufzeit | 0,682 Sekunden |
+
+Neu gegenüber Lauf 11 (die 72 bisherigen Tests sind fachlich unverändert):
+
+- In `tests/test_aktivitaeten.py` die Klasse `TestAktivitaetLoeschen` mit TC-I-AKT-17, 18
+  (zwei Testmethoden: unbekannte ID 99 und denselben Eintrag zweimal löschen) und dem mit
+  #24 ergänzten TC-I-AKT-19. Ausgangslage ist AC-07.1 (Mathematik 45 und 30 Minuten).
+- In `tests/test_datenbank.py` TC-I-DB-04 (gelöschter Eintrag bleibt nach Schließen und
+  erneutem Öffnen gelöscht, das Modul bleibt).
+- Refactoring der Tests vor dem Red-Lauf: Der Aufbau von Datenbank und Services steht jetzt
+  in der Hilfsfunktion `_dienste_aufbauen`, die `TestAktivitaetEintragen` und
+  `TestAktivitaetLoeschen` gemeinsam nutzen; vorher stand er im `setUp` der ersten Klasse.
+  Der Modul-Docstring der Testdatei war seit #19 mit 73 Zeichen zu lang und wurde gekürzt.
+
+**Lauf vor der Implementierung (Test-First, Red):** Zuerst die Tests geschrieben. Damit
+der Red-Lauf nicht an fehlenden Methoden scheitert, gab es `AktivitaetService.loeschen`
+und `AktivitaetRepository.loeschen` nur als Hüllen mit Docstring und ohne Anweisung.
+Befehl `py -3.9 -m unittest discover -s tests -t .`, tatsächliches Ergebnis:
+`Ran 77 tests`, `FAILED (failures=5)`, **keine** `errors`. Betroffen waren genau die fünf
+neuen Testmethoden; die 72 bisherigen bestanden, auch nach dem Refactoring. Alle fünf
+Fehlschläge sind fachlich (`AssertionError`):
+
+| Testmethode | Fehlschlag |
+|---|---|
+| `test_eintrag_mit_30_minuten_loeschen` (TC-I-AKT-17) | Liste enthält noch den Eintrag mit 30 Minuten |
+| `test_unbekannte_id` (TC-I-AKT-18) | `ValueError not raised` |
+| `test_denselben_eintrag_zweimal_loeschen` (TC-I-AKT-18) | `ValueError not raised` |
+| `test_eintrag_ohne_modul_loeschen` (TC-I-AKT-19) | Liste enthält noch den Eintrag Arbeit 120 |
+| `test_geloeschter_eintrag_nach_neuem_oeffnen` (TC-I-DB-04) | nach dem Öffnen noch beide Einträge |
+
+Ein technischer Testfehler (Error) wäre z. B. ein `AttributeError`, weil es die Methode
+nicht gibt, oder ein `IndexError` im Testcode. Solche Fehler gab es in diesem Red-Lauf
+nicht, weil die Hüllen vorhanden waren.
+
+**Erster Green-Lauf:** 77 von 77 bestanden. Ruff meldete danach einen berechtigten Befund
+(siehe [Ruff-Lauf 11](#ruff-lauf-11--aktivität-löschen-issue-24)); nach der Korrektur
+des Docstrings ist dies der protokollierte Lauf.
+
+### Befehle
+
+```powershell
+git --no-pager log -1 --oneline
+py -3.9 --version
+py -3.9 -c "import sqlite3; print(sqlite3.sqlite_version)"
+py -3.9 -m unittest discover -s tests -t . -v
+py -3.9 -m unittest tests.test_architektur -v
+```
+
+### Tatsächliche Konsolenausgabe
+
+```text
+77430e2 Merge pull request #66 from Aboode24/aktivitaeten-19
+Python 3.9.1
+3.33.0
+test_andere_kategorie_mit_modul (tests.test_aktivitaeten.TestAktivitaetEintragen) ... ok
+test_arbeit_ohne_modul (tests.test_aktivitaeten.TestAktivitaetEintragen) ... ok
+test_freizeit_und_sonstiges_ohne_modul (tests.test_aktivitaeten.TestAktivitaetEintragen) ... ok
+test_grenzwerte_der_dauer_werden_gespeichert (tests.test_aktivitaeten.TestAktivitaetEintragen) ... ok
+test_lernaktivitaet_mit_modul (tests.test_aktivitaeten.TestAktivitaetEintragen) ... ok
+test_lernen_mit_unbekanntem_modul (tests.test_aktivitaeten.TestAktivitaetEintragen) ... ok
+test_lernen_ohne_modul_keine_module (tests.test_aktivitaeten.TestAktivitaetEintragen) ... ok
+test_lernen_ohne_modul_module_vorhanden (tests.test_aktivitaeten.TestAktivitaetEintragen) ... ok
+test_umbenennen_erhaelt_lernzeit (tests.test_aktivitaeten.TestAktivitaetEintragen) ... ok
+test_unbekannte_kategorie (tests.test_aktivitaeten.TestAktivitaetEintragen) ... ok
+test_ungueltiges_datum_oder_dauer_speichert_nichts (tests.test_aktivitaeten.TestAktivitaetEintragen) ... ok
+test_denselben_eintrag_zweimal_loeschen (tests.test_aktivitaeten.TestAktivitaetLoeschen) ... ok
+test_eintrag_mit_30_minuten_loeschen (tests.test_aktivitaeten.TestAktivitaetLoeschen) ... ok
+test_eintrag_ohne_modul_loeschen (tests.test_aktivitaeten.TestAktivitaetLoeschen) ... ok
+test_unbekannte_id (tests.test_aktivitaeten.TestAktivitaetLoeschen) ... ok
+test_falsches_format_aus_ac (tests.test_aktivitaeten.TestDatumPruefen) ... ok
+test_gestern (tests.test_aktivitaeten.TestDatumPruefen) ... ok
+test_gueltige_kalendertage (tests.test_aktivitaeten.TestDatumPruefen) ... ok
+test_heute (tests.test_aktivitaeten.TestDatumPruefen) ... ok
+test_leeres_datum (tests.test_aktivitaeten.TestDatumPruefen) ... ok
+test_leerzeichen_am_rand_entfernen (tests.test_aktivitaeten.TestDatumPruefen) ... ok
+test_morgen (tests.test_aktivitaeten.TestDatumPruefen) ... ok
+test_tag_gibt_es_nicht (tests.test_aktivitaeten.TestDatumPruefen) ... ok
+test_weitere_falsche_formate (tests.test_aktivitaeten.TestDatumPruefen) ... ok
+test_weitere_ungueltige_tage (tests.test_aktivitaeten.TestDatumPruefen) ... ok
+test_1441_minuten (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_andere_ziffernzeichen (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_dezimalzahl (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_exponent (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_fuehrende_null_erlaubt (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_gueltige_dauer (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_gueltige_grenzwerte (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_leere_dauer (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_leerzeichen_am_rand_entfernen (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_null_minuten (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_text (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_trennzeichen (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_vorzeichen (tests.test_aktivitaeten.TestDauerPruefen) ... ok
+test_vier_feste_kategorien (tests.test_aktivitaeten.TestKategorien) ... ok
+test_importe_nur_von_oben_nach_unten (tests.test_architektur.TestArchitektur) ... ok
+test_keine_netzwerkmodule (tests.test_architektur.TestArchitektur) ... ok
+test_pruefung_erkennt_netzwerkimporte (tests.test_architektur.TestArchitektur) ... ok
+test_pruefung_erkennt_verstoesse (tests.test_architektur.TestArchitektur) ... ok
+test_neue_datei_mit_leeren_tabellen (tests.test_datenbank.TestDatenbankAnlegen) ... ok
+test_tabellen_zweimal_anlegen (tests.test_datenbank.TestDatenbankAnlegen) ... ok
+test_bedingungen_lehnen_ungueltige_daten_ab (tests.test_datenbank.TestDatenbankbedingungen) ... ok
+test_fremdschluessel_wirkt (tests.test_datenbank.TestDatenbankbedingungen) ... ok
+test_eintraege_nach_neuem_oeffnen (tests.test_datenbank.TestPersistenz) ... ok
+test_geloeschter_eintrag_nach_neuem_oeffnen (tests.test_datenbank.TestPersistenz) ... ok
+test_module_nach_neuem_oeffnen (tests.test_datenbank.TestPersistenz) ... ok
+test_kw_52 (tests.test_kalenderwoche.TestErgaenzteGrenzfaelle) ... ok
+test_start_am_07_12_2026 (tests.test_kalenderwoche.TestErgaenzteGrenzfaelle) ... ok
+test_weitere_wochengrenzen (tests.test_kalenderwoche.TestErgaenzteGrenzfaelle) ... ok
+test_kw_nach_iso_8601 (tests.test_kalenderwoche.TestKalenderwoche) ... ok
+test_wechsel_ueber_jahreswechsel (tests.test_kalenderwoche.TestWocheWechseln) ... ok
+test_montag_beginnt_neue_woche (tests.test_kalenderwoche.TestWochenbeginn) ... ok
+test_tage_einer_woche (tests.test_kalenderwoche.TestWochenbeginn) ... ok
+test_woche_ueber_jahreswechsel (tests.test_kalenderwoche.TestWochenbeginn) ... ok
+test_doppelter_modulname (tests.test_module.TestModulAnlegen) ... ok
+test_leeren_namen_nicht_anlegen (tests.test_module.TestModulAnlegen) ... ok
+test_name_mit_50_zeichen_anlegen (tests.test_module.TestModulAnlegen) ... ok
+test_name_mit_51_zeichen_nicht_anlegen (tests.test_module.TestModulAnlegen) ... ok
+test_name_ohne_randleerzeichen_speichern (tests.test_module.TestModulAnlegen) ... ok
+test_eigenen_namen_anders_schreiben (tests.test_module.TestModulUmbenennen) ... ok
+test_modul_umbenennen (tests.test_module.TestModulUmbenennen) ... ok
+test_umbenennen_doppelter_name (tests.test_module.TestModulUmbenennen) ... ok
+test_umbenennen_in_50_zeichen (tests.test_module.TestModulUmbenennen) ... ok
+test_umbenennen_in_51_zeichen (tests.test_module.TestModulUmbenennen) ... ok
+test_umbenennen_leerer_name (tests.test_module.TestModulUmbenennen) ... ok
+test_unbekannte_modul_id (tests.test_module.TestModulUmbenennen) ... ok
+test_module_laden (tests.test_module.TestModulliste) ... ok
+test_gueltige_laengen (tests.test_module.TestModulname) ... ok
+test_leerer_name (tests.test_module.TestModulname) ... ok
+test_leerzeichen_entfernen (tests.test_module.TestModulname) ... ok
+test_name_mit_51_zeichen (tests.test_module.TestModulname) ... ok
+test_nur_leerzeichen (tests.test_module.TestModulname) ... ok
+test_randleerzeichen_zaehlen_nicht (tests.test_module.TestModulname) ... ok
+
+----------------------------------------------------------------------
+Ran 77 tests in 0.682s
+
+OK
+```
+
+Der Architekturtest allein ergab `Ran 4 tests in 0.019s`, `OK`; die Importe der beiden
+geänderten Dateien sind unverändert. Nach dem Lauf gab es im Projektordner keine Datei
+`lernzeit.db`.
+
+### Überdeckungsmessung (C0 und C1) nach #24
+
+```powershell
+py -3.9 -m coverage run --branch --source=src -m unittest discover -s tests -t .
+py -3.9 -m coverage report --show-missing --omit="src/oberflaeche/*,src/main.py"
+```
+
+```text
+Name                                       Stmts   Miss Branch BrPart  Cover   Missing
+--------------------------------------------------------------------------------------
+src\__init__.py                                0      0      0      0   100%
+src\datenobjekte.py                            5      0      0      0   100%
+src\logik\__init__.py                          0      0      0      0   100%
+src\logik\aktivitaeten.py                     59      0     22      0   100%
+src\logik\kalenderwoche.py                     9      0      0      0   100%
+src\logik\module.py                           20      0      4      0   100%
+src\speicherung\__init__.py                    0      0      0      0   100%
+src\speicherung\aktivitaet_repository.py      21      0      6      0   100%
+src\speicherung\datenbank.py                  11      0      0      0   100%
+src\speicherung\modul_repository.py           25      0      6      0   100%
+--------------------------------------------------------------------------------------
+TOTAL                                        150      0     38      0   100%
+```
+
+**Messgrundlage:** C0 ist die Anweisungsmessung von coverage.py (`Stmts`/`Miss`:
+ausführbare Anweisungen nach Zeilen, ohne Kommentare und Docstrings). C1 ist die
+Zweigmessung mit `--branch` (`Branch`/`BrPart`). **Messumfang:** alle Dateien in `src/`;
+`src/oberflaeche/` und `src/main.py` sind ausgenommen (gibt es noch nicht). Die Datei
+`.coverage` wurde nach der Messung gelöscht.
+
+| Datei | C0 (Anweisungen) | C1 (Zweige) |
+|---|---|---|
+| `src/logik/aktivitaeten.py` | 59 von 59 (100 %) | 22 von 22 (100 %) |
+| `src/speicherung/aktivitaet_repository.py` | 21 von 21 (100 %) | 6 von 6 (100 %) |
+| übrige Dateien in `src/` | 70 von 70 (100 %) | 10 von 10 (100 %) |
+| **gesamt** | **150 von 150 (100 %)** | **38 von 38 (100 %), 0 nur teilweise** |
+
+Gegenüber Lauf 11 (143/143, 36/36) kamen 7 Anweisungen und 2 Zweige hinzu: in
+`AktivitaetService.loeschen` eine Anweisung ohne Verzweigung; in
+`AktivitaetRepository.loeschen` die Entscheidung `rowcount == 0` (Zeile 76) mit den
+Zweigen 76→77 (Fehler, TC-I-AKT-18) und 76→Ende (gelöscht, TC-I-AKT-17, 19, TC-I-DB-04).
+Es gibt keine nicht ausgeführte Anweisung und keinen nicht ausgeführten Zweig.
+
+**Nicht getestete Ausnahmewege:** Ein `sqlite3.Error` beim `DELETE` (z. B. gesperrte
+Datei) wird nicht abgefangen; der `with`-Block rollt die Transaktion dann zurück. Das ist
+nicht getestet. coverage.py zählt Ausnahmewege nicht als Zweige.
+
+### Auswertung
+
+- Alle 72 bisherigen Tests bestehen unverändert.
+- **Kombination:** gelöschter Eintrag mit Modul (TC-I-AKT-17, Lernen) und ohne Modul
+  (TC-I-AKT-19, Arbeit); jeweils bleiben die übrigen Einträge, die Summe je Modul und das
+  Modul selbst erhalten. Ungültige Klasse LOE-U1 mit zwei Vertretern: nie vergebene ID 99
+  und eine schon gelöschte ID (TC-I-AKT-18).
+- **Persistenz:** Die Löschung bleibt nach Schließen und erneutem Öffnen bestehen
+  (TC-I-DB-04, AC-06.3 auf Datenbankebene).
+- Nicht geprüft sind Wochenziele: Es gibt noch keinen `WochenzielService` (#21). Das
+  `DELETE` betrifft nur die Tabelle `aktivitaet`. Klarstellung vom 07.12.2026: Bei #21
+  wird zusätzlich geprüft, dass das Löschen einer Aktivität die gespeicherten Wochenziele
+  nicht verändert. Das ist vom vollständigen Persistenztest TC-I-DB-03 zu unterscheiden,
+  der wie im Testkonzept (Abschnitt 6.3) bei #22 bleibt.
+- Sicherheitsabfrage, Abbruch (AC-07.2) und die Aktualisierung der Anzeige nach dem
+  Löschen gehören zur Oberfläche in #26, Liste und Summen in der Logik zu #22, die Abnahme
+  zu #28.
+
 ## Statische Prüfung mit Ruff
 
 ### Ruff-Lauf 1 – erster Lauf auf dem vorhandenen Code
@@ -1522,6 +1740,28 @@ in `src/` keine Zeile länger als 79 Zeichen und kein Kommentar oder Docstring l
 
 In den geänderten Zeilen von `tests/test_aktivitaeten.py` ist keine Zeile länger als 79
 Zeichen und kein Kommentar länger als 72 Zeichen.
+
+### Ruff-Lauf 11 – Aktivität löschen (Issue #24)
+
+| Merkmal | Wert |
+|---|---|
+| Datum | 07.12.2026 |
+| Geprüfter Stand | derselbe Arbeitsstand wie in [Lauf 12](#lauf-12--aktivität-löschen-issue-24), vor dem Commit |
+| Art des Laufs | von Claude Code auf meinem Windows-PC ausgeführt |
+| Werkzeug | Ruff 0.17.6, Einstellungen aus `ruff.toml` (unverändert) |
+| Befehl | `py -3.9 -m ruff check src tests` |
+| Tatsächliche Ausgabe auf dem fertigen Stand | `All checks passed!` |
+
+#### Befund während der Arbeit
+
+| Regel | Datei | Befund | Bewertung und Maßnahme |
+|---|---|---|---|
+| `E501` | `src/logik/aktivitaeten.py`, Zeile 6 | Zeile zu lang (85 > 79) im Modul-Docstring | berechtigt: Docstring neu umbrochen. Der neue Klassen-Docstring von `AktivitaetService` wurde zusätzlich auf 72 Zeichen gekürzt. |
+
+Zusätzlich geprüft, was Ruff nicht prüft: In den vier geänderten Dateien ist keine Zeile
+länger als 79 Zeichen und keine Kommentar- oder Docstring-Zeile länger als 72 Zeichen.
+Dabei fiel der Modul-Docstring von `tests/test_aktivitaeten.py` auf (73 Zeichen, seit
+#19); er wurde gekürzt.
 
 ## Schemaprüfung des Datenbankentwurfs
 

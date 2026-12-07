@@ -289,7 +289,8 @@ Abnahmetest, `NT-…` Qualitätsanforderung. **VE** = `ValueError` mit Meldung
 | TC-I-AKT-15 | Dauer `"1440"` bzw. `"1"` | gespeichert | GW | AC-02.3, AC-02.7 |
 | TC-I-AKT-16 | 75 Min. zu „Mathe“, dann „Mathe“ → „Mathematik 1“ | Einträge zeigen den neuen Namen; Summe 75 | – | AC-01.4 (Rest) |
 | TC-I-AKT-17 | Eintrag mit 30 Min. löschen (45 und 30 vorhanden) | nur 45 bleibt | LOE-G1 | AC-07.1 |
-| TC-I-AKT-18 | ID 99 löschen | VE | LOE-U1 | – |
+| TC-I-AKT-18 | ID 99 löschen. *Konkretisiert mit #24:* zweiter Vertreter derselben Klasse ist die ID eines eben gelöschten Eintrags (zweimal löschen) | VE; übrige Einträge unverändert | LOE-U1 | – (Schnittstellenentwurf) |
+| TC-I-AKT-19 | Arbeit 120 Min. ohne Modul löschen (Lernen 45 und 30 vorhanden) (ergänzt mit #24) | nur die beiden Lerneinträge bleiben; Summe Mathematik 75 | LOE-G1, MOD-G2 | REQ-07; E4 |
 
 **Wochenziele** (`WochenzielService` mit `WochenzielRepository`; KW 47 = 16.11., KW 48 =
 23.11., KW 49 = 30.11., KW 50 = 07.12.2026; `tests/test_wochenziele.py`)
@@ -358,7 +359,7 @@ Abnahmetest, `NT-…` Qualitätsanforderung. **VE** = `ValueError` mit Meldung
 | #50 Datum und Dauer | TC-U-DAU-01 bis 13, TC-U-DAT-01 bis 10 |
 | #51 Kalenderwoche | TC-U-KW-01 bis 05; dazu TC-U-KW-06 bis 08 (ergänzt mit #51) |
 | #19, #20 Aktivität, Modulzuordnung | TC-I-AKT-01 bis 16; dazu TC-U-KAT-01 und TC-I-DB-09 (ergänzt mit #19). *Seit #19* alle ausgeführt. |
-| #24 Eintrag löschen | TC-I-AKT-17, 18, TC-I-DB-04 |
+| #24 Eintrag löschen | TC-I-AKT-17, 18, TC-I-DB-04; dazu TC-I-AKT-19 (ergänzt mit #24). *Seit #24* alle ausgeführt. |
 | #21 Wochenziel | TC-U-ZIE-01 bis 08, TC-I-ZIE-01 bis 13, TC-I-DB-05 |
 | #52 Zielvergleich | TC-U-VGL-01 bis 03, TC-I-UEB-05 bis 09 |
 | #22 Wochenübersicht | TC-I-UEB-01 bis 04, 10 bis 13, TC-I-DB-03 |
@@ -453,7 +454,7 @@ Ruff vor jedem Pull Request; jeder Befund wird einzeln bewertet
 | Stufe | geplant | ausgeführt (Stand 07.12.2026) |
 |---|---|---|
 | Unit (TC-U) | 51 Testfälle, viele mit mehreren Werten (47 in der ersten Fassung; TC-U-KW-06 bis 08 mit #51, TC-U-KAT-01 mit #19 ergänzt) | 38 (TC-U-NAM-01 bis 06, TC-U-DAU-01 bis 13, TC-U-DAT-01 bis 10, TC-U-KW-01 bis 08, TC-U-KAT-01) |
-| Integration (TC-I) | 66 Testfälle (60 in der ersten Fassung; TC-I-MOD-10 und 11 mit #8, TC-I-DB-07, TC-I-DB-08 und TC-I-ARC-02 mit #23, TC-I-DB-09 mit #19 ergänzt) | 35 (TC-I-MOD-01 bis 11, TC-I-AKT-01 bis 16, TC-I-DB-01, 02, 06 bis 09, TC-I-ARC-01 und 02) |
+| Integration (TC-I) | 67 Testfälle (60 in der ersten Fassung; TC-I-MOD-10 und 11 mit #8, TC-I-DB-07, TC-I-DB-08 und TC-I-ARC-02 mit #23, TC-I-DB-09 mit #19, TC-I-AKT-19 mit #24 ergänzt) | 39 (TC-I-MOD-01 bis 11, TC-I-AKT-01 bis 19, TC-I-DB-01, 02, 04, 06 bis 09, TC-I-ARC-01 und 02) |
 | System (ST) | 10 | 0 |
 | Abnahme (AT) | 65 | 0 |
 | Qualität (NT) | 4 | 0 |
@@ -506,6 +507,14 @@ TC-U-KAT-01 (die Konstante `KATEGORIEN` hatte keinen eigenen Testfall) und TC-I-
 Wochenziele und bleibt bei #22). Die erste Überdeckungsmessung nach Abschnitt 9 steht in
 [testlaeufe.md](testlaeufe.md#lauf-10--aktivität-speichern-issue-19).
 
+*Seit #24:* TC-I-AKT-17, 18 und TC-I-DB-04 sind umgesetzt und ausgeführt. TC-I-AKT-17 prüft
+die Summe von 45 Minuten per SQL (Lesemethoden mit #22). TC-I-AKT-18 ist mit einem zweiten
+Vertreter von LOE-U1 konkretisiert (denselben Eintrag zweimal löschen). Neu ergänzt ist
+TC-I-AKT-19: TC-I-AKT-17 löscht nur eine Lernaktivität mit Modul; TC-I-AKT-19 deckt das
+Löschen eines Eintrags ohne Modul ab (Kombination LOE-G1 × MOD-G2 nach Abschnitt 5).
+Ergebnisse stehen in
+[testlaeufe.md](testlaeufe.md#lauf-12--aktivität-löschen-issue-24).
+
 ## Änderungen
 
 - **06.12.2026 (Issue #18):** Erste Fassung nach dem Feedback vom 04.12.2026, auf
@@ -533,3 +542,5 @@ Wochenziele und bleibt bei #22). Die erste Überdeckungsmessung nach Abschnitt 9
   bestätigt. TC-I-AKT-14 um je einen Vertreter der übrigen sechs ungültigen Klassen von
   Datum und Dauer erweitert (keine neue TC-ID). Hinweis auf die durchgeführte
   Kontrollflussanalyse in Abschnitt 9 ergänzt.
+- **07.12.2026 (Issue #24):** TC-I-AKT-19 ergänzt; TC-I-AKT-18 um einen zweiten Vertreter
+  von LOE-U1 konkretisiert; Issue-Zuordnung von #24 und Abschnitt 12 aktualisiert.
