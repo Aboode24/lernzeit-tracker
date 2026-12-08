@@ -400,8 +400,8 @@ class TestAktivitaetLoeschen(unittest.TestCase):
         return self.verbindung.execute(ZEILEN_SQL).fetchall()
 
     def _id_mit_dauer(self, minuten):
-        # Eine Methode zum Laden der Einträge mit ID folgt mit #22;
-        # bis dahin wird die ID per SQL gelesen (Coding-Standard 9).
+        # Die ID wird per SQL gelesen (Test aus #24, vor den
+        # Lesemethoden aus #22 geschrieben; Coding-Standard 9).
         return self.verbindung.execute(
             "SELECT aktivitaet_id FROM aktivitaet "
             "WHERE dauer_minuten = ?", (minuten,)

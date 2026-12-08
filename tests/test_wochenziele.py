@@ -248,7 +248,8 @@ class TestWochenzielVerwalten(unittest.TestCase):
             AktivitaetRepository(self.verbindung), modul_repository
         )
         aktivitaet_service.eintragen("01.12.2026", "45", "Lernen", 1, HEUTE)
-        # Eine Methode zum Laden der Einträge mit ID folgt mit #22.
+        # Die ID wird per SQL gelesen (Test aus #21, vor den
+        # Lesemethoden aus #22 geschrieben).
         aktivitaet_id = self.verbindung.execute(
             "SELECT aktivitaet_id FROM aktivitaet"
         ).fetchone()[0]

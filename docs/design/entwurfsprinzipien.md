@@ -3,7 +3,9 @@
 **Stand:** 05.12.2026 (Issue #16); Belege aus dem Code am 06.12.2026 nach dem Umbau der
 Modulverwaltung ergänzt (Issue #49), Stand von `datenbank` nach Issue #23 und der
 Prüffunktionen für Dauer und Datum nach Issue #50 sowie der Kalenderwochen nach Issue #51
-nachgetragen.
+nachgetragen; am 07.12.2026 der Stand nach den Issues #19, #24 und #21 und am 08.12.2026
+nach Issue #22. Am 08.12.2026 sind alle Belege am Code geprüft und auf den Stand vom
+08.12.2026 gebracht.
 Grundlage sind
 [ADR-004](../architecture/adr-004-verfeinerung-der-schichten.md), das
 [UML-Klassendiagramm](klassendiagramm.md) und der [Schnittstellenentwurf](schnittstellen.md).
@@ -16,13 +18,16 @@ welches Muster er verwendet. Grundlage sind Kursbuch Kap. 4.1 (S. 135–140) und
 Detailentwurf.
 
 **Wichtig zum Stand:** Seit dem Umbau am 06.12.2026 (Issue #49) ist die Modulverwaltung
-nach ADR-004 implementiert:
+nach ADR-004 implementiert; die mit *seit #…* markierten Teile sind danach hinzugekommen
+(Stand 08.12.2026):
 
-- `ModulService` und `modulname_pruefen` in `src/logik/module.py`;
+- `ModulService` und `modulname_pruefen` in `src/logik/module.py` (die Längengrenze
+  von 50 Zeichen seit #8);
 - `ModulRepository` in `src/speicherung/modul_repository.py`;
 - `tabellen_anlegen` in `src/speicherung/datenbank.py`, bis #23 nur für die Tabelle
   `modul`, seit #23 für alle drei Tabellen, dazu `verbindung_oeffnen`;
-- das Datenobjekt `Modul` in `src/datenobjekte.py`;
+- das Datenobjekt `Modul` in `src/datenobjekte.py`; *seit #22* auch `Aktivitaet` und
+  `Wochenuebersicht`, diese noch ohne die Felder des Zielvergleichs;
 - *seit #50* die reinen Prüffunktionen `dauer_pruefen` und `datum_pruefen` in
   `src/logik/aktivitaeten.py`;
 - *seit #51* das Funktionsmodul `kalenderwoche` in `src/logik/kalenderwoche.py`;
@@ -31,31 +36,41 @@ nach ADR-004 implementiert:
   `src/speicherung/aktivitaet_repository.py`;
 - *seit #24* `AktivitaetService.loeschen` und `AktivitaetRepository.loeschen`;
 - *seit #21* `WochenzielService` und `stunden_pruefen` in `src/logik/wochenziele.py` sowie
-  `WochenzielRepository` in `src/speicherung/wochenziel_repository.py`.
+  `WochenzielRepository` in `src/speicherung/wochenziel_repository.py`;
+- *seit #22* `WochenuebersichtService.berechnen` in `src/logik/wochenauswertung.py` und die
+  lesenden Methoden `im_zeitraum_laden`, `lernzeit_je_modul` und `zeit_je_kategorie` des
+  `AktivitaetRepository`.
 
-Alles andere aus dem Entwurf ist **geplant**. Dazu gehören die Oberfläche, `main`, das
-Lesen von Aktivitäten (*bis #24* auch das Löschen), *bis #21* die Wochenziele, der Zielvergleich und die Wochenübersicht. Bis #49 lag die Modulverwaltung als
-Funktionen in `src/anwendungslogik.py` und `src/speicherung.py`.
+Alles andere aus dem Entwurf ist **geplant** (Stand 08.12.2026): die Oberfläche (#25, #26),
+`main` und der Zielvergleich (#52), also `wochenauswertung.fehlende_minuten_berechnen`, der
+Parameter `wochenziel_repository` des `WochenuebersichtService` und die Felder
+`ziel_minuten`, `fehlende_minuten` und `ziel_erreicht` von `Wochenuebersicht`. Bis
+08.12.2026 stand hier: „Dazu gehören die Oberfläche, `main`, das Lesen von Aktivitäten
+(*bis #24* auch das Löschen), *bis #21* die Wochenziele, der Zielvergleich und die
+Wochenübersicht.“ Bis #49 lag die Modulverwaltung als Funktionen in
+`src/anwendungslogik.py` und `src/speicherung.py`.
 
 Jeder Abschnitt trennt deshalb:
 
 - **Im Entwurf (geplant):** wie das Prinzip im Klassendiagramm umgesetzt ist. Für die noch
   nicht implementierten Teile ist das ein Ziel, kein Nachweis.
-- **Im heutigen Code (seit #49):** ein Beleg aus der implementierten Modulverwaltung.
+- **Im heutigen Code (seit #49):** ein Beleg aus der implementierten Modulverwaltung. Seit
+  08.12.2026 ergänzen Belege aus #19, #21, #22 und #24 diese Abschnitte; sie sind mit
+  *Seit #…* gekennzeichnet.
 - **Stand vor #49 (historisch):** der frühere Beleg aus den Funktionen nach ADR-002.
 - **Grenzen:** wo das Prinzip nicht oder nur teilweise erfüllt ist.
 
 ## Überblick
 
-| Prinzip | Kurz | Im Entwurf (geplant) | Im heutigen Code (seit #49, Modulverwaltung) |
+| Prinzip | Kurz | Im Entwurf (geplant) | Im heutigen Code (seit #49, Modulverwaltung; ergänzt am 08.12.2026) |
 |---|---|---|---|
-| [Single Responsibility (SRP)](#single-responsibility-principle-srp) | Ein Grund für Änderungen je Klasse oder Funktion | eine Aufgabe je Ansicht, Service, Repository und Funktionsmodul | `ModulService`, `ModulRepository`, `modulname_pruefen`, `tabellen_anlegen` mit je einer Aufgabe |
-| [Separation of Concerns](#separation-of-concerns) | Oberfläche, Regeln und Datenzugriff getrennt | drei Pakete, SQL nur in Repositories, Tkinter nur in `oberflaeche` | Pakete `logik` und `speicherung` getrennt, SQL nur in `speicherung`; Oberfläche fehlt noch |
-| [Hohe Kohäsion](#hohe-kohäsion) | Was zusammengehört, steht zusammen | je fachlicher Einheit eine Zeile Ansicht – Service – Repository | `modul_repository.py` nur für die Tabelle `modul`, `logik/module.py` nur für Modulregeln |
+| [Single Responsibility (SRP)](#single-responsibility-principle-srp) | Ein Grund für Änderungen je Klasse oder Funktion | eine Aufgabe je Ansicht, Service, Repository und Funktionsmodul | `ModulService`, `ModulRepository`, `modulname_pruefen`, `tabellen_anlegen` mit je einer Aufgabe; *seit #19 bis #22* ebenso die übrigen Services, Repositories und Prüffunktionen |
+| [Separation of Concerns](#separation-of-concerns) | Oberfläche, Regeln und Datenzugriff getrennt | drei Pakete, SQL nur in Repositories, Tkinter nur in `oberflaeche` | Pakete `logik` und `speicherung` getrennt, SQL nur in `speicherung` (*seit #21* vier Dateien); Oberfläche fehlt noch |
+| [Hohe Kohäsion](#hohe-kohäsion) | Was zusammengehört, steht zusammen | je fachlicher Einheit eine Zeile Ansicht – Service – Repository | `modul_repository.py` nur für die Tabelle `modul`, `logik/module.py` nur für Modulregeln; *seit #19 bis #22* je Einheit eine Datei in `logik` und `speicherung` |
 | [Lose Kopplung](#lose-kopplung) | Wenige Abhängigkeiten, nur nach unten | Abhängigkeiten über den Konstruktor, Oberfläche ohne Datenbank | Repository und Verbindung über den Konstruktor; Importe nur nach unten, geprüft mit TC-I-ARC-01 |
-| [Information Hiding](#information-hiding) | Innere Details bleiben verborgen | interne Attribute, SQL nur im Repository, Datenobjekte | interne Attribute `_verbindung`, `_modul_repository`; Datenobjekt `Modul` statt Tupel |
-| [DRY](#dry--dont-repeat-yourself) | Jede Regel an einer Stelle | eine Prüffunktion je Regel, `KATEGORIEN` als einzige Quelle | Namensprüfung und Doppelprüfung je einmal |
-| [KISS](#kiss--keep-it-simple-stupid) | So einfach wie möglich | keine Vererbung, keine Interfaces, nur Standardbibliothek | zwei Klassen ohne Vererbung, ein Datenobjekt, nur Standardbibliothek |
+| [Information Hiding](#information-hiding) | Innere Details bleiben verborgen | interne Attribute, SQL nur im Repository, Datenobjekte | interne Attribute `_verbindung`, `_modul_repository`; Datenobjekt `Modul` statt Tupel; *seit #22* auch `Aktivitaet` und `Wochenuebersicht` |
+| [DRY](#dry--dont-repeat-yourself) | Jede Regel an einer Stelle | eine Prüffunktion je Regel, `KATEGORIEN` als einzige Quelle | Namensprüfung und Doppelprüfung je einmal; *seit #19* `KATEGORIEN` als einzige Quelle in Python |
+| [KISS](#kiss--keep-it-simple-stupid) | So einfach wie möglich | keine Vererbung, keine Interfaces, nur Standardbibliothek | zwei Klassen ohne Vererbung, ein Datenobjekt, nur Standardbibliothek (Stand #49, historisch); *am 08.12.2026* sieben Klassen ohne Vererbung, drei Datenobjekte, weiterhin nur Standardbibliothek |
 
 Die Abstraktion, ein weiteres Prinzip der Folien, ist nicht eigens aufgeführt. Sie zeigt
 sich in den Schnittstellen: `ModulService.alle_laden()` liefert eine Liste von
@@ -67,18 +82,21 @@ Der Lernzeit-Tracker folgt der Schichtenarchitektur aus Kursbuch Kap. 3.3.3 (S. 
 mit drei Schichten ([ADR-002](../architecture/adr-002-schichtenarchitektur.md)). ADR-004
 verfeinert jede Schicht zu einem Paket mit Klassen und Funktionsmodulen:
 
-| Schicht im Kursbuch | Paket | Inhalt (Entwurf) | Heute im Code (seit #49) |
+| Schicht im Kursbuch | Paket | Inhalt (Entwurf) | Heute im Code (seit #49; Stand 08.12.2026) |
 |---|---|---|---|
-| Presentation Layer | `src/oberflaeche/` | `Hauptfenster`, vier Ansichten, `dialoge`, `formatierung` | fehlt noch |
-| Business Logic Layer | `src/logik/` | vier Services, `module`, `aktivitaeten`, `wochenziele`, `wochenauswertung`, `kalenderwoche` | `logik/module.py` mit `ModulService` und `modulname_pruefen` (Teil von REQ-01); seit #50 `logik/aktivitaeten.py` mit `dauer_pruefen` und `datum_pruefen` (Teil von REQ-02); seit #51 `logik/kalenderwoche.py` (REQ-05.1); bis #49 `src/anwendungslogik.py` |
-| Data Access Layer | `src/speicherung/` | drei Repositories, `datenbank` | `ModulRepository` und `datenbank` (`verbindung_oeffnen`, `tabellen_anlegen` für alle drei Tabellen seit #23; davor nur Tabelle `modul`); bis #49 `src/speicherung.py` |
+| Presentation Layer | `src/oberflaeche/` | `Hauptfenster`, vier Ansichten, `dialoge`, `formatierung` | fehlt noch (geplant, #25, #26) |
+| Business Logic Layer | `src/logik/` | vier Services, `module`, `aktivitaeten`, `wochenziele`, `wochenauswertung`, `kalenderwoche` | `logik/module.py` mit `ModulService` und `modulname_pruefen` (Teil von REQ-01); seit #50 `logik/aktivitaeten.py` mit `dauer_pruefen` und `datum_pruefen` (Teil von REQ-02); seit #51 `logik/kalenderwoche.py` (REQ-05.1); seit #19 in `logik/aktivitaeten.py` auch `KATEGORIEN` und `AktivitaetService` (`eintragen`; `loeschen` seit #24); seit #21 `logik/wochenziele.py` mit `WochenzielService` und `stunden_pruefen`; seit #22 `logik/wochenauswertung.py` mit `WochenuebersichtService` (ohne Zielvergleich, #52 geplant); bis #49 `src/anwendungslogik.py` |
+| Data Access Layer | `src/speicherung/` | drei Repositories, `datenbank` | `ModulRepository` und `datenbank` (`verbindung_oeffnen`, `tabellen_anlegen` für alle drei Tabellen seit #23; davor nur Tabelle `modul`); seit #19 `AktivitaetRepository` (`speichern`; `loeschen` seit #24; `im_zeitraum_laden`, `lernzeit_je_modul`, `zeit_je_kategorie` seit #22); seit #21 `WochenzielRepository` (`speichern`, `laden`, `loeschen`); bis #49 `src/speicherung.py` |
 
 - **Regel:** Ansichten rufen Services auf, Services rufen Repositories auf. Die Oberfläche
   importiert weder `speicherung` noch `sqlite3` (ADR-004, Regel 1; NFR-05).
 - **Neutral:** `src/datenobjekte.py` mit `Modul`, `Aktivitaet` und `Wochenuebersicht` dürfen
-  alle Schichten nutzen (ADR-004, Regel 5). Implementiert ist bisher nur `Modul` (#49).
+  alle Schichten nutzen (ADR-004, Regel 5). *Bis #22* war nur `Modul` (#49) implementiert;
+  *seit #22* sind es alle drei, `Wochenuebersicht` noch ohne die Felder des Zielvergleichs
+  (#52).
 - **Startmodul:** `src/main.py` gehört zu keiner Schicht. Es öffnet die Datenbank, erzeugt
-  Repositories, Services und `Hauptfenster` und verbindet sie (S-7).
+  Repositories, Services und `Hauptfenster` und verbindet sie (S-7). `main` ist noch
+  geplant.
 - **Darstellung:** [Komponentendiagramm](../architecture/uebersicht.md#komponentendiagramm)
   und [Klassendiagramm](klassendiagramm.md).
 
@@ -125,6 +143,12 @@ Die Schichtenarchitektur ist ein **Architekturmuster** und das einzige verwendet
   die Verbindung und schaltet die Fremdschlüsselprüfung ein. `Modul` enthält nur Daten.
 - `ModulRepository.speichern` speichert nur. Die Prüfung auf Doppelnamen steht in der
   eigenen Methode `_name_verfuegbar_pruefen`.
+- *Seit #19, #21 und #22:* `dauer_pruefen`, `datum_pruefen` und `stunden_pruefen` prüfen
+  nur je eine Eingabe. `WochenzielRepository` greift nur auf die Tabelle `wochenziel` zu.
+  `AktivitaetRepository` ist für die Tabelle `aktivitaet` zuständig; die Tabelle `modul`
+  liest es nur für den Modulnamen (*seit #22*) und für die Prüfung T-4 in
+  `_modul_vorhanden_pruefen`. `WochenuebersichtService.berechnen` berechnet nur die
+  Übersicht und schreibt nichts.
 
 **Stand vor #49 (historisch):** `modulname_pruefen` prüfte nur den Namen; `modul_speichern`
 speicherte nur, die Prüfung auf Doppelnamen stand in `_modulname_verfuegbar_pruefen`.
@@ -137,7 +161,8 @@ speicherte nur, die Prüfung auf Doppelnamen stand in `_modulname_verfuegbar_pru
   Woche; ändert sich diese Steuerung, ändert sich nur das `Hauptfenster`.
 - `AktivitaetService.eintragen` prüft Datum, Dauer, Kategorie und Modul. Die Einzelprüfungen
   für Datum und Dauer liegen in `aktivitaeten`; der Service fügt sie zur Aufgabe
-  „Aktivität eintragen“ zusammen.
+  „Aktivität eintragen“ zusammen. *Seit #19* ist das so umgesetzt; die Prüfung des Moduls
+  steht in der internen Methode `_modul_pruefen`.
 
 ## Separation of Concerns
 
@@ -160,11 +185,16 @@ Die Schichtenarchitektur ist dafür das Beispiel aus dem Kursbuch.
 **Im heutigen Code (seit #49):**
 
 - SQL-Befehle stehen nur im Paket `src/speicherung/` (`modul_repository.py`,
-  `datenbank.py`). `src/logik/module.py` enthält kein SQL und importiert `sqlite3` nicht.
+  `datenbank.py`, *seit #19* `aktivitaet_repository.py`, *seit #21*
+  `wochenziel_repository.py`). `src/logik/module.py` enthält kein SQL und importiert
+  `sqlite3` nicht; *seit #19 bis #22* gilt das auch für `aktivitaeten.py`,
+  `wochenziele.py` und `wochenauswertung.py`.
 - `ModulService.anlegen` prüft zuerst den Namen mit `modulname_pruefen` und übergibt das
   Speichern an `ModulRepository.speichern`.
-- Die fünf Unit-Tests in `TestModulname` prüfen `modulname_pruefen` ohne
-  Datenbankverbindung.
+- Die Unit-Tests in `TestModulname` prüfen `modulname_pruefen` ohne
+  Datenbankverbindung (bei #49 fünf, *seit #8* sechs). Ebenso ohne Datenbank prüfen
+  `TestDauerPruefen`, `TestDatumPruefen`, `TestKategorien`, `TestStundenPruefen` und die
+  Tests in `tests/test_kalenderwoche.py` die reinen Funktionen.
 - Eine Oberfläche gibt es noch nicht (#25, #26).
 
 **Stand vor #49 (historisch):** SQL stand nur in `src/speicherung.py`; `modul_anlegen` in
@@ -200,7 +230,12 @@ gehören eng zusammen (Kursbuch Kap. 4.1.5; Folien 9 und 12).
 
 **Im heutigen Code (seit #49):** `src/speicherung/modul_repository.py` enthält nur die
 Methoden für die Tabelle `modul`, `src/logik/module.py` nur die Regeln und Abläufe für
-Module (`modulname_pruefen` und `ModulService` in einer Datei).
+Module (`modulname_pruefen` und `ModulService` in einer Datei). *Seit #19, #21 und #22*
+gilt das auch für die übrigen Einheiten: je Tabelle ein Repository
+(`aktivitaet_repository.py`, `wochenziel_repository.py`) und je Einheit eine Datei in
+`logik` (`aktivitaeten.py` mit `KATEGORIEN`, Prüffunktionen und `AktivitaetService`;
+`wochenziele.py` mit `stunden_pruefen` und `WochenzielService`; `wochenauswertung.py` mit
+`WochenuebersichtService`).
 
 **Stand vor #49 (historisch):** `src/speicherung.py` enthielt nur Funktionen für die
 Tabelle `modul`, `src/anwendungslogik.py` nur Funktionen der Modulverwaltung.
@@ -208,7 +243,9 @@ Tabelle `modul`, `src/anwendungslogik.py` nur Funktionen der Modulverwaltung.
 **Grenzen:** Nach dem Entwurf vom 03.12.2026 hätte `anwendungslogik.py` 16 Funktionen für
 Module, Aktivitäten, Wochenziele und die Wochenübersicht enthalten. Diese geringe Kohäsion
 war ein Grund für ADR-004. Mit #49 ist die Aufteilung für die Modulverwaltung umgesetzt;
-für die übrigen Einheiten zeigt sie sich erst mit deren Umsetzung.
+für die übrigen Einheiten zeigt sie sich erst mit deren Umsetzung (Stand #49,
+historisch). *Seit #19, #21 und #22* ist sie auch für Aktivitäten, Wochenziele und
+Wochenübersicht umgesetzt; für die Oberfläche steht sie noch aus.
 
 ## Lose Kopplung
 
@@ -235,10 +272,21 @@ Kap. 4.1.5; Folie 9).
   Der Service kennt keine Verbindung.
 - `logik/module.py` importiert nur `ModulRepository` und `Modul`.
   `speicherung/modul_repository.py` importiert aus dem Projekt nur `datenobjekte`.
+- *Seit #19 bis #22:* `AktivitaetService` erhält `AktivitaetRepository` und
+  `ModulRepository` im Konstruktor, `WochenzielService` das `WochenzielRepository` und
+  `WochenuebersichtService` nur das `AktivitaetRepository` (das `wochenziel_repository`
+  folgt mit #52). Innerhalb der Anwendungslogik importiert `wochenziele.py`
+  `wochenbeginn_bestimmen` aus `kalenderwoche`; `wochenauswertung.py` importiert
+  `KATEGORIEN` und `KATEGORIE_LERNEN` aus `aktivitaeten` und zwei Funktionen aus
+  `kalenderwoche`. `aktivitaet_repository.py` importiert aus dem Projekt nur
+  `datenobjekte`, `wochenziel_repository.py` nichts.
 - Der Architekturtest TC-I-ARC-01 (`tests/test_architektur.py`) prüft die Importe aller
   Dateien in `src/` und meldet 0 Verstöße (NFR-05).
 - Die Integrationstests setzen die Objekte so zusammen, wie es später `main` tun soll, mit
-  einer Datenbank im Arbeitsspeicher (`sqlite3.connect(":memory:")`).
+  einer Datenbank im Arbeitsspeicher (`sqlite3.connect(":memory:")` in
+  `tests/test_module.py`). Die Integrationstests in `test_aktivitaeten.py`,
+  `test_wochenziele.py` und `test_wochenauswertung.py` öffnen sie mit
+  `verbindung_oeffnen(":memory:")`, also mit eingeschalteter Fremdschlüsselprüfung.
 
 **Stand vor #49 (historisch):** `anwendungslogik.py` importierte drei Funktionen aus
 `speicherung.py`; `speicherung.py` importierte nichts aus dem Projekt. Die Verbindung wurde
@@ -273,6 +321,13 @@ außen nur, was andere brauchen (Kursbuch Kap. 4.1.4; Folie 7).
   intern. Die Methode `ModulRepository._name_verfuegbar_pruefen` ist intern.
 - Tabellen- und Spaltennamen kennt nur das Paket `speicherung`. Die Anwendungslogik erhält
   die Module als Liste von `Modul`-Objekten statt als Tupel.
+- *Seit #19 bis #22:* Intern sind auch `_aktivitaet_repository`, `_modul_repository` und
+  `_wochenziel_repository` der Services, `_verbindung` der beiden neuen Repositories sowie
+  `AktivitaetService._modul_pruefen`, `AktivitaetRepository._modul_vorhanden_pruefen` und
+  die Funktion `wochenziele._montag_pruefen`. `im_zeitraum_laden` liefert
+  `Aktivitaet`-Objekte, `WochenuebersichtService.berechnen` eine `Wochenuebersicht`.
+  `lernzeit_je_modul` und `zeit_je_kategorie` liefern nach dem Schnittstellenentwurf
+  Tupel und ein Dictionary aus Namen und Minuten, aber keine Spaltennamen.
 
 **Stand vor #49 (historisch):** `speicherung._modulname_verfuegbar_pruefen` war als intern
 gekennzeichnet; `anwendungslogik.py` importierte nur `modul_speichern`, `modulname_aendern`
@@ -312,6 +367,12 @@ Darstellung haben (Kursbuch Kap. 4.1.6).
   selbst nicht als Doppelname zählt.
 - In `tests/test_module.py` baut die Hilfsfunktion `_modul_service_erzeugen` Verbindung,
   Tabelle, Repository und Service für alle Integrationstests auf.
+- *Seit #19:* `aktivitaeten.KATEGORIEN` ist die einzige Quelle der vier Kategorien in
+  Python; `AktivitaetService.eintragen` prüft dagegen. *Seit #22* ergänzt auch
+  `WochenuebersichtService.berechnen` fehlende Kategorien in dieser Reihenfolge.
+  `KATEGORIE_LERNEN` nutzen `AktivitaetService._modul_pruefen` und
+  `WochenuebersichtService.berechnen`. Die Auswahl in der `AktivitaetAnsicht` ist noch
+  geplant.
 
 **Stand vor #49 (historisch):** Dieselben zwei Regeln standen einmal in `modulname_pruefen`
 und `_modulname_verfuegbar_pruefen`.
@@ -324,9 +385,11 @@ und `_modulname_verfuegbar_pruefen`.
   nicht importieren, ohne gegen die Aufrufrichtung zu verstoßen. Ändert sich eine Regel,
   müssen beide Stellen angepasst werden. *Seit #23* gilt das im Code für die Länge der
   Modulnamen: `MAX_MODULNAME_LAENGE` in `logik/module.py` und die CHECK-Bedingung in
-  `speicherung/datenbank.py`.
+  `speicherung/datenbank.py`. *Seit #22* steht „Lernen“ außerdem als Text in der
+  SQL-Abfrage von `AktivitaetRepository.lernzeit_je_modul`, aus demselben Grund.
 - Die Prüfung, ob `montag` ein Montag ist, steht im Entwurf bei `WochenzielService` und
-  `WochenuebersichtService`, also an zwei Stellen. Wie sie bei der Umsetzung nur einmal
+  `WochenuebersichtService`, also an zwei Stellen. *Stand 06.12.2026 (historisch, bis zur
+  Entscheidung am 07.12.2026):* Wie sie bei der Umsetzung nur einmal
   geschrieben wird, ist noch nicht entschieden. #49 betraf nur die Modulverwaltung; die
   Frage bleibt für die Umsetzung von Wochenziel und Wochenübersicht (#21, #22) offen.
   *Seit #21:* Die Prüfung steht als private Funktion `_montag_pruefen` in
@@ -335,7 +398,10 @@ und `_modulname_verfuegbar_pruefen`.
   *Entschieden am 07.12.2026:* `_montag_pruefen` bleibt privat. #22 importiert keine
   private Funktion aus `wochenziele.py`, sondern verwendet die öffentlichen Funktionen von
   `kalenderwoche`. Die Regel selbst steht damit nur einmal im Code
-  (`wochenbeginn_bestimmen`); die kurze Prüfung darauf darf in #22 erneut stehen.
+  (`wochenbeginn_bestimmen`); die kurze Prüfung darauf darf in #22 erneut stehen. *Seit
+  #22* ist das so umgesetzt: `WochenuebersichtService.berechnen` prüft
+  `wochenbeginn_bestimmen(montag) != montag` mit derselben Meldung wie
+  `_montag_pruefen`, ohne diese Funktion zu importieren.
 - *Seit #21:* `wochenziele.stunden_pruefen` ist ähnlich aufgebaut wie
   `aktivitaeten.dauer_pruefen` (Leerraum entfernen, nur Ziffern, Bereich prüfen), mit
   eigenen Grenzen und Meldungen. Eine gemeinsame Hilfsfunktion wurde bewusst nicht
@@ -362,10 +428,22 @@ Redundanz – KISS verhindert Über-Abstraktion“).
 - Nur die Standardbibliothek (`sqlite3`, `tkinter`, `datetime`, `dataclasses`, `typing`),
   kein Datenbank-Framework (ADR-001, ADR-003).
 
-**Im heutigen Code (seit #49):** zwei Klassen (`ModulService`, `ModulRepository`) ohne
+**Im heutigen Code (seit #49):** *Stand #49 (historisch, überholt seit #50 und #19):*
+zwei Klassen (`ModulService`, `ModulRepository`) ohne
 Vererbung und ohne Interface, ein Datenobjekt `Modul` als `@dataclass(frozen=True)` und
 zwei Funktionen (`modulname_pruefen`, `tabellen_anlegen`). In `src/` werden nur
 `sqlite3`, `typing` und `dataclasses` aus der Standardbibliothek importiert.
+
+*Stand 08.12.2026 (am Code geprüft):* sieben Klassen (`ModulService`, `ModulRepository`,
+`AktivitaetService`, `AktivitaetRepository`, `WochenzielService`, `WochenzielRepository`,
+`WochenuebersichtService`) ohne Vererbung und ohne Interface; drei Datenobjekte (`Modul`,
+`Aktivitaet`, `Wochenuebersicht`) als `@dataclass(frozen=True)`; als öffentliche
+Funktionen `modulname_pruefen`, `dauer_pruefen`, `datum_pruefen`, `stunden_pruefen`, die
+drei Funktionen von `kalenderwoche`, `verbindung_oeffnen` und `tabellen_anlegen`. Aus der
+Standardbibliothek importiert `src/` `sqlite3`, `typing`, `dataclasses`, *seit #50*
+`datetime` und `re`. `re` steht nicht in der Liste des Entwurfs oben; es gehört ebenfalls
+zur Standardbibliothek und prüft in `dauer_pruefen`, `datum_pruefen` und
+`stunden_pruefen` das Format der Eingabe.
 
 **Stand vor #49 (historisch):** `src/` enthielt nur Funktionen und keine Klasse;
 `module_laden` lieferte eine Liste von Tupeln. Importiert wurden nur `sqlite3` und
@@ -374,7 +452,8 @@ zwei Funktionen (`modulname_pruefen`, `tabellen_anlegen`). In `src/` werden nur
 **Grenzen:** Statt drei Dateien gibt es nach ADR-004 18 Python-Dateien (ohne
 `__init__.py`), und `main` muss alle Objekte in der richtigen Reihenfolge erzeugen
 (ADR-004, Konsequenzen). Das ist mehr Aufwand als der Entwurf vom 03.12.2026, aber jede
-Datei bleibt klein und einzeln verständlich.
+Datei bleibt klein und einzeln verständlich. Am 08.12.2026 sind zehn dieser Dateien
+vorhanden; es fehlen `main.py` und die sieben Dateien der Oberfläche.
 
 ## Zusammenfassung
 
@@ -383,8 +462,14 @@ Funktionsmodule um. Seit dem Umbau (#49) sind in der Modulverwaltung alle sieben
 am Code nachvollziehbar. Die Verbindung kommt jetzt über den Konstruktor, und die
 Importrichtung prüft der Architekturtest TC-I-ARC-01 mit 0 Verstößen. Ob die übrigen
 geplanten Klassen die Prinzipien einhalten, zeigt sich erst bei der Umsetzung der übrigen
-Anforderungen. Das prüfe ich im Code-Review, mit dem
-[Coding-Standard](../coding-standard.md) und für NFR-05 mit TC-I-ARC-01.
+Anforderungen (Stand #49, historisch; zum Stand vom 08.12.2026 siehe unten). Das prüfe
+ich im Code-Review, mit dem [Coding-Standard](../coding-standard.md) und für NFR-05 mit
+TC-I-ARC-01.
+
+*Stand 08.12.2026:* Seit #19, #21, #22 und #24 sind die Prinzipien auch an Aktivitäten,
+Wochenzielen und der Wochenübersicht am Code nachvollziehbar. Geplant sind noch die
+Oberfläche (#25, #26), `main` und der Zielvergleich (#52); ob sie die Prinzipien
+einhalten, zeigt sich erst bei ihrer Umsetzung.
 
 *Stand vor #49 (historisch):* Lose Kopplung war nur eingeschränkt nachvollziehbar, weil die
 Verbindung noch als Parameter gereicht wurde.
@@ -423,3 +508,17 @@ Verbindung noch als Parameter gereicht wurde.
   Montagsprüfung jetzt steht, und dass `stunden_pruefen` und `dauer_pruefen` ähnlich
   aufgebaut sind. Die Prinzipien sind sonst unverändert. Am selben Tag meine Entscheidung
   zur Montagsprüfung für #22 eingetragen.
+- **08.12.2026 (Issue #22, Überarbeitung):** Alle Belege am Code geprüft und auf den Stand
+  vom 08.12.2026 gebracht: Kopf, Implementierungsübersicht (#8, #22) und die Liste der
+  noch geplanten Teile (Oberfläche, `main`, Zielvergleich #52); Überblicks- und
+  Schichtentabelle; Datenobjekte; Belege zu allen sieben Prinzipien aus #19, #21, #22 und
+  #24; bei DRY die offene Frage zur Montagsprüfung als historischer Stand gekennzeichnet
+  und die Umsetzung in #22 ergänzt; bei KISS Klassen, Datenobjekte, Funktionen und
+  Importe der Standardbibliothek (`datetime`, `re` seit #50) nachgetragen; die Zahl der
+  Unit-Tests in `TestModulname` richtiggestellt (seit #8 sechs). Frühere Aussagen bleiben
+  als historischer Stand erhalten. Prinzipien, ADR-Begründungen und das Feedback vom
+  04.12.2026 sind unverändert. Danach in einer weiteren Prüfung den Stand #49 an vier
+  Stellen ausdrücklich als historisch gekennzeichnet (KISS in Überblickstabelle und
+  Abschnitt, Grenzen der Kohäsion, Zusammenfassung) und in der Einleitung der
+  Implementierungsübersicht klargestellt, dass die mit *seit #…* markierten Teile nach #49
+  hinzugekommen sind.
