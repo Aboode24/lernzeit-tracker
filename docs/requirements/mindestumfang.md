@@ -21,7 +21,7 @@ Abschnitt „Priorisierung“ in [anforderungen.md](anforderungen.md)).
 
 ## Entscheidungen und Annahmen
 
-Alle Entscheidungen (E1 bis E17) stehen an einer Stelle:
+Alle Entscheidungen (E1 bis E23; *korrigiert am 08.12.2026, vorher „E1 bis E17“*) stehen an einer Stelle:
 [anforderungen.md](anforderungen.md). Offene Annahmen gibt es nicht mehr. Die frühere
 Liste A1 bis A4 in dieser Datei ist dadurch ersetzt.
 
@@ -47,6 +47,8 @@ Wochenziel je Modul, automatische Übernahme des Wochenziels aus der Vorwoche (E
 eigene Kategorien, Einträge bearbeiten, Module löschen, Timer, Diagramme, Notizen,
 Karteikarten, KI-Funktionen, mehrere Benutzer, Cloud-Speicherung. Außerdem
 Lernstoffplanung (V-2) sowie Ernährung und Gewicht (V-3).
+*Ergänzt am 08.12.2026 nach der Won't-Liste in [anforderungen.md](anforderungen.md)
+(dort seit 04.12.2026):* Datum mit dem heutigen Tag vorbelegen.
 
 Begründung: Die Aufgabenstellung verlangt keinen großen Funktionsumfang, sondern
 zueinander passende Artefakte von der Anforderung bis zum Test.
