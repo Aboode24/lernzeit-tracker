@@ -85,6 +85,12 @@ Vorgesehen für `v0.9`.
 
 ### Geändert
 
+- Quellenabgleich der Anforderungen dokumentiert: neuer Abschnitt „Quellenabgleich“ in
+  `anforderungen.md` mit den zugänglichen und fehlenden Quellen und der Herkunft der
+  Entscheidungen; in `stakeholder.md` und `mindestumfang.md` „E1 bis E17“ zu „E1 bis E23“
+  korrigiert, das Professorenfeedback vom 04.12.2026 als Anforderungsquelle und
+  „Datum vorbelegen“ in der Won't-Liste ergänzt. Die fachlichen Anforderungen sind
+  unverändert (#10).
 - Klassendiagramm: Abhängigkeit «use» von `WochenzielService` zu `kalenderwoche` ergänzt,
   weil die Montagsprüfung `kalenderwoche.wochenbeginn_bestimmen` nutzt (#21).
 - TC-U-NAM-03 und TC-I-MOD-05 prüfen jetzt die Eingaben aus dem Testkonzept

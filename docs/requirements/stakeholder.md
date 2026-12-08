@@ -44,9 +44,15 @@ kein Akteur im Use-Case-Diagramm.
 
 | Quelle | Art | Wofür |
 |---|---|---|
-| STK-01 | Person | fachliche Anforderungen REQ-01 bis REQ-07, Entscheidungen E1 bis E17 |
-| STK-02 | Person | Gespräche G-01 und G-02 vom 20.11.2026: Begründungshinweise für E9 bis E11, die Priorisierung sowie V-1 bis V-3 (siehe [anforderungen.md](anforderungen.md)) |
+| STK-01 | Person | fachliche Anforderungen REQ-01 bis REQ-07, Entscheidungen E1 bis E23 (*korrigiert am 08.12.2026, vorher „E1 bis E17“*) |
+| STK-02 | Person | Gespräche G-01 und G-02 vom 20.11.2026: Begründungshinweise für E9 bis E11, die Priorisierung sowie V-1 bis V-3 (siehe [anforderungen.md](anforderungen.md)). *Ergänzt am 08.12.2026:* für E12 nur, dass 15 bis 60 Minuten zulässig sein müssen (F6a) |
 | Aufgabenstellung WS 2026/27 | Dokument (STK-03) | Randbedingungen: Abgabetermin, Artefakte, Bewertung |
+| Professorenfeedback vom 04.12.2026 | mündliches Feedback von STK-03 | *Ergänzt am 08.12.2026:* Anlass für Teilanforderungen, Vor- und Nachbedingungen, Eingaberegeln, E18 bis E23 und REQ-06.3 (siehe [Quellenabgleich](anforderungen.md#quellenabgleich-08122026-10)). Ein Original liegt im Repository nicht vor. |
+
+*Ergänzt am 08.12.2026:* Die Spalte „Quelle“ nennt die Quelle, die STK-Nummer den
+Stakeholder, von dem sie stammt. Aufgabenstellung und Professorenfeedback sind zwei
+verschiedene Quellen desselben Stakeholders STK-03 (Professor); eine eigene STK-Nummer für
+das Feedback gibt es deshalb nicht.
 
 ## Stand der Erhebung
 

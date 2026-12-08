@@ -474,7 +474,8 @@ Anforderungen an den Lernzeit-Tracker:
 ## Stand und offene Aufgaben
 
 *Die Absätze bis zum 04.12.2026 in diesem Abschnitt sind historisch und bleiben
-inhaltlich unverändert. Der aktuelle Stand steht im letzten Absatz (06.12.2026).*
+inhaltlich unverändert. Der aktuelle Stand steht im Absatz vom 06.12.2026, ergänzt durch
+den Quellenabgleich vom 08.12.2026.*
 
 *Historisch:* Die Gespräche G-01 und G-02 sind geführt und für Wochenziel, Kalenderwoche und
 Wochenwechsel ausgewertet (E9 bis E11). Die bisherigen Annahmen und offenen Fragen sind
@@ -508,6 +509,41 @@ erledigt:
 
 Offene Annahmen und offene fachliche Fragen gibt es derzeit nicht (siehe oben). Der Stand
 der Umsetzung und der Tests je Akzeptanzkriterium steht nicht hier, sondern in der
-[Traceability-Matrix](../traceability.md). Eine dokumentierte Prüfung dieses Dokuments
+[Traceability-Matrix](../traceability.md). ~~Eine dokumentierte Prüfung dieses Dokuments
 gegen die Quellen (Gespräche G-01 und G-02, Professorenfeedback vom 04.12.2026) liegt
-noch nicht vor.
+noch nicht vor.~~ *Erledigt am 08.12.2026, siehe Quellenabgleich.*
+
+### Quellenabgleich (08.12.2026, #10)
+
+Erstellt mit KI-Unterstützung (Claude Code, siehe [KI-Nutzung](../ki-nutzung.md)).
+Abgeglichen wurden dieses Dokument, [stakeholder.md](stakeholder.md) und
+[mindestumfang.md](mindestumfang.md) mit den Quellen, die tatsächlich zugänglich waren.
+
+| Quelle | Art | Zugang beim Abgleich |
+|---|---|---|
+| G-01, Sprachaufnahme vom 20.11.2026 und Transkript | Original | nicht verfügbar, nicht geprüft |
+| G-01, zusätzliches Gespräch zu F6a | Original | nicht vorhanden; Datum und Umstände nicht dokumentiert |
+| [Protokoll G-01](erhebung/interview-G-01.md) | sinngemäße Zusammenfassung mit Auswertung | geprüft |
+| [Protokoll G-02](erhebung/interview-G-02.md) | sinngemäße Zusammenfassung mit Auswertung; einzige Aufzeichnung, weil das Telefoninterview nicht aufgezeichnet wurde | geprüft |
+| Professorenfeedback vom 04.12.2026 | mündliches Feedback | Aufnahme, Transkript oder eigene Mitschrift nicht im Repository; nur die Verweise in diesem Dokument, in [qualitaetsanforderungen.md](qualitaetsanforderungen.md) und in [ADR-001](../architecture/adr-001-technologiewahl.md) sowie die KI-Zusammenfassung in der nächsten Zeile |
+| `Etappe1_Professorenfeedback_Auswertung.md` (nicht im Repository) | KI-generierte Zusammenfassung des Professorenfeedbacks; **kein Original** | verwendet; ihre Aussagen konnten nicht am Original überprüft werden |
+| Aufgabenstellung WS 2026/27 | Original (PDF, nicht im Repository) | geprüft, Abschnitt 3.1 (S. 2) |
+
+| Festlegung | Quelle | Art der Festlegung |
+|---|---|---|
+| E1 bis E8 | vor den Gesprächen getroffen | eigene Entscheidungen |
+| E9 | G-01 F2 | Gesprächsaussage als Begründung; die Regel ist meine Entscheidung |
+| E10 (vorher A1) | G-01 F11; G-02 F11 nennt keinen festen Wochenbeginn | eigene Festlegung, die G-01 entspricht und G-02 nicht widerspricht |
+| E11 (vorher A7) | G-01 F10, G-02 F10 | eigene Lösung; künftige Wochen folgen aus E9, nicht aus den Gesprächen |
+| E12 (vorher A2) | G-01 F6, F6a; G-02 F6, F6a | Die Gespräche belegen nur ganze Minuten bzw. Viertelstunden und 15 bis 60 Minuten; die Grenzen 1 und 1440 sind meine Entscheidung |
+| E13 bis E17 (vorher A3 bis A5, OF-1, OF-2) | keine Gesprächsaussage | eigene Entscheidungen |
+| E18 bis E23, Teilanforderungen, Vor- und Nachbedingungen, Eingaberegeln | Anlass: Professorenfeedback vom 04.12.2026 (Original nicht zugänglich) | Inhalt der Regeln ist meine Entscheidung |
+| REQ-06.3 Offline-Nutzung (vorher NFR-03) | Professorenfeedback vom 04.12.2026 (Original nicht zugänglich) | Einordnung als funktionale Anforderung |
+| REQ-06 dauerhaft speichern | G-01 F12; G-02 F12 nennt den Speicherort wichtig | Gesprächsaussage als Begründung |
+| V-1, V-2, V-3 | G-01 F9; G-02 F9 und weitere Punkte; G-01 F7 | eigene Umfangsentscheidungen |
+
+**Ergebnis:** Zwischen den Protokollen und den Anforderungen wurde kein fachlicher
+Widerspruch gefunden. Korrigiert wurden nur veraltete Verweise in stakeholder.md und
+mindestumfang.md. **Grenzen:** Geprüft wurde gegen die Protokolle, nicht gegen die
+Originale von G-01. Aussagen des Professors konnten nicht gegen ein Original geprüft
+werden; belegt ist nur, dass die genannten Änderungen nach dem Feedback vorgenommen wurden.
