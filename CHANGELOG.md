@@ -112,6 +112,18 @@ Vorgesehen für `v0.9`.
 - Tests TC-U-VGL-01 bis 03 und TC-I-UEB-05 bis 09: fehlende Minuten unter, genau am und
   über dem Ziel (179, 180, 181, 200 Minuten bei 3 Stunden), nur Lernen zählt, Woche ohne
   Ziel, Lernzeit aller Module zusammen (AC-04.3 bis AC-04.6, AC-04.15, AC-04.22) (#52).
+- Oberfläche mit Tkinter und Startmodul: `src/main.py` öffnet `lernzeit.db` im
+  Projektordner, legt die Tabellen an und startet das Hauptfenster; Start mit
+  `py -3.9 -m src.main` (#25).
+- Neues Paket `src/oberflaeche/`: `Hauptfenster` mit den Bereichen „Aktivität eintragen“
+  und „Module“, `ModulAnsicht` (Module anlegen, umbenennen, alphabetische Liste),
+  `AktivitaetAnsicht` (Datum, Dauer, Kategorie, Modul nur bei „Lernen“), `dialoge`
+  (Fehlermeldungen) und `formatierung.datum_text_erzeugen` (TT.MM.JJJJ, E18). Die
+  Oberfläche prüft selbst nichts fachlich, sie zeigt die Meldungen der Logikschicht
+  (REQ-01, REQ-02, REQ-06) (#25).
+- Tests TC-I-OBF-01 bis 24 und TC-U-FMT-02 für die Oberfläche und das Startmodul, mit
+  echtem, unsichtbarem Tk-Fenster und Datenbank im Arbeitsspeicher (#25).
+- Screenshots der grafischen Prüfung in `docs/testing/bilder-25/` (#25).
 
 ### Geändert
 
@@ -119,6 +131,10 @@ Vorgesehen für `v0.9`.
   wie im Schnittstellenentwurf vorgesehen; die Aufrufe in den Tests sind angepasst (#52).
 - Klassendiagramm: Abhängigkeit «use» von `WochenuebersichtService` zu `aktivitaeten`
   ergänzt, weil der Service `KATEGORIEN` und `KATEGORIE_LERNEN` nutzt (#52).
+- Schnittstellenentwurf, Klassendiagramm (nur Text), Architekturübersicht,
+  Entwurfsprinzipien, Testkonzept, Testläufe (Lauf 21, Ruff-Lauf 20) und Traceability
+  um die Oberfläche ergänzt. `Hauptfenster` und `AktivitaetAnsicht` haben bis #26
+  Zwischensignaturen ohne Wochenübersicht und Wochenziel (#25).
 
 - Quellenabgleich der Anforderungen dokumentiert: neuer Abschnitt „Quellenabgleich“ in
   `anforderungen.md` mit den zugänglichen und fehlenden Quellen und der Herkunft der

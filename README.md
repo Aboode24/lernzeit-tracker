@@ -118,10 +118,32 @@ Die Dokumente sind nach den Artefakten der Projektaufgabe gegliedert.
 
 ## Installation, Start, Bedienung
 
-Die Anwendung ist noch nicht startbar: Es gibt noch keine Oberfläche und kein Startmodul
-(`src/main.py`, geplant für `v0.9`). Ausführen lassen sich bisher nur die automatisierten
-Tests (siehe unten). Installation, Start und Bedienung werden beschrieben, sobald die
-Anwendung startbar ist.
+*Seit #25:* Die Anwendung ist startbar. Voraussetzung ist Python 3.9 mit Tkinter (unter
+Windows im Installer enthalten). Weitere Pakete werden zum Ausführen nicht gebraucht.
+Start im Projektordner:
+
+```powershell
+py -3.9 -m src.main
+```
+
+Beim ersten Start wird die Datei `lernzeit.db` im Projektordner angelegt. Dort bleiben
+Module und Einträge auch nach dem Schließen erhalten.
+
+Bedienung (Stand #25):
+
+- Bereich „Module“: Modulnamen eingeben und „Modul anlegen“ wählen. Zum Umbenennen ein
+  Modul in der Liste auswählen, den neuen Namen eingeben und „Umbenennen“ wählen.
+- Bereich „Aktivität eintragen“: Datum (TT.MM.JJJJ, vorausgefüllt mit heute), Dauer in
+  Minuten und Kategorie eingeben; bei „Lernen“ zusätzlich ein Modul wählen; dann
+  „Speichern“.
+- Ungültige Eingaben werden nicht gespeichert; eine Meldung nennt den Grund.
+
+Wochenübersicht, Wochenziel, Wochenwechsel und Löschen folgen mit #26.
+
+*Bis #25 stand hier:* „Die Anwendung ist noch nicht startbar: Es gibt noch keine
+Oberfläche und kein Startmodul (`src/main.py`, geplant für `v0.9`). Ausführen lassen sich
+bisher nur die automatisierten Tests (siehe unten). Installation, Start und Bedienung
+werden beschrieben, sobald die Anwendung startbar ist.“
 
 ## Entwicklung: Tests und Codeprüfung
 
@@ -150,4 +172,8 @@ gebraucht. Die Einstellungen stehen in `ruff.toml`.
   zusammengefasst. Dokumentenübersicht vervollständigt und nach den Artefakten gegliedert;
   die Linkliste unter „Technischer Entwurf“ ist darin aufgegangen. Hinweis ergänzt, dass
   die Anwendung noch nicht startbar ist. Teststand auf Lauf 4 (`c3de902`) aktualisiert.
+- **09.12.2026 (#25):** Abschnitt „Installation, Start, Bedienung“ um den Startbefehl und
+  eine kurze Bedienung ergänzt; der frühere Hinweis „noch nicht startbar“ ist als
+  früherer Stand erhalten. Der Abschnitt „Stand“ ist unverändert und beschreibt weiter
+  den 03.12.2026.
 

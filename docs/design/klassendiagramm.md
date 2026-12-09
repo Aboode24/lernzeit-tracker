@@ -6,7 +6,10 @@ steht, zeigt [Umgesetzt und geplant](#umgesetzt-und-geplant).* *Stand 08.12.2026
 Anwendungslogik und Datenspeicherung sind bis auf den Zielvergleich (#52) implementiert;
 die Oberfläche und `main` sind geplant (#25, #26). *Seit #52 (09.12.2026)* sind
 Anwendungslogik und Datenspeicherung vollständig implementiert; geplant sind nur noch die
-Oberfläche und `main`. Das Diagramm zeigt weiterhin die Zielarchitektur. Grundlage ist
+Oberfläche und `main`. *Seit #25 (09.12.2026)* sind auch `main` und die Teile der
+Oberfläche für Module und das Eintragen implementiert; geplant sind nur noch die Teile für
+#26 (siehe [Umgesetzt und geplant](#umgesetzt-und-geplant)). Das Diagramm zeigt weiterhin
+die Zielarchitektur. Grundlage ist
 [ADR-004](../architecture/adr-004-verfeinerung-der-schichten.md). Dieses Dokument ersetzt
 das bisherige UML-Moduldiagramm (`moduldiagramm.md`, Stand 03.12.2026; siehe
 [Änderungen](#änderungen)).
@@ -76,8 +79,10 @@ das Laden des Ziels und der Zielvergleich und bei `Wochenuebersicht` die Felder
 `ziel_minuten`, `fehlende_minuten` und `ziel_erreicht` (#52). Bis #52 erhält der
 `WochenuebersichtService` nur das `AktivitaetRepository`. *Seit #52 (09.12.2026)* sind
 der Zielvergleich, `fehlende_minuten_berechnen` und die drei Felder implementiert; noch
-nicht implementiert sind nur `main` und die Oberfläche. Den Stand je Element zeigt
-[Umgesetzt und geplant](#umgesetzt-und-geplant).
+nicht implementiert sind nur `main` und die Oberfläche. *Seit #25 (09.12.2026)* sind
+`main`, `Hauptfenster`, `ModulAnsicht`, `AktivitaetAnsicht`, `dialoge.meldung_zeigen` und
+`formatierung.datum_text_erzeugen` implementiert, teils noch ohne die Teile für #26. Den
+Stand je Element zeigt [Umgesetzt und geplant](#umgesetzt-und-geplant).
 
 | Element | Datei | Verantwortung | REQ / Regeln |
 |---|---|---|---|
@@ -220,6 +225,36 @@ und `speicherung` und alle drei Datenobjekte sind mit den Signaturen aus dem Dia
 implementiert. Nur **Zielarchitektur** sind noch das Paket `oberflaeche` (#25, #26) und
 `main`.
 
+*Seit Issue #25 (09.12.2026):* `main` (mit `DATENBANKDATEI`), `Hauptfenster`,
+`ModulAnsicht`, `AktivitaetAnsicht`, `dialoge.meldung_zeigen` und
+`formatierung.datum_text_erzeugen` sind implementiert. Mit dem Diagramm überein stimmen
+`ModulAnsicht` (Konstruktor, `aktualisieren`, `_anlegen_klicken`, `_umbenennen_klicken`,
+die Attribute `_modul_service` und `_bei_aenderung`), `dialoge.meldung_zeigen`,
+`formatierung.datum_text_erzeugen` und `main.main`. Bis #26 weichen ab:
+
+- `Hauptfenster.__init__` hat noch keine Parameter `wochenziel_service` und
+  `wochenuebersicht_service` und erzeugt nur `AktivitaetAnsicht` und `ModulAnsicht`;
+  `woche_anzeigen`, `_woche_wechseln_klicken` und die Attribute `_wochenziel_ansicht`,
+  `_uebersicht_ansicht`, `_wochenuebersicht_service`, `_heute_liefern` und
+  `_angezeigter_montag` fehlen. `starten` ruft nur die Ereignisschleife auf,
+  `module_geaendert` nur `AktivitaetAnsicht.module_aktualisieren`.
+- `AktivitaetAnsicht.__init__` hat noch keinen Parameter `woche_anzeigen` (und kein
+  Attribut `_woche_anzeigen`); `eintraege_anzeigen` und `_loeschen_klicken` fehlen.
+- `main` erzeugt nur `ModulRepository`, `AktivitaetRepository`, `ModulService` und
+  `AktivitaetService`.
+- Es fehlen `WochenzielAnsicht`, `WochenuebersichtAnsicht`, `dialoge.loeschen_bestaetigen`
+  und `formatierung.stunden_text_erzeugen`.
+
+Nicht eingezeichnet sind, wie die Konstanten und Hilfsmethoden der anderen Pakete, die
+Widget-Attribute der Ansichten (z. B. `_rahmen`, `_status`, `_liste`), ihre internen
+Aufbau- und Hilfsmethoden, die Konstanten für Größen, Farben und Abstände sowie
+`dialoge.FENSTERTITEL` und `main.PROJEKTORDNER`. Das `Hauptfenster` nutzt
+`dialoge.FENSTERTITEL` für den Fenstertitel; diese Abhängigkeit innerhalb der Schicht ist,
+wie die der Ansichten zu `dialoge`, nicht gezeichnet. Einzelheiten stehen im
+[Schnittstellenentwurf](schnittstellen.md) unter „Stand seit #25“. Das Diagramm selbst,
+`diagramme_erzeugen.py` und die SVG-Dateien sind unverändert, weil sie die
+Zielarchitektur zeigen.
+
 ## Quelle
 
 Das Bild `klassendiagramm.svg` wird mit dem Skript
@@ -282,3 +317,7 @@ py -3.9 docs/design/diagramme_erzeugen.py
   Beschriftung von `AktivitaetAnsicht` → `aktivitaeten` an die Ansicht verschoben und
   `klassendiagramm.svg` neu erzeugt; Komponenten- und Verteilungsdiagramm sind dabei
   unverändert geblieben.
+- **09.12.2026 (Issue #25):** Absatz „Seit Issue #25“ ergänzt: implementierte Elemente der
+  Oberfläche und `main`, Abweichungen bis #26 und nicht eingezeichnete Einzelheiten. Kopf
+  um den Stand seit #25 ergänzt; der bisherige Wortlaut bleibt stehen. Diagramm,
+  `diagramme_erzeugen.py` und SVG-Dateien sind unverändert.
