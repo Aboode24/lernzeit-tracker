@@ -10,6 +10,11 @@ Methoden sind **geplant, noch nicht implementiert**, außer `aktivitaeten.datum_
 #19, 07.12.2026). Die Entscheidungen L-1
 und L-2 vom 03.12.2026 sind berücksichtigt. Der fachliche Ablauf ist gegenüber dem Stand vom
 03.12.2026 unverändert.
+*Seit #26 (09.12.2026)* sind alle gezeigten Klassen und Methoden implementiert, auch der
+Aufruf `woche_anzeigen(datum)` nach dem Speichern (L-2, E23). Zusätzlich zeigt die
+`AktivitaetAnsicht` nach dem Speichern eine Erfolgszeile (siehe
+[Schnittstellenentwurf](schnittstellen.md), „Stand seit #25“). Das Diagramm ist
+unverändert.
 
 **Anwendungsfall:** [UC-01 – Aktivität eintragen](../requirements/use-cases.md#uc-01--aktivität-eintragen)
 **Anforderungen:** REQ-02 und REQ-03 ([Anforderungen](../requirements/anforderungen.md));
@@ -186,3 +191,5 @@ Anforderungen und in der Nachbedingung von UC-01 festgehalten.
 - **07.12.2026 (Issue #19):** Stand ergänzt: `AktivitaetService.eintragen` und
   `AktivitaetRepository.speichern` sind implementiert; T-4 als Vorabprüfung. Diagramm und
   fachlicher Ablauf sind unverändert.
+- **09.12.2026 (Issue #26):** Stand ergänzt: Alle gezeigten Klassen und Methoden sind
+  implementiert. Diagramm und fachlicher Ablauf sind unverändert.

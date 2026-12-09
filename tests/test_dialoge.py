@@ -18,3 +18,27 @@ class TestMeldungZeigen(unittest.TestCase):
             title="Lernzeit-Tracker",
             message="Bitte gib einen Modulnamen ein.",
         )
+
+
+class TestLoeschenBestaetigen(unittest.TestCase):
+
+    # TC-I-OBF-51 · E17, REQ-07 (Issue #26): Ja/Nein-Fenster, „Nein“
+    # ist vorgewählt; das Ergebnis wird unverändert zurückgegeben
+    def test_ja_nein_fenster(self):
+        for antwort in (True, False):
+            with self.subTest(antwort=antwort):
+                with mock.patch(
+                    "src.oberflaeche.dialoge.messagebox.askyesno",
+                    return_value=antwort,
+                ) as fenster:
+                    ergebnis = dialoge.loeschen_bestaetigen(
+                        "Soll das Wochenziel wirklich gelöscht werden?"
+                    )
+
+                self.assertIs(ergebnis, antwort)
+                fenster.assert_called_once_with(
+                    title="Lernzeit-Tracker",
+                    message="Soll das Wochenziel wirklich gelöscht werden?",
+                    icon="warning",
+                    default="no",
+                )
