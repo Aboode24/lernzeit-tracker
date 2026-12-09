@@ -5,7 +5,8 @@ Modulverwaltung ergänzt (Issue #49), Stand von `datenbank` nach Issue #23 und d
 Prüffunktionen für Dauer und Datum nach Issue #50 sowie der Kalenderwochen nach Issue #51
 nachgetragen; am 07.12.2026 der Stand nach den Issues #19, #24 und #21 und am 08.12.2026
 nach Issue #22. Am 08.12.2026 sind alle Belege am Code geprüft und auf den Stand vom
-08.12.2026 gebracht. Am 09.12.2026 der Stand nach Issue #52 (Zielvergleich) nachgetragen.
+08.12.2026 gebracht. Am 09.12.2026 der Stand nach Issue #52 (Zielvergleich) nachgetragen,
+am selben Tag der Stand nach Issue #25 (`main`, Oberfläche für Module und Eintragen).
 Grundlage sind
 [ADR-004](../architecture/adr-004-verfeinerung-der-schichten.md), das
 [UML-Klassendiagramm](klassendiagramm.md) und der [Schnittstellenentwurf](schnittstellen.md).
@@ -44,13 +45,18 @@ nach ADR-004 implementiert; die mit *seit #…* markierten Teile sind danach hin
 - *seit #52* der Zielvergleich: `fehlende_minuten_berechnen` in
   `src/logik/wochenauswertung.py`, der Parameter `wochenziel_repository` des
   `WochenuebersichtService` und die Felder `ziel_minuten`, `fehlende_minuten` und
-  `ziel_erreicht` von `Wochenuebersicht`.
+  `ziel_erreicht` von `Wochenuebersicht`;
+- *seit #25* `src/main.py` und im Paket `src/oberflaeche/` `Hauptfenster`,
+  `ModulAnsicht`, `AktivitaetAnsicht`, `dialoge.meldung_zeigen` und
+  `formatierung.datum_text_erzeugen`, noch ohne die Teile für #26.
 
 Alles andere aus dem Entwurf ist **geplant** (Stand 08.12.2026): die Oberfläche (#25, #26),
 `main` und der Zielvergleich (#52), also `wochenauswertung.fehlende_minuten_berechnen`, der
 Parameter `wochenziel_repository` des `WochenuebersichtService` und die Felder
 `ziel_minuten`, `fehlende_minuten` und `ziel_erreicht` von `Wochenuebersicht`. *Seit #52
-(09.12.2026)* sind nur noch die Oberfläche (#25, #26) und `main` geplant. Bis
+(09.12.2026)* sind nur noch die Oberfläche (#25, #26) und `main` geplant. *Seit #25
+(09.12.2026)* sind nur noch die Teile der Oberfläche für #26 geplant (Wochenübersicht,
+Liste der Einträge, Wochenwechsel, Wochenziel, Löschen). Bis
 08.12.2026 stand hier: „Dazu gehören die Oberfläche, `main`, das Lesen von Aktivitäten
 (*bis #24* auch das Löschen), *bis #21* die Wochenziele, der Zielvergleich und die
 Wochenübersicht.“ Bis #49 lag die Modulverwaltung als Funktionen in
@@ -90,7 +96,7 @@ verfeinert jede Schicht zu einem Paket mit Klassen und Funktionsmodulen:
 
 | Schicht im Kursbuch | Paket | Inhalt (Entwurf) | Heute im Code (seit #49; Stand 08.12.2026) |
 |---|---|---|---|
-| Presentation Layer | `src/oberflaeche/` | `Hauptfenster`, vier Ansichten, `dialoge`, `formatierung` | fehlt noch (geplant, #25, #26) |
+| Presentation Layer | `src/oberflaeche/` | `Hauptfenster`, vier Ansichten, `dialoge`, `formatierung` | fehlt noch (geplant, #25, #26); *seit #25* `hauptfenster.py`, `modul_ansicht.py`, `aktivitaet_ansicht.py`, `dialoge.py` (`meldung_zeigen`) und `formatierung.py` (`datum_text_erzeugen`); `WochenzielAnsicht`, `WochenuebersichtAnsicht` und die übrigen Teile geplant (#26) |
 | Business Logic Layer | `src/logik/` | vier Services, `module`, `aktivitaeten`, `wochenziele`, `wochenauswertung`, `kalenderwoche` | `logik/module.py` mit `ModulService` und `modulname_pruefen` (Teil von REQ-01); seit #50 `logik/aktivitaeten.py` mit `dauer_pruefen` und `datum_pruefen` (Teil von REQ-02); seit #51 `logik/kalenderwoche.py` (REQ-05.1); seit #19 in `logik/aktivitaeten.py` auch `KATEGORIEN` und `AktivitaetService` (`eintragen`; `loeschen` seit #24); seit #21 `logik/wochenziele.py` mit `WochenzielService` und `stunden_pruefen`; seit #22 `logik/wochenauswertung.py` mit `WochenuebersichtService` (ohne Zielvergleich, #52 geplant; *seit #52* mit Zielvergleich und `fehlende_minuten_berechnen`); bis #49 `src/anwendungslogik.py` |
 | Data Access Layer | `src/speicherung/` | drei Repositories, `datenbank` | `ModulRepository` und `datenbank` (`verbindung_oeffnen`, `tabellen_anlegen` für alle drei Tabellen seit #23; davor nur Tabelle `modul`); seit #19 `AktivitaetRepository` (`speichern`; `loeschen` seit #24; `im_zeitraum_laden`, `lernzeit_je_modul`, `zeit_je_kategorie` seit #22); seit #21 `WochenzielRepository` (`speichern`, `laden`, `loeschen`); bis #49 `src/speicherung.py` |
 
@@ -102,7 +108,7 @@ verfeinert jede Schicht zu einem Paket mit Klassen und Funktionsmodulen:
   (#52). *Seit #52* hat `Wochenuebersicht` alle Felder.
 - **Startmodul:** `src/main.py` gehört zu keiner Schicht. Es öffnet die Datenbank, erzeugt
   Repositories, Services und `Hauptfenster` und verbindet sie (S-7). `main` ist noch
-  geplant.
+  geplant. *Seit #25* ist es implementiert, bis #26 ohne Wochenziel und Wochenübersicht.
 - **Darstellung:** [Komponentendiagramm](../architecture/uebersicht.md#komponentendiagramm)
   und [Klassendiagramm](klassendiagramm.md).
 
@@ -204,7 +210,14 @@ Die Schichtenarchitektur ist dafür das Beispiel aus dem Kursbuch.
   Datenbankverbindung (bei #49 fünf, *seit #8* sechs). Ebenso ohne Datenbank prüfen
   `TestDauerPruefen`, `TestDatumPruefen`, `TestKategorien`, `TestStundenPruefen` und die
   Tests in `tests/test_kalenderwoche.py` die reinen Funktionen.
-- Eine Oberfläche gibt es noch nicht (#25, #26).
+- Eine Oberfläche gibt es noch nicht (#25, #26). *Seit #25:* Tkinter steht nur im Paket
+  `oberflaeche` und in `main` (`Tk()`). `ModulAnsicht` und `AktivitaetAnsicht` prüfen
+  keine Eingaben selbst; sie übergeben die Texte an `ModulService` bzw.
+  `AktivitaetService.eintragen` und zeigen bei einem `ValueError` dessen Meldung mit
+  `dialoge.meldung_zeigen`. Die einzige Prüfung in einer Ansicht ist, ob beim Umbenennen
+  ein Modul ausgewählt ist; ohne Auswahl gibt es keine Modul-ID für den Service. Das ist
+  keine fachliche Regel. Die Oberflächentests TC-I-OBF-01 bis 24 laufen mit einem
+  unsichtbaren Tk-Fenster und einer Datenbank im Arbeitsspeicher.
 
 **Stand vor #49 (historisch):** SQL stand nur in `src/speicherung.py`; `modul_anlegen` in
 `src/anwendungslogik.py` prüfte den Namen und übergab das Speichern an
@@ -254,7 +267,10 @@ Module, Aktivitäten, Wochenziele und die Wochenübersicht enthalten. Diese geri
 war ein Grund für ADR-004. Mit #49 ist die Aufteilung für die Modulverwaltung umgesetzt;
 für die übrigen Einheiten zeigt sie sich erst mit deren Umsetzung (Stand #49,
 historisch). *Seit #19, #21 und #22* ist sie auch für Aktivitäten, Wochenziele und
-Wochenübersicht umgesetzt; für die Oberfläche steht sie noch aus.
+Wochenübersicht umgesetzt; für die Oberfläche steht sie noch aus. *Seit #25* gilt sie
+auch in der Oberfläche für Module (`ModulAnsicht`) und das Eintragen
+(`AktivitaetAnsicht`); `dialoge` enthält nur Meldungsfenster, `formatierung` nur
+Textumwandlungen.
 
 ## Lose Kopplung
 
@@ -311,6 +327,11 @@ als Parameter durch die Anwendungslogik gereicht (Entscheidung S-1).
   vorsieht, gibt es nicht. ADR-004 verzichtet bewusst darauf, weil es nur eine
   Speichertechnik gibt (KISS).
 - `main` gibt es noch nicht. Die Teile werden bisher nur in den Tests zusammengesetzt.
+  *Seit #25* setzt `main` sie zusammen. Die Ansichten erhalten ihre Services und
+  `bei_aenderung` über den Konstruktor; `ModulAnsicht` kennt die `AktivitaetAnsicht`
+  nicht, das `Hauptfenster` verbindet beide über `module_geaendert`. Die Ansichten
+  verwenden Stilnamen (z. B. `Erfolg.TLabel`), die das `Hauptfenster` festlegt; diese
+  Kopplung über Namen ist gering, aber im Code nicht geprüft.
 
 ## Information Hiding
 
@@ -384,7 +405,11 @@ Darstellung haben (Kursbuch Kap. 4.1.6).
   `WochenuebersichtService.berechnen` fehlende Kategorien in dieser Reihenfolge.
   `KATEGORIE_LERNEN` nutzen `AktivitaetService._modul_pruefen` und
   `WochenuebersichtService.berechnen`. Die Auswahl in der `AktivitaetAnsicht` ist noch
-  geplant.
+  geplant. *Seit #25* bietet sie genau `KATEGORIEN` an und sperrt die Modulauswahl außer
+  bei `KATEGORIE_LERNEN`; die Werte stehen also nicht ein zweites Mal in der Oberfläche.
+  Den Abstand `ABSTAND = 6` definieren `ModulAnsicht` und `AktivitaetAnsicht` je für sich
+  (zwei unabhängige Layouts); ein eigenes Modul nur für diese Konstante wäre im Diagramm
+  ein weiteres Element ohne fachliche Aufgabe.
 
 **Stand vor #49 (historisch):** Dieselben zwei Regeln standen einmal in `modulname_pruefen`
 und `_modulname_verfuegbar_pruefen`.
@@ -470,7 +495,9 @@ neuen Import aus der Standardbibliothek.
 (ADR-004, Konsequenzen). Das ist mehr Aufwand als der Entwurf vom 03.12.2026, aber jede
 Datei bleibt klein und einzeln verständlich. Am 08.12.2026 sind zehn dieser Dateien
 vorhanden; es fehlen `main.py` und die sieben Dateien der Oberfläche. Daran ändert #52
-nichts (09.12.2026), weil der Zielvergleich in vorhandenen Dateien steht.
+nichts (09.12.2026), weil der Zielvergleich in vorhandenen Dateien steht. *Seit #25*
+sind 16 der 18 Dateien vorhanden; es fehlen `wochenziel_ansicht.py` und
+`wochenuebersicht_ansicht.py` (#26).
 
 ## Zusammenfassung
 
@@ -490,6 +517,11 @@ einhalten, zeigt sich erst bei ihrer Umsetzung.
 
 *Stand 09.12.2026:* Seit #52 ist auch der Zielvergleich am Code nachvollziehbar. Geplant
 sind noch die Oberfläche (#25, #26) und `main`.
+
+*Stand nach #25 (09.12.2026):* Seit #25 sind auch `main` und die Oberfläche für Module und
+das Eintragen am Code nachvollziehbar (Schichtentrennung, Ansichten ohne eigene fachliche
+Prüfung, Abhängigkeiten über den Konstruktor, Verbindung der Ansichten über das
+`Hauptfenster`). Geplant sind noch die Teile der Oberfläche für #26.
 
 *Stand vor #49 (historisch):* Lose Kopplung war nur eingeschränkt nachvollziehbar, weil die
 Verbindung noch als Parameter gereicht wurde.
@@ -548,3 +580,9 @@ Verbindung noch als Parameter gereicht wurde.
   Kopplung (`WochenzielRepository` im Konstruktor), KISS, Grenzen und Zusammenfassung. Der
   bisherige Wortlaut bleibt als Stand vom 08.12.2026 erhalten. Prinzipien,
   ADR-Begründungen und das Feedback vom 04.12.2026 sind unverändert.
+- **09.12.2026 (Issue #25):** Stand nach `main` und der Oberfläche für Module und das
+  Eintragen nachgetragen: Kopf, Implementierungsübersicht und Liste der geplanten Teile,
+  Schichtentabelle, Startmodul, Separation of Concerns (keine fachliche Prüfung in den
+  Ansichten), Kohäsion, lose Kopplung (`main`, `module_geaendert`, Stilnamen), DRY
+  (`KATEGORIEN`, `ABSTAND`), KISS (Dateizahl) und Zusammenfassung. Der bisherige Wortlaut
+  bleibt stehen. Prinzipien und ADR-Begründungen sind unverändert.

@@ -1,6 +1,6 @@
 # Testkonzept – Lernzeit-Tracker
 
-**Stand:** 09.12.2026 (Issue #52; erste Fassung 06.12.2026, Issue #18). **Die
+**Stand:** 09.12.2026 (Issue #25; erste Fassung 06.12.2026, Issue #18). **Die
 Testfälle in diesem Dokument sind geplant.** Welche davon bisher ausgeführt sind, zeigt
 Abschnitt 12; die Läufe stehen in [testlaeufe.md](testlaeufe.md). Ergebnisse stehen nie hier,
 sondern nur in `testlaeufe.md` und später im Testbericht (Abschnitt 11).
@@ -8,6 +8,7 @@ sondern nur in `testlaeufe.md` und später im Testbericht (Abschnitt 11).
 #49, #8 und #23 ergänzt). … Ausgeführt sind bisher nur die Testfälle der Modulverwaltung
 aus den Issues #49 und #8, die Datenbanktests aus #23 und die Architekturtests.“
 *Bis 09.12.2026* begann der Kopf mit „Stand: 08.12.2026 (Issue #22; …)“.
+*Bis #25* begann er mit „Stand: 09.12.2026 (Issue #52; …)“.
 
 Grundlagen:
 
@@ -56,7 +57,12 @@ Implementierung messen und Lücken gezielt schließen.
   prüft zusätzlich die Schnittstelle zwischen Logik und Speicherung (06-1, Folie 58;
   ADR-004, Konsequenzen).
 - **Die Oberfläche** wird nicht automatisiert getestet, sondern im System- und
-  Abnahmetest. Das wird im Testbericht offen genannt.
+  Abnahmetest. Das wird im Testbericht offen genannt. *Seit #25 (09.12.2026), auf
+  Auftrag von mir:* Das Zusammenspiel von Ansichten, Services und Datenbank wird
+  zusätzlich automatisiert geprüft (TC-I-OBF, [Abschnitt 6.2a](#62a-oberflächentests-mit-tkinter-ergänzt-mit-25)).
+  Diese Tests ersetzen System- und Abnahmetest nicht: Aussehen, Lesbarkeit, echte
+  Meldungsfenster, Bedienung mit Maus und Tastatur und NFR-01 prüfen weiterhin nur ST, AT
+  und NT.
 - **System- und Abnahmetest unterscheiden sich:** Der Systemtest folgt einem Use Case von
   Anfang bis Ende, der Abnahmetest prüft je ein AC (06-1, Folie 59).
 - **Feste Datumsangaben in AC** (z. B. „Heute ist der 13.11.2026“): Automatisierte Tests
@@ -361,6 +367,45 @@ Abnahmetest, `NT-…` Qualitätsanforderung. **VE** = `ValueError` mit Meldung
 | TC-I-ARC-01 | Alle Dateien unter `src/` mit `ast` einlesen und die Importe gegen die Regeln von NFR-05 prüfen | 0 Verstöße; sonst Liste der Verstöße als Fehlermeldung | NFR-05 |
 | TC-I-ARC-02 | Alle Dateien unter `src/` mit `ast` einlesen und Importe von Netzwerkmodulen der Standardbibliothek suchen, z. B. `socket`, `urllib`, `http` (ergänzt mit #23) | keine Funde; sonst Liste als Fehlermeldung | REQ-06.3 (Offline-Nutzung; Spalte NFR hier: bis 04.12.2026 NFR-03) |
 
+### 6.2a Oberflächentests mit Tkinter (ergänzt mit #25)
+
+Die Tests laufen mit `unittest` in einem unsichtbaren Tk-Fenster (`withdraw()`), mit den
+echten Services und einer SQLite-Datenbank im Arbeitsspeicher. Sie bedienen die Ansichten
+wie die Lernende: Text in Eingabefelder schreiben, Auswahl setzen, Schaltfläche mit
+`invoke()` auslösen. Die Widgets finden sie über ihren Tk-Namen (z. B. `name_eingabe`),
+nicht über interne Attribute. `dialoge.meldung_zeigen` wird mit `unittest.mock` ersetzt,
+damit kein Fenster den Lauf anhält; geprüft wird der übergebene Text. Gespeicherte Daten
+werden wie in den Integrationstests mit SQL im Test geprüft. Kann Tk kein Fenster öffnen,
+wird der Test übersprungen; das steht dann in der Ausgabe (`skipped`). Gemeinsame Hilfen
+stehen in `tests/oberflaeche_hilfen.py`; „heute“ ist fest der 13.11.2026 (S-3).
+
+| ID | Eingabe / Ablauf | Erwartung | Bezug |
+|---|---|---|---|
+| TC-I-OBF-01 | Modul „Mathematik“, „  Statistik  “ und ein Name aus 50 Zeichen anlegen | je am Ende der Liste ohne Randleerzeichen; Eingabefeld leer; Erfolgszeile nennt den Namen; `bei_aenderung` dreimal; keine Meldung | AC-01.1, 01.6, 01.10; NAME-G1 |
+| TC-I-OBF-02 | „Mathematik“ existiert; anlegen: leer, „   “, „mathematik“, 51 Zeichen | je genau eine Meldung mit dem Text der Logik; Liste unverändert; Eingabe bleibt stehen; Erfolgszeile leer; `bei_aenderung` nie | AC-01.2, 01.3, 01.7; NAME-U1 bis U3 |
+| TC-I-OBF-03 | Ansicht mit drei vorhandenen Modulen öffnen | Liste in der Reihenfolge des Anlegens | E22; #25 „Vorhandene Module werden angezeigt“ |
+| TC-I-OBF-04 | „Mathe“ → „Mathematik 1“ → „MATHEMATIK 1“; „BWL“ → 50 Zeichen | neuer Name in der Liste, alter nicht; Reihenfolge bleibt; Erfolgszeile; `bei_aenderung` dreimal | AC-01.4 (Oberflächenteil), 01.8, 01.12 |
+| TC-I-OBF-05 | „BWL“ umbenennen in „Mathematik“, leer, „   “, 51 Zeichen | je eine Meldung der Logik; Liste unverändert; `bei_aenderung` nie | AC-01.5, 01.9, 01.11 |
+| TC-I-OBF-06 | „Umbenennen“ ohne ausgewähltes Modul | Meldung, ein Modul zu wählen; nichts geändert | REQ-01.2 |
+| TC-I-OBF-07 | Modul „BWL“ in der Liste auswählen | Feld „Neuer Name“ enthält „BWL“ | UC-05, Schritte 1–2 |
+| TC-I-OBF-08 | Kategorieauswahl ansehen | genau `KATEGORIEN`, schreibgeschützt | AC-02.6; KAT-G1 |
+| TC-I-OBF-09 | Ansicht öffnen | Datum mit „13.11.2026“ vorbelegt | E18 |
+| TC-I-OBF-10 | Lernen, Mathematik, 13.11.2026, „ 45 “ speichern | gespeichert (2026-11-13, 45, Lernen, Modul-ID); Erfolgszeile mit Datum und Modul; Dauer geleert, Datum bleibt | AC-03.1, 02.9, 02.11; MOD-G1, DAT-G2 |
+| TC-I-OBF-11 | Arbeit 120, Freizeit 1440, Sonstiges 1 Minute am 12.11.2026 | drei Einträge ohne Modul | AC-02.1 (Speichern), 02.3, 02.7, 03.4; MOD-G2 |
+| TC-I-OBF-12 | Kategorie wechseln: Lernen → Arbeit/Freizeit/Sonstiges → Lernen | Modulauswahl nur bei Lernen wählbar, sonst gesperrt und leer | AC-03.4 |
+| TC-I-OBF-13 | Dauer 0, −5, leer, „abc“, „2,5“, „2.5“, 1441 | je eine Meldung zur Dauer; nichts gespeichert; Eingabe bleibt; Erfolgszeile leer | AC-02.2, 02.4, 02.8; DAU-U1 bis U4 |
+| TC-I-OBF-14 | Datum 14.11.2026, leer, „31.02.2026“, „2026-11-12“, „1.2.2026“ | je eine Meldung zum Datum; nichts gespeichert | AC-02.5, 02.10; DAT-U1 bis U4 |
+| TC-I-OBF-15 | Datum leer, „31.02.2026“, „2026-11-12“, „1.2.2026“ | Meldung enthält „TT.MM.JJJJ“ | AC-02.10 |
+| TC-I-OBF-16 | Lernen ohne Modul, Modul vorhanden | Meldung „Bitte wähle ein Modul für die Lernaktivität.“; nichts gespeichert | AC-03.2; MOD-U1 |
+| TC-I-OBF-17 | Lernen, kein Modul vorhanden | Modulauswahl leer; Meldung „… zuerst ein Modul an …“; nichts gespeichert | AC-03.3; MOD-U2 |
+| TC-I-OBF-18 | Module anlegen und umbenennen, danach `module_aktualisieren` | Auswahl zeigt neue und umbenannte Namen; gewähltes Modul bleibt gewählt; Speichern mit diesem Modul | REQ-03; AC-01.1, 01.4 |
+| TC-I-OBF-19 | `Hauptfenster` erzeugen | Titel „Lernzeit-Tracker“, Mindestgröße gesetzt, Bereiche „Aktivität eintragen“ (Start) und „Module“ | #25 „main.py startet ein Tkinter-Fenster“ |
+| TC-I-OBF-20 | Im Bereich „Module“ „Mathematik“ anlegen | „Mathematik“ ist in der Modulauswahl beim Eintragen | AC-01.1 |
+| TC-I-OBF-21 | `Hauptfenster.starten` (Ereignisschleife ersetzt) | `mainloop` genau einmal aufgerufen | #25 |
+| TC-I-OBF-22 | `main()` mit temporärem Projektordner; `Tk` und `Hauptfenster` ersetzt | `lernzeit.db` dort geöffnet, drei Tabellen angelegt; `Hauptfenster` mit `ModulService`, `AktivitaetService`, `date.today`; `starten` einmal; Verbindung danach geschlossen | S-3, S-5, S-7; AC-06.2 (Start) |
+| TC-I-OBF-23 | `starten` endet mit einem Fehler | Fehler wird weitergegeben; Verbindung trotzdem geschlossen | REQ-06 |
+| TC-I-OBF-24 | `dialoge.meldung_zeigen(text)` (`messagebox.showerror` ersetzt) | Fenster mit Titel „Lernzeit-Tracker“ und genau diesem Text | AC-01.2, AC-02.2 u. a. |
+
 ### 6.3 Zuordnung zu den Issues
 
 | Issue | Testfälle (zuerst schreiben) |
@@ -375,7 +420,7 @@ Abnahmetest, `NT-…` Qualitätsanforderung. **VE** = `ValueError` mit Meldung
 | #21 Wochenziel | TC-U-ZIE-01 bis 08, TC-I-ZIE-01 bis 13, TC-I-DB-05; dazu TC-U-ZIE-09, TC-I-ZIE-14, 15, TC-I-DB-10 und 11 (ergänzt mit #21). *Seit #21* alle ausgeführt. |
 | #52 Zielvergleich | TC-U-VGL-01 bis 03, TC-I-UEB-05 bis 09. *Seit #52* alle ausgeführt. |
 | #22 Wochenübersicht | TC-I-UEB-01 bis 04, 10 bis 13, TC-I-DB-03; dazu TC-I-UEB-14 bis 17 (ergänzt mit #22; *vor TC-I-UEB-17:* 14 bis 16). *Seit #22* alle ausgeführt. |
-| #25, #26 Oberfläche | TC-U-FMT-01, 02; Systemtests ST-01 bis ST-10 |
+| #25, #26 Oberfläche | TC-U-FMT-01, 02; Systemtests ST-01 bis ST-10. *Seit #25:* für #25 TC-U-FMT-02 und TC-I-OBF-01 bis 24 (ergänzt mit #25), alle ausgeführt; TC-U-FMT-01 gehört zu #26; die Systemtests sind noch nicht ausgeführt. |
 
 ## 7. System- und Abnahmetests (manuell)
 
@@ -427,7 +472,11 @@ py -3.9 -m coverage report --show-missing --omit="src/oberflaeche/*,src/main.py"
 - Die Spalten `Stmts`/`Miss` entsprechen der **Anweisungsüberdeckung C0**, die Angaben
   mit `--branch` der **Zweigüberdeckung C1** (06-2, Folien 35–37).
 - Die Oberfläche und `main.py` sind ausgenommen, weil sie im System- und Abnahmetest
-  geprüft werden. Das steht so im Testbericht.
+  geprüft werden. Das steht so im Testbericht. *Seit #25* wird ihre Überdeckung durch
+  TC-I-OBF zusätzlich **getrennt** ausgewiesen, mit demselben Messlauf und
+  `py -3.9 -m coverage report --show-missing --include="src/oberflaeche/*,src/main.py"`.
+  Die 100 % des ersten Berichts gelten nur für `logik/`, `speicherung/` und
+  `datenobjekte.py`, nicht für die ganze Anwendung.
 - **Ziel:** Jeder erreichbare Zweig in `logik/`, `speicherung/` und `datenobjekte.py` wird
   von einem Test ausgeführt. Jede nicht ausgeführte Zeile wird im Testbericht einzeln
   begründet oder durch einen Test geschlossen. Eine Prozentquote ist nicht vorgegeben; MC/DC
@@ -465,8 +514,8 @@ Ruff vor jedem Pull Request; jeder Befund wird einzeln bewertet
 
 | Stufe | geplant | ausgeführt (Stand 09.12.2026) |
 |---|---|---|
-| Unit (TC-U) | 52 Testfälle, viele mit mehreren Werten (47 in der ersten Fassung; TC-U-KW-06 bis 08 mit #51, TC-U-KAT-01 mit #19, TC-U-ZIE-09 mit #21 ergänzt) | 50 (TC-U-NAM-01 bis 06, TC-U-DAU-01 bis 13, TC-U-DAT-01 bis 10, TC-U-KW-01 bis 08, TC-U-KAT-01, TC-U-ZIE-01 bis 09, TC-U-VGL-01 bis 03); *bis #52:* 47 |
-| Integration (TC-I) | 75 Testfälle (60 in der ersten Fassung; TC-I-MOD-10 und 11 mit #8, TC-I-DB-07, TC-I-DB-08 und TC-I-ARC-02 mit #23, TC-I-DB-09 mit #19, TC-I-AKT-19 mit #24, TC-I-ZIE-14, 15, TC-I-DB-10 und 11 mit #21, TC-I-UEB-14 bis 17 mit #22 ergänzt; *vor TC-I-UEB-16:* 73; *vor TC-I-UEB-17:* 74) | 75 (TC-I-MOD-01 bis 11, TC-I-AKT-01 bis 19, TC-I-ZIE-01 bis 15, TC-I-UEB-01 bis 17, TC-I-DB-01 bis 11, TC-I-ARC-01 und 02); *bis #22:* 57; *vor TC-I-UEB-16:* 68; *vor TC-I-UEB-17:* 69; *bis #52:* 70 |
+| Unit (TC-U) | 52 Testfälle, viele mit mehreren Werten (47 in der ersten Fassung; TC-U-KW-06 bis 08 mit #51, TC-U-KAT-01 mit #19, TC-U-ZIE-09 mit #21 ergänzt) | 51 (TC-U-NAM-01 bis 06, TC-U-DAU-01 bis 13, TC-U-DAT-01 bis 10, TC-U-KW-01 bis 08, TC-U-KAT-01, TC-U-ZIE-01 bis 09, TC-U-VGL-01 bis 03, TC-U-FMT-02); *bis #52:* 47; *bis #25:* 50 |
+| Integration (TC-I) | 75 Testfälle (60 in der ersten Fassung; TC-I-MOD-10 und 11 mit #8, TC-I-DB-07, TC-I-DB-08 und TC-I-ARC-02 mit #23, TC-I-DB-09 mit #19, TC-I-AKT-19 mit #24, TC-I-ZIE-14, 15, TC-I-DB-10 und 11 mit #21, TC-I-UEB-14 bis 17 mit #22 ergänzt; *vor TC-I-UEB-16:* 73; *vor TC-I-UEB-17:* 74) | 75 (TC-I-MOD-01 bis 11, TC-I-AKT-01 bis 19, TC-I-ZIE-01 bis 15, TC-I-UEB-01 bis 17, TC-I-DB-01 bis 11, TC-I-ARC-01 und 02); *bis #22:* 57; *vor TC-I-UEB-16:* 68; *vor TC-I-UEB-17:* 69; *bis #52:* 70. *Seit #25:* zusätzlich TC-I-OBF-01 bis 24 geplant und ausgeführt (Oberfläche, `main`), also 99 geplant und 99 ausgeführt |
 | System (ST) | 10 | 0 |
 | Abnahme (AT) | 65 | 0 |
 | Qualität (NT) | 4 | 0 |
@@ -654,3 +703,15 @@ Systemtests (#26). Ergebnisse und Gegenproben stehen in
   (Unit 52 geplant, 50 ausgeführt; Integration 75 geplant, 75 ausgeführt). Keine neue
   TC-ID. Am selben Tag die Ergänzung von TC-I-UEB-08 von mir bestätigt; den Vermerk
   „Bestätigung steht aus“ entfernt.
+- **09.12.2026 (Issue #25):** Auf meinen Auftrag Oberflächentests ergänzt: Abschnitt 6.2a
+  mit TC-I-OBF-01 bis 24 (Ansichten, `Hauptfenster`, `main`, `dialoge`), Hinweis in
+  Abschnitt 2, dass sie System- und Abnahmetest nicht ersetzen, getrennter
+  Überdeckungsbericht für Oberfläche und `main` in Abschnitt 9, Issue-Zuordnung von #25
+  und Abschnitt 12 aktualisiert. TC-U-FMT-02 ist ausgeführt. Die Testfälle hat Claude Code
+  vorgeschlagen und umgesetzt; *am 09.12.2026 von mir akzeptiert*. Der bisherige
+  Wortlaut bleibt stehen.
+- **09.12.2026 (Issue #25, persönliche Prüfung):** Die Testfälle TC-I-OBF-01 bis 24 und
+  TC-U-FMT-02 von mir akzeptiert; den Vermerk „ihre Bestätigung durch mich ist offen“
+  im Eintrag darüber entsprechend ersetzt. Meine Bedienprüfung mit elf Prüfpunkten steht
+  in den [Testläufen, Lauf 21](testlaeufe.md#eigener-kontrolllauf-und-persönliche-bedienprüfung-09122026-nach-meinen-angaben);
+  sie ersetzt die System- und Abnahmetests (Abschnitt 2) nicht.

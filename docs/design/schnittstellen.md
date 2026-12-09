@@ -2,12 +2,15 @@
 
 **Stand:** 05.12.2026 (Issue #16); Stand der Umsetzung am 06.12.2026 ergänzt (Issues #49,
 #8, #23, #50 und #51), am 07.12.2026 (Issues #19, #24 und #21), am 08.12.2026
-(Issue #22) und am 09.12.2026 (Issue #52).
+(Issue #22) und am 09.12.2026 (Issues #52 und #25).
 **Teilweise implementiert (Stand 09.12.2026):** Implementiert sind die Modulverwaltung, die
 Funktionsmodule `datenbank` und `kalenderwoche`, die Prüffunktionen für Dauer und Datum,
 das Eintragen und Löschen einer Aktivität, das Festlegen, Ändern und Löschen eines
 Wochenziels, *seit #22* die Wochenübersicht und *seit #52* der Zielvergleich (siehe
 unten). Geplant sind noch die Oberfläche (#25, #26) und das Startmodul `main`.
+*Seit #25 (09.12.2026)* sind `main` und die Teile der Oberfläche für Module und das
+Eintragen implementiert; geplant sind nur noch die Teile für #26 (siehe „Stand seit #25“
+unten).
 *Bis 08.12.2026 lautete diese Kennzeichnung „Überwiegend geplant“.* *Am 08.12.2026*
 stand hier „Teilweise implementiert (Stand 08.12.2026)“ mit der Wochenübersicht „ohne
 Zielvergleich“ und dem Zielvergleich (#52) unter „Geplant“. Grundlage sind
@@ -210,6 +213,68 @@ Konstante `DATENBANKDATEI` und für den Zielvergleich (#52) der Parameter
 sind nur noch die Oberfläche und `main` mit `DATENBANKDATEI` geplant. Die
 früheren Funktionsnamen zeigt die
 [Umbenennungstabelle](#umbenennung-gegenüber-dem-stand-vom-03122026).
+*Seit #25 (09.12.2026)* sind nur noch die Teile für #26 geplant (siehe den nächsten
+Absatz).
+
+**Stand seit #25 (09.12.2026):** Implementiert sind `main` mit `DATENBANKDATEI`,
+`Hauptfenster`, `ModulAnsicht`, `AktivitaetAnsicht`, `dialoge.meldung_zeigen` und
+`formatierung.datum_text_erzeugen` (`src/main.py`, Paket `src/oberflaeche/`). Umgesetzt ist
+nur, was die Akzeptanzkriterien von #25 brauchen. Zu #26 gehören laut Issue die Liste der
+Einträge, der Wochenwechsel, das Wochenziel mit Zielvergleich und das Löschen; dafür gibt
+es noch keinen Code und keine Platzhalter. Bis #26 weicht die Umsetzung deshalb so von den
+Tabellen unten ab:
+
+| Element | Entwurf (Tabellen unten) | Umsetzung seit #25 | Rest |
+|---|---|---|---|
+| `main` | drei Repositories, vier Services | `ModulRepository`, `AktivitaetRepository`, `ModulService`, `AktivitaetService`; `Hauptfenster(Tk(), modul_service, aktivitaet_service, date.today)` | `WochenzielRepository`, `WochenzielService`, `WochenuebersichtService` (#26) |
+| `Hauptfenster.__init__` | sechs Parameter, vier Ansichten | ohne `wochenziel_service` und `wochenuebersicht_service`; erzeugt `AktivitaetAnsicht` und `ModulAnsicht` | #26 |
+| `Hauptfenster.starten` | `woche_anzeigen(heute)`, dann Ereignisschleife | nur die Ereignisschleife (`mainloop`) | #26 |
+| `Hauptfenster.module_geaendert` | `module_aktualisieren` und `woche_anzeigen` | nur `AktivitaetAnsicht.module_aktualisieren` | #26 |
+| `Hauptfenster.woche_anzeigen`, `_woche_wechseln_klicken`; Attribute `_wochenziel_ansicht`, `_uebersicht_ansicht`, `_wochenuebersicht_service`, `_heute_liefern`, `_angezeigter_montag` | wie unten | fehlen | #26 |
+| `AktivitaetAnsicht.__init__` | mit `woche_anzeigen` | ohne `woche_anzeigen` | #26 |
+| `AktivitaetAnsicht._speichern_klicken` | danach `self._woche_anzeigen(datum)` (E23, AC-02.12, AC-05.5) | danach eine Erfolgszeile (siehe unten); die Woche des Eintrags wird noch nicht angezeigt | #26 |
+| `AktivitaetAnsicht.eintraege_anzeigen`, `_loeschen_klicken`; `dialoge.loeschen_bestaetigen`; `formatierung.stunden_text_erzeugen`; `WochenzielAnsicht`; `WochenuebersichtAnsicht` | wie unten | fehlen | #26 |
+
+Der Entwurf legt die folgenden Punkte nicht fest. Es sind Entscheidungen der Darstellung
+ohne neue fachliche Regel (Vorschlag von Claude Code; *bis 09.12.2026:* Bestätigung
+durch mich offen; *am 09.12.2026 von mir als funktionale Grundlage akzeptiert*, eine
+einheitliche gestalterische Überarbeitung ist nach #26 vorgesehen):
+
+- **Aufbau:** Kopfzeile mit Titel; darunter ein `ttk.Notebook` mit den Bereichen
+  „Aktivität eintragen“ (Startbereich, NFR-01) und „Module“. Wechsel mit der Maus, mit
+  Alt+A und Alt+M oder mit Strg+Tab. Startgröße 760 × 540 Pixel, Mindestgröße 620 × 460
+  Pixel; bei dieser Größe sind alle Bedienelemente sichtbar. Native ttk-Darstellung von
+  Windows, keine weiteren Bibliotheken.
+- **Erfolgszeile:** Beide Ansichten haben eine grüne Textzeile (`_status`), z. B.
+  „Modul „Statistik“ angelegt.“, „Modul umbenannt in „BWL 1“.“ oder „Gespeichert: Lernen
+  am 13.11.2026, Modul „Mathematik“.“. Nach einem Fehler ist sie leer. Grund: sichtbare
+  Rückmeldung ohne zusätzlichen Klick (NFR-01). Fehler erscheinen wie im Entwurf als
+  Meldungsfenster mit `dialoge.meldung_zeigen`; es nutzt `messagebox.showerror`.
+- **Eingaben:** Das Datum ist mit heute vorbelegt (`formatierung.datum_text_erzeugen`).
+  Nach dem Speichern wird nur die Dauer geleert, damit derselbe Eintrag nicht versehentlich
+  zweimal gespeichert wird. Nach einem Fehler bleiben alle Eingaben zum Korrigieren stehen.
+  Die Eingabetaste speichert bzw. legt an.
+- **Auswahlfelder:** Kategorie und Modul sind schreibgeschützte `ttk.Combobox`-Felder. Die
+  Kategorieauswahl bietet genau `KATEGORIEN` an (AC-02.6), vorgewählt ist „Lernen“. Bei
+  Arbeit, Freizeit und Sonstiges ist die Modulauswahl gesperrt und leer (AC-03.4). Ein
+  Modul ist nicht vorgewählt, damit kein falsches Modul unbemerkt gespeichert wird.
+- **Umbenennen:** Die Auswahl eines Moduls in der Liste schreibt seinen Namen in das Feld
+  „Neuer Name“ (`_auswahl_uebernehmen`). Ohne Auswahl erscheint „Bitte wähle zuerst in der
+  Liste das Modul aus, das du umbenennen möchtest.“ Diese Meldung steht in der Ansicht,
+  weil es ohne Auswahl keine Modul-ID für `ModulService.umbenennen` gibt; sie ist keine
+  fachliche Prüfung.
+- **Weitere interne Methoden und Konstanten:** Aufbaumethoden, `_kategorie_geaendert`,
+  `_gewaehlte_modul_id`, `_ausgewaehlte_modul_id`, `_fehler_zeigen`, `_stile_einrichten`;
+  `dialoge.FENSTERTITEL` (Titel von Fenster und Meldungen), `ABSTAND` in beiden Ansichten,
+  Größen, Farben und Schriftgrößen in `hauptfenster`, `main.PROJEKTORDNER` (Ordner über
+  `src/`; die Tests ersetzen ihn durch einen temporären Ordner). Wie
+  `MAX_MODULNAME_LAENGE` sind sie keine Schnittstelle dieses Dokuments. Die Widgets haben
+  Tk-Namen (z. B. `name_eingabe`, `speichern_knopf`), über die die Oberflächentests sie
+  finden.
+- **Verbindung:** `main` schließt die Verbindung in `finally`, also auch, wenn das Fenster
+  mit einem Fehler endet.
+
+Gestartet wird im Projektordner mit `py -3.9 -m src.main`.
 
 ## Grundsätze
 
@@ -699,3 +764,13 @@ Eintrags ist inzwischen als Entscheidung E23 in den
   Kopf, die Aufzählung der geplanten Teile und die drei Hinweise vom 08.12.2026 um den
   Stand seit #52 ergänzt; der bisherige Wortlaut bleibt stehen. Methoden, Parameter,
   Rückgaben und Ausnahmen in den Tabellen sind unverändert.
+- **09.12.2026 (Issue #25):** Kopf, Kennzeichnung und Aufzählung der geplanten Teile um
+  den Stand seit #25 ergänzt; neuer Absatz „Stand seit #25“ mit den bis #26 fehlenden
+  Teilen und den Entscheidungen der Darstellung, die der Entwurf nicht festlegt
+  (Erfolgszeile, Vorbelegung des Datums, gesperrte Modulauswahl, Meldung ohne Auswahl
+  beim Umbenennen). Methoden, Parameter, Rückgaben und Ausnahmen in den Tabellen sind
+  unverändert; sie beschreiben weiterhin die Zielarchitektur.
+- **09.12.2026 (Issue #25, persönliche Prüfung):** Die Gestaltungsentscheidungen von #25
+  als funktionale Grundlage von mir akzeptiert; eine einheitliche gestalterische
+  Überarbeitung ist nach #26 vorgesehen. Der Vermerk „Bestätigung durch mich offen“ ist
+  als früherer Stand gekennzeichnet.
