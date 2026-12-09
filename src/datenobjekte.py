@@ -46,10 +46,10 @@ class Aktivitaet:
 
 @dataclass(frozen=True)
 class Wochenuebersicht:
-    """Summen und Einträge einer Kalenderwoche (REQ-05.2, REQ-05.3).
+    """Summen, Einträge und Zielvergleich einer Kalenderwoche.
 
-    Die Felder für den Zielvergleich (ziel_minuten,
-    fehlende_minuten, ziel_erreicht) folgen mit #52.
+    Zu REQ-05.2, REQ-05.3 und REQ-04.3. Ohne Wochenziel sind
+    ziel_minuten, fehlende_minuten und ziel_erreicht None (AC-04.6).
 
     Attribute:
         montag: Erster Tag der Woche (E10).
@@ -62,6 +62,11 @@ class Wochenuebersicht:
             Kategorien, auch mit 0 Minuten (AC-05.2, AC-05.4).
         lernzeit_minuten: Minuten der Kategorie „Lernen“.
         eintraege: Einträge der Woche, sortiert nach E21.
+        ziel_minuten: Wochenziel in Minuten oder None ohne Ziel (E9).
+        fehlende_minuten: Noch fehlende Minuten bis zum Ziel,
+            mindestens 0 (AC-04.3, AC-04.4), oder None ohne Ziel.
+        ziel_erreicht: True, wenn die Lernzeit mindestens so groß
+            ist wie das Ziel (E20), oder None ohne Ziel.
     """
 
     montag: date
@@ -72,3 +77,6 @@ class Wochenuebersicht:
     zeit_je_kategorie: Tuple[Tuple[str, int], ...]
     lernzeit_minuten: int
     eintraege: Tuple[Aktivitaet, ...]
+    ziel_minuten: Optional[int]
+    fehlende_minuten: Optional[int]
+    ziel_erreicht: Optional[bool]

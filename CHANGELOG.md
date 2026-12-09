@@ -102,8 +102,23 @@ Vorgesehen für `v0.9`.
 - Test TC-I-UEB-17: Nach dem Umbenennen von „Mathematik“ in „Mathematik 1“ zeigt die
   neu berechnete Wochenübersicht den neuen Namen bei der Lernzeit je Modul und beim
   Eintrag; Summe 45 Minuten und Eintrag bleiben erhalten (AC-01.4 auf Logikebene) (#22).
+- Zielvergleich: `WochenuebersichtService.berechnen` lädt das Wochenziel der Woche und
+  vergleicht es mit der Lernzeit (nur Kategorie „Lernen“). Neue Funktion
+  `wochenauswertung.fehlende_minuten_berechnen` (fehlende Minuten bis zum Ziel, nie
+  negativ) und neue Felder `ziel_minuten`, `fehlende_minuten` und `ziel_erreicht` in
+  `Wochenuebersicht`; ohne Ziel sind sie leer (`None`), das Ziel einer anderen Woche wird
+  nicht übernommen. Das Ziel ist erreicht, sobald die Lernzeit mindestens so groß ist wie
+  das Ziel (E20). Noch ohne Anzeige in der Oberfläche (#26) (REQ-04.3) (#52).
+- Tests TC-U-VGL-01 bis 03 und TC-I-UEB-05 bis 09: fehlende Minuten unter, genau am und
+  über dem Ziel (179, 180, 181, 200 Minuten bei 3 Stunden), nur Lernen zählt, Woche ohne
+  Ziel, Lernzeit aller Module zusammen (AC-04.3 bis AC-04.6, AC-04.15, AC-04.22) (#52).
 
 ### Geändert
+
+- `WochenuebersichtService` erhält im Konstruktor zusätzlich das `WochenzielRepository`,
+  wie im Schnittstellenentwurf vorgesehen; die Aufrufe in den Tests sind angepasst (#52).
+- Klassendiagramm: Abhängigkeit «use» von `WochenuebersichtService` zu `aktivitaeten`
+  ergänzt, weil der Service `KATEGORIEN` und `KATEGORIE_LERNEN` nutzt (#52).
 
 - Quellenabgleich der Anforderungen dokumentiert: neuer Abschnitt „Quellenabgleich“ in
   `anforderungen.md` mit den zugänglichen und fehlenden Quellen und der Herkunft der

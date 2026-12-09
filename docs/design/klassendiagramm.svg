@@ -251,7 +251,9 @@
 <polyline points="584.0,670.0 659.0,670.0 659.0,850.0 734.0,850.0" fill="none" stroke="#000" stroke-width="1.2" stroke-dasharray="6,4" marker-end="url(#offen)"/>
 <text x="592.0" y="664.0" text-anchor="start">«use»</text>
 <polyline points="584.0,1570.0 679.0,1570.0 679.0,1570.0 734.0,1570.0" fill="none" stroke="#000" stroke-width="1.2" stroke-dasharray="6,4" marker-end="url(#offen)"/>
-<text x="685.0" y="1564.0" text-anchor="start">«use»</text>
+<text x="592.0" y="1564.0" text-anchor="start">«use»</text>
+<polyline points="734.0,456.0 684.0,456.0 684.0,1590.0 734.0,1590.0" fill="none" stroke="#000" stroke-width="1.2" stroke-dasharray="6,4" marker-end="url(#offen)"/>
+<text x="690.0" y="530.0" text-anchor="start">«use»</text>
 <polyline points="1188.5,352.0 1808.5,352.0 1808.5,1766.0 1753.5,1766.0" fill="none" stroke="#000" stroke-width="1.2" marker-end="url(#offen)"/>
 <polyline points="1188.5,368.0 1783.5,368.0 1783.5,1318.0 1753.5,1318.0" fill="none" stroke="#000" stroke-width="1.2" marker-end="url(#offen)"/>
 <rect x="30.0" y="2715.0" width="288.6" height="24" fill="#e9e9e9" stroke="#000" stroke-width="1.2"/>

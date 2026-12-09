@@ -2,8 +2,9 @@
 
 Integrationstests nach Testkonzept 6.2 („Wochenübersicht“) mit
 SQLite im Arbeitsspeicher. Die Einträge werden wie in der App über
-den AktivitaetService gespeichert. Den Zielvergleich (TC-I-UEB-05
-bis 09) prüft erst #52.
+den AktivitaetService gespeichert. Den Zielvergleich prüfen seit #52
+die Unit-Tests TC-U-VGL-01 bis 03 (Testkonzept 6.1) und die
+Integrationstests TC-I-UEB-05 bis 09 (REQ-04.3).
 """
 import unittest
 from datetime import date
@@ -11,14 +12,23 @@ from datetime import date
 from src.datenobjekte import Aktivitaet
 from src.logik.aktivitaeten import AktivitaetService
 from src.logik.module import ModulService
-from src.logik.wochenauswertung import WochenuebersichtService
+from src.logik.wochenauswertung import (
+    WochenuebersichtService,
+    fehlende_minuten_berechnen,
+)
+from src.logik.wochenziele import WochenzielService
 from src.speicherung.aktivitaet_repository import AktivitaetRepository
 from src.speicherung.datenbank import tabellen_anlegen, verbindung_oeffnen
 from src.speicherung.modul_repository import ModulRepository
+from src.speicherung.wochenziel_repository import WochenzielRepository
 
 # Beispielwoche KW 46 aus REQ-05 und die folgende KW 47
 KW_46 = date(2026, 11, 9)
 KW_47 = date(2026, 11, 16)
+
+# KW 48 und KW 49 aus REQ-04 (AC-04.6, AC-04.15)
+KW_48 = date(2026, 11, 23)
+KW_49 = date(2026, 11, 30)
 
 # Montage um den Jahreswechsel: KW 53/2026 und KW 1/2027 (E10)
 KW_53_2026 = date(2026, 12, 28)
@@ -26,6 +36,9 @@ KW_1_2027 = date(2027, 1, 4)
 
 # „heute“ für das Eintragen; alle Tage der Tests liegen davor (E13)
 HEUTE = date(2026, 11, 20)
+
+# „heute“ für Einträge in KW 49, wie in AC-04.1 der 02.12.2026
+HEUTE_KW_49 = date(2026, 12, 2)
 
 # Modul-IDs in der Reihenfolge des Anlegens in setUp
 MATHEMATIK = 1
@@ -37,8 +50,28 @@ ALLE_KATEGORIEN_NULL = (
 )
 
 
+class TestFehlendeMinutenBerechnen(unittest.TestCase):
+    """Unit-Tests zu fehlende_minuten_berechnen (Issue #52)."""
+
+    # TC-U-VGL-01 · AC-04.3 · VGL-1: unter dem Ziel
+    def test_unter_dem_ziel(self):
+        self.assertEqual(fehlende_minuten_berechnen(75, 180), 105)
+
+    # TC-U-VGL-02 · AC-04.22, E20 · Grenzwerte Ziel − 1, Ziel, Ziel + 1
+    def test_grenzwerte_um_das_ziel(self):
+        for lernzeit, erwartet in ((179, 1), (180, 0), (181, 0)):
+            with self.subTest(lernzeit=lernzeit):
+                self.assertEqual(
+                    fehlende_minuten_berechnen(lernzeit, 180), erwartet
+                )
+
+    # TC-U-VGL-03 · AC-04.4 · VGL-3: über dem Ziel, nie negativ
+    def test_ueber_dem_ziel_nie_negativ(self):
+        self.assertEqual(fehlende_minuten_berechnen(200, 180), 0)
+
+
 class TestWochenuebersichtBerechnen(unittest.TestCase):
-    """Integrationstests zu REQ-05.2 und REQ-05.3 (Issue #22)."""
+    """Integrationstests zu REQ-05.2, REQ-05.3 (#22) und REQ-04.3 (#52)."""
 
     def setUp(self):
         self.verbindung = verbindung_oeffnen(":memory:")
@@ -46,13 +79,19 @@ class TestWochenuebersichtBerechnen(unittest.TestCase):
         tabellen_anlegen(self.verbindung)
         modul_repository = ModulRepository(self.verbindung)
         aktivitaet_repository = AktivitaetRepository(self.verbindung)
+        wochenziel_repository = WochenzielRepository(self.verbindung)
         self.modul_service = ModulService(modul_repository)
         self.modul_service.anlegen("Mathematik")
         self.modul_service.anlegen("BWL")
         self.aktivitaet_service = AktivitaetService(
             aktivitaet_repository, modul_repository
         )
-        self.service = WochenuebersichtService(aktivitaet_repository)
+        # Ziele werden wie in der App über den WochenzielService
+        # festgelegt (Eingabe in Stunden, gespeichert in Minuten).
+        self.ziel_service = WochenzielService(wochenziel_repository)
+        self.service = WochenuebersichtService(
+            aktivitaet_repository, wochenziel_repository
+        )
 
     def _eintragen(self, datum, minuten, kategorie="Lernen",
                    modul_id=MATHEMATIK, heute=HEUTE):
@@ -141,6 +180,95 @@ class TestWochenuebersichtBerechnen(unittest.TestCase):
                 )
                 self.assertEqual(uebersicht.lernzeit_minuten, 0)
                 self.assertEqual(uebersicht.eintraege, ())
+
+    # TC-I-UEB-05 · AC-04.3 · VGL-1: Ziel 3 h, 75 Minuten Lernen
+    def test_ziel_nicht_erreicht(self):
+        self.ziel_service.festlegen(KW_46, "3")
+        self._eintragen("10.11.2026", 75)
+
+        uebersicht = self.service.berechnen(KW_46)
+
+        self.assertEqual(uebersicht.lernzeit_minuten, 75)
+        self.assertEqual(uebersicht.ziel_minuten, 180)
+        self.assertEqual(uebersicht.fehlende_minuten, 105)
+        self.assertIs(uebersicht.ziel_erreicht, False)
+
+    # TC-I-UEB-06 · AC-04.22, AC-04.4; E20 · Grenzwerte Ziel − 1,
+    # Ziel, Ziel + 1 und deutlich über dem Ziel (VGL-1 bis VGL-3)
+    def test_grenzwerte_um_das_ziel(self):
+        self.ziel_service.festlegen(KW_46, "3")
+        # Die Lernzeit wächst schrittweise: 179, 180, 181, 200 Minuten.
+        faelle = ((179, 179, 1, False), (1, 180, 0, True),
+                  (1, 181, 0, True), (19, 200, 0, True))
+        for minuten, lernzeit, fehlend, erreicht in faelle:
+            with self.subTest(lernzeit=lernzeit):
+                self._eintragen("11.11.2026", minuten)
+
+                uebersicht = self.service.berechnen(KW_46)
+
+                self.assertEqual(uebersicht.lernzeit_minuten, lernzeit)
+                self.assertEqual(uebersicht.fehlende_minuten, fehlend)
+                self.assertIs(uebersicht.ziel_erreicht, erreicht)
+
+    # TC-I-UEB-07 · AC-04.5 · nur „Lernen“ zählt für den Vergleich
+    def test_arbeit_zaehlt_nicht_zum_ziel(self):
+        self.ziel_service.festlegen(KW_46, "3")
+        self._eintragen("10.11.2026", 75)
+        vorher = self.service.berechnen(KW_46)
+
+        self._eintragen("12.11.2026", 120, kategorie="Arbeit")
+        nachher = self.service.berechnen(KW_46)
+
+        for uebersicht in (vorher, nachher):
+            self.assertEqual(uebersicht.lernzeit_minuten, 75)
+            self.assertEqual(uebersicht.ziel_minuten, 180)
+            self.assertEqual(uebersicht.fehlende_minuten, 105)
+            self.assertIs(uebersicht.ziel_erreicht, False)
+        self.assertEqual(dict(nachher.zeit_je_kategorie)["Arbeit"], 120)
+
+    # TC-I-UEB-08 · AC-04.6 · VGL-4: KW 49 ohne Ziel; das Ziel von
+    # KW 48 wird nicht übernommen (E9)
+    def test_woche_ohne_ziel(self):
+        self.ziel_service.festlegen(KW_48, "20")
+        self._eintragen("01.12.2026", 45, heute=HEUTE_KW_49)
+        self._eintragen("02.12.2026", 120, kategorie="Arbeit",
+                        heute=HEUTE_KW_49)
+
+        kw_49 = self.service.berechnen(KW_49)
+        kw_48 = self.service.berechnen(KW_48)
+
+        self.assertIsNone(kw_49.ziel_minuten)
+        self.assertIsNone(kw_49.fehlende_minuten)
+        self.assertIsNone(kw_49.ziel_erreicht)
+        # Die Summen werden trotzdem berechnet.
+        self.assertEqual(kw_49.lernzeit_je_modul, (("Mathematik", 45),))
+        self.assertEqual(
+            kw_49.zeit_je_kategorie,
+            (("Lernen", 45), ("Arbeit", 120), ("Freizeit", 0),
+             ("Sonstiges", 0))
+        )
+        self.assertEqual(kw_49.lernzeit_minuten, 45)
+        self.assertEqual(len(kw_49.eintraege), 2)
+        # KW 48 behält ihr eigenes Ziel.
+        self.assertEqual(kw_48.ziel_minuten, 1200)
+        self.assertEqual(kw_48.fehlende_minuten, 1200)
+
+    # TC-I-UEB-09 · AC-04.15 · Lernzeit aller Module zählt zum Ziel
+    def test_lernzeit_aller_module_zaehlt(self):
+        self._eintragen("30.11.2026", 45, heute=HEUTE_KW_49)
+        self._eintragen("01.12.2026", 30, modul_id=BWL,
+                        heute=HEUTE_KW_49)
+        self.ziel_service.festlegen(KW_49, "5")
+
+        uebersicht = self.service.berechnen(KW_49)
+
+        self.assertEqual(
+            uebersicht.lernzeit_je_modul, (("Mathematik", 45), ("BWL", 30))
+        )
+        self.assertEqual(uebersicht.lernzeit_minuten, 75)
+        self.assertEqual(uebersicht.ziel_minuten, 300)
+        self.assertEqual(uebersicht.fehlende_minuten, 225)
+        self.assertIs(uebersicht.ziel_erreicht, False)
 
     # TC-I-UEB-10 · E22 · nur Module mit Lernzeit in dieser Woche
     def test_modul_ohne_lernzeit_fehlt(self):

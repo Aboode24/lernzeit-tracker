@@ -3,7 +3,7 @@
 **Stand:** 03.12.2026 (Paket 6; Entscheidungen T-1 bis T-4, robustere Datumsprüfung und
 Schemaprüfung mit SQLite 3.33.0 am selben Tag ergänzt; Funktions- und Methodennamen am
 05.12.2026 an das [Klassendiagramm](klassendiagramm.md) angepasst, Issue #16; Stand der
-Umsetzung am 06.12.2026 nach Issue #23 und #50 und am 07.12.2026 nach Issue #19, #24 und #21 sowie am 08.12.2026 nach Issue #22 ergänzt). Grundlage sind die Entscheidungen E1 bis E17 in den
+Umsetzung am 06.12.2026 nach Issue #23 und #50 und am 07.12.2026 nach Issue #19, #24 und #21 sowie am 08.12.2026 nach Issue #22 und am 09.12.2026 nach Issue #52 ergänzt). Grundlage sind die Entscheidungen E1 bis E17 in den
 [Anforderungen](../requirements/anforderungen.md), die Datenspeicherung aus
 [ADR-003](../architecture/adr-003-datenspeicherung.md) und der
 [Schnittstellenentwurf](schnittstellen.md).
@@ -19,7 +19,7 @@ seit #49: `src/speicherung/`; bis #49 `src/speicherung.py`)
 |---|---|---|
 | `modul` | Modul | **implementiert** in `src/speicherung.py`, Funktion `modultabelle_anlegen` (nach ADR-004 geplant als Teil von `datenbank.tabellen_anlegen`, Umbau in #49; Spalten `modul_id` und `name`, `name` mit NOT NULL). Die CHECK-Bedingung für die Länge des Namens ist **nur entworfen**; sie wird zusammen mit der Längengrenze in der Anwendungslogik umgesetzt (Entscheidung T-1). *Stand 06.12.2026 (#49, #8):* Die Tabelle legt jetzt `datenbank.tabellen_anlegen` in `src/speicherung/datenbank.py` an, weiterhin ohne CHECK-Bedingung. Die Längengrenze in der Anwendungslogik ist seit #8 umgesetzt, die CHECK-Bedingung noch nicht: Das Testkonzept ordnet ihren Test TC-I-DB-06 Issue #23 zu. Damit weicht die Umsetzung vom Zeitpunkt in T-1 ab. Entschieden am 06.12.2026: Die CHECK-Bedingung wird mit #23 umgesetzt und mit TC-I-DB-06 geprüft. *Seit #23:* **implementiert mit CHECK-Bedingung** in neuen Datenbankdateien; eine schon vorhandene Tabelle `modul` ohne Bedingung bleibt unverändert (bekannte Einschränkung, entschieden am 06.12.2026 zu T-1, siehe [Technische Entscheidungen](#technische-entscheidungen)). |
 | `aktivitaet` | Aktivität | **nur entworfen**. *Seit #23:* **Tabelle implementiert** mit allen Bedingungen und dem Fremdschlüssel; Repository und Service folgen mit #19, #20 und #24. *Seit #19:* `AktivitaetRepository.speichern` und `AktivitaetService.eintragen` implementiert; Lesen, Summen (#22) und Löschen (#24) folgen. *Seit #24:* auch `AktivitaetRepository.loeschen` implementiert; Lesen und Summen folgen mit #22. *Seit #22:* `im_zeitraum_laden`, `lernzeit_je_modul` und `zeit_je_kategorie` implementiert. |
-| `wochenziel` | Wochenziel | **nur entworfen**. *Seit #23:* **Tabelle implementiert** mit allen Bedingungen; Repository und Service folgen mit #21. *Seit #21:* `WochenzielRepository` (`speichern`, `laden`, `loeschen`) und `WochenzielService` (`festlegen`, `loeschen`) implementiert; das Laden für die Wochenübersicht folgt mit #22. *Seit #22 (Abgrenzung am 08.12.2026 bestätigt):* Die Wochenübersicht nutzt `WochenzielRepository.laden` erst mit dem Zielvergleich in #52. |
+| `wochenziel` | Wochenziel | **nur entworfen**. *Seit #23:* **Tabelle implementiert** mit allen Bedingungen; Repository und Service folgen mit #21. *Seit #21:* `WochenzielRepository` (`speichern`, `laden`, `loeschen`) und `WochenzielService` (`festlegen`, `loeschen`) implementiert; das Laden für die Wochenübersicht folgt mit #22. *Seit #22 (Abgrenzung am 08.12.2026 bestätigt):* Die Wochenübersicht nutzt `WochenzielRepository.laden` erst mit dem Zielvergleich in #52. *Seit #52:* `WochenuebersichtService.berechnen` lädt damit das Ziel der angezeigten Woche; die Tabelle ist unverändert. |
 
 Angelegt werden sollen alle Tabellen über die geplante Funktion
 `datenbank.tabellen_anlegen`. Sie übernimmt beim Umbau (#49) die Aufgabe der heutigen
@@ -370,7 +370,7 @@ Methoden des `AktivitaetRepository` so implementiert; `im_zeitraum_laden` sortie
 gleichem Datum nach `aktivitaet_id` (E21), `lernzeit_je_modul` nach `modul_id`,
 also in der Reihenfolge des Anlegens (E22; Vorschlag von Claude Code, *am 08.12.2026
 bestätigt*). `WochenzielRepository.laden` ist seit #21 implementiert; die Wochenübersicht
-nutzt es erst mit #52:
+nutzt es erst mit #52 (*seit #52* umgesetzt, mit unveränderter Abfrage):
 
 | Methode | Inhalt der Abfrage |
 |---|---|
@@ -498,4 +498,7 @@ gilt unverändert.
   03.12.2026 bzw. vor #23 gekennzeichnet; am Ende von „Geprüft am Entwurf“ den Stand vom
   08.12.2026 mit den tatsächlich vorhandenen Schematests ergänzt; Spaltenkopf der Tabelle
   „Stand der Umsetzung“ präzisiert. Historische Aussagen, SQL-Definitionen und
+  Entscheidungen sind unverändert.
+- **09.12.2026 (Issue #52):** Stand der Umsetzung ergänzt: Die Wochenübersicht lädt das
+  Wochenziel seit #52 mit `WochenzielRepository.laden`. Tabellen, SQL-Definitionen und
   Entscheidungen sind unverändert.

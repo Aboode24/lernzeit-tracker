@@ -479,12 +479,26 @@ def klassendiagramm() -> str:
     teile += abhaengigkeit([(rechts("Hauptfenster"), y_hf_start), (mitte_ab, y_hf_start),
                             (mitte_ab, y_hf), (lage["kalenderwoche"][0], y_hf)],
                            "«use»", rechts("Hauptfenster") + 8, y_hf_start - 6)
-    # AktivitaetAnsicht -> aktivitaeten (KATEGORIEN)
+    # AktivitaetAnsicht -> aktivitaeten (KATEGORIEN); Beschriftung seit #52
+    # direkt rechts der Ansicht wie bei Hauptfenster -> kalenderwoche, weil
+    # links im Paket logik die Linie zu aktivitaeten (unten) verläuft
     y_k = lage["aktivitaeten"][1] + 30
     y_k_start = min(y_k, unten("AktivitaetAnsicht") - 16)
     teile += abhaengigkeit([(rechts("AktivitaetAnsicht"), y_k_start), (mitte_ab + 20, y_k_start),
                             (mitte_ab + 20, y_k), (lage["aktivitaeten"][0], y_k)],
-                           "«use»", mitte_ab + 26, y_k_start - 6)
+                           "«use»", rechts("AktivitaetAnsicht") + 8,
+                           y_k_start - 6)
+    # WochenuebersichtService -> aktivitaeten (KATEGORIEN, KATEGORIE_LERNEN;
+    # ergänzt mit #52): links im Paket logik am Stapel vorbei, weil rechts
+    # die Linien zu kalenderwoche und ihre Beschriftungen liegen
+    xl = lage["WochenuebersichtService"][0] - 50
+    yl1 = unten("WochenuebersichtService") - 14
+    yl2 = lage["aktivitaeten"][1] + 50
+    x_ws = lage["WochenuebersichtService"][0]
+    teile += abhaengigkeit([(x_ws, yl1), (xl, yl1), (xl, yl2),
+                            (lage["aktivitaeten"][0], yl2)],
+                           "«use»", xl + 6,
+                           lage["wochenauswertung"][1] + 30)
 
     # WochenuebersichtService -> beide Repositories (rechts außen herum)
     x_aussen1 = x_d + b_d + 30

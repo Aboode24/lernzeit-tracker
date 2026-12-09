@@ -4,8 +4,9 @@
 implementiert.** *Seit 06.12.2026 (#49) ist ein Teil davon implementiert; was im Code
 steht, zeigt [Umgesetzt und geplant](#umgesetzt-und-geplant).* *Stand 08.12.2026:*
 Anwendungslogik und Datenspeicherung sind bis auf den Zielvergleich (#52) implementiert;
-die Oberfläche und `main` sind geplant (#25, #26). Das Diagramm zeigt weiterhin die
-Zielarchitektur. Grundlage ist
+die Oberfläche und `main` sind geplant (#25, #26). *Seit #52 (09.12.2026)* sind
+Anwendungslogik und Datenspeicherung vollständig implementiert; geplant sind nur noch die
+Oberfläche und `main`. Das Diagramm zeigt weiterhin die Zielarchitektur. Grundlage ist
 [ADR-004](../architecture/adr-004-verfeinerung-der-schichten.md). Dieses Dokument ersetzt
 das bisherige UML-Moduldiagramm (`moduldiagramm.md`, Stand 03.12.2026; siehe
 [Änderungen](#änderungen)).
@@ -73,7 +74,9 @@ Elemente der Oberfläche (`Hauptfenster`, die vier Ansichten, `dialoge`, `format
 #25, #26), `wochenauswertung.fehlende_minuten_berechnen`, beim `WochenuebersichtService`
 das Laden des Ziels und der Zielvergleich und bei `Wochenuebersicht` die Felder
 `ziel_minuten`, `fehlende_minuten` und `ziel_erreicht` (#52). Bis #52 erhält der
-`WochenuebersichtService` nur das `AktivitaetRepository`. Den Stand je Element zeigt
+`WochenuebersichtService` nur das `AktivitaetRepository`. *Seit #52 (09.12.2026)* sind
+der Zielvergleich, `fehlende_minuten_berechnen` und die drei Felder implementiert; noch
+nicht implementiert sind nur `main` und die Oberfläche. Den Stand je Element zeigt
 [Umgesetzt und geplant](#umgesetzt-und-geplant).
 
 | Element | Datei | Verantwortung | REQ / Regeln |
@@ -170,7 +173,8 @@ bestätigt; siehe
 [Schnittstellenentwurf](schnittstellen.md)). Der Service nutzt `kalenderwoche` wie im
 Diagramm. Er nutzt außerdem `aktivitaeten.KATEGORIEN` und `aktivitaeten.KATEGORIE_LERNEN`;
 diese Abhängigkeit `WochenuebersichtService` → `aktivitaeten` innerhalb der Schicht
-`logik` ist im Diagramm nicht eingezeichnet. *Bis 08.12.2026 stand hier:* „Der Service
+`logik` ist im Diagramm nicht eingezeichnet (*seit #52, 09.12.2026, eingezeichnet*, siehe
+unten). *Bis 08.12.2026 stand hier:* „Der Service
 nutzt `kalenderwoche` und `aktivitaeten.KATEGORIEN` wie im Diagramm.“ Das traf für
 `KATEGORIEN` nicht zu. Die «use»-Abhängigkeit zu `wochenauswertung` gehört zur
 Zielarchitektur, weil `fehlende_minuten_berechnen` erst mit #52 kommt. Die Konstante
@@ -190,6 +194,31 @@ Signaturen stimmen mit dem Diagramm überein, bis auf `WochenuebersichtService._
 `dialoge`, `formatierung`; #25, #26), `main`, `wochenauswertung.fehlende_minuten_berechnen`,
 die Assoziation `WochenuebersichtService` → `WochenzielRepository` und die Felder
 `ziel_minuten`, `fehlende_minuten` und `ziel_erreicht` (#52).
+
+*Seit Issue #52 (09.12.2026):* `wochenauswertung.fehlende_minuten_berechnen`, die
+Assoziation `WochenuebersichtService` → `WochenzielRepository` (Attribut
+`_wochenziel_repository`, Parameter `wochenziel_repository` von `__init__`) und die Felder
+`ziel_minuten`, `fehlende_minuten` und `ziel_erreicht` von `Wochenuebersicht` sind mit den
+Signaturen aus dem Diagramm implementiert. Damit stimmen `WochenuebersichtService`,
+`wochenauswertung` und `Wochenuebersicht` mit dem Diagramm überein; die vorläufige
+Abweichung bis #52 (siehe „Seit Issue #22“) besteht nicht mehr. Die «use»-Abhängigkeit zu
+`wochenauswertung` ist umgesetzt: `fehlende_minuten_berechnen` steht als Funktion in
+derselben Datei `logik/wochenauswertung.py` wie der Service. Zunächst war die Abhängigkeit
+`WochenuebersichtService` → `aktivitaeten` (`KATEGORIEN`, `KATEGORIE_LERNEN`; siehe „Seit
+Issue #22“) weiterhin nicht eingezeichnet. *Am 09.12.2026 von mir entschieden und
+ergänzt:* Sie steht jetzt als «use»-Abhängigkeit (gestrichelt, offene Pfeilspitze bei
+`aktivitaeten`) links im Paket `logik` am Stapel vorbei, weil rechts schon die beiden
+Linien zu `kalenderwoche` mit ihren Beschriftungen liegen. Dafür steht die Beschriftung der
+Abhängigkeit `AktivitaetAnsicht` → `aktivitaeten` jetzt direkt rechts der Ansicht, wie bei
+`Hauptfenster` → `kalenderwoche`. Die Konstante `KATEGORIE_LERNEN` ist, wie die übrigen
+Konstanten außer `KATEGORIEN`, nicht im Element `aktivitaeten` eingetragen. Sonst ist das
+Diagramm unverändert; Komponenten- und Verteilungsdiagramm sind beim Neuerzeugen
+gleich geblieben.
+
+*Stand 09.12.2026 (Zusammenfassung, am Code geprüft):* Alle Elemente der Pakete `logik`
+und `speicherung` und alle drei Datenobjekte sind mit den Signaturen aus dem Diagramm
+implementiert. Nur **Zielarchitektur** sind noch das Paket `oberflaeche` (#25, #26) und
+`main`.
 
 ## Quelle
 
@@ -243,3 +272,13 @@ py -3.9 docs/design/diagramme_erzeugen.py
   ergänzt; im Absatz zu #22 die unzutreffende Aussage korrigiert, die Abhängigkeit zu
   `aktivitaeten.KATEGORIEN` sei eingezeichnet (alter Wortlaut erhalten); Zusammenfassung
   „Stand 08.12.2026“ ergänzt. Diagramm, `diagramme_erzeugen.py` und SVG sind unverändert.
+- **09.12.2026 (Issue #52):** Unter „Umgesetzt und geplant“ ergänzt, dass der Zielvergleich
+  implementiert ist und die vorläufige Abweichung bis #52 nicht mehr besteht; die
+  weiterhin nicht eingezeichnete Abhängigkeit zu `aktivitaeten` vermerkt; Zusammenfassung
+  „Stand 09.12.2026“ ergänzt. Kopf und Hinweis vor der Tabelle um den Stand seit #52
+  ergänzt; der bisherige Wortlaut bleibt stehen. Diagramm, `diagramme_erzeugen.py` und SVG
+  sind unverändert. Am selben Tag auf meine Entscheidung die Abhängigkeit
+  `WochenuebersichtService` → `aktivitaeten` («use») in `diagramme_erzeugen.py` ergänzt, die
+  Beschriftung von `AktivitaetAnsicht` → `aktivitaeten` an die Ansicht verschoben und
+  `klassendiagramm.svg` neu erzeugt; Komponenten- und Verteilungsdiagramm sind dabei
+  unverändert geblieben.
