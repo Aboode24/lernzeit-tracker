@@ -1,16 +1,24 @@
-"""Oberflächentests zu AktivitaetAnsicht (REQ-02, REQ-03, Issue #25)."""
+"""Oberflächentests zu AktivitaetAnsicht (REQ-02, REQ-03, REQ-07).
+
+Issue #25: Eintragen; Issue #26: Liste der Einträge und Löschen.
+"""
 import unittest
+from datetime import date
+from unittest import mock
 
 from src.logik.aktivitaeten import KATEGORIEN
 from src.oberflaeche.aktivitaet_ansicht import AktivitaetAnsicht
 from tests.oberflaeche_hilfen import (
     HEUTE,
     ZEILEN_SQL,
+    bestaetigung_abfangen,
     dienste_aufbauen,
     eingeben,
+    fenster_erzeugen,
     meldung_abfangen,
     widget_finden,
     wurzel_erzeugen,
+    zeilen_lesen,
 )
 
 
@@ -20,6 +28,8 @@ class TestAktivitaetAnsicht(unittest.TestCase):
         self.wurzel = wurzel_erzeugen(self)
         dienste_aufbauen(self)
         self.meldung = meldung_abfangen(self)
+        # Seit #26: Ersatz für Hauptfenster.woche_anzeigen
+        self.woche_anzeigen = mock.Mock()
 
     def _ansicht_erzeugen(self):
         return AktivitaetAnsicht(
@@ -27,6 +37,7 @@ class TestAktivitaetAnsicht(unittest.TestCase):
             self.aktivitaet_service,
             self.modul_service,
             lambda: HEUTE,
+            self.woche_anzeigen,
         )
 
     def _widget(self, name):
@@ -218,4 +229,161 @@ class TestAktivitaetAnsicht(unittest.TestCase):
         self.assertEqual(
             self._zeilen(),
             [("2026-11-12", 30, "Lernen", self._modul_id("Mathematik"))],
+        )
+
+    # TC-I-OBF-46 · E23, L-2, AC-02.12: nach dem Speichern die Woche des
+    # Eintrags anzeigen lassen, nach einem Fehler nicht
+    def test_woche_des_eintrags_anzeigen(self):
+        self._ansicht_erzeugen()
+
+        self._speichern("03.11.2026", "60", "Arbeit")
+        self._speichern("03.11.2026", "0", "Arbeit")
+
+        self.woche_anzeigen.assert_called_once_with(date(2026, 11, 3))
+
+
+class TestEintragLoeschen(unittest.TestCase):
+    """Einträge der angezeigten Woche löschen (REQ-07, Issue #26)."""
+
+    def setUp(self):
+        self.wurzel = wurzel_erzeugen(self)
+        dienste_aufbauen(self)
+        self.meldung = meldung_abfangen(self)
+        self.modul_service.anlegen("Mathematik")
+        self.mathematik = self.modul_service.alle_laden()[0].modul_id
+
+    def _widget(self, name):
+        return widget_finden(self.wurzel, name)
+
+    def _eintragen(self, datum, dauer, kategorie="Lernen"):
+        modul_id = self.mathematik if kategorie == "Lernen" else None
+        self.aktivitaet_service.eintragen(
+            datum, dauer, kategorie, modul_id, HEUTE
+        )
+
+    def _auswaehlen(self, index):
+        liste = self._widget("eintrag_liste")
+        liste.selection_set(liste.get_children()[index])
+
+    def _zeilen(self):
+        return self.verbindung.execute(ZEILEN_SQL).fetchall()
+
+    # TC-I-OBF-47 · AC-07.1, REQ-07: nach Bestätigung genau den
+    # ausgewählten Eintrag löschen; Liste, Summen und Zielvergleich
+    # werden neu angezeigt, andere Daten bleiben
+    def test_ausgewaehlten_eintrag_loeschen(self):
+        self._eintragen("09.11.2026", "45")
+        self._eintragen("10.11.2026", "30")
+        self._eintragen("11.11.2026", "30")
+        self._eintragen("02.11.2026", "50")
+        self.wochenziel_service.festlegen(date(2026, 11, 9), "2")
+        bestaetigung = bestaetigung_abfangen(self, True)
+        fenster_erzeugen(self)
+        self.assertEqual(
+            self._widget("zielvergleich").cget("text"),
+            "Gelernt 1:45 Stunden von 2:00 Stunden, "
+            "noch offen 0:15 Stunden.",
+        )
+
+        self._auswaehlen(1)
+        self._widget("loeschen_knopf").invoke()
+
+        bestaetigung.assert_called_once()
+        frage = bestaetigung.call_args.args[0]
+        self.assertIn("10.11.2026", frage)
+        self.assertIn("30 Minuten", frage)
+        self.assertEqual(
+            zeilen_lesen(self._widget("eintrag_liste")),
+            [
+                ("09.11.2026", "45", "Lernen", "Mathematik"),
+                ("11.11.2026", "30", "Lernen", "Mathematik"),
+            ],
+        )
+        self.assertEqual(
+            zeilen_lesen(self._widget("modul_summen")), [("Mathematik", "75")]
+        )
+        self.assertEqual(
+            self._widget("zielvergleich").cget("text"),
+            "Gelernt 1:15 Stunden von 2:00 Stunden, "
+            "noch offen 0:45 Stunden.",
+        )
+        # Eintrag der Vorwoche und Wochenziel unverändert
+        self.assertIn(("2026-11-02", 50, "Lernen", self.mathematik),
+                      self._zeilen())
+        self.assertEqual(len(self._zeilen()), 3)
+        self.assertEqual(
+            self._widget("ziel_eingabe").get(), "2"
+        )
+        self.meldung.assert_not_called()
+
+    # TC-I-OBF-48 · AC-07.2: Bestätigung abbrechen, nichts ändert sich
+    def test_loeschen_abgebrochen(self):
+        self._eintragen("09.11.2026", "45")
+        self._eintragen("10.11.2026", "30")
+        bestaetigung = bestaetigung_abfangen(self, False)
+        fenster_erzeugen(self)
+
+        self._auswaehlen(1)
+        self._widget("loeschen_knopf").invoke()
+
+        bestaetigung.assert_called_once()
+        self.assertEqual(len(self._zeilen()), 2)
+        self.assertEqual(len(self._widget("eintrag_liste").get_children()), 2)
+        self.assertEqual(
+            zeilen_lesen(self._widget("modul_summen")), [("Mathematik", "75")]
+        )
+
+    # TC-I-OBF-49 · REQ-07 (Vorbedingung): ohne Auswahl erscheint ein
+    # Hinweis, es wird nichts gefragt und nichts gelöscht
+    def test_loeschen_ohne_auswahl(self):
+        self._eintragen("09.11.2026", "45")
+        bestaetigung = bestaetigung_abfangen(self, True)
+        fenster_erzeugen(self)
+
+        self._widget("loeschen_knopf").invoke()
+
+        self.meldung.assert_called_once_with(
+            "Bitte wähle zuerst in der Liste den Eintrag aus, "
+            "den du löschen möchtest."
+        )
+        bestaetigung.assert_not_called()
+        self.assertEqual(len(self._zeilen()), 1)
+
+    # TC-I-OBF-50 · AC-07.1, AC-05.4: den letzten Eintrag der Woche
+    # löschen, danach leere Liste und Summen 0
+    def test_letzten_eintrag_loeschen(self):
+        self._eintragen("12.11.2026", "120", "Arbeit")
+        bestaetigung_abfangen(self, True)
+        fenster_erzeugen(self)
+
+        self._auswaehlen(0)
+        self._widget("loeschen_knopf").invoke()
+
+        self.assertEqual(zeilen_lesen(self._widget("eintrag_liste")), [])
+        self.assertEqual(
+            zeilen_lesen(self._widget("kategorie_summen")),
+            [("Lernen", "0"), ("Arbeit", "0"), ("Freizeit", "0"),
+             ("Sonstiges", "0")],
+        )
+        self.assertEqual(self._zeilen(), [])
+
+
+    # TC-I-OBF-52 · REQ-07, Fehlerbehandlung: Eintrag ist beim Löschen
+    # nicht mehr gespeichert; Meldung der Anwendungslogik, Liste neu
+    def test_eintrag_nicht_mehr_vorhanden(self):
+        self._eintragen("09.11.2026", "45")
+        bestaetigung_abfangen(self, True)
+        fenster_erzeugen(self)
+        aktivitaet_id = self._widget("eintrag_liste").get_children()[0]
+        self.aktivitaet_service.loeschen(int(aktivitaet_id))
+        with self.assertRaises(ValueError) as erwartet:
+            self.aktivitaet_service.loeschen(int(aktivitaet_id))
+
+        self._auswaehlen(0)
+        self._widget("loeschen_knopf").invoke()
+
+        self.meldung.assert_called_once_with(str(erwartet.exception))
+        self.assertEqual(zeilen_lesen(self._widget("eintrag_liste")), [])
+        self.assertEqual(
+            self._widget("aktivitaet_status").cget("text"), ""
         )

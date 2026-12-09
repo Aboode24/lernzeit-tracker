@@ -2,7 +2,7 @@
 
 **Stand:** 05.12.2026 (Issue #16); Stand der Umsetzung am 06.12.2026 ergänzt (Issues #49,
 #8, #23, #50 und #51), am 07.12.2026 (Issues #19, #24 und #21), am 08.12.2026
-(Issue #22) und am 09.12.2026 (Issues #52 und #25).
+(Issue #22) und am 09.12.2026 (Issues #52, #25 und #26).
 **Teilweise implementiert (Stand 09.12.2026):** Implementiert sind die Modulverwaltung, die
 Funktionsmodule `datenbank` und `kalenderwoche`, die Prüffunktionen für Dauer und Datum,
 das Eintragen und Löschen einer Aktivität, das Festlegen, Ändern und Löschen eines
@@ -10,7 +10,13 @@ Wochenziels, *seit #22* die Wochenübersicht und *seit #52* der Zielvergleich (s
 unten). Geplant sind noch die Oberfläche (#25, #26) und das Startmodul `main`.
 *Seit #25 (09.12.2026)* sind `main` und die Teile der Oberfläche für Module und das
 Eintragen implementiert; geplant sind nur noch die Teile für #26 (siehe „Stand seit #25“
-unten).
+unten). *Seit #26 (09.12.2026)* ist alles in diesem Dokument implementiert, mit den
+Abweichungen unter „Stand seit #26“ unten.
+**Lesehilfe (seit #26):** Gültig ist der Entwurf in den Tabellen ab „Grundsätze“
+zusammen mit den Abweichungen im Absatz „Stand seit #26“. Die Absätze „Stand der
+Umsetzung“ bis „Stand seit #25“ und ihre Tabellen beschreiben frühere Zwischenstände und
+sind nur noch historisch. Die Kennzeichnung „Teilweise implementiert“ in diesem Kopf gilt
+bis #26.
 *Bis 08.12.2026 lautete diese Kennzeichnung „Überwiegend geplant“.* *Am 08.12.2026*
 stand hier „Teilweise implementiert (Stand 08.12.2026)“ mit der Wochenübersicht „ohne
 Zielvergleich“ und dem Zielvergleich (#52) unter „Geplant“. Grundlage sind
@@ -214,7 +220,7 @@ sind nur noch die Oberfläche und `main` mit `DATENBANKDATEI` geplant. Die
 früheren Funktionsnamen zeigt die
 [Umbenennungstabelle](#umbenennung-gegenüber-dem-stand-vom-03122026).
 *Seit #25 (09.12.2026)* sind nur noch die Teile für #26 geplant (siehe den nächsten
-Absatz).
+Absatz). *Seit #26 (09.12.2026)* ist nichts mehr geplant (siehe „Stand seit #26“).
 
 **Stand seit #25 (09.12.2026):** Implementiert sind `main` mit `DATENBANKDATEI`,
 `Hauptfenster`, `ModulAnsicht`, `AktivitaetAnsicht`, `dialoge.meldung_zeigen` und
@@ -222,7 +228,7 @@ Absatz).
 nur, was die Akzeptanzkriterien von #25 brauchen. Zu #26 gehören laut Issue die Liste der
 Einträge, der Wochenwechsel, das Wochenziel mit Zielvergleich und das Löschen; dafür gibt
 es noch keinen Code und keine Platzhalter. Bis #26 weicht die Umsetzung deshalb so von den
-Tabellen unten ab:
+Tabellen unten ab (*diese Tabelle gilt bis #26*; seit #26 sind alle Reste umgesetzt):
 
 | Element | Entwurf (Tabellen unten) | Umsetzung seit #25 | Rest |
 |---|---|---|---|
@@ -275,6 +281,76 @@ einheitliche gestalterische Überarbeitung ist nach #26 vorgesehen):
   mit einem Fehler endet.
 
 Gestartet wird im Projektordner mit `py -3.9 -m src.main`.
+
+**Stand seit #26 (09.12.2026):** Implementiert sind `WochenzielAnsicht`,
+`WochenuebersichtAnsicht`, `dialoge.loeschen_bestaetigen`,
+`formatierung.stunden_text_erzeugen` und alle Reste aus der Tabelle „Stand seit #25“:
+`main` erzeugt drei Repositories auf derselben Verbindung und vier Services und ruft
+`Hauptfenster(Tk(), modul_service, aktivitaet_service, wochenziel_service,
+wochenuebersicht_service, date.today)` auf; `Hauptfenster` hat alle sechs Parameter,
+`woche_anzeigen`, `module_geaendert` wie im Entwurf und `_woche_wechseln_klicken`; die
+`AktivitaetAnsicht` hat `woche_anzeigen`, `eintraege_anzeigen` und `_loeschen_klicken` und
+zeigt nach dem Speichern die Woche des Eintrags. Gegenüber den Tabellen unten weicht die
+Umsetzung so ab (Vorschlag von Claude Code; *bis 09.12.2026:* Bestätigung durch mich
+offen; *am 09.12.2026 von mir akzeptiert*):
+
+| Element | Entwurf (Tabellen unten) | Umsetzung seit #26 | Grund |
+|---|---|---|---|
+| `Hauptfenster.starten` und `__init__` | `starten` zeigt mit `woche_anzeigen(self._heute_liefern())` die aktuelle Woche | `__init__` ruft am Ende `self.woche_anzeigen(heute_liefern())` auf; `starten` ruft nur `mainloop` auf | Das Fenster ist nie ohne Woche, auch in den Tests ohne `starten` (E11, AC-04.9). |
+| Attribut `Hauptfenster._heute_liefern` | vorhanden | entfällt; `heute_liefern` wird nur im Konstruktor gebraucht | Folge der vorigen Zeile; im Klassendiagramm seit #26 entfernt. |
+| KW und Datumsbereich | `WochenuebersichtAnsicht.anzeigen` | eine Wochenleiste im `Hauptfenster` über allen Bereichen (Label `woche_anzeige`, Knöpfe `woche_zurueck_knopf` „◀ Vorherige Woche“ und `woche_vor_knopf` „Nächste Woche ▶“) | Die angezeigte Woche gilt für die Liste der Einträge, das Ziel und die Übersicht; so ist sie in jedem Bereich sichtbar und wird nur einmal gezeigt. |
+| Zeitangaben | alle Zeitwerte mit `stunden_text_erzeugen` | Summen je Modul und Kategorie und die Dauer der Einträge in Minuten; nur der Zielvergleich in H:MM mit „Stunden“ | Quellenkonflikt, siehe unten. |
+| `formatierung` | zwei Funktionen | zusätzlich `ziel_text_erzeugen(stunden)` („1 Stunde“, „3 Stunden“) und `woche_text_erzeugen(kw_nummer, montag, sonntag)` („KW 53: 28.12.2026 – 03.01.2027“) | gleiche Texte an mehreren Stellen ohne Wiederholung (DRY); im Klassendiagramm seit #26 ergänzt. |
+| `WochenzielAnsicht._loeschen_klicken` | fängt `ValueError` ab | kein `try`; die Schaltfläche „Ziel löschen“ ist ohne Ziel gesperrt (`state="disabled"`) | `_montag` kommt immer aus `anzeigen` und ist ein Montag, ein `ValueError` kann nicht auftreten; ohne Ziel gibt es nichts zu löschen. |
+| `WochenzielAnsicht.anzeigen` | ohne Ziel bleibt das Feld leer | zusätzlich die Zeile `ziel_anzeige`: „Noch kein Wochenziel festgelegt.“ bzw. „Wochenziel dieser Woche: 3 Stunden“; mit Ziel steht die Stundenzahl im Feld | sichtbare Rückmeldung (NFR-01) |
+| `AktivitaetAnsicht._loeschen_klicken` | löscht den ausgewählten Eintrag | ohne Auswahl die Meldung „Bitte wähle zuerst in der Liste den Eintrag aus, den du löschen möchtest.“; nach dem Löschen die Erfolgszeile „Gelöscht: Lernen am 09.12.2026.“; bei `ValueError` (Eintrag schon gelöscht) die Meldung der Logik; in jedem Fall nach der Bestätigung `woche_anzeigen` mit dem Datum des Eintrags | wie beim Umbenennen in #25 gibt es ohne Auswahl keine ID; die Liste soll nach einem Fehler nicht veraltet bleiben. |
+
+**Quellenkonflikt Zeitangaben:** Der Entwurf oben sagte, die Übersicht zeige alle Zeitwerte
+mit `stunden_text_erzeugen` (H:MM). Die Akzeptanzkriterien nennen für Summen und Einträge
+Minuten (AC-05.1 „Mathematik 120 Minuten“, AC-07.1, AC-04.11) und nur für den Zielvergleich
+Stunden und Minuten (AC-04.3 „1:15 von 2:00 Stunden“). Weil die Akzeptanzkriterien die
+fachliche Vorgabe sind, folgt die Umsetzung ihnen: Spalte „Minuten“ in beiden
+Summenlisten, Spalte „Dauer (Minuten)“ in der Liste der Einträge, H:MM im Zielvergleich.
+Es ist keine neue fachliche Regel. *Am 09.12.2026 von mir bestätigt:* Die Zeitdarstellung
+bleibt so (Einträge und Summen in Minuten, Zielvergleich in Stunden und Minuten); die
+fachlichen Anforderungen ändern sich nicht.
+
+Weitere Entscheidungen der Darstellung (Vorschlag von Claude Code; *bis 09.12.2026:*
+Bestätigung durch mich offen; *am 09.12.2026 von mir als funktionale Grundlage
+akzeptiert*; eine professionelle gestalterische Überarbeitung folgt nach #26 in einem
+eigenen Issue):
+
+- **Aufbau:** Drei Bereiche im `ttk.Notebook`: „Aktivität eintragen“ (Alt+A),
+  „Wochenübersicht“ (Alt+W) und „Module“ (Alt+M). Die Wochenübersicht enthält oben den
+  Rahmen „Wochenziel“ (`WochenzielAnsicht`), darunter den Rahmen „Zielvergleich“ und die
+  Listen „Lernzeit je Modul“ und „Zeit je Kategorie“ (`WochenuebersichtAnsicht`). Startgröße
+  820 × 620 Pixel, Mindestgröße 720 × 560 Pixel (*bis #26* 760 × 540 und 620 × 460); bei
+  der Mindestgröße sind alle Bedienelemente sichtbar.
+- **Eintragen:** Die vier Eingaben stehen in einem Raster von 2 × 2 Feldern, darunter die
+  Schaltfläche „Speichern“. Darunter der Rahmen „Einträge der angezeigten Woche“ mit der
+  Liste (Spalten Datum, Dauer (Minuten), Kategorie, Modul; Zeilen-ID = ID der Aktivität)
+  und der Schaltfläche „Ausgewählten Eintrag löschen“.
+- **Zielvergleich:** ohne Ziel „Für diese Woche ist kein Wochenziel festgelegt.“; nicht
+  erreicht „Gelernt 1:15 Stunden von 2:00 Stunden, noch offen 0:45 Stunden.“; erreicht
+  „Ziel erreicht: gelernt 2:00 Stunden von 2:00 Stunden, noch offen 0:00 Stunden.“
+- **Löschabfragen:** `loeschen_bestaetigen` nutzt `messagebox.askyesno` mit Warnsymbol und
+  „Nein“ als Vorauswahl. Die Frage nennt Datum, Kategorie, Modul (falls vorhanden) und Dauer des Eintrags
+  bzw. sagt beim Ziel, dass die Einträge der Woche erhalten bleiben.
+- **Umrechnung:** `formatierung` und `WochenzielAnsicht` rechnen mit der Konstante
+  `MINUTEN_JE_STUNDE` aus `logik.wochenziele` zwischen Minuten und Stunden um, statt die
+  Zahl 60 zu wiederholen. Die Abhängigkeit zeigt die Legende des Klassendiagramms.
+- **Weitere interne Methoden und Konstanten:** `_wochenleiste_aufbauen`, `_liste_aufbauen`,
+  `_zeilen_setzen`, `_zielvergleich_text`, `_loeschfrage`; `SCHRIFT_WOCHE`,
+  `VORHERIGE_WOCHE`, `NAECHSTE_WOCHE`, `ZEILEN_EINTRAEGE`, `SPALTEN`, `ZEILEN_MODULE`,
+  `ZEILEN_KATEGORIEN`, `BREITE_NAME`, `BREITE_MINUTEN`. Neue Tk-Namen für die Tests sind
+  u. a. `eintrag_liste`, `loeschen_knopf`, `ziel_eingabe`, `ziel_speichern_knopf`,
+  `ziel_loeschen_knopf`, `ziel_anzeige`, `zielvergleich`, `modul_summen` und
+  `kategorie_summen`.
+- **Für die spätere Designüberarbeitung zu prüfen (vermerkt am 09.12.2026, noch nicht
+  umgesetzt):** Scrollleisten in den Summenlisten „Lernzeit je Modul“ und „Zeit je
+  Kategorie“ (bisher haben nur die Liste der Einträge und die Modulliste eine), die Darstellung langer
+  Modulnamen (bis 50 Zeichen) in Listen und Auswahl und die vollständige Bedienbarkeit bei
+  kleiner Fenstergröße.
 
 ## Grundsätze
 
@@ -346,7 +422,7 @@ Konstruktor und gibt sie an die Ansichten weiter; es hält sie nicht als Attribu
 | Methode | Parameter (Typ) | Rückgabe | Verantwortung | Ausnahmen | REQ / Regeln |
 |---|---|---|---|---|---|
 | `__init__` | `wurzel: Tk`, `modul_service: ModulService`, `aktivitaet_service: AktivitaetService`, `wochenziel_service: WochenzielService`, `wochenuebersicht_service: WochenuebersichtService`, `heute_liefern: Callable[[], date]` | – | Baut das Fenster auf und erzeugt die vier Ansichten. Übergibt `self.module_geaendert` an die `ModulAnsicht` und `self.woche_anzeigen` an die `AktivitaetAnsicht` und die `WochenzielAnsicht`. | – | REQ-01 bis REQ-07 |
-| `starten` | – | `None` | Zeigt die aktuelle Woche mit `woche_anzeigen(self._heute_liefern())` und startet die Tkinter-Ereignisschleife. Kehrt zurück, wenn das Fenster geschlossen wird. | – | REQ-05; E11 |
+| `starten` | – | `None` | Zeigt die aktuelle Woche mit `woche_anzeigen(self._heute_liefern())` und startet die Tkinter-Ereignisschleife. Kehrt zurück, wenn das Fenster geschlossen wird. *Seit #26:* Die aktuelle Woche zeigt schon `__init__`; `starten` startet nur die Ereignisschleife (siehe „Stand seit #26“). | – | REQ-05; E11 |
 | `woche_anzeigen` | `datum: date` | `None` | Bestimmt mit `kalenderwoche.wochenbeginn_bestimmen(datum)` den Montag der Woche, zu der das Datum gehört, und merkt ihn in `_angezeigter_montag`. Holt mit `WochenuebersichtService.berechnen` die `Wochenuebersicht` und gibt sie weiter: `WochenuebersichtAnsicht.anzeigen(uebersicht)`, `AktivitaetAnsicht.eintraege_anzeigen(uebersicht.eintraege)` und `WochenzielAnsicht.anzeigen(montag, uebersicht.ziel_minuten)`. | – | REQ-04, REQ-05; E10, E11, E23 |
 | `module_geaendert` | – | `None` | Wird nach dem Anlegen oder Umbenennen eines Moduls aufgerufen. Aktualisiert die Modulauswahl mit `AktivitaetAnsicht.module_aktualisieren` und zeigt die angezeigte Woche mit `woche_anzeigen(self._angezeigter_montag)` neu an, damit geänderte Modulnamen erscheinen (AC-01.4). | – | REQ-01, REQ-03 |
 | `_woche_wechseln_klicken` (intern) | `anzahl_wochen: int` | `None` | Reagiert auf „vorherige Woche“ (−1) und „nächste Woche“ (+1). Bestimmt mit `kalenderwoche.woche_wechseln(self._angezeigter_montag, anzahl_wochen)` den neuen Montag und ruft `woche_anzeigen` auf. | – | REQ-05; E11 (UC-03) |
@@ -356,7 +432,7 @@ Konstruktor und gibt sie an die Ansichten weiter; es hält sie nicht als Attribu
 | `_wurzel` | `Tk` | Hauptfenster von Tkinter |
 | `_modul_ansicht`, `_aktivitaet_ansicht`, `_wochenziel_ansicht`, `_uebersicht_ansicht` | `ModulAnsicht`, `AktivitaetAnsicht`, `WochenzielAnsicht`, `WochenuebersichtAnsicht` | die vier Ansichten (Komposition) |
 | `_wochenuebersicht_service` | `WochenuebersichtService` | berechnet die angezeigte Woche |
-| `_heute_liefern` | `Callable[[], date]` | liefert das heutige Datum |
+| `_heute_liefern` | `Callable[[], date]` | liefert das heutige Datum (*entfällt seit #26*, siehe „Stand seit #26“) |
 | `_angezeigter_montag` | `date` | Montag der angezeigten Woche (ersetzt die Modulvariable aus S-6) |
 
 ### Klasse `ModulAnsicht` (`oberflaeche/modul_ansicht.py`)
@@ -415,6 +491,8 @@ Interne Attribute: `_wochenziel_service: WochenzielService`,
 |---|---|---|---|---|---|
 | `stunden_text_erzeugen` | `minuten: int` | `str` | Formatiert Minuten als Stunden und Minuten, z. B. 75 → `"1:15"` (AC-04.3). | – | REQ-04, REQ-05 |
 | `datum_text_erzeugen` | `datum: date` | `str` | Formatiert ein Datum als `TT.MM.JJJJ`. | – | REQ-02, REQ-05; E18 |
+| `ziel_text_erzeugen` (*seit #26*) | `stunden: int` | `str` | Formatiert ein Wochenziel in ganzen Stunden, z. B. 1 → `"1 Stunde"`, 3 → `"3 Stunden"`. | – | REQ-04 |
+| `woche_text_erzeugen` (*seit #26*) | `kw_nummer: int`, `montag: date`, `sonntag: date` | `str` | Formatiert die angezeigte Woche, z. B. `"KW 50: 07.12.2026 – 13.12.2026"`. | – | REQ-05; E10 |
 
 ## Paket `logik` – Anwendungslogik
 
@@ -774,3 +852,17 @@ Eintrags ist inzwischen als Entscheidung E23 in den
   als funktionale Grundlage von mir akzeptiert; eine einheitliche gestalterische
   Überarbeitung ist nach #26 vorgesehen. Der Vermerk „Bestätigung durch mich offen“ ist
   als früherer Stand gekennzeichnet.
+- **09.12.2026 (Issue #26):** Kopf um den Stand seit #26 und eine Lesehilfe ergänzt
+  (gültig sind die Tabellen ab „Grundsätze“ mit den Abweichungen „Stand seit #26“; die
+  früheren Stände sind historisch). Die Tabelle „Stand seit #25“ als „gilt bis #26“
+  gekennzeichnet. Neuer Absatz „Stand seit #26“ mit den Abweichungen der Umsetzung
+  (Woche im Konstruktor, kein Attribut `_heute_liefern`, Wochenleiste im `Hauptfenster`,
+  zwei neue Funktionen in `formatierung`, gesperrte Schaltfläche „Ziel löschen“, Meldungen
+  beim Löschen), dem Quellenkonflikt Minuten/Stunden und den Entscheidungen der
+  Darstellung. In den Tabellen `starten` und `_heute_liefern` mit „seit #26“ vermerkt und
+  `ziel_text_erzeugen` und `woche_text_erzeugen` ergänzt; sonst sind Methoden, Parameter,
+  Rückgaben und Ausnahmen unverändert.
+- **09.12.2026 (Issue #26, nach der Prüfung durch ChatGPT und mich):** Abweichungen,
+  Darstellungsentscheidungen und die Zeitdarstellung nach den Akzeptanzkriterien als von
+  mir akzeptiert vermerkt; Punkte für die spätere Designüberarbeitung ergänzt (Scrollleisten
+  der Summenlisten, lange Modulnamen, Bedienbarkeit bei kleiner Fenstergröße).

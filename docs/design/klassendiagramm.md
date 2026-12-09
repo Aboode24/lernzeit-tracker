@@ -9,7 +9,8 @@ Anwendungslogik und Datenspeicherung vollständig implementiert; geplant sind nu
 Oberfläche und `main`. *Seit #25 (09.12.2026)* sind auch `main` und die Teile der
 Oberfläche für Module und das Eintragen implementiert; geplant sind nur noch die Teile für
 #26 (siehe [Umgesetzt und geplant](#umgesetzt-und-geplant)). Das Diagramm zeigt weiterhin
-die Zielarchitektur. Grundlage ist
+die Zielarchitektur. *Seit #26 (09.12.2026)* ist alles aus dem Diagramm implementiert; das
+Diagramm ist an zwei Stellen an den Code angepasst (siehe „Seit Issue #26“). Grundlage ist
 [ADR-004](../architecture/adr-004-verfeinerung-der-schichten.md). Dieses Dokument ersetzt
 das bisherige UML-Moduldiagramm (`moduldiagramm.md`, Stand 03.12.2026; siehe
 [Änderungen](#änderungen)).
@@ -81,7 +82,8 @@ das Laden des Ziels und der Zielvergleich und bei `Wochenuebersicht` die Felder
 der Zielvergleich, `fehlende_minuten_berechnen` und die drei Felder implementiert; noch
 nicht implementiert sind nur `main` und die Oberfläche. *Seit #25 (09.12.2026)* sind
 `main`, `Hauptfenster`, `ModulAnsicht`, `AktivitaetAnsicht`, `dialoge.meldung_zeigen` und
-`formatierung.datum_text_erzeugen` implementiert, teils noch ohne die Teile für #26. Den
+`formatierung.datum_text_erzeugen` implementiert, teils noch ohne die Teile für #26.
+*Seit #26 (09.12.2026)* sind alle Elemente der Tabelle implementiert. Den
 Stand je Element zeigt [Umgesetzt und geplant](#umgesetzt-und-geplant).
 
 | Element | Datei | Verantwortung | REQ / Regeln |
@@ -93,7 +95,7 @@ Stand je Element zeigt [Umgesetzt und geplant](#umgesetzt-und-geplant).
 | `WochenzielAnsicht` | `oberflaeche/wochenziel_ansicht.py` | Wochenziel der angezeigten Woche festlegen, ändern und nach Sicherheitsabfrage löschen. | REQ-04; E17 |
 | `WochenuebersichtAnsicht` | `oberflaeche/wochenuebersicht_ansicht.py` | Zeigt KW, Datumsbereich, Summen je Modul und Kategorie und den Zielvergleich. | REQ-04, REQ-05 |
 | `dialoge` | `oberflaeche/dialoge.py` | Meldungen und Sicherheitsabfrage vor dem Löschen. | REQ-07; E17 |
-| `formatierung` | `oberflaeche/formatierung.py` | Minuten als Stunden und Minuten, Datum als `TT.MM.JJJJ` für die Anzeige. | REQ-04, REQ-05 |
+| `formatierung` | `oberflaeche/formatierung.py` | Minuten als Stunden und Minuten, Datum als `TT.MM.JJJJ` für die Anzeige. *Seit #26* auch Wochenziel in ganzen Stunden und Wochenzeile mit KW und Datumsbereich. | REQ-04, REQ-05 |
 | `ModulService` | `logik/module.py` | Modulnamen prüfen lassen, Module anlegen, umbenennen und laden. | REQ-01; E14, E22 |
 | `module` | `logik/module.py` | `modulname_pruefen`: Randleerzeichen entfernen, leer und mehr als 50 Zeichen ablehnen. | REQ-01; E14, E19 |
 | `AktivitaetService` | `logik/aktivitaeten.py` | Datum, Dauer, Kategorie und Modul prüfen, Aktivität speichern und löschen. Bei „Lernen“ ist ein Modul Pflicht; mit dem `ModulRepository` unterscheidet er fehlende Auswahl und leere Modulliste (L-1). Gibt das geprüfte Datum zurück (L-2). | REQ-02, REQ-03, REQ-07; E3, E4, E12, E13 |
@@ -255,6 +257,36 @@ wie die der Ansichten zu `dialoge`, nicht gezeichnet. Einzelheiten stehen im
 `diagramme_erzeugen.py` und die SVG-Dateien sind unverändert, weil sie die
 Zielarchitektur zeigen.
 
+*Seit Issue #26 (09.12.2026):* Die Abweichungen bis #26 aus dem vorigen Absatz bestehen
+nicht mehr. Implementiert sind `WochenzielAnsicht`, `WochenuebersichtAnsicht`,
+`dialoge.loeschen_bestaetigen`, `formatierung.stunden_text_erzeugen`, beim `Hauptfenster`
+die Parameter `wochenziel_service` und `wochenuebersicht_service`, `woche_anzeigen`,
+`_woche_wechseln_klicken` und die Attribute `_wochenziel_ansicht`, `_uebersicht_ansicht`,
+`_wochenuebersicht_service` und `_angezeigter_montag`, bei der `AktivitaetAnsicht` der
+Parameter `woche_anzeigen`, `eintraege_anzeigen` und `_loeschen_klicken`, und `main`
+erzeugt alle drei Repositories und alle vier Services. Damit ist alles aus dem Diagramm
+implementiert. Zwei Stellen weichen vom bisherigen Diagramm ab; dafür sind
+`diagramme_erzeugen.py` und `klassendiagramm.svg` dieses Mal angepasst:
+
+- Das `Hauptfenster` hat kein Attribut `_heute_liefern`. `heute_liefern` wird nur im
+  Konstruktor gebraucht: Er gibt es an die `AktivitaetAnsicht` weiter und zeigt am Ende
+  mit `woche_anzeigen(heute_liefern())` die aktuelle Woche. Das Attribut ist aus dem
+  Diagramm entfernt. `starten` ruft nur noch die Ereignisschleife auf.
+- `formatierung` hat zwei weitere Funktionen: `ziel_text_erzeugen(stunden)` für ein
+  Wochenziel in ganzen Stunden („1 Stunde“, „3 Stunden“) und
+  `woche_text_erzeugen(kw_nummer, montag, sonntag)` für die Wochenzeile
+  („KW 50: 07.12.2026 – 13.12.2026“). Beide sind im Diagramm ergänzt.
+
+Neu nicht eingezeichnet ist die Nutzung der Konstante `MINUTEN_JE_STUNDE` aus
+`logik.wochenziele` durch `formatierung` und `WochenzielAnsicht`; sie steht in der
+Legende. Wie bisher nicht eingezeichnet sind die Widget-Attribute (z. B. `_liste`,
+`_zielvergleich`, `_modul_summen`), die internen Hilfsmethoden (z. B.
+`_wochenleiste_aufbauen`, `_loeschfrage`, `_zielvergleich_text`) und die Konstanten für
+Größen und Abstände. Einzelheiten stehen im [Schnittstellenentwurf](schnittstellen.md)
+unter „Stand seit #26“. Die Überschrift des Diagramms lautet jetzt „implementiert, Stand
+#26“ statt „geplant, noch nicht implementiert“. Komponenten- und Verteilungsdiagramm sind
+beim Neuerzeugen gleich geblieben.
+
 ## Quelle
 
 Das Bild `klassendiagramm.svg` wird mit dem Skript
@@ -321,3 +353,10 @@ py -3.9 docs/design/diagramme_erzeugen.py
   Oberfläche und `main`, Abweichungen bis #26 und nicht eingezeichnete Einzelheiten. Kopf
   um den Stand seit #25 ergänzt; der bisherige Wortlaut bleibt stehen. Diagramm,
   `diagramme_erzeugen.py` und SVG-Dateien sind unverändert.
+- **09.12.2026 (Issue #26):** Absatz „Seit Issue #26“ ergänzt; Kopf und Hinweis zur
+  Tabelle um den Stand seit #26 ergänzt. In `diagramme_erzeugen.py` das Attribut
+  `_heute_liefern` beim `Hauptfenster` entfernt, `ziel_text_erzeugen` und
+  `woche_text_erzeugen` bei `formatierung` ergänzt, die Überschrift auf „implementiert,
+  Stand #26“ geändert und die Legende um `MINUTEN_JE_STUNDE` ergänzt;
+  `klassendiagramm.svg` neu erzeugt. Komponenten- und Verteilungsdiagramm sind unverändert
+  geblieben.

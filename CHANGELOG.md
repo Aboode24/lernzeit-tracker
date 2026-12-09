@@ -116,7 +116,7 @@ Vorgesehen für `v0.9`.
   Projektordner, legt die Tabellen an und startet das Hauptfenster; Start mit
   `py -3.9 -m src.main` (#25).
 - Neues Paket `src/oberflaeche/`: `Hauptfenster` mit den Bereichen „Aktivität eintragen“
-  und „Module“, `ModulAnsicht` (Module anlegen, umbenennen, alphabetische Liste),
+  und „Module“, `ModulAnsicht` (Module anlegen, umbenennen, Liste in der Reihenfolge des Anlegens nach E22),
   `AktivitaetAnsicht` (Datum, Dauer, Kategorie, Modul nur bei „Lernen“), `dialoge`
   (Fehlermeldungen) und `formatierung.datum_text_erzeugen` (TT.MM.JJJJ, E18). Die
   Oberfläche prüft selbst nichts fachlich, sie zeigt die Meldungen der Logikschicht
@@ -124,6 +124,22 @@ Vorgesehen für `v0.9`.
 - Tests TC-I-OBF-01 bis 24 und TC-U-FMT-02 für die Oberfläche und das Startmodul, mit
   echtem, unsichtbarem Tk-Fenster und Datenbank im Arbeitsspeicher (#25).
 - Screenshots der grafischen Prüfung in `docs/testing/bilder-25/` (#25).
+- Oberfläche für Wochenübersicht, Wochenziel und Löschen: Wochenleiste im `Hauptfenster`
+  mit KW und Datumsbereich und den Schaltflächen „◀ Vorherige Woche“ und
+  „Nächste Woche ▶“ (ohne Grenze, auch über den Jahreswechsel); neuer Bereich
+  „Wochenübersicht“ (Alt+W) mit `WochenzielAnsicht` (Ziel in ganzen Stunden festlegen,
+  ändern und nach Sicherheitsabfrage löschen) und `WochenuebersichtAnsicht`
+  (Zielvergleich „Gelernt 1:15 Stunden von 3:00 Stunden, noch offen 1:45 Stunden.“ bzw.
+  „Ziel erreicht: …“, Lernzeit je Modul und Zeit je Kategorie in Minuten). In der
+  `AktivitaetAnsicht` die Liste der Einträge der angezeigten Woche und „Ausgewählten
+  Eintrag löschen“ mit Sicherheitsabfrage; nach dem Speichern zeigt die App die Woche des
+  Eintrags (REQ-04, REQ-05, REQ-07, E23) (#26).
+- `dialoge.loeschen_bestaetigen` (Ja/Nein-Abfrage mit „Nein“ als Vorauswahl) und
+  `formatierung.stunden_text_erzeugen`, `ziel_text_erzeugen` und `woche_text_erzeugen`
+  (#26).
+- Tests TC-U-FMT-01, 03, 04 und TC-I-OBF-25 bis 52 für Wochenübersicht, Wochenwechsel,
+  Wochenziel, Löschen und Neustart mit einer Datei-Datenbank (#26).
+- Screenshots der grafischen Prüfung in `docs/testing/bilder-26/` (#26).
 
 ### Geändert
 
@@ -135,6 +151,25 @@ Vorgesehen für `v0.9`.
   Entwurfsprinzipien, Testkonzept, Testläufe (Lauf 21, Ruff-Lauf 20) und Traceability
   um die Oberfläche ergänzt. `Hauptfenster` und `AktivitaetAnsicht` haben bis #26
   Zwischensignaturen ohne Wochenübersicht und Wochenziel (#25).
+- `main` erzeugt alle drei Repositories und alle vier Services; `Hauptfenster` und
+  `AktivitaetAnsicht` haben die Signaturen aus dem Schnittstellenentwurf. Das
+  `Hauptfenster` zeigt die aktuelle Woche schon im Konstruktor. Startgröße 820 × 620,
+  Mindestgröße 720 × 560 Pixel (bisher 760 × 540 und 620 × 460); die Eingaben zum
+  Eintragen stehen in einem Raster von 2 × 2 Feldern (#26).
+- TC-I-OBF-19 (drei Bereiche, Wochenknöpfe) und TC-I-OBF-22 (vier Services) an #26
+  angepasst; die Testhilfen erzeugen alle vier Services (#26).
+- Klassendiagramm: Attribut `_heute_liefern` des `Hauptfensters` entfernt,
+  `ziel_text_erzeugen` und `woche_text_erzeugen` ergänzt, Überschrift „implementiert,
+  Stand #26“; Schnittstellenentwurf („Stand seit #26“ mit den Abweichungen und dem
+  Quellenkonflikt Minuten/Stunden), Architekturübersicht, Entwurfsprinzipien, Abläufe
+  UC-01 und UC-02, Testkonzept, Testläufe (Lauf 22, Ruff-Lauf 21, Nachtrag zu Lauf 21),
+  Traceability, README und KI-Nutzung ergänzt (#26).
+- Korrektur im Eintrag zu #25: Die Modulliste der `ModulAnsicht` steht in der Reihenfolge
+  des Anlegens (E22), nicht alphabetisch; dort stand bis #26 versehentlich
+  „alphabetische Liste“ (#26).
+- Test TC-I-OBF-53 für AC-04.9 ergänzt: Ein am 02.12.2026 für KW 50 festgelegtes Ziel wird
+  beim Start am 07.12.2026 angezeigt, das Ziel von KW 49 bleibt (Datei-Datenbank, nach der
+  Implementierung geschrieben) (#26).
 
 - Quellenabgleich der Anforderungen dokumentiert: neuer Abschnitt „Quellenabgleich“ in
   `anforderungen.md` mit den zugänglichen und fehlenden Quellen und der Herkunft der

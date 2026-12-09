@@ -7,6 +7,15 @@ Signaturen aus dem [UML-Klassendiagramm](klassendiagramm.md) und dem
 Methoden sind **geplant, noch nicht implementiert**, außer dem Funktionsmodul
 `kalenderwoche` (implementiert seit #51, 06.12.2026). Der fachliche Ablauf ist gegenüber dem
 Stand vom 03.12.2026 unverändert.
+*Seit #26 (09.12.2026)* sind alle gezeigten Klassen und Methoden implementiert. Die
+Umsetzung weicht an drei Stellen vom Diagramm ab (Einzelheiten im
+[Schnittstellenentwurf](schnittstellen.md) unter „Stand seit #26“): Die aktuelle Woche
+zeigt schon der Konstruktor des `Hauptfensters` mit `woche_anzeigen(heute_liefern())`,
+`starten` ruft nur die Ereignisschleife auf (Diagramm 1); KW und Datumsbereich zeigt das
+`Hauptfenster` in seiner Wochenleiste mit `formatierung.woche_text_erzeugen`, nicht die
+`WochenuebersichtAnsicht`; und die Summen stehen wie in AC-05.1 in Minuten, nur der
+Zielvergleich nutzt `stunden_text_erzeugen` (Diagramm 2). Die Diagramme selbst sind
+unverändert.
 
 **Anwendungsfall:** [UC-02 – Wochenübersicht anzeigen](../requirements/use-cases.md#uc-02--wochenübersicht-anzeigen),
 mit dem Wochenwechsel aus [UC-03](../requirements/use-cases.md#uc-03--woche-wechseln)
@@ -205,3 +214,6 @@ UC-02; dafür sind `WochenzielService.festlegen` und `WochenzielService.loeschen
   alt-Fragmente sind unverändert.
 - **06.12.2026 (Issue #51):** Stand ergänzt: Das Funktionsmodul `kalenderwoche` ist
   implementiert. Diagramme und fachlicher Ablauf sind unverändert.
+- **09.12.2026 (Issue #26):** Stand ergänzt: Alle gezeigten Klassen und Methoden sind
+  implementiert; drei Abweichungen der Umsetzung im Kopf genannt. Diagramme und
+  fachlicher Ablauf sind unverändert.

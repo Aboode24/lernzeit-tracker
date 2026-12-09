@@ -1,6 +1,6 @@
 # Testkonzept – Lernzeit-Tracker
 
-**Stand:** 09.12.2026 (Issue #25; erste Fassung 06.12.2026, Issue #18). **Die
+**Stand:** 09.12.2026 (Issue #26; erste Fassung 06.12.2026, Issue #18). **Die
 Testfälle in diesem Dokument sind geplant.** Welche davon bisher ausgeführt sind, zeigt
 Abschnitt 12; die Läufe stehen in [testlaeufe.md](testlaeufe.md). Ergebnisse stehen nie hier,
 sondern nur in `testlaeufe.md` und später im Testbericht (Abschnitt 11).
@@ -9,6 +9,7 @@ sondern nur in `testlaeufe.md` und später im Testbericht (Abschnitt 11).
 aus den Issues #49 und #8, die Datenbanktests aus #23 und die Architekturtests.“
 *Bis 09.12.2026* begann der Kopf mit „Stand: 08.12.2026 (Issue #22; …)“.
 *Bis #25* begann er mit „Stand: 09.12.2026 (Issue #52; …)“.
+*Bis #26* begann er mit „Stand: 09.12.2026 (Issue #25; …)“.
 
 Grundlagen:
 
@@ -263,6 +264,8 @@ Abnahmetest, `NT-…` Qualitätsanforderung. **VE** = `ValueError` mit Meldung
 | TC-U-VGL-03 | `(200, 180)` | 0 (nie negativ) | AC-04.4 |
 | TC-U-FMT-01 | `stunden_text_erzeugen` für 75, 105, 180, 0, 59, 60, 10080 | `"1:15"`, `"1:45"`, `"3:00"`, `"0:00"`, `"0:59"`, `"1:00"`, `"168:00"` | AC-04.3 |
 | TC-U-FMT-02 | `datum_text_erzeugen` für 12.11.2026 und 01.02.2026 | `"12.11.2026"`, `"01.02.2026"` | E18 |
+| TC-U-FMT-03 (*ergänzt mit #26*) | `ziel_text_erzeugen` für 1, 2, 20, 168 | `"1 Stunde"`, `"2 Stunden"`, `"20 Stunden"`, `"168 Stunden"` | AC-04.1, 04.16, 04.17 |
+| TC-U-FMT-04 (*ergänzt mit #26*) | `woche_text_erzeugen` für KW 46 (09.–15.11.2026), KW 53 (28.12.2026–03.01.2027), KW 1 (04.–10.01.2027) | `"KW 46: 09.11.2026 – 15.11.2026"`, `"KW 53: 28.12.2026 – 03.01.2027"`, `"KW 1: 04.01.2027 – 10.01.2027"` | E10, E11, AC-05.6 |
 
 ### 6.2 Integrationstests mit SQLite
 
@@ -399,12 +402,55 @@ stehen in `tests/oberflaeche_hilfen.py`; „heute“ ist fest der 13.11.2026 (S-
 | TC-I-OBF-16 | Lernen ohne Modul, Modul vorhanden | Meldung „Bitte wähle ein Modul für die Lernaktivität.“; nichts gespeichert | AC-03.2; MOD-U1 |
 | TC-I-OBF-17 | Lernen, kein Modul vorhanden | Modulauswahl leer; Meldung „… zuerst ein Modul an …“; nichts gespeichert | AC-03.3; MOD-U2 |
 | TC-I-OBF-18 | Module anlegen und umbenennen, danach `module_aktualisieren` | Auswahl zeigt neue und umbenannte Namen; gewähltes Modul bleibt gewählt; Speichern mit diesem Modul | REQ-03; AC-01.1, 01.4 |
-| TC-I-OBF-19 | `Hauptfenster` erzeugen | Titel „Lernzeit-Tracker“, Mindestgröße gesetzt, Bereiche „Aktivität eintragen“ (Start) und „Module“ | #25 „main.py startet ein Tkinter-Fenster“ |
+| TC-I-OBF-19 | `Hauptfenster` erzeugen | Titel „Lernzeit-Tracker“, Mindestgröße gesetzt, Bereiche „Aktivität eintragen“ (Start) und „Module“; *seit #26:* drei Bereiche „Aktivität eintragen“ (Start), „Wochenübersicht“, „Module“ und die Knöpfe „◀ Vorherige Woche“ und „Nächste Woche ▶“ | #25 „main.py startet ein Tkinter-Fenster“; #26 |
 | TC-I-OBF-20 | Im Bereich „Module“ „Mathematik“ anlegen | „Mathematik“ ist in der Modulauswahl beim Eintragen | AC-01.1 |
 | TC-I-OBF-21 | `Hauptfenster.starten` (Ereignisschleife ersetzt) | `mainloop` genau einmal aufgerufen | #25 |
-| TC-I-OBF-22 | `main()` mit temporärem Projektordner; `Tk` und `Hauptfenster` ersetzt | `lernzeit.db` dort geöffnet, drei Tabellen angelegt; `Hauptfenster` mit `ModulService`, `AktivitaetService`, `date.today`; `starten` einmal; Verbindung danach geschlossen | S-3, S-5, S-7; AC-06.2 (Start) |
+| TC-I-OBF-22 | `main()` mit temporärem Projektordner; `Tk` und `Hauptfenster` ersetzt | `lernzeit.db` dort geöffnet, drei Tabellen angelegt; `Hauptfenster` mit `ModulService`, `AktivitaetService`, `date.today` (*seit #26:* zusätzlich `WochenzielService` und `WochenuebersichtService`, sechs Argumente); `starten` einmal; Verbindung danach geschlossen | S-3, S-5, S-7; AC-06.2 (Start) |
 | TC-I-OBF-23 | `starten` endet mit einem Fehler | Fehler wird weitergegeben; Verbindung trotzdem geschlossen | REQ-06 |
 | TC-I-OBF-24 | `dialoge.meldung_zeigen(text)` (`messagebox.showerror` ersetzt) | Fenster mit Titel „Lernzeit-Tracker“ und genau diesem Text | AC-01.2, AC-02.2 u. a. |
+
+*Ergänzt mit #26 (09.12.2026):* TC-I-OBF-25 bis 52 für Wochenübersicht, Wochenwechsel,
+Wochenziel und Löschen. Sie nutzen dieselben Hilfen. Zusätzlich ersetzen sie
+`dialoge.loeschen_bestaetigen` mit `unittest.mock` durch eine feste Antwort (`True` für
+„Ja“, `False` für „Nein“) und erzeugen das ganze `Hauptfenster` mit allen Ansichten
+(`fenster_erzeugen`). Die Ansichten liegen im selben Fenster, deshalb prüfen die Tests
+nach einer Aktion auch die anderen Ansichten (z. B. Zielvergleich nach dem Löschen eines
+Eintrags). „Heute“ ist weiterhin der 13.11.2026 (KW 46), wenn ein Test nichts anderes
+angibt. Die Testfälle hat Claude Code vorgeschlagen und umgesetzt; *bis 09.12.2026:* die
+Bestätigung durch mich ist offen; *am 09.12.2026 von mir akzeptiert* (TC-U-FMT-01, 03, 04
+und TC-I-OBF-25 bis 52, also die 31 neuen Testmethoden von #26).
+
+| ID | Eingabe / Ablauf | Erwartung | Bezug |
+|---|---|---|---|
+| TC-I-OBF-25 | Start mit leerer Datenbank | Wochenzeile „KW 46: 09.11.2026 – 15.11.2026“; Liste der Einträge und Lernzeit je Modul leer; alle vier Kategorien mit 0; Hinweis „Für diese Woche ist kein Wochenziel festgelegt.“; keine Meldung | AC-06.2, AC-05.4, AC-04.6; E11 |
+| TC-I-OBF-26 | Mathematik 45 + 30, BWL 60 Lernen; Arbeit 120; Freizeit 90; Modul „Statistik“ ohne Eintrag | Modul: Mathematik 75, BWL 60 (Statistik fehlt); Kategorie: Lernen 135, Arbeit 120, Freizeit 90, Sonstiges 0 | AC-05.1, AC-05.2; E22 |
+| TC-I-OBF-27 | vier Einträge in ungeordneter Reihenfolge (10.11. und dreimal 12.11.) | Liste nach Datum, bei gleichem Datum in der Reihenfolge des Speicherns; Modul nur bei Lernen | AC-05.8, AC-02.1; E21 |
+| TC-I-OBF-28 | Lernen am So 15.11. (30) und Mo 16.11. (40); „Nächste Woche“ | KW 46 zeigt 30, KW 47 („KW 47: 16.11.2026 – 22.11.2026“) zeigt 40 und nur den Eintrag vom 16.11. | AC-05.3; E10 |
+| TC-I-OBF-29 | Ziel 3 h, Lernen 75; danach Arbeit 120 und Woche neu anzeigen | „Gelernt 1:15 Stunden von 3:00 Stunden, noch offen 1:45 Stunden.“, vor und nach der Arbeit gleich | AC-04.3, AC-04.5 |
+| TC-I-OBF-30 | Ziel 3 h; Lernen 180, dann +20 | „Ziel erreicht: gelernt 3:00 … noch offen 0:00 Stunden.“, dann „Ziel erreicht: gelernt 3:20 … noch offen 0:00 Stunden.“ | AC-04.22, AC-04.4; E20; VGL-G2, G3 |
+| TC-I-OBF-31 | Ziel 5 h; Mathematik 45, BWL 30 | „Gelernt 1:15 Stunden von 5:00 Stunden, noch offen 3:45 Stunden.“ | AC-04.15 |
+| TC-I-OBF-32 | Ziel in KW 46; Arbeit 120 in KW 47; „Nächste Woche“ | Hinweis ohne Ziel; Arbeit 120 trotzdem in den Summen | AC-04.6; E9 |
+| TC-I-OBF-33 | heute 31.12.2026; „Nächste Woche“, zweimal „Vorherige Woche“ | „KW 53: 28.12.2026 – 03.01.2027“, „KW 1: 04.01.2027 – 10.01.2027“, „KW 52: 21.12.2026 – 27.12.2026“ | AC-05.6, AC-05.7; E10, E11 |
+| TC-I-OBF-34 | heute 20.11.2026, KW 46 angezeigt; Arbeit 120 am 20.11. speichern | Anzeige wechselt zu KW 47 mit genau diesem Eintrag | AC-02.12; E23, L-2 |
+| TC-I-OBF-35 | Ziel 2 h; über die Oberfläche Mathematik 45 und 30, dann 20 speichern | Lernzeit je Modul 75, dann 95; drei Einträge; „Gelernt 1:35 Stunden von 2:00 Stunden, noch offen 0:25 Stunden.“, ohne Neustart | AC-05.5 |
+| TC-I-OBF-36 | KW 47 angezeigt; Dauer 0 speichern | eine Meldung; angezeigte Woche unverändert | UC-01, L-2 |
+| TC-I-OBF-37 | „Mathe“ mit 45 und 30; umbenennen in „Mathematik 1“ | Lernzeit je Modul „Mathematik 1“ 75; beide Einträge mit dem neuen Namen | AC-01.4 |
+| TC-I-OBF-38 | Datei-Datenbank: zwei Module, vier Einträge, Ziele in KW 46, 47, 48; Ziel KW 48 und Eintrag vom 12.11. löschen; Verbindung schließen und neu starten | Module in Reihenfolge; drei Einträge; Ziel KW 46 = 20, KW 47 = 30, KW 48 leer; keine Meldung | AC-06.1, AC-06.3, AC-06.4 |
+| TC-I-OBF-39 | Ziel 20, 1, 168, „ 20 “ speichern | Feld und Zeile „Wochenziel dieser Woche: 20 Stunden“ / „1 Stunde“ / „168 Stunden“; gespeichert 1200, 60, 10080, 1200 Minuten; keine Meldung | AC-04.1, AC-04.16 bis 04.18; ZIEL-G1 bis G4 |
+| TC-I-OBF-40 | Ziel 20 vorhanden; 0, -3, 169, 2,5, 2.5, abc, leer | je genau die Meldung von `stunden_pruefen`; Ziel bleibt 1200 Minuten und angezeigt | AC-04.2; ZIEL-U1 bis U5 |
+| TC-I-OBF-41 | Ziel KW 46 = 25; KW 47 = 30, KW 46 auf 35 ändern, KW 45 = 10 | gespeichert KW 45 = 600, KW 46 = 2100, KW 47 = 1800; jede Woche zeigt ihr eigenes Ziel | AC-04.7, 04.8, 04.10, 04.13, 04.19; E9, E11 |
+| TC-I-OBF-42 | Ziel in KW 46; zur KW 47 wechseln und zurück | KW 47: Feld leer, „Noch kein Wochenziel festgelegt.“, „Ziel löschen“ gesperrt; KW 46: wieder bedienbar | AC-04.6; E9 |
+| TC-I-OBF-43 | Ziele KW 45, 46, 47; zwei Einträge in KW 46; Ziel löschen, „Ja“ | Frage nennt das Wochenziel; KW 46 ohne Ziel (Hinweis); Ziele KW 45 und 47 bleiben; Einträge und Summen bleiben | AC-04.11, 04.12, 04.14; E17 |
+| TC-I-OBF-44 | Ziel KW 46 = 25; Ziel löschen, „Nein“ | Ziel bleibt 1500 Minuten und angezeigt | AC-04.21; E17 |
+| TC-I-OBF-45 | Ziel 20 löschen („Ja“), danach 18 festlegen | gespeichert 1080 Minuten; „Gelernt 0:00 Stunden von 18:00 Stunden, noch offen 18:00 Stunden.“ | AC-04.20; E16 |
+| TC-I-OBF-46 | `AktivitaetAnsicht` allein, `woche_anzeigen` ersetzt; gültiger Eintrag am 03.11., dann Dauer 0 | `woche_anzeigen` genau einmal mit 03.11.2026 | AC-02.12; E23, L-2 |
+| TC-I-OBF-47 | Ziel 2 h; Lernen 45, 30, 30 in KW 46 und 50 in KW 45; zweiten Eintrag löschen, „Ja“ | Frage nennt 10.11.2026 und 30 Minuten; Liste ohne ihn; Mathematik 75; Zielvergleich von 1:45 auf 1:15 von 2:00; Eintrag der Vorwoche und Ziel bleiben | AC-07.1; REQ-07 |
+| TC-I-OBF-48 | zwei Einträge; Löschen, „Nein“ | beide Einträge gespeichert und angezeigt | AC-07.2 |
+| TC-I-OBF-49 | ein Eintrag, keine Auswahl; Löschen | Meldung „Bitte wähle zuerst in der Liste den Eintrag aus, …“; keine Frage; nichts gelöscht | REQ-07 (Vorbedingung) |
+| TC-I-OBF-50 | einziger Eintrag der Woche (Arbeit 120) löschen, „Ja“ | Liste leer; alle Kategorien 0; Tabelle leer | AC-07.1, AC-05.4 |
+| TC-I-OBF-51 | `dialoge.loeschen_bestaetigen(frage)` mit Antwort Ja und Nein (`messagebox.askyesno` ersetzt) | `askyesno` mit Titel „Lernzeit-Tracker“, der Frage, Warnsymbol und „Nein“ vorgewählt; Rückgabe `True` bzw. `False` | E17; REQ-07 |
+| TC-I-OBF-52 | Eintrag wird nach dem Anzeigen schon gelöscht; dann in der Oberfläche löschen, „Ja“ | genau die Meldung der Anwendungslogik; Liste neu angezeigt und leer; Erfolgszeile leer | REQ-07, Fehlerbehandlung |
+| TC-I-OBF-53 (*ergänzt nach der Prüfung von #26, nach der Implementierung*) | Datei-Datenbank; Start am 02.12.2026 (KW 49): Ziel 25, nächste Woche (KW 50) Ziel 30; Verbindung schließen; Neustart am 07.12.2026 | Anzeige „KW 50: 07.12.2026 – 13.12.2026“, Ziel 30 im Feld und „Wochenziel dieser Woche: 30 Stunden“, Zielvergleich „Gelernt 0:00 Stunden von 30:00 Stunden, noch offen 30:00 Stunden.“; zurück zu KW 49 zeigt 25; gespeichert KW 49 = 1500, KW 50 = 1800 Minuten; keine Meldung | AC-04.9; E9, E11 |
 
 ### 6.3 Zuordnung zu den Issues
 
@@ -420,7 +466,7 @@ stehen in `tests/oberflaeche_hilfen.py`; „heute“ ist fest der 13.11.2026 (S-
 | #21 Wochenziel | TC-U-ZIE-01 bis 08, TC-I-ZIE-01 bis 13, TC-I-DB-05; dazu TC-U-ZIE-09, TC-I-ZIE-14, 15, TC-I-DB-10 und 11 (ergänzt mit #21). *Seit #21* alle ausgeführt. |
 | #52 Zielvergleich | TC-U-VGL-01 bis 03, TC-I-UEB-05 bis 09. *Seit #52* alle ausgeführt. |
 | #22 Wochenübersicht | TC-I-UEB-01 bis 04, 10 bis 13, TC-I-DB-03; dazu TC-I-UEB-14 bis 17 (ergänzt mit #22; *vor TC-I-UEB-17:* 14 bis 16). *Seit #22* alle ausgeführt. |
-| #25, #26 Oberfläche | TC-U-FMT-01, 02; Systemtests ST-01 bis ST-10. *Seit #25:* für #25 TC-U-FMT-02 und TC-I-OBF-01 bis 24 (ergänzt mit #25), alle ausgeführt; TC-U-FMT-01 gehört zu #26; die Systemtests sind noch nicht ausgeführt. |
+| #25, #26 Oberfläche | TC-U-FMT-01, 02; Systemtests ST-01 bis ST-10. *Seit #25:* für #25 TC-U-FMT-02 und TC-I-OBF-01 bis 24 (ergänzt mit #25), alle ausgeführt; TC-U-FMT-01 gehört zu #26; die Systemtests sind noch nicht ausgeführt. *Seit #26:* für #26 TC-U-FMT-01, dazu TC-U-FMT-03, 04 und TC-I-OBF-25 bis 52 (ergänzt mit #26) und TC-I-OBF-53 (ergänzt nach der Prüfung von #26), alle ausgeführt; TC-I-OBF-19 und 22 angepasst. Die Systemtests sind noch nicht ausgeführt (#28). |
 
 ## 7. System- und Abnahmetests (manuell)
 
@@ -476,7 +522,9 @@ py -3.9 -m coverage report --show-missing --omit="src/oberflaeche/*,src/main.py"
   TC-I-OBF zusätzlich **getrennt** ausgewiesen, mit demselben Messlauf und
   `py -3.9 -m coverage report --show-missing --include="src/oberflaeche/*,src/main.py"`.
   Die 100 % des ersten Berichts gelten nur für `logik/`, `speicherung/` und
-  `datenobjekte.py`, nicht für die ganze Anwendung.
+  `datenobjekte.py`, nicht für die ganze Anwendung. *Seit #26* weise ich zusätzlich
+  einen dritten Bericht über alle Dateien in `src/` aus (`--include="src/*"`); die
+  Ergebnisse stehen in den [Testläufen](testlaeufe.md#lauf-22--oberfläche-für-wochenübersicht-wochenziel-und-löschen-issue-26).
 - **Ziel:** Jeder erreichbare Zweig in `logik/`, `speicherung/` und `datenobjekte.py` wird
   von einem Test ausgeführt. Jede nicht ausgeführte Zeile wird im Testbericht einzeln
   begründet oder durch einen Test geschlossen. Eine Prozentquote ist nicht vorgegeben; MC/DC
@@ -514,8 +562,8 @@ Ruff vor jedem Pull Request; jeder Befund wird einzeln bewertet
 
 | Stufe | geplant | ausgeführt (Stand 09.12.2026) |
 |---|---|---|
-| Unit (TC-U) | 52 Testfälle, viele mit mehreren Werten (47 in der ersten Fassung; TC-U-KW-06 bis 08 mit #51, TC-U-KAT-01 mit #19, TC-U-ZIE-09 mit #21 ergänzt) | 51 (TC-U-NAM-01 bis 06, TC-U-DAU-01 bis 13, TC-U-DAT-01 bis 10, TC-U-KW-01 bis 08, TC-U-KAT-01, TC-U-ZIE-01 bis 09, TC-U-VGL-01 bis 03, TC-U-FMT-02); *bis #52:* 47; *bis #25:* 50 |
-| Integration (TC-I) | 75 Testfälle (60 in der ersten Fassung; TC-I-MOD-10 und 11 mit #8, TC-I-DB-07, TC-I-DB-08 und TC-I-ARC-02 mit #23, TC-I-DB-09 mit #19, TC-I-AKT-19 mit #24, TC-I-ZIE-14, 15, TC-I-DB-10 und 11 mit #21, TC-I-UEB-14 bis 17 mit #22 ergänzt; *vor TC-I-UEB-16:* 73; *vor TC-I-UEB-17:* 74) | 75 (TC-I-MOD-01 bis 11, TC-I-AKT-01 bis 19, TC-I-ZIE-01 bis 15, TC-I-UEB-01 bis 17, TC-I-DB-01 bis 11, TC-I-ARC-01 und 02); *bis #22:* 57; *vor TC-I-UEB-16:* 68; *vor TC-I-UEB-17:* 69; *bis #52:* 70. *Seit #25:* zusätzlich TC-I-OBF-01 bis 24 geplant und ausgeführt (Oberfläche, `main`), also 99 geplant und 99 ausgeführt |
+| Unit (TC-U) | 52 Testfälle, viele mit mehreren Werten (47 in der ersten Fassung; TC-U-KW-06 bis 08 mit #51, TC-U-KAT-01 mit #19, TC-U-ZIE-09 mit #21 ergänzt) | 51 (TC-U-NAM-01 bis 06, TC-U-DAU-01 bis 13, TC-U-DAT-01 bis 10, TC-U-KW-01 bis 08, TC-U-KAT-01, TC-U-ZIE-01 bis 09, TC-U-VGL-01 bis 03, TC-U-FMT-02); *bis #52:* 47; *bis #25:* 50. *Seit #26:* TC-U-FMT-03 und 04 ergänzt, also 54 geplant; TC-U-FMT-01, 03 und 04 ausgeführt, also 54 ausgeführt |
+| Integration (TC-I) | 75 Testfälle (60 in der ersten Fassung; TC-I-MOD-10 und 11 mit #8, TC-I-DB-07, TC-I-DB-08 und TC-I-ARC-02 mit #23, TC-I-DB-09 mit #19, TC-I-AKT-19 mit #24, TC-I-ZIE-14, 15, TC-I-DB-10 und 11 mit #21, TC-I-UEB-14 bis 17 mit #22 ergänzt; *vor TC-I-UEB-16:* 73; *vor TC-I-UEB-17:* 74) | 75 (TC-I-MOD-01 bis 11, TC-I-AKT-01 bis 19, TC-I-ZIE-01 bis 15, TC-I-UEB-01 bis 17, TC-I-DB-01 bis 11, TC-I-ARC-01 und 02); *bis #22:* 57; *vor TC-I-UEB-16:* 68; *vor TC-I-UEB-17:* 69; *bis #52:* 70. *Seit #25:* zusätzlich TC-I-OBF-01 bis 24 geplant und ausgeführt (Oberfläche, `main`), also 99 geplant und 99 ausgeführt. *Seit #26:* zusätzlich TC-I-OBF-25 bis 52, also 127 geplant und 127 ausgeführt; nach der Prüfung von #26 zusätzlich TC-I-OBF-53, also 128 geplant und 128 ausgeführt |
 | System (ST) | 10 | 0 |
 | Abnahme (AT) | 65 | 0 |
 | Qualität (NT) | 4 | 0 |
@@ -715,3 +763,18 @@ Systemtests (#26). Ergebnisse und Gegenproben stehen in
   im Eintrag darüber entsprechend ersetzt. Meine Bedienprüfung mit elf Prüfpunkten steht
   in den [Testläufen, Lauf 21](testlaeufe.md#eigener-kontrolllauf-und-persönliche-bedienprüfung-09122026-nach-meinen-angaben);
   sie ersetzt die System- und Abnahmetests (Abschnitt 2) nicht.
+- **09.12.2026 (Issue #26):** TC-U-FMT-01 ausgeführt; TC-U-FMT-03 und 04 und
+  TC-I-OBF-25 bis 52 (Wochenübersicht, Wochenwechsel, Wochenziel, Löschen) ergänzt und
+  ausgeführt; TC-I-OBF-19 (drei Bereiche, Wochenknöpfe) und TC-I-OBF-22 (vier Services)
+  an #26 angepasst, der bisherige Wortlaut bleibt stehen. Kopf, Issue-Zuordnung von #25
+  und #26, dritter Überdeckungsbericht in Abschnitt 9 und Abschnitt 12 aktualisiert
+  (Unit 54 geplant, 54 ausgeführt; Integration 127 geplant, 127 ausgeführt). Die
+  Testfälle hat Claude Code vorgeschlagen und umgesetzt; die Bestätigung durch mich ist
+  offen. TC-I-OBF-52 ist nach der Implementierung ergänzt worden (siehe Testläufe).
+- **09.12.2026 (Issue #26, nach der Prüfung durch ChatGPT und mich):** Die 31 neuen
+  Testmethoden von #26 von mir akzeptiert; den Vermerk „Bestätigung durch mich ist offen“
+  in Abschnitt 6.2a als früheren Stand gekennzeichnet. Auf meinen Auftrag TC-I-OBF-53
+  für AC-04.9 ergänzt (Ziel einer künftigen Woche beim späteren Start, Ziel der Vorwoche
+  bleibt); er ist **nach** der Implementierung entstanden und bestand sofort, eine
+  Gegenprobe steht in den Testläufen (Lauf 23). Abschnitt 12: Integration 128 geplant,
+  128 ausgeführt.

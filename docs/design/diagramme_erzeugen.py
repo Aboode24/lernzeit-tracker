@@ -114,7 +114,6 @@ ELEMENTE = {
                       "-_wochenziel_ansicht: WochenzielAnsicht",
                       "-_uebersicht_ansicht: WochenuebersichtAnsicht",
                       "-_wochenuebersicht_service: WochenuebersichtService",
-                      "-_heute_liefern: Callable[[], date]",
                       "-_angezeigter_montag: date"],
                      ["+__init__(wurzel: Tk, modul_service: ModulService, "
                       "aktivitaet_service: AktivitaetService, "
@@ -163,7 +162,10 @@ ELEMENTE = {
                  "+loeschen_bestaetigen(frage: str): bool"]),
     "formatierung": ("«utility»", "formatierung", [],
                      ["+stunden_text_erzeugen(minuten: int): str",
-                      "+datum_text_erzeugen(datum: date): str"]),
+                      "+datum_text_erzeugen(datum: date): str",
+                      "+ziel_text_erzeugen(stunden: int): str",
+                      "+woche_text_erzeugen(kw_nummer: int, montag: date, "
+                      "sonntag: date): str"]),
     # --- logik ---
     "WochenuebersichtService": ("", "WochenuebersichtService",
                                 ["-_aktivitaet_repository: AktivitaetRepository",
@@ -552,7 +554,7 @@ def klassendiagramm() -> str:
     gesamt_b = x_paket_d + 15 + b_paket_d + 30
     y_legende = y_daten - 25 + h_daten + 40
     teile.append(text(30, 30, "UML-Klassendiagramm – Lernzeit-Tracker (nach ADR-004; "
-                              "geplant, noch nicht implementiert)", fett=True))
+                              "implementiert, Stand #26)", fett=True))
     teile.append(text(30, 50, "Pakete = Schichten; je Zeile eine fachliche Aufgabe: "
                               "Ansicht -> Service -> Repository"))
     legende = [
@@ -562,8 +564,9 @@ def klassendiagramm() -> str:
         "gestrichelter Pfeil «use» = Abhängigkeit.",
         "«utility» = Python-Modul mit Funktionen, keine Klasse. "
         "«dataclass» = @dataclass(frozen=True) ohne Verhalten.",
-        "Nicht gezeichnet: Ansichten -> dialoge und formatierung; Hauptfenster -> Services "
-        "nur im Konstruktor (siehe klassendiagramm.md).",
+        "Nicht gezeichnet: Ansichten -> dialoge und formatierung; formatierung und "
+        "WochenzielAnsicht -> wochenziele (MINUTEN_JE_STUNDE);",
+        "Hauptfenster -> Services nur im Konstruktor (siehe klassendiagramm.md).",
         "Typen: date = datetime.date, Connection = sqlite3.Connection, "
         "Tk/Widget/Frame = tkinter.",
     ]

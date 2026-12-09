@@ -127,7 +127,7 @@ py -3.9 -m src.main
 ```
 
 Beim ersten Start wird die Datei `lernzeit.db` im Projektordner angelegt. Dort bleiben
-Module und Einträge auch nach dem Schließen erhalten.
+Module und Einträge auch nach dem Schließen erhalten (*seit #26* auch die Wochenziele).
 
 Bedienung (Stand #25):
 
@@ -139,6 +139,22 @@ Bedienung (Stand #25):
 - Ungültige Eingaben werden nicht gespeichert; eine Meldung nennt den Grund.
 
 Wochenübersicht, Wochenziel, Wochenwechsel und Löschen folgen mit #26.
+
+Ergänzt mit #26:
+
+- Oben im Fenster steht die angezeigte Woche (KW und Datumsbereich). Beim Start ist das
+  die aktuelle Woche. Mit „◀ Vorherige Woche“ und „Nächste Woche ▶“ wechselt man ohne
+  Grenze in vergangene und künftige Wochen. Nach dem Speichern eines Eintrags wird dessen
+  Woche angezeigt.
+- Bereich „Aktivität eintragen“: Unter der Eingabe stehen die Einträge der angezeigten
+  Woche. Zum Löschen einen Eintrag auswählen, „Ausgewählten Eintrag löschen“ wählen und
+  die Sicherheitsabfrage mit „Ja“ bestätigen; „Nein“ bricht ab.
+- Bereich „Wochenübersicht“ (Alt+W): Wochenziel in ganzen Stunden (1 bis 168) eingeben und
+  „Ziel speichern“ wählen; „Ziel löschen“ fragt vorher nach. Darunter stehen der
+  Zielvergleich (gelernt, Ziel und noch offen in Stunden und Minuten, „Ziel erreicht“), die
+  Lernzeit je Modul und die Zeit je Kategorie in Minuten.
+
+Die ausführliche Beschreibung von Installation, Start und Bedienung folgt mit #27.
 
 *Bis #25 stand hier:* „Die Anwendung ist noch nicht startbar: Es gibt noch keine
 Oberfläche und kein Startmodul (`src/main.py`, geplant für `v0.9`). Ausführen lassen sich
@@ -176,4 +192,7 @@ gebraucht. Die Einstellungen stehen in `ruff.toml`.
   eine kurze Bedienung ergänzt; der frühere Hinweis „noch nicht startbar“ ist als
   früherer Stand erhalten. Der Abschnitt „Stand“ ist unverändert und beschreibt weiter
   den 03.12.2026.
+- **09.12.2026 (#26):** Bedienung um Wochenwechsel, Liste und Löschen von Einträgen und
+  den Bereich „Wochenübersicht“ ergänzt; der Satz „folgen mit #26“ bleibt als früherer
+  Stand erhalten. Der Abschnitt „Stand“ ist weiterhin unverändert.
 
