@@ -1,14 +1,16 @@
 # Schnittstellenentwurf
 
 **Stand:** 05.12.2026 (Issue #16); Stand der Umsetzung am 06.12.2026 ergänzt (Issues #49,
-#8, #23, #50 und #51), am 07.12.2026 (Issues #19, #24 und #21) und am 08.12.2026
-(Issue #22).
-**Teilweise implementiert (Stand 08.12.2026):** Implementiert sind die Modulverwaltung, die
+#8, #23, #50 und #51), am 07.12.2026 (Issues #19, #24 und #21), am 08.12.2026
+(Issue #22) und am 09.12.2026 (Issue #52).
+**Teilweise implementiert (Stand 09.12.2026):** Implementiert sind die Modulverwaltung, die
 Funktionsmodule `datenbank` und `kalenderwoche`, die Prüffunktionen für Dauer und Datum,
 das Eintragen und Löschen einer Aktivität, das Festlegen, Ändern und Löschen eines
-Wochenziels und *seit #22* die Wochenübersicht ohne Zielvergleich (siehe unten). Geplant
-sind noch die Oberfläche (#25, #26), das Startmodul `main` und der Zielvergleich (#52).
-*Bis 08.12.2026 lautete diese Kennzeichnung „Überwiegend geplant“.* Grundlage sind
+Wochenziels, *seit #22* die Wochenübersicht und *seit #52* der Zielvergleich (siehe
+unten). Geplant sind noch die Oberfläche (#25, #26) und das Startmodul `main`.
+*Bis 08.12.2026 lautete diese Kennzeichnung „Überwiegend geplant“.* *Am 08.12.2026*
+stand hier „Teilweise implementiert (Stand 08.12.2026)“ mit der Wochenübersicht „ohne
+Zielvergleich“ und dem Zielvergleich (#52) unter „Geplant“. Grundlage sind
 [ADR-004](../architecture/adr-004-verfeinerung-der-schichten.md) und das
 [UML-Klassendiagramm](klassendiagramm.md). Dieses Dokument ersetzt den Schnittstellenentwurf
 vom 03.12.2026 mit vier Python-Modulen und Funktionen nach
@@ -179,12 +181,33 @@ Umsetzung im Einzelnen:
 - Es gibt keine neuen Meldungstexte außer der Montagsmeldung, die wörtlich der von
   `WochenzielService` entspricht.
 
+*Seit #52 (09.12.2026)* sind der Parameter `wochenziel_repository` von
+`WochenuebersichtService`, das Laden des Ziels in `berechnen`,
+`wochenauswertung.fehlende_minuten_berechnen` und die Felder `ziel_minuten`,
+`fehlende_minuten` und `ziel_erreicht` von `Wochenuebersicht` implementiert, mit
+Parametern, Rückgaben und Ausnahmen wie in den Tabellen unten. Umsetzung im Einzelnen:
+
+- `__init__` merkt beide Repositories in `_aktivitaet_repository` und
+  `_wochenziel_repository`. Die Aufrufe in den Tests (`setUp` in
+  `tests/test_wochenauswertung.py`, TC-I-DB-03) übergeben jetzt beide.
+- `berechnen` lädt mit `WochenzielRepository.laden(montag)` nur das Ziel dieser Woche
+  (E9). Ohne Ziel sind `ziel_minuten`, `fehlende_minuten` und `ziel_erreicht` `None`
+  (AC-04.6). Mit Ziel berechnet er `fehlende_minuten_berechnen(lernzeit_minuten,
+  ziel_minuten)`; `ziel_erreicht` ist `True`, wenn 0 Minuten fehlen (E20). Verglichen
+  wird nur `lernzeit_minuten`, also die Kategorie „Lernen“ (AC-04.5).
+- `fehlende_minuten_berechnen` liefert `max(ziel_minuten - lernzeit_minuten, 0)`, also nie
+  einen negativen Wert (AC-04.4).
+- Die drei neuen Felder stehen in `Wochenuebersicht` nach `eintraege` und haben keinen
+  Standardwert. Es gibt keine neuen Meldungstexte und keine neuen Ausnahmen; der Service
+  liest weiterhin nur.
+
 Alle anderen Klassen, Methoden und Funktionen dieses Dokuments sind **geplant**. Am
 08.12.2026 sind das die Oberfläche (Paket `oberflaeche`, #25, #26), `main` mit der
 Konstante `DATENBANKDATEI` und für den Zielvergleich (#52) der Parameter
 `wochenziel_repository` von `WochenuebersichtService`, das Laden des Ziels in `berechnen`,
 `wochenauswertung.fehlende_minuten_berechnen` und die Felder `ziel_minuten`,
-`fehlende_minuten` und `ziel_erreicht` von `Wochenuebersicht`. Die
+`fehlende_minuten` und `ziel_erreicht` von `Wochenuebersicht`. *Seit #52 (09.12.2026)*
+sind nur noch die Oberfläche und `main` mit `DATENBANKDATEI` geplant. Die
 früheren Funktionsnamen zeigt die
 [Umbenennungstabelle](#umbenennung-gegenüber-dem-stand-vom-03122026).
 
@@ -381,7 +404,7 @@ Interne Attribute: `_wochenziel_service: WochenzielService`,
 implementiert ist `__init__` nur mit `aktivitaet_repository` und `berechnen` ohne Ziel und
 ohne Zielvergleich. Geplant für #52 sind `wochenziel_repository`, das Laden des Ziels mit
 `WochenzielRepository.laden` und `fehlende_minuten_berechnen` (siehe „Seit #22“ im Stand
-der Umsetzung oben).
+der Umsetzung oben). *Seit #52 (09.12.2026)* ist die Tabelle vollständig implementiert.
 
 | Methode | Parameter (Typ) | Rückgabe | Verantwortung | Ausnahmen | REQ / Regeln |
 |---|---|---|---|---|---|
@@ -471,7 +494,7 @@ Verhalten.
 
 *Hinweis (08.12.2026):* Die Felder `ziel_minuten`, `fehlende_minuten` und `ziel_erreicht`
 von `Wochenuebersicht` sind geplant und kommen mit #52; die übrigen Felder sind seit #22
-implementiert.
+implementiert. *Seit #52 (09.12.2026)* sind alle Felder implementiert.
 
 Die Tabellendefinitionen, das Speicherformat des Datums und die Absicherung der
 Eindeutigkeit je Woche legt das [Datenmodell](datenmodell.md) fest. Wie die Klassen bei
@@ -496,7 +519,8 @@ aus diesen Methoden und Funktionen:
 | Wochenzieldaten | `WochenzielRepository` | `WochenzielService`, `WochenuebersichtService` | `speichern`, `laden`, `loeschen` |
 
 *Hinweis (08.12.2026):* `WochenuebersichtService` nutzt die Schnittstelle Wochenzieldaten
-erst ab #52; bis dahin nutzt er nur Aktivitaetsdaten.
+erst ab #52; bis dahin nutzt er nur Aktivitaetsdaten. *Seit #52 (09.12.2026)* nutzt er
+`laden` dieser Schnittstelle.
 
 - `datenbank.verbindung_oeffnen` und `datenbank.tabellen_anlegen` gehören zu keiner
   Schnittstelle. Sie ruft nur `main` auf (S-7).
@@ -669,3 +693,9 @@ Eintrags ist inzwischen als Entscheidung E23 in den
   ergänzt; beim Punkt zu `_montag_pruefen` die Umsetzung seit #22 vermerkt; nach dem
   Stand der Umsetzung die am 08.12.2026 noch geplanten Teile aufgezählt. Methoden,
   Parameter, Rückgaben und Ausnahmen in den Tabellen sind unverändert.
+- **09.12.2026 (Issue #52):** „Stand der Umsetzung“ ergänzt: Zielvergleich mit
+  `wochenziel_repository`, `WochenzielRepository.laden` in `berechnen`,
+  `fehlende_minuten_berechnen` und den drei Feldern von `Wochenuebersicht` umgesetzt.
+  Kopf, die Aufzählung der geplanten Teile und die drei Hinweise vom 08.12.2026 um den
+  Stand seit #52 ergänzt; der bisherige Wortlaut bleibt stehen. Methoden, Parameter,
+  Rückgaben und Ausnahmen in den Tabellen sind unverändert.

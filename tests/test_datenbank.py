@@ -241,7 +241,7 @@ class TestPersistenz(unittest.TestCase):
         # Die Wochenübersicht liest nur; danach müssen die Ziele
         # weiterhin unverändert sein.
         uebersicht = WochenuebersichtService(
-            aktivitaet_repository
+            aktivitaet_repository, ziel_repository
         ).berechnen(KW_48)
 
         self.assertEqual(

@@ -5,7 +5,7 @@ Modulverwaltung ergänzt (Issue #49), Stand von `datenbank` nach Issue #23 und d
 Prüffunktionen für Dauer und Datum nach Issue #50 sowie der Kalenderwochen nach Issue #51
 nachgetragen; am 07.12.2026 der Stand nach den Issues #19, #24 und #21 und am 08.12.2026
 nach Issue #22. Am 08.12.2026 sind alle Belege am Code geprüft und auf den Stand vom
-08.12.2026 gebracht.
+08.12.2026 gebracht. Am 09.12.2026 der Stand nach Issue #52 (Zielvergleich) nachgetragen.
 Grundlage sind
 [ADR-004](../architecture/adr-004-verfeinerung-der-schichten.md), das
 [UML-Klassendiagramm](klassendiagramm.md) und der [Schnittstellenentwurf](schnittstellen.md).
@@ -19,7 +19,7 @@ Detailentwurf.
 
 **Wichtig zum Stand:** Seit dem Umbau am 06.12.2026 (Issue #49) ist die Modulverwaltung
 nach ADR-004 implementiert; die mit *seit #…* markierten Teile sind danach hinzugekommen
-(Stand 08.12.2026):
+(Stand 09.12.2026; bis 08.12.2026 ohne #52):
 
 - `ModulService` und `modulname_pruefen` in `src/logik/module.py` (die Längengrenze
   von 50 Zeichen seit #8);
@@ -27,7 +27,8 @@ nach ADR-004 implementiert; die mit *seit #…* markierten Teile sind danach hin
 - `tabellen_anlegen` in `src/speicherung/datenbank.py`, bis #23 nur für die Tabelle
   `modul`, seit #23 für alle drei Tabellen, dazu `verbindung_oeffnen`;
 - das Datenobjekt `Modul` in `src/datenobjekte.py`; *seit #22* auch `Aktivitaet` und
-  `Wochenuebersicht`, diese noch ohne die Felder des Zielvergleichs;
+  `Wochenuebersicht`, diese noch ohne die Felder des Zielvergleichs; *seit #52* mit
+  allen Feldern;
 - *seit #50* die reinen Prüffunktionen `dauer_pruefen` und `datum_pruefen` in
   `src/logik/aktivitaeten.py`;
 - *seit #51* das Funktionsmodul `kalenderwoche` in `src/logik/kalenderwoche.py`;
@@ -39,12 +40,17 @@ nach ADR-004 implementiert; die mit *seit #…* markierten Teile sind danach hin
   `WochenzielRepository` in `src/speicherung/wochenziel_repository.py`;
 - *seit #22* `WochenuebersichtService.berechnen` in `src/logik/wochenauswertung.py` und die
   lesenden Methoden `im_zeitraum_laden`, `lernzeit_je_modul` und `zeit_je_kategorie` des
-  `AktivitaetRepository`.
+  `AktivitaetRepository`;
+- *seit #52* der Zielvergleich: `fehlende_minuten_berechnen` in
+  `src/logik/wochenauswertung.py`, der Parameter `wochenziel_repository` des
+  `WochenuebersichtService` und die Felder `ziel_minuten`, `fehlende_minuten` und
+  `ziel_erreicht` von `Wochenuebersicht`.
 
 Alles andere aus dem Entwurf ist **geplant** (Stand 08.12.2026): die Oberfläche (#25, #26),
 `main` und der Zielvergleich (#52), also `wochenauswertung.fehlende_minuten_berechnen`, der
 Parameter `wochenziel_repository` des `WochenuebersichtService` und die Felder
-`ziel_minuten`, `fehlende_minuten` und `ziel_erreicht` von `Wochenuebersicht`. Bis
+`ziel_minuten`, `fehlende_minuten` und `ziel_erreicht` von `Wochenuebersicht`. *Seit #52
+(09.12.2026)* sind nur noch die Oberfläche (#25, #26) und `main` geplant. Bis
 08.12.2026 stand hier: „Dazu gehören die Oberfläche, `main`, das Lesen von Aktivitäten
 (*bis #24* auch das Löschen), *bis #21* die Wochenziele, der Zielvergleich und die
 Wochenübersicht.“ Bis #49 lag die Modulverwaltung als Funktionen in
@@ -85,7 +91,7 @@ verfeinert jede Schicht zu einem Paket mit Klassen und Funktionsmodulen:
 | Schicht im Kursbuch | Paket | Inhalt (Entwurf) | Heute im Code (seit #49; Stand 08.12.2026) |
 |---|---|---|---|
 | Presentation Layer | `src/oberflaeche/` | `Hauptfenster`, vier Ansichten, `dialoge`, `formatierung` | fehlt noch (geplant, #25, #26) |
-| Business Logic Layer | `src/logik/` | vier Services, `module`, `aktivitaeten`, `wochenziele`, `wochenauswertung`, `kalenderwoche` | `logik/module.py` mit `ModulService` und `modulname_pruefen` (Teil von REQ-01); seit #50 `logik/aktivitaeten.py` mit `dauer_pruefen` und `datum_pruefen` (Teil von REQ-02); seit #51 `logik/kalenderwoche.py` (REQ-05.1); seit #19 in `logik/aktivitaeten.py` auch `KATEGORIEN` und `AktivitaetService` (`eintragen`; `loeschen` seit #24); seit #21 `logik/wochenziele.py` mit `WochenzielService` und `stunden_pruefen`; seit #22 `logik/wochenauswertung.py` mit `WochenuebersichtService` (ohne Zielvergleich, #52 geplant); bis #49 `src/anwendungslogik.py` |
+| Business Logic Layer | `src/logik/` | vier Services, `module`, `aktivitaeten`, `wochenziele`, `wochenauswertung`, `kalenderwoche` | `logik/module.py` mit `ModulService` und `modulname_pruefen` (Teil von REQ-01); seit #50 `logik/aktivitaeten.py` mit `dauer_pruefen` und `datum_pruefen` (Teil von REQ-02); seit #51 `logik/kalenderwoche.py` (REQ-05.1); seit #19 in `logik/aktivitaeten.py` auch `KATEGORIEN` und `AktivitaetService` (`eintragen`; `loeschen` seit #24); seit #21 `logik/wochenziele.py` mit `WochenzielService` und `stunden_pruefen`; seit #22 `logik/wochenauswertung.py` mit `WochenuebersichtService` (ohne Zielvergleich, #52 geplant; *seit #52* mit Zielvergleich und `fehlende_minuten_berechnen`); bis #49 `src/anwendungslogik.py` |
 | Data Access Layer | `src/speicherung/` | drei Repositories, `datenbank` | `ModulRepository` und `datenbank` (`verbindung_oeffnen`, `tabellen_anlegen` für alle drei Tabellen seit #23; davor nur Tabelle `modul`); seit #19 `AktivitaetRepository` (`speichern`; `loeschen` seit #24; `im_zeitraum_laden`, `lernzeit_je_modul`, `zeit_je_kategorie` seit #22); seit #21 `WochenzielRepository` (`speichern`, `laden`, `loeschen`); bis #49 `src/speicherung.py` |
 
 - **Regel:** Ansichten rufen Services auf, Services rufen Repositories auf. Die Oberfläche
@@ -93,7 +99,7 @@ verfeinert jede Schicht zu einem Paket mit Klassen und Funktionsmodulen:
 - **Neutral:** `src/datenobjekte.py` mit `Modul`, `Aktivitaet` und `Wochenuebersicht` dürfen
   alle Schichten nutzen (ADR-004, Regel 5). *Bis #22* war nur `Modul` (#49) implementiert;
   *seit #22* sind es alle drei, `Wochenuebersicht` noch ohne die Felder des Zielvergleichs
-  (#52).
+  (#52). *Seit #52* hat `Wochenuebersicht` alle Felder.
 - **Startmodul:** `src/main.py` gehört zu keiner Schicht. Es öffnet die Datenbank, erzeugt
   Repositories, Services und `Hauptfenster` und verbindet sie (S-7). `main` ist noch
   geplant.
@@ -149,6 +155,9 @@ Die Schichtenarchitektur ist ein **Architekturmuster** und das einzige verwendet
   liest es nur für den Modulnamen (*seit #22*) und für die Prüfung T-4 in
   `_modul_vorhanden_pruefen`. `WochenuebersichtService.berechnen` berechnet nur die
   Übersicht und schreibt nichts.
+- *Seit #52:* `berechnen` vergleicht auch mit dem Wochenziel. Die Rechenregel selbst
+  (fehlende Minuten, nie negativ) steht in der reinen Funktion
+  `fehlende_minuten_berechnen`, die ohne Datenbank getestet wird (TC-U-VGL-01 bis 03).
 
 **Stand vor #49 (historisch):** `modulname_pruefen` prüfte nur den Namen; `modul_speichern`
 speicherte nur, die Prüfung auf Doppelnamen stand in `_modulname_verfuegbar_pruefen`.
@@ -280,6 +289,9 @@ Kap. 4.1.5; Folie 9).
   `KATEGORIEN` und `KATEGORIE_LERNEN` aus `aktivitaeten` und zwei Funktionen aus
   `kalenderwoche`. `aktivitaet_repository.py` importiert aus dem Projekt nur
   `datenobjekte`, `wochenziel_repository.py` nichts.
+- *Seit #52:* `WochenuebersichtService` erhält zusätzlich das `WochenzielRepository` im
+  Konstruktor; `wochenauswertung.py` importiert dafür `WochenzielRepository` aus
+  `speicherung` (Richtung `logik` → `speicherung`, erlaubt; TC-I-ARC-01 besteht).
 - Der Architekturtest TC-I-ARC-01 (`tests/test_architektur.py`) prüft die Importe aller
   Dateien in `src/` und meldet 0 Verstöße (NFR-05).
 - Die Integrationstests setzen die Objekte so zusammen, wie es später `main` tun soll, mit
@@ -445,6 +457,10 @@ Standardbibliothek importiert `src/` `sqlite3`, `typing`, `dataclasses`, *seit #
 zur Standardbibliothek und prüft in `dauer_pruefen`, `datum_pruefen` und
 `stunden_pruefen` das Format der Eingabe.
 
+*Stand 09.12.2026 (#52):* Dazu kommt die öffentliche Funktion
+`fehlende_minuten_berechnen`; es gibt keine neue Klasse, kein neues Datenobjekt und keinen
+neuen Import aus der Standardbibliothek.
+
 **Stand vor #49 (historisch):** `src/` enthielt nur Funktionen und keine Klasse;
 `module_laden` lieferte eine Liste von Tupeln. Importiert wurden nur `sqlite3` und
 `typing`.
@@ -453,7 +469,8 @@ zur Standardbibliothek und prüft in `dauer_pruefen`, `datum_pruefen` und
 `__init__.py`), und `main` muss alle Objekte in der richtigen Reihenfolge erzeugen
 (ADR-004, Konsequenzen). Das ist mehr Aufwand als der Entwurf vom 03.12.2026, aber jede
 Datei bleibt klein und einzeln verständlich. Am 08.12.2026 sind zehn dieser Dateien
-vorhanden; es fehlen `main.py` und die sieben Dateien der Oberfläche.
+vorhanden; es fehlen `main.py` und die sieben Dateien der Oberfläche. Daran ändert #52
+nichts (09.12.2026), weil der Zielvergleich in vorhandenen Dateien steht.
 
 ## Zusammenfassung
 
@@ -470,6 +487,9 @@ TC-I-ARC-01.
 Wochenzielen und der Wochenübersicht am Code nachvollziehbar. Geplant sind noch die
 Oberfläche (#25, #26), `main` und der Zielvergleich (#52); ob sie die Prinzipien
 einhalten, zeigt sich erst bei ihrer Umsetzung.
+
+*Stand 09.12.2026:* Seit #52 ist auch der Zielvergleich am Code nachvollziehbar. Geplant
+sind noch die Oberfläche (#25, #26) und `main`.
 
 *Stand vor #49 (historisch):* Lose Kopplung war nur eingeschränkt nachvollziehbar, weil die
 Verbindung noch als Parameter gereicht wurde.
@@ -522,3 +542,9 @@ Verbindung noch als Parameter gereicht wurde.
   Abschnitt, Grenzen der Kohäsion, Zusammenfassung) und in der Einleitung der
   Implementierungsübersicht klargestellt, dass die mit *seit #…* markierten Teile nach #49
   hinzugekommen sind.
+- **09.12.2026 (Issue #52):** Stand nach dem Zielvergleich nachgetragen: Kopf,
+  Implementierungsübersicht und Liste der geplanten Teile, Schichtentabelle,
+  Datenobjekte, Single Responsibility (reine Funktion `fehlende_minuten_berechnen`), lose
+  Kopplung (`WochenzielRepository` im Konstruktor), KISS, Grenzen und Zusammenfassung. Der
+  bisherige Wortlaut bleibt als Stand vom 08.12.2026 erhalten. Prinzipien,
+  ADR-Begründungen und das Feedback vom 04.12.2026 sind unverändert.

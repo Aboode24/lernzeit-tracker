@@ -1,12 +1,13 @@
 # Testkonzept – Lernzeit-Tracker
 
-**Stand:** 08.12.2026 (Issue #22; erste Fassung 06.12.2026, Issue #18). **Die
+**Stand:** 09.12.2026 (Issue #52; erste Fassung 06.12.2026, Issue #18). **Die
 Testfälle in diesem Dokument sind geplant.** Welche davon bisher ausgeführt sind, zeigt
 Abschnitt 12; die Läufe stehen in [testlaeufe.md](testlaeufe.md). Ergebnisse stehen nie hier,
 sondern nur in `testlaeufe.md` und später im Testbericht (Abschnitt 11).
 *Bis 08.12.2026* lautete der Kopf: „Stand: 06.12.2026 (Issue #18; Ausführungsstand nach
 #49, #8 und #23 ergänzt). … Ausgeführt sind bisher nur die Testfälle der Modulverwaltung
 aus den Issues #49 und #8, die Datenbanktests aus #23 und die Architekturtests.“
+*Bis 09.12.2026* begann der Kopf mit „Stand: 08.12.2026 (Issue #22; …)“.
 
 Grundlagen:
 
@@ -326,7 +327,7 @@ Abnahmetest, `NT-…` Qualitätsanforderung. **VE** = `ValueError` mit Meldung
 | TC-I-UEB-05 | Ziel 3 h, Lernen 75 | fehlend 105, nicht erreicht | AC-04.3 |
 | TC-I-UEB-06 | Ziel 3 h, Lernen 179 / 180 / 181 / 200 | fehlend 1 / 0 / 0 / 0; erreicht nein / ja / ja / ja | AC-04.22, AC-04.4; E20 |
 | TC-I-UEB-07 | Ziel 3 h, Lernen 75, Arbeit 120 | Vergleich weiter 75 | AC-04.5 |
-| TC-I-UEB-08 | kein Ziel, Einträge vorhanden; KW 48 hat Ziel | `ziel_minuten`, `fehlende_minuten`, `ziel_erreicht` `None`; Summen da | AC-04.6 |
+| TC-I-UEB-08 | kein Ziel, Einträge vorhanden; KW 48 hat Ziel | `ziel_minuten`, `fehlende_minuten`, `ziel_erreicht` `None`; Summen da; *ergänzt mit #52:* KW 48 behält ihr Ziel (1200 Minuten) | AC-04.6; E9 |
 | TC-I-UEB-09 | Ziel 5 h, Mathematik 45, BWL 30 | Lernzeit 75, fehlend 225 | AC-04.15 |
 | TC-I-UEB-10 | ein Modul ohne Lernzeit in der Woche | nicht in `lernzeit_je_modul` | E22 |
 | TC-I-UEB-11 | Montag 28.12.2026 | KW 53/2026, Sonntag 03.01.2027 | AC-05.6 |
@@ -372,7 +373,7 @@ Abnahmetest, `NT-…` Qualitätsanforderung. **VE** = `ValueError` mit Meldung
 | #19, #20 Aktivität, Modulzuordnung | TC-I-AKT-01 bis 16; dazu TC-U-KAT-01 und TC-I-DB-09 (ergänzt mit #19). *Seit #19* alle ausgeführt. |
 | #24 Eintrag löschen | TC-I-AKT-17, 18, TC-I-DB-04; dazu TC-I-AKT-19 (ergänzt mit #24). *Seit #24* alle ausgeführt. |
 | #21 Wochenziel | TC-U-ZIE-01 bis 08, TC-I-ZIE-01 bis 13, TC-I-DB-05; dazu TC-U-ZIE-09, TC-I-ZIE-14, 15, TC-I-DB-10 und 11 (ergänzt mit #21). *Seit #21* alle ausgeführt. |
-| #52 Zielvergleich | TC-U-VGL-01 bis 03, TC-I-UEB-05 bis 09 |
+| #52 Zielvergleich | TC-U-VGL-01 bis 03, TC-I-UEB-05 bis 09. *Seit #52* alle ausgeführt. |
 | #22 Wochenübersicht | TC-I-UEB-01 bis 04, 10 bis 13, TC-I-DB-03; dazu TC-I-UEB-14 bis 17 (ergänzt mit #22; *vor TC-I-UEB-17:* 14 bis 16). *Seit #22* alle ausgeführt. |
 | #25, #26 Oberfläche | TC-U-FMT-01, 02; Systemtests ST-01 bis ST-10 |
 
@@ -462,10 +463,10 @@ Ruff vor jedem Pull Request; jeder Befund wird einzeln bewertet
 
 ## 12. Umfang und Stand
 
-| Stufe | geplant | ausgeführt (Stand 08.12.2026) |
+| Stufe | geplant | ausgeführt (Stand 09.12.2026) |
 |---|---|---|
-| Unit (TC-U) | 52 Testfälle, viele mit mehreren Werten (47 in der ersten Fassung; TC-U-KW-06 bis 08 mit #51, TC-U-KAT-01 mit #19, TC-U-ZIE-09 mit #21 ergänzt) | 47 (TC-U-NAM-01 bis 06, TC-U-DAU-01 bis 13, TC-U-DAT-01 bis 10, TC-U-KW-01 bis 08, TC-U-KAT-01, TC-U-ZIE-01 bis 09) |
-| Integration (TC-I) | 75 Testfälle (60 in der ersten Fassung; TC-I-MOD-10 und 11 mit #8, TC-I-DB-07, TC-I-DB-08 und TC-I-ARC-02 mit #23, TC-I-DB-09 mit #19, TC-I-AKT-19 mit #24, TC-I-ZIE-14, 15, TC-I-DB-10 und 11 mit #21, TC-I-UEB-14 bis 17 mit #22 ergänzt; *vor TC-I-UEB-16:* 73; *vor TC-I-UEB-17:* 74) | 70 (TC-I-MOD-01 bis 11, TC-I-AKT-01 bis 19, TC-I-ZIE-01 bis 15, TC-I-UEB-01 bis 04 und 10 bis 17, TC-I-DB-01 bis 11, TC-I-ARC-01 und 02); *bis #22:* 57; *vor TC-I-UEB-16:* 68; *vor TC-I-UEB-17:* 69 |
+| Unit (TC-U) | 52 Testfälle, viele mit mehreren Werten (47 in der ersten Fassung; TC-U-KW-06 bis 08 mit #51, TC-U-KAT-01 mit #19, TC-U-ZIE-09 mit #21 ergänzt) | 50 (TC-U-NAM-01 bis 06, TC-U-DAU-01 bis 13, TC-U-DAT-01 bis 10, TC-U-KW-01 bis 08, TC-U-KAT-01, TC-U-ZIE-01 bis 09, TC-U-VGL-01 bis 03); *bis #52:* 47 |
+| Integration (TC-I) | 75 Testfälle (60 in der ersten Fassung; TC-I-MOD-10 und 11 mit #8, TC-I-DB-07, TC-I-DB-08 und TC-I-ARC-02 mit #23, TC-I-DB-09 mit #19, TC-I-AKT-19 mit #24, TC-I-ZIE-14, 15, TC-I-DB-10 und 11 mit #21, TC-I-UEB-14 bis 17 mit #22 ergänzt; *vor TC-I-UEB-16:* 73; *vor TC-I-UEB-17:* 74) | 75 (TC-I-MOD-01 bis 11, TC-I-AKT-01 bis 19, TC-I-ZIE-01 bis 15, TC-I-UEB-01 bis 17, TC-I-DB-01 bis 11, TC-I-ARC-01 und 02); *bis #22:* 57; *vor TC-I-UEB-16:* 68; *vor TC-I-UEB-17:* 69; *bis #52:* 70 |
 | System (ST) | 10 | 0 |
 | Abnahme (AT) | 65 | 0 |
 | Qualität (NT) | 4 | 0 |
@@ -589,6 +590,19 @@ Unit-Tests kommen mit #22 nicht hinzu, weil `berechnen` keine reine Funktion ist
 `fehlende_minuten_berechnen` (TC-U-VGL) gehört zu #52. Ergebnisse stehen in
 [testlaeufe.md](testlaeufe.md#lauf-15--wochenübersicht-issue-22).
 
+*Seit #52:* TC-U-VGL-01 bis 03 und TC-I-UEB-05 bis 09 sind in
+`tests/test_wochenauswertung.py` umgesetzt und ausgeführt, ohne neue TC-ID. Die
+Ziele werden über `WochenzielService.festlegen` in Stunden festgelegt. TC-I-UEB-06 lässt
+die Lernzeit einer Woche schrittweise auf 179, 180, 181 und 200 Minuten wachsen.
+TC-I-UEB-07 berechnet vor und nach dem Eintragen der Arbeit, wie es AC-04.5 beschreibt.
+TC-I-UEB-08 prüft zusätzlich, dass KW 48 ihr eigenes Ziel behält (E9; Vorschlag von
+Claude Code, *am 09.12.2026 von mir bestätigt*). Die Ergänzung entspricht AC-04.6 („Das
+Ziel von KW 48 wird nicht übernommen“) und der Vorbedingung dieser Zeile („KW 48 hat
+Ziel“); die Prüfungen für KW 49 bleiben unverändert. Geprüft wird in Minuten; die Anzeige („1:15
+von 3:00“, „Ziel erreicht“, Hinweis ohne Ziel) bleibt bei TC-U-FMT-01 und den
+Systemtests (#26). Ergebnisse und Gegenproben stehen in
+[testlaeufe.md](testlaeufe.md#lauf-19--zielvergleich-issue-52).
+
 ## Änderungen
 
 - **06.12.2026 (Issue #18):** Erste Fassung nach dem Feedback vom 04.12.2026, auf
@@ -634,3 +648,9 @@ Unit-Tests kommen mit #22 nicht hinzu, weil `berechnen` keine reine Funktion ist
   Auftrag TC-I-UEB-17 (AC-01.4, aktueller Modulname nach dem Umbenennen) ergänzt;
   Issue-Zuordnung von #22 und Abschnitt 12 aktualisiert (Integration 75 geplant,
   70 ausgeführt).
+- **09.12.2026 (Issue #52):** TC-U-VGL-01 bis 03 und TC-I-UEB-05 bis 09 umgesetzt und
+  ausgeführt; TC-I-UEB-08 um die Prüfung ergänzt, dass KW 48 ihr Ziel behält
+  (Vorschlag). Kopf, Issue-Zuordnung von #52 und Abschnitt 12 aktualisiert
+  (Unit 52 geplant, 50 ausgeführt; Integration 75 geplant, 75 ausgeführt). Keine neue
+  TC-ID. Am selben Tag die Ergänzung von TC-I-UEB-08 von mir bestätigt; den Vermerk
+  „Bestätigung steht aus“ entfernt.
