@@ -1,11 +1,14 @@
 # Schnittstellenentwurf
 
 **Stand:** 05.12.2026 (Issue #16); Stand der Umsetzung am 06.12.2026 ergänzt (Issues #49,
-#8, #23, #50 und #51) und am 07.12.2026 (Issues #19, #24 und #21).
-**Überwiegend geplant;** implementiert sind bisher nur die Modulverwaltung, die
+#8, #23, #50 und #51), am 07.12.2026 (Issues #19, #24 und #21) und am 08.12.2026
+(Issue #22).
+**Teilweise implementiert (Stand 08.12.2026):** Implementiert sind die Modulverwaltung, die
 Funktionsmodule `datenbank` und `kalenderwoche`, die Prüffunktionen für Dauer und Datum,
-das Eintragen und Löschen einer Aktivität und das Festlegen, Ändern und Löschen eines
-Wochenziels (siehe unten). Grundlage sind
+das Eintragen und Löschen einer Aktivität, das Festlegen, Ändern und Löschen eines
+Wochenziels und *seit #22* die Wochenübersicht ohne Zielvergleich (siehe unten). Geplant
+sind noch die Oberfläche (#25, #26), das Startmodul `main` und der Zielvergleich (#52).
+*Bis 08.12.2026 lautete diese Kennzeichnung „Überwiegend geplant“.* Grundlage sind
 [ADR-004](../architecture/adr-004-verfeinerung-der-schichten.md) und das
 [UML-Klassendiagramm](klassendiagramm.md). Dieses Dokument ersetzt den Schnittstellenentwurf
 vom 03.12.2026 mit vier Python-Modulen und Funktionen nach
@@ -41,7 +44,9 @@ Einschränkungen:
 *Seit #50 (06.12.2026)* sind außerdem `aktivitaeten.dauer_pruefen` und
 `aktivitaeten.datum_pruefen` (`src/logik/aktivitaeten.py`) implementiert, mit Parametern,
 Rückgaben und Ausnahmen wie unten im Funktionsmodul `aktivitaeten`. Die Konstante
-`KATEGORIEN` und der `AktivitaetService` in derselben Datei sind noch geplant (#19). Die
+`KATEGORIEN` und der `AktivitaetService` in derselben Datei waren damals (06.12.2026) noch
+geplant (#19). *Seit #19* sind beide implementiert (siehe unten); `AktivitaetService.loeschen`
+kam *seit #24* hinzu. Die
 Grenzen stehen als Konstanten `MIN_DAUER_MINUTEN = 1` und `MAX_DAUER_MINUTEN = 1440` am
 Anfang der Datei; wie `MAX_MODULNAME_LAENGE` sind sie keine Schnittstelle dieses
 Dokuments. Der [Ablauf UC-01](ablauf-uc-01.md) ließ die genauen Meldungstexte für die
@@ -65,15 +70,21 @@ vollständig implementiert: `wochenbeginn_bestimmen`, `woche_wechseln` und
 `kalenderwoche_bestimmen` mit Parametern und Rückgaben wie unten. Wie im Entwurf lösen sie
 keine Ausnahmen aus; ob `montag` wirklich ein Montag ist, prüfen nach dem Entwurf erst
 `WochenzielService` und `WochenuebersichtService` (MON-U1, #21, #22). *Seit #21* prüft
-`WochenzielService` das (siehe unten).
+`WochenzielService` das (siehe unten). *Seit #22* prüft auch
+`WochenuebersichtService.berechnen` den Montag, ebenfalls mit
+`kalenderwoche.wochenbeginn_bestimmen` und mit derselben Meldung, aber ohne
+`wochenziele._montag_pruefen` zu importieren (siehe unten). Die Funktionen von
+`kalenderwoche` lösen weiterhin keine Ausnahmen aus.
 
 *Seit #19 (07.12.2026)* sind die Konstante `aktivitaeten.KATEGORIEN`,
 `AktivitaetService.eintragen` (`src/logik/aktivitaeten.py`) und
 `AktivitaetRepository.speichern` (`src/speicherung/aktivitaet_repository.py`)
 implementiert, mit Parametern, Rückgaben und Ausnahmen wie unten. `eintragen` prüft
 Datum, Dauer, Kategorie und Modul in dieser Reihenfolge, speichert erst danach und gibt
-das Datum zurück (L-2). Noch geplant sind `AktivitaetService.loeschen` (#24, *seit #24*
-implementiert, siehe unten), die lesenden Methoden des `AktivitaetRepository` und das Datenobjekt `Aktivitaet` (#22).
+das Datum zurück (L-2). Damals (07.12.2026) noch geplant waren
+`AktivitaetService.loeschen` (#24; *seit #24* implementiert), die lesenden Methoden des
+`AktivitaetRepository` (#22; *seit #22* implementiert) und das Datenobjekt `Aktivitaet`
+(#22; *seit #22* implementiert); siehe jeweils unten.
 T-4 ist als Vorabprüfung in derselben Transaktion umgesetzt (am 07.12.2026 bestätigt; siehe
 [Datenmodell](datenmodell.md#wo-welche-regel-geprüft-wird)). Die neuen
 Meldungstexte des `ValueError` sind:
@@ -114,7 +125,7 @@ implementiert, mit Parametern, Rückgaben und Ausnahmen wie unten. Umsetzung im 
   ein Montag ist sein eigener Wochenbeginn. *Entschieden am 07.12.2026:*
   `_montag_pruefen` bleibt privat; `WochenuebersichtService` (#22) importiert sie nicht,
   sondern verwendet die öffentlichen Funktionen von `kalenderwoche` (siehe
-  [Entwurfsprinzipien](entwurfsprinzipien.md)).
+  [Entwurfsprinzipien](entwurfsprinzipien.md)). *Seit #22* ist das so umgesetzt.
 - `WochenzielRepository.speichern` legt das Ziel mit `INSERT OR REPLACE` an oder ersetzt
   es; der Primärschlüssel `montag` lässt je Woche nur eine Zeile zu (E9). *Bestätigt am
   07.12.2026*, nachdem geprüft war, dass keine Tabelle per Fremdschlüssel auf `wochenziel`
@@ -133,7 +144,47 @@ Neue Meldungstexte des `ValueError` (Vorschlag von Claude Code; *bestätigt am 0
 | `stunden_pruefen` | unter 1 oder über 168 (ZIEL-U3, U4) | „Das Wochenziel muss zwischen 1 und 168 Stunden liegen.“ |
 | `WochenzielService.festlegen`, `loeschen` | `montag` ist kein Montag (MON-U1) | „Eine Woche wird durch ihren Montag angegeben; der TT.MM.JJJJ ist kein Montag.“ (mit dem übergebenen Datum) |
 
-Alle anderen Klassen, Methoden und Funktionen dieses Dokuments sind **geplant**. Die
+*Seit #22 (08.12.2026)* sind die Datenobjekte `Aktivitaet` und `Wochenuebersicht`
+(`src/datenobjekte.py`), die Methoden `im_zeitraum_laden`, `lernzeit_je_modul` und
+`zeit_je_kategorie` des `AktivitaetRepository` und `WochenuebersichtService.berechnen`
+(`src/logik/wochenauswertung.py`) implementiert, mit Parametern, Rückgaben und Ausnahmen
+wie unten. Der Zielvergleich (REQ-04.3) gehört zu #52; deshalb gilt bis dahin
+(*Abgrenzung am 08.12.2026 von mir bestätigt;* keine vorgezogene Logik des Zielvergleichs):
+
+- `WochenuebersichtService.__init__` erhält nur das `aktivitaet_repository`. Das
+  `wochenziel_repository` kommt mit #52 hinzu. Der Service liest nur; Wochenziele lädt und
+  ändert er nicht.
+- `Wochenuebersicht` hat die Felder `montag`, `sonntag`, `kw_jahr`, `kw_nummer`,
+  `lernzeit_je_modul`, `zeit_je_kategorie`, `lernzeit_minuten` und `eintraege`. Die Felder
+  `ziel_minuten`, `fehlende_minuten` und `ziel_erreicht` sowie
+  `wochenauswertung.fehlende_minuten_berechnen` folgen mit #52.
+
+Umsetzung im Einzelnen:
+
+- `berechnen` prüft zuerst den Montag (MON-U1) mit `kalenderwoche.wochenbeginn_bestimmen`,
+  ohne `wochenziele._montag_pruefen` zu importieren (entschieden am 07.12.2026). Die
+  Meldung lautet wie bei `WochenzielService`. Den Sonntag bestimmt er als Montag plus
+  6 Tage (Konstante `TAGE_BIS_SONNTAG`), die KW mit `kalenderwoche.kalenderwoche_bestimmen`.
+  Fehlende Kategorien ergänzt er mit 0 in der Reihenfolge von `aktivitaeten.KATEGORIEN`;
+  `lernzeit_minuten` ist die Zeit der Kategorie „Lernen“.
+- Alle drei Lesemethoden filtern mit `datum BETWEEN ? AND ?` (Datenmodell).
+  `im_zeitraum_laden` sortiert nach `datum` und `aktivitaet_id` (E21) und liest den
+  aktuellen Modulnamen mit `LEFT JOIN modul`. `lernzeit_je_modul` summiert nur die
+  Kategorie „Lernen“ und gibt die Module in der Reihenfolge des Anlegens (`modul_id`)
+  zurück (*Vorschlag von Claude Code nach E22, am 08.12.2026 von mir bestätigt:*
+  Grundlage ist E22, Reihenfolge des Anlegens; es erscheinen nur Module
+  mit Lernzeit). „Lernen“ steht im
+  SQL als Text, wie in den CHECK-Bedingungen, weil die Speicherung die Anwendungslogik
+  nicht importiert. Keine der drei Methoden schreibt oder fängt `sqlite3.Error` ab.
+- Es gibt keine neuen Meldungstexte außer der Montagsmeldung, die wörtlich der von
+  `WochenzielService` entspricht.
+
+Alle anderen Klassen, Methoden und Funktionen dieses Dokuments sind **geplant**. Am
+08.12.2026 sind das die Oberfläche (Paket `oberflaeche`, #25, #26), `main` mit der
+Konstante `DATENBANKDATEI` und für den Zielvergleich (#52) der Parameter
+`wochenziel_repository` von `WochenuebersichtService`, das Laden des Ziels in `berechnen`,
+`wochenauswertung.fehlende_minuten_berechnen` und die Felder `ziel_minuten`,
+`fehlende_minuten` und `ziel_erreicht` von `Wochenuebersicht`. Die
 früheren Funktionsnamen zeigt die
 [Umbenennungstabelle](#umbenennung-gegenüber-dem-stand-vom-03122026).
 
@@ -326,6 +377,12 @@ Interne Attribute: `_wochenziel_service: WochenzielService`,
 
 ### Klasse `WochenuebersichtService` (`logik/wochenauswertung.py`)
 
+*Hinweis (08.12.2026):* Die Tabelle zeigt die geplante Schnittstelle nach #52. Seit #22
+implementiert ist `__init__` nur mit `aktivitaet_repository` und `berechnen` ohne Ziel und
+ohne Zielvergleich. Geplant für #52 sind `wochenziel_repository`, das Laden des Ziels mit
+`WochenzielRepository.laden` und `fehlende_minuten_berechnen` (siehe „Seit #22“ im Stand
+der Umsetzung oben).
+
 | Methode | Parameter (Typ) | Rückgabe | Verantwortung | Ausnahmen | REQ / Regeln |
 |---|---|---|---|---|---|
 | `__init__` | `aktivitaet_repository: AktivitaetRepository`, `wochenziel_repository: WochenzielRepository` | – | Merkt die Repositories in `_aktivitaet_repository` und `_wochenziel_repository`. | – | REQ-04, REQ-05 |
@@ -412,6 +469,10 @@ Verhalten.
 | | `fehlende_minuten` | `Optional[int]` | noch fehlende Minuten oder `None` ohne Ziel | AC-04.3, AC-04.4 |
 | | `ziel_erreicht` | `Optional[bool]` | `True`, wenn das Ziel erreicht ist; `None` ohne Ziel | AC-04.4; E20 |
 
+*Hinweis (08.12.2026):* Die Felder `ziel_minuten`, `fehlende_minuten` und `ziel_erreicht`
+von `Wochenuebersicht` sind geplant und kommen mit #52; die übrigen Felder sind seit #22
+implementiert.
+
 Die Tabellendefinitionen, das Speicherformat des Datums und die Absicherung der
 Eindeutigkeit je Woche legt das [Datenmodell](datenmodell.md) fest. Wie die Klassen bei
 UC-01 und UC-02 zusammenwirken, zeigen die Sequenzdiagramme [Ablauf UC-01](ablauf-uc-01.md)
@@ -433,6 +494,9 @@ aus diesen Methoden und Funktionen:
 | Moduldaten | `ModulRepository` | `ModulService`, `AktivitaetService` (L-1) | `speichern`, `umbenennen`, `alle_laden` |
 | Aktivitaetsdaten | `AktivitaetRepository` | `AktivitaetService`, `WochenuebersichtService` | `speichern`, `loeschen`, `im_zeitraum_laden`, `lernzeit_je_modul`, `zeit_je_kategorie` |
 | Wochenzieldaten | `WochenzielRepository` | `WochenzielService`, `WochenuebersichtService` | `speichern`, `laden`, `loeschen` |
+
+*Hinweis (08.12.2026):* `WochenuebersichtService` nutzt die Schnittstelle Wochenzieldaten
+erst ab #52; bis dahin nutzt er nur Aktivitaetsdaten.
 
 - `datenbank.verbindung_oeffnen` und `datenbank.tabellen_anlegen` gehören zu keiner
   Schnittstelle. Sie ruft nur `main` auf (S-7).
@@ -588,3 +652,20 @@ Eintrags ist inzwischen als Entscheidung E23 in den
   Entscheidungen zu `INSERT OR REPLACE` und zur Montagsprüfung eingetragen; die
   Meldungstexte waren zunächst noch nicht bestätigt. Danach die Bestätigung der vier
   Meldungstexte eingetragen.
+- **08.12.2026 (Issue #22):** „Stand der Umsetzung“ ergänzt: `Aktivitaet`,
+  `Wochenuebersicht` ohne die Felder des Zielvergleichs, die drei Lesemethoden des
+  `AktivitaetRepository` und `WochenuebersichtService.berechnen` mit nur dem
+  `aktivitaet_repository` im Konstruktor bis #52; Reihenfolge von `lernzeit_je_modul` als
+  Vorschlag eingetragen. Die geplanten Signaturen unten sind unverändert. Am selben Tag
+  die Bestätigung der Reihenfolge und der Abgrenzung zu #52 eingetragen. Danach den
+  überholten Vermerk „Bestätigung steht aus“ entfernt und bei der Klasse
+  `WochenuebersichtService`, den Feldern von `Wochenuebersicht` und der Schnittstelle
+  Wochenzieldaten je einen Hinweis ergänzt, dass der Zielvergleich geplant ist (#52). Die
+  Tabellen selbst sind unverändert. Danach zeitliche Unstimmigkeiten am Code geprüft und
+  korrigiert: Die Kennzeichnung im Kopf („Überwiegend geplant“) durch den Stand vom
+  08.12.2026 ersetzt; in den Absätzen zu #50 und #19 die damals geplanten Teile als
+  damaligen Stand gekennzeichnet und ergänzt, seit welchem Issue sie implementiert sind;
+  im Absatz zu #51 die Montagsprüfung in `WochenuebersichtService.berechnen` (*seit #22*)
+  ergänzt; beim Punkt zu `_montag_pruefen` die Umsetzung seit #22 vermerkt; nach dem
+  Stand der Umsetzung die am 08.12.2026 noch geplanten Teile aufgezählt. Methoden,
+  Parameter, Rückgaben und Ausnahmen in den Tabellen sind unverändert.

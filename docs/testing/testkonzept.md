@@ -1,10 +1,12 @@
 # Testkonzept – Lernzeit-Tracker
 
-**Stand:** 06.12.2026 (Issue #18; Ausführungsstand nach #49, #8 und #23 ergänzt). **Die
-Testfälle in diesem Dokument sind geplant.** Ausgeführt sind bisher nur die Testfälle der
-Modulverwaltung aus den Issues #49 und #8, die Datenbanktests aus #23 und die
-Architekturtests (Abschnitt 12; Läufe in [testlaeufe.md](testlaeufe.md)). Ergebnisse stehen nie hier,
+**Stand:** 08.12.2026 (Issue #22; erste Fassung 06.12.2026, Issue #18). **Die
+Testfälle in diesem Dokument sind geplant.** Welche davon bisher ausgeführt sind, zeigt
+Abschnitt 12; die Läufe stehen in [testlaeufe.md](testlaeufe.md). Ergebnisse stehen nie hier,
 sondern nur in `testlaeufe.md` und später im Testbericht (Abschnitt 11).
+*Bis 08.12.2026* lautete der Kopf: „Stand: 06.12.2026 (Issue #18; Ausführungsstand nach
+#49, #8 und #23 ergänzt). … Ausgeführt sind bisher nur die Testfälle der Modulverwaltung
+aus den Issues #49 und #8, die Datenbanktests aus #23 und die Architekturtests.“
 
 Grundlagen:
 
@@ -330,6 +332,10 @@ Abnahmetest, `NT-…` Qualitätsanforderung. **VE** = `ValueError` mit Meldung
 | TC-I-UEB-11 | Montag 28.12.2026 | KW 53/2026, Sonntag 03.01.2027 | AC-05.6 |
 | TC-I-UEB-12 | Reihenfolge des Eintragens wie AC-05.8 | `eintraege`: 10.11. Arbeit; 12.11. Lernen; 12.11. Freizeit | AC-05.8; E21 |
 | TC-I-UEB-13 | Dienstag als `montag` | VE | MON-U1 |
+| TC-I-UEB-14 | KW 47: Mathematik 45 + 30 berechnen; dann 20 Min. Mathematik für heute über den `AktivitaetService` eintragen und erneut berechnen (ergänzt mit #22) | zuerst Mathematik 75, danach 95 | AC-05.5 (Logik) |
+| TC-I-UEB-15 | Lernen am So 27.12.2026 (5), Do 31.12.2026 (10), So 03.01.2027 (25), Mo 04.01.2027 (50) (ergänzt mit #22) | Woche 28.12.2026: 35, Einträge 31.12. und 03.01.; Woche 04.01.2027: 50, KW 1/2027 | E10 (Jahreswechsel) |
+| TC-I-UEB-16 | KW 46: Mathematik 45 (12.11.) und 30 (13.11.) berechnen; den Eintrag mit 30 Min. über den `AktivitaetService` löschen und erneut berechnen (ergänzt mit #22) | zuerst Mathematik 75, Lernen 75, zwei Einträge; danach Mathematik 45, Lernen 45, nur der Eintrag vom 12.11.; die gelöschte ID fehlt | AC-07.1 (Logik) |
+| TC-I-UEB-17 | KW 46: Mathematik 45 (12.11.) berechnen; das Modul über den `ModulService` in „Mathematik 1“ umbenennen und erneut berechnen (ergänzt mit #22) | zuerst Mathematik 45, Eintrag mit Modulname „Mathematik“; danach Mathematik 1 45, Lernzeit 45, Lernen 45, derselbe Eintrag mit Modulname „Mathematik 1“ | AC-01.4 (Logik, Teil „Einträge unter dem neuen Namen“) |
 
 **Datenbank und Persistenz** (REQ-06; temporäre Datei, nie `lernzeit.db`; `tests/test_datenbank.py`)
 
@@ -367,7 +373,7 @@ Abnahmetest, `NT-…` Qualitätsanforderung. **VE** = `ValueError` mit Meldung
 | #24 Eintrag löschen | TC-I-AKT-17, 18, TC-I-DB-04; dazu TC-I-AKT-19 (ergänzt mit #24). *Seit #24* alle ausgeführt. |
 | #21 Wochenziel | TC-U-ZIE-01 bis 08, TC-I-ZIE-01 bis 13, TC-I-DB-05; dazu TC-U-ZIE-09, TC-I-ZIE-14, 15, TC-I-DB-10 und 11 (ergänzt mit #21). *Seit #21* alle ausgeführt. |
 | #52 Zielvergleich | TC-U-VGL-01 bis 03, TC-I-UEB-05 bis 09 |
-| #22 Wochenübersicht | TC-I-UEB-01 bis 04, 10 bis 13, TC-I-DB-03 |
+| #22 Wochenübersicht | TC-I-UEB-01 bis 04, 10 bis 13, TC-I-DB-03; dazu TC-I-UEB-14 bis 17 (ergänzt mit #22; *vor TC-I-UEB-17:* 14 bis 16). *Seit #22* alle ausgeführt. |
 | #25, #26 Oberfläche | TC-U-FMT-01, 02; Systemtests ST-01 bis ST-10 |
 
 ## 7. System- und Abnahmetests (manuell)
@@ -456,10 +462,10 @@ Ruff vor jedem Pull Request; jeder Befund wird einzeln bewertet
 
 ## 12. Umfang und Stand
 
-| Stufe | geplant | ausgeführt (Stand 07.12.2026) |
+| Stufe | geplant | ausgeführt (Stand 08.12.2026) |
 |---|---|---|
 | Unit (TC-U) | 52 Testfälle, viele mit mehreren Werten (47 in der ersten Fassung; TC-U-KW-06 bis 08 mit #51, TC-U-KAT-01 mit #19, TC-U-ZIE-09 mit #21 ergänzt) | 47 (TC-U-NAM-01 bis 06, TC-U-DAU-01 bis 13, TC-U-DAT-01 bis 10, TC-U-KW-01 bis 08, TC-U-KAT-01, TC-U-ZIE-01 bis 09) |
-| Integration (TC-I) | 71 Testfälle (60 in der ersten Fassung; TC-I-MOD-10 und 11 mit #8, TC-I-DB-07, TC-I-DB-08 und TC-I-ARC-02 mit #23, TC-I-DB-09 mit #19, TC-I-AKT-19 mit #24, TC-I-ZIE-14, 15, TC-I-DB-10 und 11 mit #21 ergänzt) | 57 (TC-I-MOD-01 bis 11, TC-I-AKT-01 bis 19, TC-I-ZIE-01 bis 15, TC-I-DB-01, 02, 04 bis 11, TC-I-ARC-01 und 02) |
+| Integration (TC-I) | 75 Testfälle (60 in der ersten Fassung; TC-I-MOD-10 und 11 mit #8, TC-I-DB-07, TC-I-DB-08 und TC-I-ARC-02 mit #23, TC-I-DB-09 mit #19, TC-I-AKT-19 mit #24, TC-I-ZIE-14, 15, TC-I-DB-10 und 11 mit #21, TC-I-UEB-14 bis 17 mit #22 ergänzt; *vor TC-I-UEB-16:* 73; *vor TC-I-UEB-17:* 74) | 70 (TC-I-MOD-01 bis 11, TC-I-AKT-01 bis 19, TC-I-ZIE-01 bis 15, TC-I-UEB-01 bis 04 und 10 bis 17, TC-I-DB-01 bis 11, TC-I-ARC-01 und 02); *bis #22:* 57; *vor TC-I-UEB-16:* 68; *vor TC-I-UEB-17:* 69 |
 | System (ST) | 10 | 0 |
 | Abnahme (AT) | 65 | 0 |
 | Qualität (NT) | 4 | 0 |
@@ -550,6 +556,39 @@ gespeichert) prüft TC-I-DB-11 nicht; sie ist als bekannte technische Eigenschaf
 Ergebnisse stehen in
 [testlaeufe.md](testlaeufe.md#lauf-13--wochenziele-issue-21).
 
+*Seit #22:* TC-I-UEB-01 bis 04, 10 bis 13 und TC-I-DB-03 sind in
+`tests/test_wochenauswertung.py` und `tests/test_datenbank.py` umgesetzt und ausgeführt.
+TC-I-UEB-04 prüft die leere Woche einmal ohne Einträge und einmal mit Einträgen direkt an
+beiden Wochengrenzen der Nachbarwochen (So 08.11., Mo 16.11.). TC-I-UEB-13 prüft neben
+dem Dienstag auch den Sonntag. TC-I-DB-03 prüft Module, Einträge und Ziele gemeinsam;
+dabei liest es die Einträge mit `im_zeitraum_laden` und berechnet einmal die Übersicht,
+nach der die Ziele unverändert sind. Neu ergänzt sind (Vorschlag von Claude Code,
+*am 08.12.2026 von mir bestätigt*):
+
+- TC-I-UEB-14: AC-05.5 ist #22 zugeordnet, hatte aber nur den Systemtest ST-04. Der
+  Testfall prüft den Teil der Logik: Ein neuer Eintrag zählt bei der nächsten Berechnung
+  mit, ohne die Verbindung neu zu öffnen. Die Anzeige ohne Neustart bleibt bei ST-04 (#26).
+- TC-I-UEB-15: Einträge um den Jahreswechsel (E10), im Auftrag zu #22 ausdrücklich
+  verlangt. TC-I-UEB-11 prüft nur KW und Sonntag, keine Einträge.
+- TC-I-UEB-16 (*am 08.12.2026 auf meinen Auftrag ergänzt*): AC-07.1 verlangt nach dem
+  Löschen „Übersicht Mathematik 45“. TC-I-AKT-17 prüft das nur per SQL; TC-I-UEB-16 prüft
+  die Neuberechnung über `WochenuebersichtService` nach `AktivitaetService.loeschen`. Die
+  ID des Eintrags stammt aus der Übersicht selbst. Bestätigung und Anzeige bleiben bei
+  #26. Der Test bestand beim ersten Lauf, weil das Löschen seit #24 umgesetzt ist; die
+  Gegenprobe steht in [testlaeufe.md](testlaeufe.md#lauf-16--neuberechnung-nach-dem-löschen-issue-22).
+- TC-I-UEB-17 (*am 08.12.2026 auf meinen Auftrag ergänzt*): AC-01.4 verlangt nach dem
+  Umbenennen, dass die bisherigen Einträge unter dem neuen Namen erscheinen. TC-I-AKT-16
+  prüft das nur per SQL; TC-I-UEB-17 prüft es über `WochenuebersichtService` nach
+  `ModulService.umbenennen`, bei der Lernzeit je Modul und beim Eintrag. Die Werte
+  weichen bewusst von AC-01.4 ab („Mathematik“ mit 45 statt „Mathe“ mit 75 Minuten),
+  weil der Test das Modul aus `setUp` nutzt; geprüft wird dieselbe Regel. Die Anzeige
+  bleibt bei #25 und #26. Der Test bestand beim ersten Lauf; die Gegenproben stehen in
+  [testlaeufe.md](testlaeufe.md#lauf-17--aktueller-modulname-nach-dem-umbenennen-issue-22).
+
+Unit-Tests kommen mit #22 nicht hinzu, weil `berechnen` keine reine Funktion ist;
+`fehlende_minuten_berechnen` (TC-U-VGL) gehört zu #52. Ergebnisse stehen in
+[testlaeufe.md](testlaeufe.md#lauf-15--wochenübersicht-issue-22).
+
 ## Änderungen
 
 - **06.12.2026 (Issue #18):** Erste Fassung nach dem Feedback vom 04.12.2026, auf
@@ -584,3 +623,14 @@ Ergebnisse stehen in
   und Abschnitt 12 aktualisiert. Am selben Tag die neuen Testfälle von mir bestätigt und
   TC-I-DB-11 (CHECK-Bedingungen der Tabelle `wochenziel`) ergänzt; TC-I-DB-11 danach
   ebenfalls bestätigt.
+- **08.12.2026 (Issue #22):** TC-I-UEB-14 (AC-05.5, Logik) und TC-I-UEB-15 (Jahreswechsel)
+  als Vorschlag ergänzt; Issue-Zuordnung von #22 und Abschnitt 12 aktualisiert. Am selben
+  Tag TC-I-UEB-14 und 15 von mir bestätigt und TC-I-UEB-16 (AC-07.1, Neuberechnung nach
+  dem Löschen) auf meinen Auftrag ergänzt. Danach den veralteten Kopf („Stand 06.12.2026“)
+  auf 08.12.2026 aktualisiert, mit Verweis auf Abschnitt 12 statt einer Aufzählung (alter
+  Wortlaut als historischer Stand erhalten), und den überholten Vermerk „Bestätigung steht
+  aus“ bei TC-I-UEB-14 und 15 entfernt. Testfälle und Zahlen in Abschnitt 12 unverändert
+  (geprüft: Unit 52/47, Integration 74/69, System 10/0, Abnahme 65/0). Danach auf meinen
+  Auftrag TC-I-UEB-17 (AC-01.4, aktueller Modulname nach dem Umbenennen) ergänzt;
+  Issue-Zuordnung von #22 und Abschnitt 12 aktualisiert (Integration 75 geplant,
+  70 ausgeführt).

@@ -1,6 +1,11 @@
 # UML-Klassendiagramm
 
-**Stand:** 05.12.2026 (Issue #15). **Geplant, noch nicht implementiert.** Grundlage ist
+**Stand:** 05.12.2026 (Issue #15; Entwurfsstand). *Am 05.12.2026:* **Geplant, noch nicht
+implementiert.** *Seit 06.12.2026 (#49) ist ein Teil davon implementiert; was im Code
+steht, zeigt [Umgesetzt und geplant](#umgesetzt-und-geplant).* *Stand 08.12.2026:*
+Anwendungslogik und Datenspeicherung sind bis auf den Zielvergleich (#52) implementiert;
+die Oberfläche und `main` sind geplant (#25, #26). Das Diagramm zeigt weiterhin die
+Zielarchitektur. Grundlage ist
 [ADR-004](../architecture/adr-004-verfeinerung-der-schichten.md). Dieses Dokument ersetzt
 das bisherige UML-Moduldiagramm (`moduldiagramm.md`, Stand 03.12.2026; siehe
 [Änderungen](#änderungen)).
@@ -62,6 +67,15 @@ Regel 3).
 
 ## Verantwortung der Elemente
 
+*Hinweis (08.12.2026):* Die Tabelle beschreibt die vorgesehene **Zielarchitektur** nach
+ADR-004, nicht den Implementierungsstand. Noch nicht implementiert sind `main`, alle
+Elemente der Oberfläche (`Hauptfenster`, die vier Ansichten, `dialoge`, `formatierung`;
+#25, #26), `wochenauswertung.fehlende_minuten_berechnen`, beim `WochenuebersichtService`
+das Laden des Ziels und der Zielvergleich und bei `Wochenuebersicht` die Felder
+`ziel_minuten`, `fehlende_minuten` und `ziel_erreicht` (#52). Bis #52 erhält der
+`WochenuebersichtService` nur das `AktivitaetRepository`. Den Stand je Element zeigt
+[Umgesetzt und geplant](#umgesetzt-und-geplant).
+
 | Element | Datei | Verantwortung | REQ / Regeln |
 |---|---|---|---|
 | `main` | `src/main.py` | Öffnet die Datenbank im Projektstammverzeichnis (S-5), legt fehlende Tabellen an, erzeugt Repositories, Services und Hauptfenster und verbindet sie. | REQ-06 |
@@ -97,9 +111,12 @@ angepasst (Issue #16); er nennt zusätzlich die Ausnahmen jeder Methode.
 ## Umgesetzt und geplant
 
 *Seit 06.12.2026 (Issue #49):* Implementiert sind `ModulService`, `module`,
-`ModulRepository`, `Modul` und `datenbank.tabellen_anlegen` (bisher nur Tabelle `modul`).
+`ModulRepository`, `Modul` und `datenbank.tabellen_anlegen` (damals nur Tabelle `modul`;
+alle drei Tabellen seit #23).
 Vorher lag dieser Teil als Funktionen in `src/anwendungslogik.py` und
-`src/speicherung.py`. Alle anderen Elemente sind geplant.
+`src/speicherung.py`. Alle anderen Elemente waren damals (Stand 06.12.2026) geplant; was
+seitdem implementiert ist, zeigen die folgenden Absätze und die Zusammenfassung „Stand
+08.12.2026“ am Ende dieses Abschnitts.
 
 *Seit Issue #8:* `module.modulname_pruefen` lehnt auch Namen mit mehr als 50 Zeichen ab.
 Die Grenze steht als Konstante `MAX_MODULNAME_LAENGE` in `logik/module.py`. Sie wird nur
@@ -112,7 +129,8 @@ dem Diagramm. Das Diagramm selbst ist unverändert.
 
 *Seit Issue #50:* Im Funktionsmodul `aktivitaeten` sind `dauer_pruefen` und
 `datum_pruefen` mit den Signaturen aus dem Diagramm implementiert. `KATEGORIEN` und der
-`AktivitaetService` sind noch geplant (#19). Die Grenzen 1 und 1440 Minuten stehen als
+`AktivitaetService` waren damals noch geplant (#19); *seit #19* sind `KATEGORIEN` und
+`AktivitaetService.eintragen` implementiert (siehe unten). Die Grenzen 1 und 1440 Minuten stehen als
 Konstanten in `logik/aktivitaeten.py` und sind, wie `MAX_MODULNAME_LAENGE`, nicht
 eingezeichnet. Das Diagramm selbst ist unverändert.
 
@@ -123,7 +141,9 @@ Signaturen aus dem Diagramm. Das Diagramm selbst ist unverändert.
 *Seit Issue #19:* `aktivitaeten.KATEGORIEN`, `AktivitaetService` mit `eintragen` und
 `AktivitaetRepository` mit `speichern` sind mit den Signaturen aus dem Diagramm
 implementiert. `AktivitaetService.loeschen` (#24), die lesenden Methoden des
-`AktivitaetRepository` und `Aktivitaet` (#22) sind geplant. Die Konstante
+`AktivitaetRepository` und `Aktivitaet` (#22) waren damals geplant; *seit #24* ist
+`loeschen`, *seit #22* sind die lesenden Methoden und `Aktivitaet` implementiert (siehe
+unten). Die Konstante
 `KATEGORIE_LERNEN` und die privaten Hilfsmethoden `_modul_pruefen` und
 `_modul_vorhanden_pruefen` sind, wie die Grenzwert-Konstanten, nicht eingezeichnet. Das
 Diagramm selbst ist unverändert.
@@ -140,6 +160,36 @@ Abhängigkeit `WochenzielService` → `kalenderwoche` («use») im Diagramm. *Se
 (entschieden am 07.12.2026) ist sie eingezeichnet: als gestrichelter Pfeil rechts an der
 Spalte `logik` vorbei; die Ergänzung ist am selben Tag bestätigt. Sonst ist das Diagramm
 unverändert.
+
+*Seit Issue #22:* `Aktivitaet`, `Wochenuebersicht`, die Methoden `im_zeitraum_laden`,
+`lernzeit_je_modul` und `zeit_je_kategorie` des `AktivitaetRepository` und
+`WochenuebersichtService.berechnen` sind implementiert. Abweichend vom Diagramm erhält der
+`WochenuebersichtService` bis #52 nur das `AktivitaetRepository`, und `Wochenuebersicht`
+hat noch keine Felder für den Zielvergleich; beides ergänzt #52 (Abgrenzung am 08.12.2026
+bestätigt; siehe
+[Schnittstellenentwurf](schnittstellen.md)). Der Service nutzt `kalenderwoche` wie im
+Diagramm. Er nutzt außerdem `aktivitaeten.KATEGORIEN` und `aktivitaeten.KATEGORIE_LERNEN`;
+diese Abhängigkeit `WochenuebersichtService` → `aktivitaeten` innerhalb der Schicht
+`logik` ist im Diagramm nicht eingezeichnet. *Bis 08.12.2026 stand hier:* „Der Service
+nutzt `kalenderwoche` und `aktivitaeten.KATEGORIEN` wie im Diagramm.“ Das traf für
+`KATEGORIEN` nicht zu. Die «use»-Abhängigkeit zu `wochenauswertung` gehört zur
+Zielarchitektur, weil `fehlende_minuten_berechnen` erst mit #52 kommt. Die Konstante
+`TAGE_BIS_SONNTAG` ist nicht eingezeichnet. Das Diagramm selbst ist unverändert.
+
+*Stand 08.12.2026 (Zusammenfassung, am Code geprüft):* Implementiert sind in `logik`
+`ModulService`, `module`, `AktivitaetService` (`eintragen`, `loeschen`), `aktivitaeten`,
+`WochenzielService` (`festlegen`, `loeschen`), `wochenziele`, `WochenuebersichtService`
+(`berechnen` ohne Zielvergleich) und `kalenderwoche`; in `speicherung` `ModulRepository`,
+`AktivitaetRepository` (`speichern`, `loeschen`, `im_zeitraum_laden`, `lernzeit_je_modul`,
+`zeit_je_kategorie`), `WochenzielRepository` (`speichern`, `laden`, `loeschen`) und
+`datenbank`; außerdem die Datenobjekte `Modul`, `Aktivitaet` und `Wochenuebersicht`. Ihre
+Signaturen stimmen mit dem Diagramm überein, bis auf `WochenuebersichtService.__init__`
+(nur `aktivitaet_repository`) und die fehlenden Felder des Zielvergleichs in
+`Wochenuebersicht`. Nur **Zielarchitektur** sind: das Paket `oberflaeche` (`Hauptfenster`,
+`ModulAnsicht`, `AktivitaetAnsicht`, `WochenzielAnsicht`, `WochenuebersichtAnsicht`,
+`dialoge`, `formatierung`; #25, #26), `main`, `wochenauswertung.fehlende_minuten_berechnen`,
+die Assoziation `WochenuebersichtService` → `WochenzielRepository` und die Felder
+`ziel_minuten`, `fehlende_minuten` und `ziel_erreicht` (#52).
 
 ## Quelle
 
@@ -180,3 +230,16 @@ py -3.9 docs/design/diagramme_erzeugen.py
   («use») in `diagramme_erzeugen.py` ergänzt und `klassendiagramm.svg` neu erzeugt;
   Komponenten- und Verteilungsdiagramm sind dabei unverändert geblieben. Die Ergänzung
   ist danach von mir bestätigt.
+- **08.12.2026 (Issue #22):** Unter „Umgesetzt und geplant“ ergänzt, dass die
+  Wochenübersicht ohne Zielvergleich implementiert ist, und die vorläufige Abweichung bis
+  #52 vermerkt. Das Diagramm ist unverändert. Danach im Kopf einen Verweis auf „Umgesetzt
+  und geplant“ ergänzt, weil „Geplant, noch nicht implementiert“ allein seit #49 nicht
+  mehr zutrifft; der alte Wortlaut bleibt stehen. Danach am Code geprüft und
+  nachgezogen: Kopf um den Stand vom 08.12.2026 ergänzt und der Entwurfsstand vom
+  05.12.2026 als solcher gekennzeichnet; vor der Tabelle „Verantwortung der Elemente“ ein
+  Hinweis, dass sie die Zielarchitektur beschreibt; in „Umgesetzt und geplant“ die
+  Aussagen „Alle anderen Elemente sind geplant“ (#49), „noch geplant (#19)“ (#50) und
+  „sind geplant“ (#19) als damaliger Stand gekennzeichnet und um den späteren Stand
+  ergänzt; im Absatz zu #22 die unzutreffende Aussage korrigiert, die Abhängigkeit zu
+  `aktivitaeten.KATEGORIEN` sei eingezeichnet (alter Wortlaut erhalten); Zusammenfassung
+  „Stand 08.12.2026“ ergänzt. Diagramm, `diagramme_erzeugen.py` und SVG sind unverändert.

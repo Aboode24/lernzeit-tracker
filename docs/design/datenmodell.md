@@ -3,7 +3,7 @@
 **Stand:** 03.12.2026 (Paket 6; Entscheidungen T-1 bis T-4, robustere Datumsprüfung und
 Schemaprüfung mit SQLite 3.33.0 am selben Tag ergänzt; Funktions- und Methodennamen am
 05.12.2026 an das [Klassendiagramm](klassendiagramm.md) angepasst, Issue #16; Stand der
-Umsetzung am 06.12.2026 nach Issue #23 und #50 und am 07.12.2026 nach Issue #19, #24 und #21 ergänzt). Grundlage sind die Entscheidungen E1 bis E17 in den
+Umsetzung am 06.12.2026 nach Issue #23 und #50 und am 07.12.2026 nach Issue #19, #24 und #21 sowie am 08.12.2026 nach Issue #22 ergänzt). Grundlage sind die Entscheidungen E1 bis E17 in den
 [Anforderungen](../requirements/anforderungen.md), die Datenspeicherung aus
 [ADR-003](../architecture/adr-003-datenspeicherung.md) und der
 [Schnittstellenentwurf](schnittstellen.md).
@@ -15,11 +15,11 @@ seit #49: `src/speicherung/`; bis #49 `src/speicherung.py`)
 
 ## Stand der Umsetzung
 
-| Tabelle | Fachlicher Begriff | Status am 03.12.2026 |
+| Tabelle | Fachlicher Begriff | Status am 03.12.2026; spätere Stände mit Issue gekennzeichnet |
 |---|---|---|
 | `modul` | Modul | **implementiert** in `src/speicherung.py`, Funktion `modultabelle_anlegen` (nach ADR-004 geplant als Teil von `datenbank.tabellen_anlegen`, Umbau in #49; Spalten `modul_id` und `name`, `name` mit NOT NULL). Die CHECK-Bedingung für die Länge des Namens ist **nur entworfen**; sie wird zusammen mit der Längengrenze in der Anwendungslogik umgesetzt (Entscheidung T-1). *Stand 06.12.2026 (#49, #8):* Die Tabelle legt jetzt `datenbank.tabellen_anlegen` in `src/speicherung/datenbank.py` an, weiterhin ohne CHECK-Bedingung. Die Längengrenze in der Anwendungslogik ist seit #8 umgesetzt, die CHECK-Bedingung noch nicht: Das Testkonzept ordnet ihren Test TC-I-DB-06 Issue #23 zu. Damit weicht die Umsetzung vom Zeitpunkt in T-1 ab. Entschieden am 06.12.2026: Die CHECK-Bedingung wird mit #23 umgesetzt und mit TC-I-DB-06 geprüft. *Seit #23:* **implementiert mit CHECK-Bedingung** in neuen Datenbankdateien; eine schon vorhandene Tabelle `modul` ohne Bedingung bleibt unverändert (bekannte Einschränkung, entschieden am 06.12.2026 zu T-1, siehe [Technische Entscheidungen](#technische-entscheidungen)). |
-| `aktivitaet` | Aktivität | **nur entworfen**. *Seit #23:* **Tabelle implementiert** mit allen Bedingungen und dem Fremdschlüssel; Repository und Service folgen mit #19, #20 und #24. *Seit #19:* `AktivitaetRepository.speichern` und `AktivitaetService.eintragen` implementiert; Lesen, Summen (#22) und Löschen (#24) folgen. *Seit #24:* auch `AktivitaetRepository.loeschen` implementiert; Lesen und Summen folgen mit #22. |
-| `wochenziel` | Wochenziel | **nur entworfen**. *Seit #23:* **Tabelle implementiert** mit allen Bedingungen; Repository und Service folgen mit #21. *Seit #21:* `WochenzielRepository` (`speichern`, `laden`, `loeschen`) und `WochenzielService` (`festlegen`, `loeschen`) implementiert; das Laden für die Wochenübersicht folgt mit #22. |
+| `aktivitaet` | Aktivität | **nur entworfen**. *Seit #23:* **Tabelle implementiert** mit allen Bedingungen und dem Fremdschlüssel; Repository und Service folgen mit #19, #20 und #24. *Seit #19:* `AktivitaetRepository.speichern` und `AktivitaetService.eintragen` implementiert; Lesen, Summen (#22) und Löschen (#24) folgen. *Seit #24:* auch `AktivitaetRepository.loeschen` implementiert; Lesen und Summen folgen mit #22. *Seit #22:* `im_zeitraum_laden`, `lernzeit_je_modul` und `zeit_je_kategorie` implementiert. |
+| `wochenziel` | Wochenziel | **nur entworfen**. *Seit #23:* **Tabelle implementiert** mit allen Bedingungen; Repository und Service folgen mit #21. *Seit #21:* `WochenzielRepository` (`speichern`, `laden`, `loeschen`) und `WochenzielService` (`festlegen`, `loeschen`) implementiert; das Laden für die Wochenübersicht folgt mit #22. *Seit #22 (Abgrenzung am 08.12.2026 bestätigt):* Die Wochenübersicht nutzt `WochenzielRepository.laden` erst mit dem Zielvergleich in #52. |
 
 Angelegt werden sollen alle Tabellen über die geplante Funktion
 `datenbank.tabellen_anlegen`. Sie übernimmt beim Umbau (#49) die Aufgabe der heutigen
@@ -116,8 +116,9 @@ Aktivitäten werden nicht bearbeitet (E6). Es gibt deshalb nur Einfügen und Lö
 
 ## Tabellendefinition (Entwurf)
 
-So sollen die Tabellen angelegt werden. Die Definition ist ein **Entwurf** und noch nicht
-im Code umgesetzt; vorhanden ist nur die Tabelle `modul` ohne die CHECK-Bedingung.
+*Stand 03.12.2026 (historisch):* So sollen die Tabellen angelegt werden. Die Definition ist
+ein **Entwurf** und noch nicht im Code umgesetzt; vorhanden ist nur die Tabelle `modul`
+ohne die CHECK-Bedingung.
 
 *Seit #23 (06.12.2026):* Diese Definition steht unverändert in
 `datenbank.tabellen_anlegen` (`src/speicherung/datenbank.py`); nur die Zeilenumbrüche sind
@@ -209,23 +210,28 @@ Meldung ist nicht für die Lernenden gedacht.
 markiert sind, sind in `datenbank.tabellen_anlegen` implementiert. „Entworfen“ beschreibt
 den Stand vor #23. Im Code geprüft sind davon bisher nur die Fälle aus TC-I-DB-06 und
 TC-I-DB-08 (Name mit 51 Zeichen, Dauer 0, Lernen ohne Modul, nicht vorhandenes Modul).
-Die Angaben „geplant“ in der Spalte „Prüfung im Python-Code“ gelten weiter.
+*Seit #21* prüft TC-I-DB-11 zusätzlich die Bedingungen und den Primärschlüssel der Tabelle
+`wochenziel`. *Bis 08.12.2026 stand hier außerdem:* „Die Angaben ‚geplant‘ in der Spalte
+‚Prüfung im Python-Code‘ gelten weiter.“ Das trifft nicht mehr zu: *Stand 08.12.2026* sind
+alle Prüfungen dieser Spalte implementiert (#49, #8, #50, #19, #21, #22); „geplant“ steht
+dort nur noch für den historischen Stand vor dem jeweiligen Issue. In der rechten Spalte
+bedeutet „entworfen“ den Stand vor #23.
 
 | Regel | REQ / E | Prüfung im Python-Code | Absicherung in SQLite |
 |---|---|---|---|
-| Modulname 1 bis 50 Zeichen nach Entfernen der Leerzeichen am Anfang und Ende | REQ-01; E14 | `module.modulname_pruefen`, implementiert in `src/logik/module.py`: Leerzeichen entfernen und leeren Namen ablehnen seit #49, die Grenze von 50 Zeichen (`MAX_MODULNAME_LAENGE`) seit #8. *Bis #49* hieß die Funktion `anwendungslogik.modulname_pruefen` und prüfte die Grenze nicht. | `NOT NULL` implementiert; `CHECK (length(name) BETWEEN 1 AND 50)` entworfen (T-1). Leerzeichen am Rand erkennt SQLite nicht. |
+| Modulname 1 bis 50 Zeichen nach Entfernen der Leerzeichen am Anfang und Ende | REQ-01; E14 | `module.modulname_pruefen`, implementiert in `src/logik/module.py`: Leerzeichen entfernen und leeren Namen ablehnen seit #49, die Grenze von 50 Zeichen (`MAX_MODULNAME_LAENGE`) seit #8. *Bis #49* hieß die Funktion `anwendungslogik.modulname_pruefen` und prüfte die Grenze nicht. | `NOT NULL` implementiert; `CHECK (length(name) BETWEEN 1 AND 50)` implementiert seit #23 (T-1; *bis #23* entworfen). Leerzeichen am Rand erkennt SQLite nicht. |
 | Modulname eindeutig, unabhängig von Groß- und Kleinschreibung | REQ-01; E14 | `ModulRepository._name_verfuegbar_pruefen` vergleicht mit `casefold()`, innerhalb einer Transaktion `BEGIN IMMEDIATE` in `ModulRepository.speichern` und `ModulRepository.umbenennen`, implementiert seit #49 in `src/speicherung/modul_repository.py`. *Bis #49* implementiert als `speicherung._modulname_verfuegbar_pruefen` in `modul_speichern` und `modulname_aendern`. | Keine (bewusst, siehe unten und T-2) |
-| Dauer: ganze Minuten, 1 bis 1440 | REQ-02; E12 | `aktivitaeten.dauer_pruefen`, implementiert seit #50 in `src/logik/aktivitaeten.py` (`MIN_DAUER_MINUTEN`, `MAX_DAUER_MINUTEN`; nur Ziffern 0 bis 9 nach E19) | `typeof` und `BETWEEN` (entworfen) |
-| Datum gültig | REQ-02 | `aktivitaeten.datum_pruefen` (implementiert seit #50), Eingabe `TT.MM.JJJJ` (E18) | `date(datum, '+0 days') IS datum` und Jahr nicht `0000` (entworfen) |
+| Dauer: ganze Minuten, 1 bis 1440 | REQ-02; E12 | `aktivitaeten.dauer_pruefen`, implementiert seit #50 in `src/logik/aktivitaeten.py` (`MIN_DAUER_MINUTEN`, `MAX_DAUER_MINUTEN`; nur Ziffern 0 bis 9 nach E19) | `typeof` und `BETWEEN` (implementiert seit #23; *bis #23* entworfen) |
+| Datum gültig | REQ-02 | `aktivitaeten.datum_pruefen` (implementiert seit #50), Eingabe `TT.MM.JJJJ` (E18) | `date(datum, '+0 days') IS datum` und Jahr nicht `0000` (implementiert seit #23; *bis #23* entworfen) |
 | Datum nicht in der Zukunft | REQ-02; E13 | `aktivitaeten.datum_pruefen` mit `heute: date` (S-3; implementiert seit #50) | **Keine.** SQLite erlaubt `date('now')` nicht in einer CHECK-Bedingung, weil das Ergebnis vom Tag abhängt. |
-| Vier feste Kategorien | REQ-02; E3 | `AktivitaetService.eintragen` prüft gegen `aktivitaeten.KATEGORIEN` (geplant; implementiert seit #19) | `kategorie IN (...)` (entworfen) |
-| Bei „Lernen“ genau ein Modul, sonst keins | REQ-03; E4 | `AktivitaetService.eintragen` (geplant; implementiert seit #19 in `_modul_pruefen`) | Tabellenbedingung (entworfen) |
-| Das gewählte Modul existiert | REQ-03 | `AktivitaetRepository.speichern` übersetzt die Verletzung des Fremdschlüssels in einen `ValueError` (geplant, T-4). *Seit #19 implementiert als Vorabprüfung:* `AktivitaetRepository.speichern` sucht das Modul in derselben Transaktion `BEGIN IMMEDIATE` vor dem `INSERT` und löst sonst `ValueError` aus, wie `ModulRepository` beim Namen. So muss kein englischer SQLite-Fehlertext ausgewertet werden; der Fremdschlüssel bleibt als Absicherung. | Fremdschlüssel; wirkt nur mit `PRAGMA foreign_keys = ON` |
-| Es gibt noch kein Modul (AC-03.3) | REQ-03 | `AktivitaetService.eintragen` lädt bei „Lernen“ ohne Modul-ID die Module mit `ModulRepository.alle_laden` und unterscheidet so fehlende Auswahl und leere Modulliste (geplant, Entscheidung L-1, [Ablauf UC-01](ablauf-uc-01.md); implementiert seit #19) | Keine |
-| Wochenziel: ganze Stunden 1 bis 168 | REQ-04; E15 | `wochenziele.stunden_pruefen` (geplant; implementiert seit #21 mit `MIN_ZIEL_STUNDEN`, `MAX_ZIEL_STUNDEN`, nur Ziffern 0 bis 9 nach E19); `WochenzielService.festlegen` rechnet in Minuten um | 60 bis 10.080 Minuten, ganze Zahl, durch 60 teilbar (entworfen) |
-| Wochenziel gehört zu einem Montag | REQ-04; E10 | `WochenzielService.festlegen`, `WochenzielService.loeschen` und `WochenuebersichtService.berechnen` lösen `ValueError` aus, wenn `montag` kein Montag ist (geplant; für `WochenzielService` implementiert seit #21 in `_montag_pruefen` mit `kalenderwoche.wochenbeginn_bestimmen`, `WochenuebersichtService` folgt mit #22) | gültiger Kalendertag, Jahr nicht `0000` und `strftime('%w', montag) = '1'` (entworfen) |
-| Höchstens ein Wochenziel je Woche; Ändern ersetzt das Ziel | REQ-04; E9 | `WochenzielRepository.speichern` legt an oder ersetzt (geplant; implementiert seit #21 mit `INSERT OR REPLACE`, bestätigt am 07.12.2026: Keine Tabelle verweist per Fremdschlüssel auf `wochenziel`, und es gibt keine Trigger; das Ersetzen betrifft deshalb nur die Zeile dieser Woche) | Primärschlüssel `montag` (entworfen) |
-| Kein Ziel bedeutet keine Zeile | REQ-04; E9 | `WochenzielRepository.laden` liefert `None`; `WochenzielRepository.loeschen` löscht die Zeile (geplant; implementiert seit #21) | – |
+| Vier feste Kategorien | REQ-02; E3 | `AktivitaetService.eintragen` prüft gegen `aktivitaeten.KATEGORIEN`, implementiert seit #19 (*bis #19* geplant) | `kategorie IN (...)` (implementiert seit #23; *bis #23* entworfen) |
+| Bei „Lernen“ genau ein Modul, sonst keins | REQ-03; E4 | `AktivitaetService.eintragen`, implementiert seit #19 in `_modul_pruefen` (*bis #19* geplant) | Tabellenbedingung (implementiert seit #23; *bis #23* entworfen) |
+| Das gewählte Modul existiert | REQ-03 | `AktivitaetRepository.speichern` übersetzt die Verletzung des Fremdschlüssels in einen `ValueError` (*bis #19 geplant*, T-4). *Seit #19 implementiert als Vorabprüfung:* `AktivitaetRepository.speichern` sucht das Modul in derselben Transaktion `BEGIN IMMEDIATE` vor dem `INSERT` und löst sonst `ValueError` aus, wie `ModulRepository` beim Namen. So muss kein englischer SQLite-Fehlertext ausgewertet werden; der Fremdschlüssel bleibt als Absicherung. | Fremdschlüssel; wirkt nur mit `PRAGMA foreign_keys = ON` (beides implementiert seit #23) |
+| Es gibt noch kein Modul (AC-03.3) | REQ-03 | `AktivitaetService.eintragen` lädt bei „Lernen“ ohne Modul-ID die Module mit `ModulRepository.alle_laden` und unterscheidet so fehlende Auswahl und leere Modulliste (Entscheidung L-1, [Ablauf UC-01](ablauf-uc-01.md); implementiert seit #19, *bis #19* geplant) | Keine |
+| Wochenziel: ganze Stunden 1 bis 168 | REQ-04; E15 | `wochenziele.stunden_pruefen` (implementiert seit #21, *bis #21* geplant; mit `MIN_ZIEL_STUNDEN`, `MAX_ZIEL_STUNDEN`, nur Ziffern 0 bis 9 nach E19); `WochenzielService.festlegen` rechnet in Minuten um | 60 bis 10.080 Minuten, ganze Zahl, durch 60 teilbar (implementiert seit #23; *bis #23* entworfen) |
+| Wochenziel gehört zu einem Montag | REQ-04; E10 | `WochenzielService.festlegen`, `WochenzielService.loeschen` und `WochenuebersichtService.berechnen` lösen `ValueError` aus, wenn `montag` kein Montag ist: für `WochenzielService` implementiert seit #21 in `_montag_pruefen` mit `kalenderwoche.wochenbeginn_bestimmen`, für `WochenuebersichtService` implementiert seit #22 in `berechnen` ebenfalls mit `kalenderwoche.wochenbeginn_bestimmen` (*bis #21 bzw. #22* geplant; *bis #22 hieß es hier* „`WochenuebersichtService` folgt mit #22“) | gültiger Kalendertag, Jahr nicht `0000` und `strftime('%w', montag) = '1'` (implementiert seit #23; *bis #23* entworfen) |
+| Höchstens ein Wochenziel je Woche; Ändern ersetzt das Ziel | REQ-04; E9 | `WochenzielRepository.speichern` legt an oder ersetzt (implementiert seit #21 mit `INSERT OR REPLACE`, *bis #21* geplant; bestätigt am 07.12.2026: Keine Tabelle verweist per Fremdschlüssel auf `wochenziel`, und es gibt keine Trigger; das Ersetzen betrifft deshalb nur die Zeile dieser Woche) | Primärschlüssel `montag` (implementiert seit #23; *bis #23* entworfen) |
+| Kein Ziel bedeutet keine Zeile | REQ-04; E9 | `WochenzielRepository.laden` liefert `None`; `WochenzielRepository.loeschen` löscht die Zeile (implementiert seit #21, *bis #21* geplant) | – |
 
 ### Eindeutigkeit der Modulnamen
 
@@ -244,10 +250,10 @@ SQLite prüft Fremdschlüssel nur, wenn die Prüfung **für jede Verbindung** ei
 wird. Ohne diesen Befehl speichert SQLite auch eine Lernaktivität mit einer `modul_id`,
 zu der es kein Modul gibt.
 
-- Der Befehl `PRAGMA foreign_keys = ON` gehört deshalb in die geplante Funktion
+- *Entwurf vor #23:* Der Befehl `PRAGMA foreign_keys = ON` gehört deshalb in die geplante Funktion
   `datenbank.verbindung_oeffnen`, direkt nach dem Öffnen der Datei. Innerhalb einer offenen
   Transaktion wirkt er nicht.
-- Tests, die Aktivitäten speichern, sollen ihre Verbindung ebenfalls über
+- *Entwurf vor #23:* Tests, die Aktivitäten speichern, sollen ihre Verbindung ebenfalls über
   `datenbank.verbindung_oeffnen(":memory:")` öffnen. Die vorhandenen Integrationstests öffnen die
   Verbindung direkt mit `sqlite3.connect(":memory:")`; für die Modulverwaltung ist das
   ausreichend, weil die Tabelle `modul` keinen Fremdschlüssel hat.
@@ -257,6 +263,11 @@ zu der es kein Modul gibt.
   `tests/test_module.py` öffnen ihre Verbindung weiterhin direkt.
 
 ### Geprüft am Entwurf
+
+*Hinweis (08.12.2026):* Dieser Abschnitt beschreibt die Prüfungen des **Entwurfs** vom
+03.12.2026 und den damaligen Stand vor #23. Aussagen wie „nicht implementiert“ oder
+„entstehen mit der Umsetzung“ gelten nur für diesen Zeitpunkt. Den Stand seit #23 nennen
+die Absätze „Ergänzt am 06.12.2026 (#23)“ und „Stand 08.12.2026“ am Ende des Abschnitts.
 
 **Erste Prüfung (03.12.2026):** Claude hat die damalige Tabellendefinition mit Python und
 SQLite 3.53.1 in seiner Arbeitsumgebung ausprobiert. Alle Bedingungen haben die ungültigen
@@ -316,7 +327,7 @@ Damit verhalten sich die CHECK-Bedingungen, Schlüssel und der Fremdschlüssel a
 SQLite-Version meines PCs wie entworfen. Einzelheiten, Befehl und Grenzen stehen in den
 [Testläufen](../testing/testlaeufe.md#schemaprüfung-1--tabellendefinition-mit-sqlite-3330-auf-dem-windows-pc).
 
-**Grenzen:** Geprüft ist der Entwurf, nicht der Code. Die Tabellen `aktivitaet` und
+**Grenzen (Stand 03.12.2026, historisch):** Geprüft ist der Entwurf, nicht der Code. Die Tabellen `aktivitaet` und
 `wochenziel` sind weiterhin **nicht implementiert**, und die implementierte Tabelle `modul`
 hat die CHECK-Bedingung für die Länge noch nicht (T-1). Regeln, die nur der Python-Code
 prüft (Spalte „Prüfung im Python-Code“ oben), sind damit nicht nachgewiesen. Beim Löschen
@@ -336,11 +347,30 @@ Bekannte technische Eigenschaft (übernommen am 07.12.2026): Ein Text wie `'60'`
 wegen der Spaltenart `INTEGER` vor der Prüfung in die Zahl 60 umgewandelt und erfüllt
 dann `typeof(ziel_minuten) = 'integer'`. Die Anwendung übergibt immer eine Zahl.
 
+*Stand 08.12.2026:* Alle drei Tabellen sind seit #23 implementiert, einschließlich der
+CHECK-Bedingung für `modul`; der Index aus T-3 bewusst nicht. Am implementierten Schema
+prüfen automatisierte Tests: für `modul` den Namen mit 51 Zeichen (TC-I-DB-06), für
+`aktivitaet` Dauer 0 und Lernen ohne Modul (TC-I-DB-06) und die Wirkung des
+Fremdschlüssels: Lernen mit dem vorhandenen Modul 1 wird gespeichert, mit dem nicht
+vorhandenen Modul 99 abgelehnt (TC-I-DB-08); für `wochenziel` alle Bedingungen und den
+Primärschlüssel (TC-I-DB-11). TC-I-DB-01 prüft dagegen nur, dass `PRAGMA foreign_keys`
+nach dem Öffnen den Wert 1 hat, also die Prüfung eingeschaltet ist. Die übrigen
+Bedingungen der Tabelle `aktivitaet` (Datumsformat, Jahr `0000`, ganze Zahl, Obergrenze
+1440, Kategorie, andere Kategorie mit Modul) sind nur in der Schemaprüfung 1 am Entwurf
+geprüft, nicht mit einem eigenen Test am Code. Die
+Regeln der Spalte „Prüfung im Python-Code“ prüfen die Unit- und Integrationstests der
+Anwendungslogik.
+
 ## Abfragen für die Wochenübersicht
 
 Die Anwendungslogik übergibt den Montag und den Sonntag der Woche (E10). Die geplanten
 Methoden von `AktivitaetRepository` und `WochenzielRepository` filtern mit
-`datum BETWEEN ? AND ?` und summieren in SQLite (ADR-003):
+`datum BETWEEN ? AND ?` und summieren in SQLite (ADR-003). *Seit #22* sind die drei
+Methoden des `AktivitaetRepository` so implementiert; `im_zeitraum_laden` sortiert bei
+gleichem Datum nach `aktivitaet_id` (E21), `lernzeit_je_modul` nach `modul_id`,
+also in der Reihenfolge des Anlegens (E22; Vorschlag von Claude Code, *am 08.12.2026
+bestätigt*). `WochenzielRepository.laden` ist seit #21 implementiert; die Wochenübersicht
+nutzt es erst mit #52:
 
 | Methode | Inhalt der Abfrage |
 |---|---|
@@ -453,3 +483,19 @@ gilt unverändert.
   `WochenzielRepository` mit `INSERT OR REPLACE`. Entwurf und SQL-Definitionen sind
   unverändert. Am selben Tag die Bestätigung von `INSERT OR REPLACE` und TC-I-DB-11
   eingetragen, danach die automatische Typumwandlung als bekannte Eigenschaft.
+- **08.12.2026 (Issue #22):** Umsetzungsstand der Abfragen für die Wochenübersicht und der
+  Tabelle `aktivitaet` nachgetragen. Entwurf und SQL-Definitionen sind unverändert.
+  Danach den überholten Vermerk „Bestätigung steht aus“ zur Reihenfolge nach `modul_id`
+  entfernt, im Stand der Tabelle `wochenziel` vermerkt, dass die Wochenübersicht das Ziel
+  erst mit #52 lädt (bisheriger Hinweis „folgt mit #22“ bleibt als Verlauf), und den Kopf
+  um #22 ergänzt. Danach historischen Entwurfsstand und aktuellen Umsetzungsstand
+  eindeutig getrennt: in der Tabelle „Wo welche Regel geprüft wird“ jede Prüfung im
+  Python-Code als implementiert mit Issue gekennzeichnet (frühere Planung als „bis #…
+  geplant“) und „entworfen“ in der rechten Spalte als „implementiert seit #23; bis #23
+  entworfen“; den überholten Satz „Die Angaben ‚geplant‘ … gelten weiter“ als historisch
+  gekennzeichnet und TC-I-DB-11 ergänzt; „Tabellendefinition (Entwurf)“, die ersten
+  beiden Punkte zum Fremdschlüssel, „Geprüft am Entwurf“ und „Grenzen“ als Stand vom
+  03.12.2026 bzw. vor #23 gekennzeichnet; am Ende von „Geprüft am Entwurf“ den Stand vom
+  08.12.2026 mit den tatsächlich vorhandenen Schematests ergänzt; Spaltenkopf der Tabelle
+  „Stand der Umsetzung“ präzisiert. Historische Aussagen, SQL-Definitionen und
+  Entscheidungen sind unverändert.

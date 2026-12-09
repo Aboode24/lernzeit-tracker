@@ -82,6 +82,26 @@ Vorgesehen für `v0.9`.
   am implementierten Schema (Grenzwerte 60 und 10080 Minuten, 59, 10140, 90 und 60.5
   Minuten, kein Montag, kein gültiges Datum, falsches Format, zweites Ziel derselben
   Woche) (#21).
+- Summen und Liste der Woche: `WochenuebersichtService.berechnen` in
+  `src/logik/wochenauswertung.py` stellt für eine Kalenderwoche (Montag bis Sonntag) die
+  Lernzeit je Modul (nur Module mit Lernzeit, E22), die Zeit je Kategorie (alle vier,
+  auch mit 0), die Lernzeit und die Einträge nach Datum und Reihenfolge des Eintragens
+  (E21) zusammen; ein anderer Tag als Montag wird abgelehnt. Dazu die Lesemethoden
+  `im_zeitraum_laden`, `lernzeit_je_modul` und `zeit_je_kategorie` im
+  `AktivitaetRepository` und die Datenobjekte `Aktivitaet` und `Wochenuebersicht`. Die
+  Übersicht liest nur und ändert keine Daten. Noch ohne Zielvergleich (#52) und Anzeige
+  in der Oberfläche (#26) (REQ-05.2, REQ-05.3) (#22).
+- Tests TC-I-UEB-01 bis 04, 10 bis 15 und TC-I-DB-03: Summen aus AC-05.1 und AC-05.2,
+  Wochengrenze Sonntag/Montag, leere Woche, Module ohne Lernzeit, KW 53/2026, Reihenfolge
+  der Einträge, kein Montag, neuer Eintrag bei der nächsten Berechnung, Einträge um den
+  Jahreswechsel, Module, Einträge und Ziele nach Schließen und erneutem Öffnen;
+  TC-I-UEB-14 und 15 sind mit #22 im Testkonzept ergänzt (#22).
+- Test TC-I-UEB-16: Nach dem Löschen des Eintrags mit 30 von 45 + 30 Minuten zeigt die
+  neu berechnete Wochenübersicht Mathematik und Lernen mit 45 Minuten und nur noch einen
+  Eintrag (AC-07.1 auf Logikebene) (#22).
+- Test TC-I-UEB-17: Nach dem Umbenennen von „Mathematik“ in „Mathematik 1“ zeigt die
+  neu berechnete Wochenübersicht den neuen Namen bei der Lernzeit je Modul und beim
+  Eintrag; Summe 45 Minuten und Eintrag bleiben erhalten (AC-01.4 auf Logikebene) (#22).
 
 ### Geändert
 

@@ -1,6 +1,9 @@
 # Architekturübersicht
 
-**Stand:** zuletzt aktualisiert am 06.12.2026 (Implementierungsstand nach dem Umbau der
+**Stand:** zuletzt aktualisiert am 08.12.2026 (Implementierungsstand nach der
+Wochenübersicht ohne Zielvergleich, Issue #22); davor am 07.12.2026 (nach dem Speichern
+und Löschen von Aktivitäten, Issues #19 und #24, und nach den Wochenzielen, Issue #21);
+davor am 06.12.2026 (Implementierungsstand nach dem Umbau der
 Modulverwaltung, Issue #49, nach der Längengrenze, Issue #8, nach der Datenbank,
 Issue #23, nach der Prüfung von Dauer und Datum, Issue #50, und nach den Kalenderwochen,
 Issue #51); davor am 05.12.2026 (Verfeinerung der Schichten nach
@@ -60,6 +63,11 @@ geplant.
 *Ergänzt nach #21:* Aus der Zeile „Wochenziel festlegen, ändern, löschen“ sind `WochenzielService` mit `festlegen`
 und `loeschen`, `wochenziele.stunden_pruefen` und `WochenzielRepository` umgesetzt; die
 Ansicht (#26), die Wochenübersicht (#22) und der Zielvergleich (#52) sind geplant.
+*Ergänzt nach #22:* Aus der Zeile „Wochenübersicht und Zielvergleich“ ist der
+`WochenuebersichtService` ohne Zielvergleich umgesetzt, dazu Lesen und Summen im
+`AktivitaetRepository`; der Zielvergleich (#52) und die Ansicht (#26) sind geplant. Bis
+#52 nutzt der `WochenuebersichtService` nur das `AktivitaetRepository`; die Nutzung des
+`WochenzielRepository` in dieser Zeile gehört zum Zielvergleich und ist geplant.
 
 ## Beispiel: UC-01 – Aktivität eintragen
 
@@ -101,8 +109,18 @@ Am 05.12.2026 nach [ADR-004](adr-004-verfeinerung-der-schichten.md) verfeinert.*
 - Nicht im Diagramm: Abhängigkeiten innerhalb einer Schicht (zum Beispiel Ansichten →
   `dialoge`) zeigt das Klassendiagramm. `main.py` ist keine Komponente; es erzeugt und
   verbindet alle Teile.
-- Die Klassen sind geplant; seit 06.12.2026 (#49) sind `ModulService` und
-  `ModulRepository` implementiert. Sie stehen im
+- *Bis 08.12.2026 stand hier:* „Die Klassen sind geplant; seit 06.12.2026 (#49) sind
+  `ModulService` und `ModulRepository` implementiert.“ *Stand 08.12.2026:* Implementiert
+  sind in der Anwendungslogik `ModulService` (#49), `AktivitaetService` mit `eintragen`
+  (#19) und `loeschen` (#24), `WochenzielService` mit `festlegen` und `loeschen` (#21) und
+  `WochenuebersichtService` mit `berechnen` ohne Zielvergleich (#22), dazu das
+  Funktionsmodul `kalenderwoche` (#51); in der Datenspeicherung `ModulRepository`,
+  `AktivitaetRepository`, `WochenzielRepository` und `datenbank`; außerdem die
+  Datenobjekte `Modul`, `Aktivitaet` und `Wochenuebersicht` (ohne die Felder des
+  Zielvergleichs). Geplant sind die gesamte Oberfläche (#25, #26), `main.py` und der
+  Zielvergleich (#52). Der «use»-Pfeil vom `WochenuebersichtService` zu Wochenzieldaten
+  zeigt die Zielarchitektur; bis #52 nutzt der implementierte Service nur
+  Aktivitaetsdaten. Das Diagramm selbst ist unverändert. Alle Klassen stehen im
   [UML-Klassendiagramm](../design/klassendiagramm.md) (Issue #15, ersetzt das Moduldiagramm).
   Welche Methoden zu jeder Schnittstelle gehören, steht seit 05.12.2026 (#16) im
   [Schnittstellenentwurf](../design/schnittstellen.md#schnittstellen-im-komponentendiagramm).
@@ -139,8 +157,10 @@ gilt nicht mehr, weil die Komponenten jetzt innere Teile haben):*
 Beim Eintragen einer Aktivität übergibt die Oberfläche das Datum, die Dauer, die Kategorie und bei Lernaktivitäten das Modul. Die Anwendungslogik prüft die Eingaben und veranlasst bei gültigen Daten die Speicherung. Die Oberfläche zeigt anschließend das Ergebnis an.
 
 Weitere Diagramme: [Verteilungsdiagramm](verteilung.md) und
-[UML-Klassendiagramm](../design/klassendiagramm.md) nach ADR-004 (geplant, implementiert
-bisher nur die Modulverwaltung; ersetzt am 05.12.2026 das Moduldiagramm). Welche
+[UML-Klassendiagramm](../design/klassendiagramm.md) nach ADR-004 (ersetzt am 05.12.2026
+das Moduldiagramm; *bis 08.12.2026 stand hier* „geplant, implementiert bisher nur die
+Modulverwaltung“; *Stand 08.12.2026:* Anwendungslogik und Datenspeicherung bis auf den
+Zielvergleich (#52) implementiert, Oberfläche geplant). Welche
 Sicht welches Diagramm abdeckt, zeigt der Abschnitt
 [Einordnung in das 4+1-Sichtenmodell](#einordnung-in-das-41-sichtenmodell-ergänzt-am-03122026).
 
@@ -170,9 +190,10 @@ zusätzlich eine `__init__.py`.
 | `speicherung/aktivitaet_repository.py` | `AktivitaetRepository`: Tabelle der Aktivitäten, Summen einer Woche. |
 | `speicherung/wochenziel_repository.py` | `WochenzielRepository`: Tabelle der Wochenziele. |
 
-*Implementierungsstand 06.12.2026 (#49, ergänzt nach #8, #23, #50, #51, #19, #24 und #21):* Vorhanden sind:
+*Implementierungsstand 08.12.2026 (zuerst am 06.12.2026 nach #49; ergänzt nach #8, #23, #50, #51, #19, #24, #21 und #22):* Vorhanden sind:
 
-- `datenobjekte.py`, bisher nur mit `Modul`;
+- `datenobjekte.py`, *bis #22* nur mit `Modul`, *seit #22* auch mit `Aktivitaet` und
+  `Wochenuebersicht` (ohne die Felder des Zielvergleichs, #52);
 - `logik/module.py`, seit #8 mit der Längengrenze nach E14;
 - `logik/aktivitaeten.py`, seit #50 mit `dauer_pruefen` und `datum_pruefen`
   (*bis #19:* `KATEGORIEN` und `AktivitaetService` geplant); seit #19 auch mit
@@ -181,9 +202,12 @@ zusätzlich eine `__init__.py`.
 - `logik/kalenderwoche.py`, seit #51 vollständig;
 - `logik/wochenziele.py`, seit #21 mit `stunden_pruefen` und `WochenzielService`
   (`festlegen`, `loeschen`);
+- `logik/wochenauswertung.py`, seit #22 mit `WochenuebersichtService.berechnen` ohne
+  Zielvergleich (`fehlende_minuten_berechnen` folgt mit #52);
 - `speicherung/modul_repository.py`;
 - `speicherung/aktivitaet_repository.py`, seit #19 nur mit `speichern` (lesende Methoden
-  #22, `loeschen` #24); *seit #24* auch mit `loeschen`;
+  #22, `loeschen` #24); *seit #24* auch mit `loeschen`; *seit #22* auch mit
+  `im_zeitraum_laden`, `lernzeit_je_modul` und `zeit_je_kategorie`;
 - `speicherung/wochenziel_repository.py`, seit #21 mit `speichern`, `laden` und `loeschen`;
 - `speicherung/datenbank.py`, seit #23 mit `verbindung_oeffnen` und `tabellen_anlegen`
   für alle drei Tabellen (*bis #23* nur `tabellen_anlegen` für die Tabelle `modul`);
@@ -235,8 +259,8 @@ eingeschränkte Teile sind ausdrücklich genannt.
 
 | Sicht | Inhalt nach Kursbuch | Dokumente im Projekt | Begründung und Stand |
 |---|---|---|---|
-| Logische Sicht | Funktionale Anforderungen; Klassen, Objekte und ihre Beziehungen; für Endnutzer und Fachexperten | [Datenmodell](../design/datenmodell.md) mit ER-Diagramm der fachlichen Begriffe Modul, Aktivität und Wochenziel; [Glossar](../requirements/anforderungen.md#glossar); fachliche Wertemenge «enumeration» Kategorie im Moduldiagramm (bis 05.12.2026; seit dem Konstante `KATEGORIEN` im [Klassendiagramm](../design/klassendiagramm.md)) | *Historischer Entwurfsstand vom 03.12.2026:* **Eingeschränkt:** Der Lernzeit-Tracker hat keine Klassen (ADR-002). Es gibt deshalb kein Klassen- oder Objektdiagramm der Fachobjekte. Die fachlichen Begriffe und ihre Beziehungen zeigt stattdessen das ER-Diagramm. *Ab 05.12.2026:* Mit [ADR-004](adr-004-verfeinerung-der-schichten.md) sind Klassen geplant; seit 06.12.2026 (#49) ist davon das Datenobjekt `Modul` implementiert; Klassendiagramm (Issue #15): [klassendiagramm.md](../design/klassendiagramm.md). |
-| Entwicklungssicht | Statische Softwarestruktur: Module, Schichten, Komponenten und ihre Schnittstellen; für Entwickler | [Komponentendiagramm](#komponentendiagramm) und [geplante Python-Module](#geplante-python-module) in diesem Dokument; [UML-Klassendiagramm](../design/klassendiagramm.md) (bis 05.12.2026 Moduldiagramm); [Schnittstellenentwurf](../design/schnittstellen.md); [ADR-002](adr-002-schichtenarchitektur.md); [Entwurfsprinzipien](../design/entwurfsprinzipien.md); [Coding-Standard](../coding-standard.md) | Am vollständigsten dokumentierte Sicht. *Historischer Entwurfsstand vom 03.12.2026:* Entworfen sind alle vier Module; im Code vorhanden sind `anwendungslogik.py` und `speicherung.py` mit einem Teil der Modulverwaltung. *Ab 05.12.2026:* Paketstruktur und Klassen nach [ADR-004](adr-004-verfeinerung-der-schichten.md) geplant. *Seit 06.12.2026 (#49):* Pakete `logik` und `speicherung` mit `ModulService`, `ModulRepository`, `datenbank.tabellen_anlegen` und `Modul` implementiert; die Importrichtung prüft der Architekturtest TC-I-ARC-01. *Seit #50:* dazu `aktivitaeten.dauer_pruefen` und `aktivitaeten.datum_pruefen`, *seit #51* das Funktionsmodul `kalenderwoche`. Das Klassendiagramm ist seit 05.12.2026 angepasst (#15), ebenso Schnittstellenentwurf, Sequenzdiagramme, Entwurfsprinzipien und die Namen im Datenmodell (#16). |
+| Logische Sicht | Funktionale Anforderungen; Klassen, Objekte und ihre Beziehungen; für Endnutzer und Fachexperten | [Datenmodell](../design/datenmodell.md) mit ER-Diagramm der fachlichen Begriffe Modul, Aktivität und Wochenziel; [Glossar](../requirements/anforderungen.md#glossar); fachliche Wertemenge «enumeration» Kategorie im Moduldiagramm (bis 05.12.2026; seit dem Konstante `KATEGORIEN` im [Klassendiagramm](../design/klassendiagramm.md)) | *Historischer Entwurfsstand vom 03.12.2026:* **Eingeschränkt:** Der Lernzeit-Tracker hat keine Klassen (ADR-002). Es gibt deshalb kein Klassen- oder Objektdiagramm der Fachobjekte. Die fachlichen Begriffe und ihre Beziehungen zeigt stattdessen das ER-Diagramm. *Ab 05.12.2026:* Mit [ADR-004](adr-004-verfeinerung-der-schichten.md) sind Klassen geplant; seit 06.12.2026 (#49) ist davon das Datenobjekt `Modul` implementiert; Klassendiagramm (Issue #15): [klassendiagramm.md](../design/klassendiagramm.md). *Stand 08.12.2026:* Implementiert sind die Datenobjekte `Modul` (#49) sowie `Aktivitaet` und `Wochenuebersicht` (#22; `Wochenuebersicht` ohne die Felder des Zielvergleichs, die mit #52 folgen) und die Klassen `ModulService` und `ModulRepository` (#49), `AktivitaetService` und `AktivitaetRepository` (Speichern #19, Löschen #24, Lesen und Summen #22), `WochenzielService` und `WochenzielRepository` (#21) sowie `WochenuebersichtService` (#22, ohne Zielvergleich). Die Klassen der Oberfläche sind geplant (#25, #26). |
+| Entwicklungssicht | Statische Softwarestruktur: Module, Schichten, Komponenten und ihre Schnittstellen; für Entwickler | [Komponentendiagramm](#komponentendiagramm) und [geplante Python-Module](#geplante-python-module) in diesem Dokument; [UML-Klassendiagramm](../design/klassendiagramm.md) (bis 05.12.2026 Moduldiagramm); [Schnittstellenentwurf](../design/schnittstellen.md); [ADR-002](adr-002-schichtenarchitektur.md); [Entwurfsprinzipien](../design/entwurfsprinzipien.md); [Coding-Standard](../coding-standard.md) | Am vollständigsten dokumentierte Sicht. *Historischer Entwurfsstand vom 03.12.2026:* Entworfen sind alle vier Module; im Code vorhanden sind `anwendungslogik.py` und `speicherung.py` mit einem Teil der Modulverwaltung. *Ab 05.12.2026:* Paketstruktur und Klassen nach [ADR-004](adr-004-verfeinerung-der-schichten.md) geplant. *Seit 06.12.2026 (#49):* Pakete `logik` und `speicherung` mit `ModulService`, `ModulRepository`, `datenbank.tabellen_anlegen` und `Modul` implementiert; die Importrichtung prüft der Architekturtest TC-I-ARC-01. *Seit #8:* `logik/module.py` mit der Längengrenze nach E14. *Seit #23:* `speicherung/datenbank.py` mit `verbindung_oeffnen` und `tabellen_anlegen` für alle drei Tabellen. *Seit #50:* dazu `aktivitaeten.dauer_pruefen` und `aktivitaeten.datum_pruefen`, *seit #51* das Funktionsmodul `kalenderwoche`. *Seit #19 und #24:* `AktivitaetService` mit `eintragen` und `loeschen` und `AktivitaetRepository` mit `speichern` und `loeschen`; *seit #21:* `logik/wochenziele.py` mit `WochenzielService` und `speicherung/wochenziel_repository.py`; *seit #22:* `logik/wochenauswertung.py` mit `WochenuebersichtService.berechnen` ohne Zielvergleich, die Lesemethoden des `AktivitaetRepository` und die Datenobjekte `Aktivitaet` und `Wochenuebersicht`. Der `WochenuebersichtService` nutzt bis #52 nur die Schnittstelle Aktivitaetsdaten. Geplant sind das Paket `oberflaeche` und `main.py` (#25, #26) und der Zielvergleich (#52). Das Klassendiagramm ist seit 05.12.2026 angepasst (#15), ebenso Schnittstellenentwurf, Sequenzdiagramme, Entwurfsprinzipien und die Namen im Datenmodell (#16). |
 | Prozesssicht | Verhalten zur Laufzeit: Nebenläufigkeit, Synchronisation, Performance; Prozesse und Threads | [Ablauf UC-01](../design/ablauf-uc-01.md) und [Ablauf UC-02](../design/ablauf-uc-02.md) als Sequenzdiagramme; NFR-02 in den [Qualitätsanforderungen](../requirements/qualitaetsanforderungen.md) | **Eingeschränkt relevant:** Die App läuft als ein Python-Prozess mit der Tkinter-Ereignisschleife. Der Entwurf sieht keine zusätzlichen Threads oder Prozesse vor; ein eigenes Prozess- oder Thread-Diagramm gibt es deshalb nicht. Die Sequenzdiagramme zeigen den Ablauf der Aufrufe zur Laufzeit. Die Transaktion `BEGIN IMMEDIATE` beim Speichern und Umbenennen von Modulen sichert Schreibtransaktionen in der Datenbank ab: Die Prüfung auf Doppelnamen und das Schreiben laufen ohne Schreibzugriffe anderer Verbindungen dazwischen. Sie ist kein Nachweis einer implementierten parallelen Prozessarchitektur; eine solche gibt es nicht. Die Antwortzeit (NFR-02) ist noch nicht gemessen. |
 | Physische Sicht | Verteilung der Software auf Hardware: Knoten und darauf installierte Artefakte | [Verteilungsdiagramm](verteilung.md); [ADR-001](adr-001-technologiewahl.md); [ADR-003](adr-003-datenspeicherung.md) | Ein einziger Knoten (Windows-PC) mit Python 3.9 und der Datei `lernzeit.db`. Es gibt keine Kommunikationspfade, weil kein Server beteiligt ist (REQ-06.3; bis 04.12.2026 NFR-03). |
 | Szenarien (+1) | Use Cases und Abläufe, die die anderen Sichten verbinden; für alle Stakeholder | [Anwendungsfälle](../requirements/use-cases.md) mit [Use-Case-Diagramm](../requirements/use-case-diagramm-vorschau.png); Akzeptanzkriterien in den [Anforderungen](../requirements/anforderungen.md); die beiden Sequenzdiagramme | Die Sequenzdiagramme verbinden die Szenarien UC-01 und UC-02 mit den Modulen der Entwicklungssicht. *Ab 05.12.2026:* acht Use Cases UC-01 bis UC-08; der Link zeigt auf das neue Use-Case-Diagramm. |
@@ -278,3 +302,16 @@ eingeschränkte Teile sind ausdrücklich genannt.
   Die beiden Methoden `loeschen` sind umgesetzt.
 - **07.12.2026 (Issue #21):** Implementierungsstand an denselben zwei Stellen ergänzt:
   `logik/wochenziele.py` und `speicherung/wochenziel_repository.py` sind umgesetzt.
+- **08.12.2026 (Issue #22):** Implementierungsstand an denselben zwei Stellen ergänzt:
+  `logik/wochenauswertung.py` ohne Zielvergleich, die Lesemethoden des
+  `AktivitaetRepository` und die Datenobjekte `Aktivitaet` und `Wochenuebersicht`. Danach
+  veraltete Angaben nachgezogen: Stand im Kopf auf 08.12.2026 (mit 07.12.2026 als
+  Zwischenstand); Erläuterung des Komponentendiagramms und Verweis auf das Klassendiagramm
+  auf den implementierten Stand gebracht (alter Wortlaut als „bis 08.12.2026“ erhalten);
+  Datum des Implementierungsstands bei den geplanten Python-Modulen auf 08.12.2026; logische
+  Sicht und Entwicklungssicht um #19, #21, #22 und #24 ergänzt, die Entwicklungssicht
+  außerdem um #8 und #23 (wie im Implementierungsstand bei den Python-Modulen). Überall klargestellt, dass
+  der `WochenuebersichtService` bis #52 nur das `AktivitaetRepository` nutzt und
+  Zielvergleich (#52) und Oberfläche (#25, #26) geplant sind; dazu ein Satz im Hinweis
+  „Ergänzt nach #22“ unter der Aufgabentabelle. Der historische Stand nach #49 unter der
+  Aufgabentabelle, die Aufgabentabelle selbst und die Diagramme sind unverändert.

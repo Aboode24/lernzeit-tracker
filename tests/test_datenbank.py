@@ -5,8 +5,9 @@ import unittest
 from datetime import date
 from pathlib import Path
 
-from src.datenobjekte import Modul
+from src.datenobjekte import Aktivitaet, Modul
 from src.logik.aktivitaeten import AktivitaetService
+from src.logik.wochenauswertung import WochenuebersichtService
 from src.logik.wochenziele import WochenzielService
 from src.speicherung.aktivitaet_repository import AktivitaetRepository
 from src.speicherung.datenbank import tabellen_anlegen, verbindung_oeffnen
@@ -102,7 +103,7 @@ class TestPersistenz(unittest.TestCase):
         )
 
     # TC-I-DB-09 · AC-06.1 (Module und Einträge), REQ-06.1 (ergänzt
-    # mit #19; Wochenziele folgen mit TC-I-DB-03 in #21 und #22)
+    # mit #19; Module, Einträge und Ziele gemeinsam prüft TC-I-DB-03)
     def test_eintraege_nach_neuem_oeffnen(self):
         dateipfad = _dateipfad_erzeugen(self)
         verbindung = verbindung_oeffnen(dateipfad)
@@ -125,8 +126,8 @@ class TestPersistenz(unittest.TestCase):
         self.assertEqual(
             len(ModulRepository(neue_verbindung).alle_laden()), 2
         )
-        # Ein Repository zum Laden der Einträge folgt mit #22;
-        # deshalb hier direkt per SQL (Coding-Standard, Abschnitt 9).
+        # Direkt per SQL, unabhängig von den Lesemethoden aus #22
+        # (Coding-Standard, Abschnitt 9).
         self.assertEqual(
             neue_verbindung.execute(
                 "SELECT datum, dauer_minuten, kategorie, modul_id "
@@ -150,7 +151,8 @@ class TestPersistenz(unittest.TestCase):
         heute = date(2026, 11, 13)
         service.eintragen("12.11.2026", "45", "Lernen", 1, heute)
         service.eintragen("13.11.2026", "30", "Lernen", 1, heute)
-        # Die ID wird per SQL gelesen, bis #22 Einträge mit ID lädt.
+        # Die ID wird per SQL gelesen (Test aus #24, vor den
+        # Lesemethoden aus #22 geschrieben).
         aktivitaet_id = verbindung.execute(
             "SELECT aktivitaet_id FROM aktivitaet "
             "WHERE dauer_minuten = ?", (30,)
@@ -209,6 +211,63 @@ class TestPersistenz(unittest.TestCase):
         repository = WochenzielRepository(neue_verbindung)
         self.assertEqual(repository.laden(KW_48), 1200)
         self.assertEqual(repository.laden(KW_50), 2100)
+
+    # TC-I-DB-03 · AC-06.1 (Module, Einträge und Ziele), REQ-06.1
+    def test_alle_daten_nach_neuem_oeffnen(self):
+        dateipfad = _dateipfad_erzeugen(self)
+        verbindung = verbindung_oeffnen(dateipfad)
+        self.addCleanup(verbindung.close)
+        tabellen_anlegen(verbindung)
+        modul_repository = ModulRepository(verbindung)
+        modul_repository.speichern("Mathematik")
+        modul_repository.speichern("BWL")
+        aktivitaet_service = AktivitaetService(
+            AktivitaetRepository(verbindung), modul_repository
+        )
+        heute = date(2026, 12, 8)
+        aktivitaet_service.eintragen("24.11.2026", "45", "Lernen", 1, heute)
+        aktivitaet_service.eintragen("25.11.2026", "60", "Lernen", 2, heute)
+        aktivitaet_service.eintragen("08.12.2026", "120", "Arbeit", None,
+                                     heute)
+        ziel_service = WochenzielService(WochenzielRepository(verbindung))
+        ziel_service.festlegen(KW_48, "20")
+        ziel_service.festlegen(KW_50, "30")
+        verbindung.close()
+
+        neue_verbindung = _oeffnen(self, dateipfad)
+        tabellen_anlegen(neue_verbindung)
+        aktivitaet_repository = AktivitaetRepository(neue_verbindung)
+        ziel_repository = WochenzielRepository(neue_verbindung)
+        # Die Wochenübersicht liest nur; danach müssen die Ziele
+        # weiterhin unverändert sein.
+        uebersicht = WochenuebersichtService(
+            aktivitaet_repository
+        ).berechnen(KW_48)
+
+        self.assertEqual(
+            ModulRepository(neue_verbindung).alle_laden(),
+            [Modul(modul_id=1, name="Mathematik"),
+             Modul(modul_id=2, name="BWL")]
+        )
+        self.assertEqual(
+            aktivitaet_repository.im_zeitraum_laden(KW_48,
+                                                    date(2026, 12, 13)),
+            [Aktivitaet(aktivitaet_id=1, datum=date(2026, 11, 24),
+                        dauer_minuten=45, kategorie="Lernen",
+                        modul_id=1, modulname="Mathematik"),
+             Aktivitaet(aktivitaet_id=2, datum=date(2026, 11, 25),
+                        dauer_minuten=60, kategorie="Lernen",
+                        modul_id=2, modulname="BWL"),
+             Aktivitaet(aktivitaet_id=3, datum=date(2026, 12, 8),
+                        dauer_minuten=120, kategorie="Arbeit",
+                        modul_id=None, modulname=None)]
+        )
+        self.assertEqual(
+            uebersicht.lernzeit_je_modul, (("Mathematik", 45), ("BWL", 60))
+        )
+        self.assertEqual(ziel_repository.laden(KW_48), 1200)
+        self.assertIsNone(ziel_repository.laden(KW_49))
+        self.assertEqual(ziel_repository.laden(KW_50), 1800)
 
 
 class TestDatenbankbedingungen(unittest.TestCase):
