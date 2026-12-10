@@ -4,6 +4,8 @@ from datetime import date
 
 from src.oberflaeche.formatierung import (
     datum_text_erzeugen,
+    fortschritt_prozent_berechnen,
+    kennzahl_text_erzeugen,
     stunden_text_erzeugen,
     woche_text_erzeugen,
     ziel_text_erzeugen,
@@ -66,4 +68,44 @@ class TestWocheText(unittest.TestCase):
             with self.subTest(kw=kw_nummer):
                 self.assertEqual(
                     woche_text_erzeugen(kw_nummer, montag, sonntag), erwartet
+                )
+
+
+class TestKennzahlText(unittest.TestCase):
+
+    # TC-U-FMT-05 · Issue #74 (Kennzahlen des Dashboards), AC-04.3,
+    # AC-04.6: Stunden und Minuten mit „h“; ohne Wert ein Strich
+    def test_kennzahl_in_stunden_oder_strich(self):
+        faelle = (
+            (95, "1:35 h"), (180, "3:00 h"), (0, "0:00 h"),
+            (10080, "168:00 h"), (None, "–"),
+        )
+        for minuten, erwartet in faelle:
+            with self.subTest(minuten=minuten):
+                self.assertEqual(kennzahl_text_erzeugen(minuten), erwartet)
+
+
+class TestFortschrittProzent(unittest.TestCase):
+
+    # TC-U-FMT-06 · Issue #74 (Fortschrittsanzeige), E20, VGL-G1 bis
+    # G3: kaufmännisch gerundet; unter dem Ziel höchstens 99 und mit
+    # Lernzeit mindestens 1; ab dem Ziel der echte Wert
+    def test_prozent_mit_grenzwerten(self):
+        faelle = (
+            (0, 180, 0),        # Ziel, noch keine Lernzeit
+            (95, 180, 53),      # Beispiel aus #74: 52,8 → 53
+            (90, 180, 50),
+            (1, 200, 1),        # 0,5 → 1 (kaufmännisch)
+            (3, 200, 2),        # 1,5 → 2
+            (1, 10080, 1),      # 0,01 → mindestens 1
+            (179, 180, 99),     # 99,4 → 99
+            (1799, 1800, 99),   # 99,9 → nicht 100, Ziel nicht erreicht
+            (180, 180, 100),    # genau erreicht (E20)
+            (200, 180, 111),    # überschritten: echter Wert
+            (10080, 60, 16800),
+        )
+        for lernzeit, ziel, erwartet in faelle:
+            with self.subTest(lernzeit=lernzeit, ziel=ziel):
+                self.assertEqual(
+                    fortschritt_prozent_berechnen(lernzeit, ziel), erwartet
                 )

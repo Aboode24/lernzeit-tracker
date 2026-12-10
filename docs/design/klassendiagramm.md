@@ -10,7 +10,9 @@ Oberfläche und `main`. *Seit #25 (09.12.2026)* sind auch `main` und die Teile d
 Oberfläche für Module und das Eintragen implementiert; geplant sind nur noch die Teile für
 #26 (siehe [Umgesetzt und geplant](#umgesetzt-und-geplant)). Das Diagramm zeigt weiterhin
 die Zielarchitektur. *Seit #26 (09.12.2026)* ist alles aus dem Diagramm implementiert; das
-Diagramm ist an zwei Stellen an den Code angepasst (siehe „Seit Issue #26“). Grundlage ist
+Diagramm ist an zwei Stellen an den Code angepasst (siehe „Seit Issue #26“). *Seit #74
+(10.12.2026)* zeigt es auch die Gestaltung der Oberfläche: `Navigation`, `gestaltung`,
+`bausteine`, `Tabelle` und `Fortschrittsbalken` (siehe „Seit Issue #74“). Grundlage ist
 [ADR-004](../architecture/adr-004-verfeinerung-der-schichten.md). Dieses Dokument ersetzt
 das bisherige UML-Moduldiagramm (`moduldiagramm.md`, Stand 03.12.2026; siehe
 [Änderungen](#änderungen)).
@@ -95,7 +97,10 @@ Stand je Element zeigt [Umgesetzt und geplant](#umgesetzt-und-geplant).
 | `WochenzielAnsicht` | `oberflaeche/wochenziel_ansicht.py` | Wochenziel der angezeigten Woche festlegen, ändern und nach Sicherheitsabfrage löschen. | REQ-04; E17 |
 | `WochenuebersichtAnsicht` | `oberflaeche/wochenuebersicht_ansicht.py` | Zeigt KW, Datumsbereich, Summen je Modul und Kategorie und den Zielvergleich. | REQ-04, REQ-05 |
 | `dialoge` | `oberflaeche/dialoge.py` | Meldungen und Sicherheitsabfrage vor dem Löschen. | REQ-07; E17 |
-| `formatierung` | `oberflaeche/formatierung.py` | Minuten als Stunden und Minuten, Datum als `TT.MM.JJJJ` für die Anzeige. *Seit #26* auch Wochenziel in ganzen Stunden und Wochenzeile mit KW und Datumsbereich. | REQ-04, REQ-05 |
+| `formatierung` | `oberflaeche/formatierung.py` | Minuten als Stunden und Minuten, Datum als `TT.MM.JJJJ` für die Anzeige. *Seit #26* auch Wochenziel in ganzen Stunden und Wochenzeile mit KW und Datumsbereich. *Seit #74* auch Kennzahlen („1:35 h“, ohne Wert „–“) und der Prozentwert für den Fortschrittsbalken. | REQ-04, REQ-05 |
+| `Navigation` (*seit #74*) | `oberflaeche/navigation.py` | Linke Leiste mit Logo und den drei Bereichen; markiert den aktiven Bereich, auch nach einem Wechsel per Tastatur. | #74 |
+| `gestaltung` (*seit #74*) | `oberflaeche/gestaltung.py` | Farben, Schriften, Abstände und ttk-Stile an einer Stelle; Bilder laden, Anwendungsicon setzen. | #74; E3 (Farbmarken) |
+| `bausteine`, `Tabelle`, `Fortschrittsbalken` (*seit #74*) | `oberflaeche/bausteine.py` | Wiederverwendbare Karten, Kennzahlen, Tabellen mit Scrollleisten und Leerhinweis und der Fortschrittsbalken; zeigen nur übergebene Werte an. | REQ-04, REQ-05; E14, E20 |
 | `ModulService` | `logik/module.py` | Modulnamen prüfen lassen, Module anlegen, umbenennen und laden. | REQ-01; E14, E22 |
 | `module` | `logik/module.py` | `modulname_pruefen`: Randleerzeichen entfernen, leer und mehr als 50 Zeichen ablehnen. | REQ-01; E14, E19 |
 | `AktivitaetService` | `logik/aktivitaeten.py` | Datum, Dauer, Kategorie und Modul prüfen, Aktivität speichern und löschen. Bei „Lernen“ ist ein Modul Pflicht; mit dem `ModulRepository` unterscheidet er fehlende Auswahl und leere Modulliste (L-1). Gibt das geprüfte Datum zurück (L-2). | REQ-02, REQ-03, REQ-07; E3, E4, E12, E13 |
@@ -287,6 +292,23 @@ unter „Stand seit #26“. Die Überschrift des Diagramms lautet jetzt „imple
 #26“ statt „geplant, noch nicht implementiert“. Komponenten- und Verteilungsdiagramm sind
 beim Neuerzeugen gleich geblieben.
 
+### Seit Issue #74 (10.12.2026)
+
+- Neu im Paket `oberflaeche`: die Klasse `Navigation` (Komposition: das `Hauptfenster`
+  erzeugt und besitzt sie, Attribut `_navigation`), die Funktionsmodule `gestaltung` und
+  `bausteine` und die Klassen `Tabelle` und `Fortschrittsbalken` aus `bausteine`. Die
+  Klassen haben Zustand (Widgets, Bilder, Prozentwert) und sind deshalb Klassen (ADR-004,
+  Regel 2); es gibt keine Vererbung.
+- `formatierung` hat zwei weitere Funktionen: `kennzahl_text_erzeugen` und
+  `fortschritt_prozent_berechnen`. `WochenuebersichtAnsicht` hat die Methode
+  `zielbereich()`, in die das `Hauptfenster` die `WochenzielAnsicht` setzt.
+- Nicht eingezeichnet sind die Nutzungen von `gestaltung` und `bausteine` durch die
+  Ansichten, das `Hauptfenster` und die `Navigation`; sie stehen in der Legende. Die
+  Überschrift lautet „implementiert, Stand #74“.
+- Das Verteilungsdiagramm nennt die drei neuen Dateien im Paket `oberflaeche`; das
+  Komponentendiagramm ist beim Neuerzeugen gleich geblieben, weil sich Komponenten und
+  Schnittstellen nicht ändern.
+
 ## Quelle
 
 Das Bild `klassendiagramm.svg` wird mit dem Skript
@@ -360,3 +382,10 @@ py -3.9 docs/design/diagramme_erzeugen.py
   Stand #26“ geändert und die Legende um `MINUTEN_JE_STUNDE` ergänzt;
   `klassendiagramm.svg` neu erzeugt. Komponenten- und Verteilungsdiagramm sind unverändert
   geblieben.
+- **10.12.2026 (Issue #74):** Absatz „Seit Issue #74“, Kopf und Tabelle „Verantwortung der
+  Elemente“ ergänzt. In `diagramme_erzeugen.py` `Navigation`, `gestaltung`, `bausteine`,
+  `Tabelle` und `Fortschrittsbalken` ergänzt, `Hauptfenster._navigation`,
+  `WochenuebersichtAnsicht.zielbereich` und zwei Funktionen in `formatierung` ergänzt,
+  Überschrift „Stand #74“, Legende ergänzt; `klassendiagramm.svg` und
+  `verteilungsdiagramm.svg` (Dateiliste von `oberflaeche`) neu erzeugt,
+  `komponentendiagramm.svg` unverändert.

@@ -350,7 +350,31 @@ eigenen Issue):
   umgesetzt):** Scrollleisten in den Summenlisten „Lernzeit je Modul“ und „Zeit je
   Kategorie“ (bisher haben nur die Liste der Einträge und die Modulliste eine), die Darstellung langer
   Modulnamen (bis 50 Zeichen) in Listen und Auswahl und die vollständige Bedienbarkeit bei
-  kleiner Fenstergröße.
+  kleiner Fenstergröße. *Seit #74 umgesetzt* (siehe „Stand seit #74“).
+
+**Stand seit #74 (10.12.2026):** Die Oberfläche ist gestalterisch überarbeitet
+([Gestaltungskonzept](gestaltungskonzept.md)). Fachliche Schnittstellen, Services,
+Repositories, Datenobjekte und `main` sind unverändert; alle Methoden der Ansichten aus den
+Tabellen unten behalten Namen, Parameter, Rückgaben und Verhalten. Neu sind drei Dateien in
+`oberflaeche` und zwei Funktionen in `formatierung` (Tabellen „Funktionsmodul
+`gestaltung`“, „Funktionsmodul `bausteine`“ und „Klasse `Navigation`“ unten). Gegenüber
+dem Stand seit #26 ändert sich (Vorschlag von Claude Code; Bestätigung durch mich offen):
+
+| Element | Stand seit #26 | Stand seit #74 | Grund |
+|---|---|---|---|
+| Bereichswechsel | Reiter des `ttk.Notebook` | Navigation links (`Navigation`); die Reiterleiste ist ausgeblendet (Stil `Seiten.TNotebook`), die Reiter bleiben | Alt+A, Alt+W, Alt+M und Strg+Tab funktionieren weiter über die Reiter. |
+| `Hauptfenster.__init__` | erzeugt vier Ansichten, Stile in `_stile_einrichten` | ruft `gestaltung.stile_einrichten` und `gestaltung.anwendungsicon_setzen` auf, erzeugt die vier Ansichten und die `Navigation` (Attribut `_navigation`, Komposition); Startgröße 980 × 680, Mindestgröße unverändert 720 × 560 | Stile an einer Stelle; die Navigation hält ihre Bilder. |
+| Reihenfolge `WochenuebersichtAnsicht` / `WochenzielAnsicht` | Ziel zuerst, beide in der Seite | erst `WochenuebersichtAnsicht`, dann `WochenzielAnsicht(uebersicht.zielbereich(), …)` | Ziel und Fortschritt stehen in einer Karte; so bleibt in der kleinsten Größe Platz für die Listen. |
+| `WochenuebersichtAnsicht.anzeigen` | Zielvergleich als Satz, zwei Listen | zusätzlich Kennzahlen „Gelernt“, „Wochenziel“, „Noch offen“ (`formatierung.kennzahl_text_erzeugen`), Prozentwert und Fortschrittsbalken (`formatierung.fortschritt_prozent_berechnen`), Farbmarken der Kategorien; Sätze des Zielvergleichs unverändert | Dashboard (#74, AK 3 und AK 4); der Prozentwert ist nur ein Anzeigewert, „erreicht“ kommt weiter aus `ziel_erreicht` (E20). |
+| Listen | `ttk.Treeview` je Ansicht, Scrollleiste nur bei Einträgen und Modulen | `bausteine.Tabelle` in allen vier Listen: Scrollleisten bei Bedarf, Leerhinweis, Namensspalte mindestens so breit wie der längste Name | lange Modulnamen (E14) und viele Einträge (#74, AK 8). |
+| `ModulAnsicht` | – | Anzahl der Module in der Titelzeile (`modul_anzahl`, Funktion `anzahl_text_erzeugen` im selben Modul) | Überblick bei langen Listen. |
+| Konstanten | `ABSTAND` je Ansicht, Farben in `hauptfenster` | Farben, Schriften und Abstände nur in `gestaltung`; in den Ansichten nur Spalten, Zeilenzahlen und Texte | ein System für alle Bereiche (#74, AK 6). |
+
+Tk-Namen und Texte, über die die Tests die Oberfläche finden, bleiben erhalten. Neue Tk-Namen
+sind u. a. `navigation`, `nav_aktivitaet`, `nav_wochenuebersicht`, `nav_module`, `logo`,
+`logo_titel`, `kennzahl_gelernt`, `kennzahl_ziel`, `kennzahl_offen` (mit `…_hinweis`),
+`fortschritt_prozent`, `ziel_fortschritt`, `modul_anzahl` und je Liste `…_senkrecht`,
+`…_waagerecht` und `…_leer`.
 
 ## Grundsätze
 
@@ -476,6 +500,7 @@ Interne Attribute: `_wochenziel_service: WochenzielService`,
 | Methode | Parameter (Typ) | Rückgabe | Verantwortung | Ausnahmen | REQ / Regeln |
 |---|---|---|---|---|---|
 | `__init__` | `eltern: Widget` | – | Legt den Rahmen `_rahmen: Frame` für die Übersicht an. | – | REQ-05 |
+| `zielbereich` (*seit #74*) | – | `ttk.Frame` | Bereich in der Fortschrittskarte, in den das `Hauptfenster` die `WochenzielAnsicht` setzt. | – | REQ-04 |
 | `anzeigen` | `uebersicht: Wochenuebersicht` | `None` | Zeigt KW, Datumsbereich (`formatierung.datum_text_erzeugen`), Lernzeit je Modul, Zeit je Kategorie und den Zielvergleich mit `formatierung.stunden_text_erzeugen`. Ist `ziel_minuten` `None`, zeigt sie den Hinweis, dass kein Ziel festgelegt ist (AC-04.6); ist `ziel_erreicht` `True`, „Ziel erreicht“ (AC-04.4). | – | REQ-04, REQ-05; E10, E20, E22 |
 
 ### Funktionsmodul `dialoge` (`oberflaeche/dialoge.py`, «utility»)
@@ -493,6 +518,44 @@ Interne Attribute: `_wochenziel_service: WochenzielService`,
 | `datum_text_erzeugen` | `datum: date` | `str` | Formatiert ein Datum als `TT.MM.JJJJ`. | – | REQ-02, REQ-05; E18 |
 | `ziel_text_erzeugen` (*seit #26*) | `stunden: int` | `str` | Formatiert ein Wochenziel in ganzen Stunden, z. B. 1 → `"1 Stunde"`, 3 → `"3 Stunden"`. | – | REQ-04 |
 | `woche_text_erzeugen` (*seit #26*) | `kw_nummer: int`, `montag: date`, `sonntag: date` | `str` | Formatiert die angezeigte Woche, z. B. `"KW 50: 07.12.2026 – 13.12.2026"`. | – | REQ-05; E10 |
+| `kennzahl_text_erzeugen` (*seit #74*) | `minuten: Optional[int]` | `str` | Formatiert eine Kennzahl des Dashboards, z. B. 95 → `"1:35 h"`; `None` → `"–"`. | – | REQ-04, REQ-05; AC-04.6 |
+| `fortschritt_prozent_berechnen` (*seit #74*) | `lernzeit_minuten: int`, `ziel_minuten: int` | `int` | Prozentwert für die Anzeige, kaufmännisch gerundet, z. B. 95 von 180 → 53. Unter dem Ziel höchstens 99 und mit Lernzeit mindestens 1; ab dem Ziel der echte Wert (auch über 100). Wird nur mit Ziel aufgerufen, also nie mit 0 geteilt. | – | REQ-04; E20 |
+
+### Funktionsmodul `gestaltung` (`oberflaeche/gestaltung.py`, «utility», *seit #74*)
+
+Konstanten für Farben (`FARBE_…`), Schriftgrößen (`SCHRIFT_…`), Abstände (`ABSTAND_…`) und
+`KATEGORIE_FARBEN`; dazu:
+
+| Funktion | Parameter (Typ) | Rückgabe | Verantwortung | Ausnahmen | REQ / Regeln |
+|---|---|---|---|---|---|
+| `stile_einrichten` | `wurzel: Tk` | `None` | Wählt das ttk-Design `clam`, setzt Schriften und alle benannten Stile (Karten, Knöpfe, Felder, Tabellen, Navigation) und blendet die Reiterleiste aus. | – | #74 (AK 1, AK 5, AK 6) |
+| `schriftfamilie_waehlen` | `wurzel: Tk` | `str` | Segoe UI, falls vorhanden, sonst die Standardschrift von Tk. | – | #74 (AK 6) |
+| `kategorie_farbe` | `kategorie: str` | `str` | Farbmarke einer Kategorie als `#RRGGBB`; unbekannt → Grau. | – | E3 |
+| `bild_laden` | `eltern: Widget`, `name: str` | `PhotoImage` | Lädt `bilder/<name>.png` über den Pfad der Quelldatei. | `TclError`, wenn die Datei fehlt | #74 (AK 7) |
+| `anwendungsicon_setzen` | `wurzel: Tk` | `None` | Setzt das eigene Icon in 16, 32, 48 und 256 Pixeln mit `iconphoto(True, …)`. | `TclError`, wenn eine Datei fehlt | #74 (AK 7) |
+
+### Funktionsmodul `bausteine` (`oberflaeche/bausteine.py`, «utility», *seit #74*)
+
+| Funktion oder Methode | Parameter (Typ) | Rückgabe | Verantwortung | Ausnahmen | REQ / Regeln |
+|---|---|---|---|---|---|
+| `karte_erzeugen` | `eltern: Widget`, `titel: Optional[str]` | `(ttk.Frame, ttk.Frame)` | Weiße Karte mit Titelzeile; liefert Karte und Inhaltsbereich. | – | #74 (AK 1, AK 5) |
+| `kopf_ergaenzen` | `karte: ttk.Frame`, `element: Widget` | `None` | Setzt ein Element (z. B. Löschknopf, Anzahl) rechts in die Titelzeile. | – | #74 (AK 9) |
+| `kennzahl_erzeugen` | `eltern: Widget`, `titel: str`, `name: str`, `farbe: str` | `(ttk.Frame, ttk.Label, ttk.Label)` | Karte einer Kennzahl mit Farbstreifen; liefert Karte, Wert und Erklärung (`name + "_hinweis"`). | – | #74 (AK 3) |
+| `umbrechen` | `beschriftung: ttk.Label` | `None` | Bricht den Text an der Breite des Labels um. | – | #74 (AK 9) |
+| `Tabelle.__init__` | `eltern: Widget`, `name: str`, `spalten`, `zeilen: int`, `leer_text: str`, `namensspalte: str`, `mit_symbol: bool = False`, `auswahl: str = "browse"` | – | Liste mit Kopfzeile, Scrollleisten bei Bedarf und Leerhinweis. | – | #74 (AK 5, AK 8); E14 |
+| `Tabelle.liste` | – | `ttk.Treeview` | Liefert die Liste für Auswahl und Ereignisse. | – | – |
+| `Tabelle.zeilen_setzen` | `zeilen`, `symbole: Sequence[PhotoImage] = ()` | `None` | Ersetzt alle Zeilen in der gegebenen Reihenfolge; passt die Namensspalte an. | – | E21, E22 |
+| `Fortschrittsbalken.__init__` | `eltern: Widget`, `name: str` | – | Balken als `Canvas`, füllt die Breite. | – | #74 (AK 4) |
+| `Fortschrittsbalken.anzeigen` | `prozent: Optional[int]`, `erreicht: bool` | `None` | Ohne Ziel und bei 0 % keine Füllung; Füllung höchstens 100 %; grün bei erreichtem Ziel. | – | AC-04.6; E20 |
+
+### Klasse `Navigation` (`oberflaeche/navigation.py`, *seit #74*)
+
+| Methode | Parameter (Typ) | Rückgabe | Verantwortung | Ausnahmen | REQ / Regeln |
+|---|---|---|---|---|---|
+| `__init__` | `eltern: Widget`, `bereiche: ttk.Notebook`, `knoepfe: Sequence[Sequence[str]]` | – | Leiste links mit Logo, Namen, je Bereich einem Knopf (Text und Unterstreichung aus dem Reiter, Symbol) und dem Tastaturhinweis. Markiert den aktiven Bereich auch nach einem Wechsel per Tastatur (`<<NotebookTabChanged>>`). | – | #74 (AK 2, AK 10) |
+
+Interne Attribute: `_bereiche: ttk.Notebook`, `_bilder: List[PhotoImage]`,
+`_knoepfe: List[ttk.Button]`, `_markierungen: List[ttk.Frame]`.
 
 ## Paket `logik` – Anwendungslogik
 
@@ -866,3 +929,8 @@ Eintrags ist inzwischen als Entscheidung E23 in den
   Darstellungsentscheidungen und die Zeitdarstellung nach den Akzeptanzkriterien als von
   mir akzeptiert vermerkt; Punkte für die spätere Designüberarbeitung ergänzt (Scrollleisten
   der Summenlisten, lange Modulnamen, Bedienbarkeit bei kleiner Fenstergröße).
+- **10.12.2026 (Issue #74):** Absatz „Stand seit #74“ mit den Änderungen der Gestaltung
+  ergänzt; neue Abschnitte zu `gestaltung`, `bausteine` und `Navigation`; in den Tabellen
+  `formatierung.kennzahl_text_erzeugen`, `formatierung.fortschritt_prozent_berechnen` und
+  `WochenuebersichtAnsicht.zielbereich` mit „seit #74“ ergänzt. Die drei Punkte für die
+  Designüberarbeitung als umgesetzt vermerkt. Fachliche Schnittstellen unverändert.

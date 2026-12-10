@@ -41,6 +41,7 @@ und jedes Repository genau eine fachliche Aufgabe
 | Wochenübersicht und Zielvergleich (REQ-05; Vergleich aus REQ-04) | `WochenuebersichtAnsicht` | `WochenuebersichtService` | nutzt `AktivitaetRepository` und `WochenzielRepository` |
 | Fenster und Wochenwechsel | `Hauptfenster` | `kalenderwoche` (Funktionen) | – |
 | Hilfsaufgaben | `dialoge`, `formatierung` (Funktionen) | – | `datenbank` (Funktionen) |
+| *seit #74:* Gestaltung und Navigation | `gestaltung` (Funktionen und Konstanten), `bausteine` (Funktionen, `Tabelle`, `Fortschrittsbalken`), `Navigation` | – | – |
 
 Das Startmodul `src/main.py` erzeugt und verbindet alle Teile. Die Datenobjekte `Modul`,
 `Aktivitaet` und `Wochenuebersicht` liegen im neutralen Modul `src/datenobjekte.py`, das
@@ -215,6 +216,10 @@ zusätzlich eine `__init__.py`.
 | `oberflaeche/wochenuebersicht_ansicht.py` | Summen je Modul und Kategorie und Zielvergleich anzeigen. |
 | `oberflaeche/dialoge.py` | Meldungen und Sicherheitsabfrage vor dem Löschen. |
 | `oberflaeche/formatierung.py` | Minuten als Stunden und Minuten anzeigen. |
+| *seit #74* `oberflaeche/gestaltung.py` | Farben, Schriften, Abstände und ttk-Stile an einer Stelle; Bilder laden, Anwendungsicon setzen. |
+| *seit #74* `oberflaeche/bausteine.py` | Wiederverwendbare Gestaltungselemente: Karte, Kennzahl, Tabelle mit Scrollleisten und Leerhinweis, Fortschrittsbalken. |
+| *seit #74* `oberflaeche/navigation.py` | `Navigation`: linke Leiste mit Logo und den drei Bereichen. |
+| *seit #74* `oberflaeche/bilder/` | Anwendungsicon (16, 32, 48, 256 Pixel) und drei Navigationssymbole als PNG; keine Python-Datei. |
 | `logik/module.py` | `ModulService`: Modulnamen prüfen, Module anlegen, umbenennen, laden. |
 | `logik/aktivitaeten.py` | `AktivitaetService`: Datum, Dauer, Kategorie und Modul prüfen; eintragen und löschen. |
 | `logik/wochenziele.py` | `WochenzielService`: Stunden prüfen, in Minuten umrechnen; Ziel festlegen und löschen. |
@@ -264,6 +269,18 @@ Alle anderen Dateien der Tabelle sind geplant. *Seit #25* sind das nur noch
 `oberflaeche/wochenziel_ansicht.py` und `oberflaeche/wochenuebersicht_ansicht.py` (#26). *Seit #26*
 ist keine Datei der Tabelle mehr geplant. `anwendungslogik.py` und `speicherung.py`
 gibt es seit #49 nicht mehr.
+
+*Seit #74 (10.12.2026):* Die Oberfläche hat eine einheitliche Gestaltung
+([Gestaltungskonzept](../design/gestaltungskonzept.md)). Neu in `src/oberflaeche/` sind
+`gestaltung.py`, `bausteine.py`, `navigation.py` und der Ordner `bilder/`; geändert sind
+die vier Ansichten, `hauptfenster.py` und `formatierung.py` (`kennzahl_text_erzeugen`,
+`fortschritt_prozent_berechnen`). Die Schichten und Importrichtungen bleiben gleich: Die
+neuen Dateien importieren nur aus `oberflaeche` und der Standardbibliothek (`tkinter`,
+`pathlib`, `typing`); `logik`, `speicherung`, `datenobjekte.py` und `main.py` sind
+unverändert. Der Prozentwert des Fortschrittsbalkens ist ein reiner Anzeigewert; ob das
+Ziel erreicht ist, entscheidet weiter der `WochenuebersichtService` (E20). Das
+Entwicklungsskript `werkzeuge/bilder_erzeugen.py`, das die Bilder erzeugt, gehört nicht
+zur Anwendung und wird von ihr nicht importiert.
 
 *Bisherige Planung, Stand 03.12.2026 (abgelöst durch ADR-004):*
 

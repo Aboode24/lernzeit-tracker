@@ -1,6 +1,6 @@
 # Testkonzept – Lernzeit-Tracker
 
-**Stand:** 09.12.2026 (Issue #26; erste Fassung 06.12.2026, Issue #18). **Die
+**Stand:** 10.12.2026 (Issue #74; erste Fassung 06.12.2026, Issue #18). **Die
 Testfälle in diesem Dokument sind geplant.** Welche davon bisher ausgeführt sind, zeigt
 Abschnitt 12; die Läufe stehen in [testlaeufe.md](testlaeufe.md). Ergebnisse stehen nie hier,
 sondern nur in `testlaeufe.md` und später im Testbericht (Abschnitt 11).
@@ -10,6 +10,7 @@ aus den Issues #49 und #8, die Datenbanktests aus #23 und die Architekturtests.�
 *Bis 09.12.2026* begann der Kopf mit „Stand: 08.12.2026 (Issue #22; …)“.
 *Bis #25* begann er mit „Stand: 09.12.2026 (Issue #52; …)“.
 *Bis #26* begann er mit „Stand: 09.12.2026 (Issue #25; …)“.
+*Bis #74* begann er mit „Stand: 09.12.2026 (Issue #26; …)“.
 
 Grundlagen:
 
@@ -266,6 +267,8 @@ Abnahmetest, `NT-…` Qualitätsanforderung. **VE** = `ValueError` mit Meldung
 | TC-U-FMT-02 | `datum_text_erzeugen` für 12.11.2026 und 01.02.2026 | `"12.11.2026"`, `"01.02.2026"` | E18 |
 | TC-U-FMT-03 (*ergänzt mit #26*) | `ziel_text_erzeugen` für 1, 2, 20, 168 | `"1 Stunde"`, `"2 Stunden"`, `"20 Stunden"`, `"168 Stunden"` | AC-04.1, 04.16, 04.17 |
 | TC-U-FMT-04 (*ergänzt mit #26*) | `woche_text_erzeugen` für KW 46 (09.–15.11.2026), KW 53 (28.12.2026–03.01.2027), KW 1 (04.–10.01.2027) | `"KW 46: 09.11.2026 – 15.11.2026"`, `"KW 53: 28.12.2026 – 03.01.2027"`, `"KW 1: 04.01.2027 – 10.01.2027"` | E10, E11, AC-05.6 |
+| TC-U-FMT-05 (*ergänzt mit #74*) | `kennzahl_text_erzeugen` für 95, 180, 0, 10080 und `None` | `"1:35 h"`, `"3:00 h"`, `"0:00 h"`, `"168:00 h"`, `"–"` | AC-04.3, AC-04.6 |
+| TC-U-FMT-06 (*ergänzt mit #74*) | `fortschritt_prozent_berechnen` für (Lernzeit, Ziel): (0, 180), (95, 180), (90, 180), (1, 200), (3, 200), (1, 10080), (179, 180), (1799, 1800), (180, 180), (200, 180), (10080, 60) | 0, 53, 50, 1, 2, 1, 99, 99, 100, 111, 16800 (kaufmännisch gerundet; unter dem Ziel höchstens 99, mit Lernzeit mindestens 1) | E20; VGL-G1 bis G3 |
 
 ### 6.2 Integrationstests mit SQLite
 
@@ -452,6 +455,48 @@ und TC-I-OBF-25 bis 52, also die 31 neuen Testmethoden von #26).
 | TC-I-OBF-52 | Eintrag wird nach dem Anzeigen schon gelöscht; dann in der Oberfläche löschen, „Ja“ | genau die Meldung der Anwendungslogik; Liste neu angezeigt und leer; Erfolgszeile leer | REQ-07, Fehlerbehandlung |
 | TC-I-OBF-53 (*ergänzt nach der Prüfung von #26, nach der Implementierung*) | Datei-Datenbank; Start am 02.12.2026 (KW 49): Ziel 25, nächste Woche (KW 50) Ziel 30; Verbindung schließen; Neustart am 07.12.2026 | Anzeige „KW 50: 07.12.2026 – 13.12.2026“, Ziel 30 im Feld und „Wochenziel dieser Woche: 30 Stunden“, Zielvergleich „Gelernt 0:00 Stunden von 30:00 Stunden, noch offen 30:00 Stunden.“; zurück zu KW 49 zeigt 25; gespeichert KW 49 = 1500, KW 50 = 1800 Minuten; keine Meldung | AC-04.9; E9, E11 |
 
+*Ergänzt mit #74 (10.12.2026):* TC-I-OBF-54 bis 81 (dazu später TC-I-OBF-82) für Gestaltung, Navigation,
+Dashboard, Tabellen, Erreichbarkeit in der Mindestgröße und Tastatur. Sie nutzen dieselben
+Hilfen; neu ist `fenster_darstellen` in `tests/oberflaeche_hilfen.py`. Es zeigt das Fenster
+kurz in einer festen Größe, weil Tk Fokus, Scrollleisten und Größen nur für dargestellte
+Fenster berechnet. Die Tests prüfen messbare Eigenschaften (Stile, Farben, Kontrast nach
+WCAG, Texte, Füllung des Balkens, Sichtbarkeit und Größe von Elementen, Tastenwirkung).
+**Sie sind kein Nachweis für die gestalterische Qualität und ersetzen keine Bedienprüfung
+durch einen Menschen.** Die Testfälle hat Claude Code vorgeschlagen und umgesetzt; die
+Bestätigung durch mich ist offen.
+
+| ID | Eingabe / Ablauf | Erwartung | Bezug |
+|---|---|---|---|
+| TC-I-OBF-54 | `gestaltung.stile_einrichten` | Design `clam`; Standardschrift = gewählte Familie in `SCHRIFT_NORMAL`; Stile `Primaer.TButton` (Akzent), `Gefahr.TButton` (Fehlerfarbe), `Karte.TFrame`, Zeilenhöhe der Tabellen; Reiterleiste `Seiten.TNotebook.Tab` ohne Layout | #74 AK 5, AK 6 |
+| TC-I-OBF-55 | Kontrast aller Paare aus Textfarbe und Hintergrund | jeweils mindestens 4,5 : 1 (WCAG 2.1, Stufe AA) | #74 AK 6 |
+| TC-I-OBF-56 | `kategorie_farbe` für die vier Kategorien | vier verschiedene Farben | #74; E3 |
+| TC-I-OBF-57 | Bilder laden mit einem anderen Arbeitsverzeichnis | Icon (16 und 256 px) und drei Navigationssymbole (20 px) werden in der richtigen Größe gefunden | #74 AK 7 |
+| TC-I-OBF-58 | `anwendungsicon_setzen` (`iconphoto` ersetzt) | genau ein Aufruf mit den Größen 16, 32, 48 und 256 px, als Standard auch für weitere Fenster | #74 AK 7 |
+| TC-I-OBF-59 | `Tabelle` leer, dann mit Zeilen | Hinweistext nur bei leerer Liste sichtbar | #74; AC-05.4 |
+| TC-I-OBF-60 | `Tabelle.zeilen_setzen` mit Werten und Zeilenkennung | Werte und Kennung unverändert; Zeilen abwechselnd hinterlegt | #74 AK 5 |
+| TC-I-OBF-61 | Name mit 50 Zeichen in der Namensspalte | Mindestbreite der Spalte größer als die gemessene Textbreite | #74 AK 8; E14, NAME-G1 |
+| TC-I-OBF-62 | Liste mit 1 Zeile, dann mit 31 Zeilen und einem Namen mit 50 Zeichen | Scrollleisten erst bei Bedarf; letzte Zeile über die Scrollleiste erreichbar | #74 AK 8, AK 9 |
+| TC-I-OBF-63 | `Fortschrittsbalken.anzeigen` ohne Ziel, 0 %, 53 %, 100 %, 111 % | leer, leer, 53 % gefüllt (Akzent), voll (Erfolgsfarbe), voll (nie über 100 %) | #74 AK 4; E20, VGL-G1 bis G3 |
+| TC-I-OBF-64 | `karte_erzeugen` und `kennzahl_erzeugen` | Karte mit genau einem Titel; Kennzahl mit Wert und Erklärung | #74 AK 1, AK 3 |
+| TC-I-OBF-65 | `Hauptfenster` erzeugen | Logo und Titel; drei Navigationsknöpfe mit Text, Symbol und unterstrichenem Anfangsbuchstaben; Start im Bereich „Aktivität eintragen“, nur dieser hervorgehoben; Wochenübersicht schon gefüllt | #74 AK 2; NFR-01 |
+| TC-I-OBF-66 | Navigationsknöpfe der Reihe nach anklicken | Bereich wechselt; genau der aktive Bereich ist hervorgehoben | #74 AK 2 |
+| TC-I-OBF-67 | Alt+W, Alt+M, Alt+A, Strg+Tab, Strg+Umschalt+Tab | erwarteter Bereich; Navigation folgt | #74 AK 10 |
+| TC-I-OBF-68 | Eingabetaste in den Feldern Modulname, Dauer und Wochenziel | Modul angelegt, Eintrag gespeichert, Ziel 3:00 h; keine Meldung | #74 AK 10, AK 11 |
+| TC-I-OBF-69 | Fenstergröße nach dem Start | Mindestgröße 720 × 560, Startgröße 980 × 680; Notizbuch mit Stil `Seiten.TNotebook` | #74 AK 9 |
+| TC-I-OBF-70 | Mindestgröße 720 × 560 mit vielen langen Modulen und vielen Einträgen; jeden Bereich öffnen | alle Knöpfe, Felder, Auswahlen und Listen dargestellt und ganz im Fenster; Wochenzeile nicht abgeschnitten | #74 AK 8, AK 9; E11 |
+| TC-I-OBF-71 | `Hauptfenster` erzeugen (`iconphoto` ersetzt) | eigenes Anwendungsicon gesetzt | #74 AK 7 |
+| TC-I-OBF-72 | Woche ohne Ziel; danach Woche mit Ziel 3 h ohne Lernzeit | „0:45 h“, „–“, „–“, „–“ und leerer Balken, Hinweis „Kein Wochenziel festgelegt“; danach „0:00 h“, „3:00 h“, „3:00 h“, „0 %“, Balken leer | #74 AK 3, AK 4; AC-04.6 |
+| TC-I-OBF-73 | Ziel 3 h; Lernzeit 95, dann +85, dann +20 Minuten | „53 %“ (Balken 53 %); „✓ 100 %“ und „Ziel erreicht“; „✓ 111 %“ und „Ziel erreicht“, Balken voll | #74 AK 4; AC-04.3, 04.4, 04.22; E20 |
+| TC-I-OBF-74 | über die Oberfläche speichern, Eintrag löschen („Ja“), Ziel auf 2 ändern, Ziel löschen („Ja“) | „✓ 100 %“; wieder „53 %“; „79 %“ bei 2:00 h; danach „–“ und leerer Balken, Hinweis ohne Ziel; keine Meldung | #74 AK 4, AK 11; AC-05.5, 07.1, 04.13, 04.11 |
+| TC-I-OBF-75 | 31 Module mit Lernzeit, eines mit 50 Zeichen | alle in der Reihenfolge des Anlegens; Namensspalte breiter als der längste Name; alle vier Kategorien mit Farbmarke | #74 AK 8; AC-05.2, 05.4; E22, E14 |
+| TC-I-OBF-76 | leere Woche, dann 40 Einträge mit einem Modulnamen aus 50 Zeichen | Hinweis „Für diese Woche sind noch keine Einträge vorhanden.“, danach ausgeblendet; alle 40 Einträge nach Datum sortiert; Modulspalte breiter als der Name | #74 AK 8, AK 11; E21, AC-05.4, E14 |
+| TC-I-OBF-77 | Tab-Reihenfolge im Bereich „Aktivität eintragen“ | Datum → Dauer → Kategorie → Modul → Speichern; Speichern mit Stil `Primaer`, Löschen mit Stil `Gefahr` | #74 AK 5, AK 10 |
+| TC-I-OBF-78 | Modulbereich ohne Module, dann 60 Module mit je 50 Zeichen anlegen | „Noch keine Module“ und Hinweis „Noch keine Module angelegt.“; nach dem ersten „1 Modul“, am Ende „60 Module“; alle in der Reihenfolge des Anlegens, Namensspalte breiter als der Name, letztes Modul sichtbar, Scrollleiste vorhanden; Anlegen mit Stil `Primaer` | #74 AK 8; E22, E14 |
+| TC-I-OBF-79 (*ergänzt nach der Sichtprüfung der Bildschirmfotos*) | Mindestgröße 720 × 560 mit vielen Daten und dem längsten Zielsatz („Ziel erreicht …“) | keine Beschriftung abgeschnitten (auch Navigation); sichtbare Zeilen: Einträge ≥ 3, Lernzeit je Modul ≥ 3, alle 4 Kategorien, Module ≥ 3; Kategorieliste ohne waagerechte Scrollleiste | #74 AK 3, AK 8, AK 9 |
+| TC-I-OBF-80 | `kopf_ergaenzen` und `umbrechen` in einer schmalen Karte | Element rechts in der Titelzeile; langer Satz bricht an der Breite um | #74 AK 5, AK 9 |
+| TC-I-OBF-81 | `font.families` ohne Segoe UI (ersetzt); unbekannte Kategorie | Standardschrift von Tk; neutrale graue Marke | #74 AK 6 |
+| TC-I-OBF-82 (*ergänzt nach dem Befund in den Bildschirmfotos, vor der Korrektur*) | Fenster 980 × 680; Ziel 3 h speichern; im Bereich „Aktivität eintragen“ 180 Minuten Lernen speichern, zurück zur Wochenübersicht; Fenster auf 1100 × 700; Ziel auf 6 h ändern | Spur jeweils so lang wie die Leinwand (> 300 px); bei ✓ 100 % auch die Füllung; bei 6 h Füllung halb so lang, „50 %“ | #74 AK 4; E20 |
+
 ### 6.3 Zuordnung zu den Issues
 
 | Issue | Testfälle (zuerst schreiben) |
@@ -467,6 +512,7 @@ und TC-I-OBF-25 bis 52, also die 31 neuen Testmethoden von #26).
 | #52 Zielvergleich | TC-U-VGL-01 bis 03, TC-I-UEB-05 bis 09. *Seit #52* alle ausgeführt. |
 | #22 Wochenübersicht | TC-I-UEB-01 bis 04, 10 bis 13, TC-I-DB-03; dazu TC-I-UEB-14 bis 17 (ergänzt mit #22; *vor TC-I-UEB-17:* 14 bis 16). *Seit #22* alle ausgeführt. |
 | #25, #26 Oberfläche | TC-U-FMT-01, 02; Systemtests ST-01 bis ST-10. *Seit #25:* für #25 TC-U-FMT-02 und TC-I-OBF-01 bis 24 (ergänzt mit #25), alle ausgeführt; TC-U-FMT-01 gehört zu #26; die Systemtests sind noch nicht ausgeführt. *Seit #26:* für #26 TC-U-FMT-01, dazu TC-U-FMT-03, 04 und TC-I-OBF-25 bis 52 (ergänzt mit #26) und TC-I-OBF-53 (ergänzt nach der Prüfung von #26), alle ausgeführt; TC-I-OBF-19 und 22 angepasst. Die Systemtests sind noch nicht ausgeführt (#28). |
+| #74 Gestaltung der Oberfläche | TC-U-FMT-05, 06 und TC-I-OBF-54 bis 81 (ergänzt mit #74) und TC-I-OBF-82 (ergänzt nach dem Befund zum Fortschrittsbalken), alle ausgeführt; TC-I-OBF-79 und 81 sind nach der ersten grünen Fassung entstanden, TC-I-OBF-82 nach dem Befund zum Fortschrittsbalken (siehe Testläufe). Die übrigen TC-I-OBF müssen unverändert bestehen (#74 AK 11). Sichtprüfung und Bedienprüfung durch mich sind offen. |
 
 ## 7. System- und Abnahmetests (manuell)
 
@@ -560,10 +606,10 @@ Ruff vor jedem Pull Request; jeder Befund wird einzeln bewertet
 
 ## 12. Umfang und Stand
 
-| Stufe | geplant | ausgeführt (Stand 09.12.2026) |
+| Stufe | geplant | ausgeführt (Stand 10.12.2026; *bis #74:* 09.12.2026) |
 |---|---|---|
-| Unit (TC-U) | 52 Testfälle, viele mit mehreren Werten (47 in der ersten Fassung; TC-U-KW-06 bis 08 mit #51, TC-U-KAT-01 mit #19, TC-U-ZIE-09 mit #21 ergänzt) | 51 (TC-U-NAM-01 bis 06, TC-U-DAU-01 bis 13, TC-U-DAT-01 bis 10, TC-U-KW-01 bis 08, TC-U-KAT-01, TC-U-ZIE-01 bis 09, TC-U-VGL-01 bis 03, TC-U-FMT-02); *bis #52:* 47; *bis #25:* 50. *Seit #26:* TC-U-FMT-03 und 04 ergänzt, also 54 geplant; TC-U-FMT-01, 03 und 04 ausgeführt, also 54 ausgeführt |
-| Integration (TC-I) | 75 Testfälle (60 in der ersten Fassung; TC-I-MOD-10 und 11 mit #8, TC-I-DB-07, TC-I-DB-08 und TC-I-ARC-02 mit #23, TC-I-DB-09 mit #19, TC-I-AKT-19 mit #24, TC-I-ZIE-14, 15, TC-I-DB-10 und 11 mit #21, TC-I-UEB-14 bis 17 mit #22 ergänzt; *vor TC-I-UEB-16:* 73; *vor TC-I-UEB-17:* 74) | 75 (TC-I-MOD-01 bis 11, TC-I-AKT-01 bis 19, TC-I-ZIE-01 bis 15, TC-I-UEB-01 bis 17, TC-I-DB-01 bis 11, TC-I-ARC-01 und 02); *bis #22:* 57; *vor TC-I-UEB-16:* 68; *vor TC-I-UEB-17:* 69; *bis #52:* 70. *Seit #25:* zusätzlich TC-I-OBF-01 bis 24 geplant und ausgeführt (Oberfläche, `main`), also 99 geplant und 99 ausgeführt. *Seit #26:* zusätzlich TC-I-OBF-25 bis 52, also 127 geplant und 127 ausgeführt; nach der Prüfung von #26 zusätzlich TC-I-OBF-53, also 128 geplant und 128 ausgeführt |
+| Unit (TC-U) | 52 Testfälle, viele mit mehreren Werten (47 in der ersten Fassung; TC-U-KW-06 bis 08 mit #51, TC-U-KAT-01 mit #19, TC-U-ZIE-09 mit #21 ergänzt) | 51 (TC-U-NAM-01 bis 06, TC-U-DAU-01 bis 13, TC-U-DAT-01 bis 10, TC-U-KW-01 bis 08, TC-U-KAT-01, TC-U-ZIE-01 bis 09, TC-U-VGL-01 bis 03, TC-U-FMT-02); *bis #52:* 47; *bis #25:* 50. *Seit #26:* TC-U-FMT-03 und 04 ergänzt, also 54 geplant; TC-U-FMT-01, 03 und 04 ausgeführt, also 54 ausgeführt. *Seit #74:* TC-U-FMT-05 und 06 ergänzt und ausgeführt, also 56 geplant und 56 ausgeführt |
+| Integration (TC-I) | 75 Testfälle (60 in der ersten Fassung; TC-I-MOD-10 und 11 mit #8, TC-I-DB-07, TC-I-DB-08 und TC-I-ARC-02 mit #23, TC-I-DB-09 mit #19, TC-I-AKT-19 mit #24, TC-I-ZIE-14, 15, TC-I-DB-10 und 11 mit #21, TC-I-UEB-14 bis 17 mit #22 ergänzt; *vor TC-I-UEB-16:* 73; *vor TC-I-UEB-17:* 74) | 75 (TC-I-MOD-01 bis 11, TC-I-AKT-01 bis 19, TC-I-ZIE-01 bis 15, TC-I-UEB-01 bis 17, TC-I-DB-01 bis 11, TC-I-ARC-01 und 02); *bis #22:* 57; *vor TC-I-UEB-16:* 68; *vor TC-I-UEB-17:* 69; *bis #52:* 70. *Seit #25:* zusätzlich TC-I-OBF-01 bis 24 geplant und ausgeführt (Oberfläche, `main`), also 99 geplant und 99 ausgeführt. *Seit #26:* zusätzlich TC-I-OBF-25 bis 52, also 127 geplant und 127 ausgeführt; nach der Prüfung von #26 zusätzlich TC-I-OBF-53, also 128 geplant und 128 ausgeführt. *Seit #74:* zusätzlich TC-I-OBF-54 bis 81, also 156 geplant und 156 ausgeführt; nach dem Befund zum Fortschrittsbalken zusätzlich TC-I-OBF-82, also 157 geplant und 157 ausgeführt |
 | System (ST) | 10 | 0 |
 | Abnahme (AT) | 65 | 0 |
 | Qualität (NT) | 4 | 0 |
@@ -778,3 +824,17 @@ Systemtests (#26). Ergebnisse und Gegenproben stehen in
   bleibt); er ist **nach** der Implementierung entstanden und bestand sofort, eine
   Gegenprobe steht in den Testläufen (Lauf 23). Abschnitt 12: Integration 128 geplant,
   128 ausgeführt.
+- **10.12.2026 (Issue #74):** TC-U-FMT-05 und 06 (Abschnitt 6.1) und TC-I-OBF-54 bis 81
+  (Abschnitt 6.2a) ergänzt und ausgeführt; Hinweis, dass diese Tests keine gestalterische
+  Qualität und keine Bedienprüfung nachweisen. TC-I-OBF-79 ist nach der Sichtprüfung der
+  Bildschirmfotos entstanden, TC-I-OBF-81 nach der Überdeckungsmessung (siehe Testläufe).
+  Kopf, Issue-Zuordnung (#74) und Abschnitt 12 aktualisiert (Unit 56 geplant,
+  56 ausgeführt; Integration 156 geplant, 156 ausgeführt). Kein bestehender Testfall
+  geändert. Die Testfälle hat Claude Code vorgeschlagen und umgesetzt; die Bestätigung
+  durch mich ist offen.
+- **10.12.2026 (Issue #74, Fortschrittsbalken):** TC-I-OBF-82 ergänzt: Der Balken war nach
+  einer Aktualisierung in einem anderen Bereich nur 240 Pixel lang (Befund aus der
+  Prüfung der Bildschirmfotos). Der Test entstand vor der Korrektur und schlug zuerst fehl
+  (siehe Testläufe, Lauf 25). Issue-Zuordnung (#74) und Abschnitt 12 aktualisiert
+  (Integration 157 geplant, 157 ausgeführt). Vorschlag von Claude Code; die Bestätigung
+  durch mich ist offen.

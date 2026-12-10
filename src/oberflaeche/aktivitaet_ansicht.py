@@ -5,7 +5,8 @@ die Einträge der angezeigten Woche. Prüfen, Speichern und Löschen
 übernimmt der AktivitaetService (REQ-02, REQ-03, REQ-07, ADR-004);
 lehnt er eine Eingabe ab, zeigt die Ansicht seine Meldung mit dialoge
 an. Nach jeder Änderung lässt sie das Hauptfenster die Woche neu
-anzeigen (woche_anzeigen, E23).
+anzeigen (woche_anzeigen, E23). Seit #74 mit Karten und Tabelle aus
+bausteine.
 """
 from datetime import date
 from tkinter import StringVar, Widget, ttk
@@ -19,21 +20,22 @@ from ..logik.aktivitaeten import (
 )
 from ..logik.module import ModulService
 from . import dialoge
+from .bausteine import Tabelle, karte_erzeugen, kopf_ergaenzen
 from .formatierung import datum_text_erzeugen
+from .gestaltung import ABSTAND, ABSTAND_KARTEN, ABSTAND_KLEIN
 
-# Abstand zwischen Bedienelementen in Pixeln
-ABSTAND = 6
-
-# Sichtbare Zeilen der Liste der Einträge
+# Sichtbare Zeilen der Liste der Einträge, wenn genug Platz ist
 ZEILEN_EINTRAEGE = 6
 
-# Spalten der Liste: Tk-Name, Überschrift, Breite in Pixeln (E21)
+# Spalten der Liste: Tk-Name, Überschrift, Breite in Pixeln,
+# Ausrichtung (E21); Minuten rechtsbündig
 SPALTEN = (
-    ("datum", "Datum", 90),
-    ("dauer", "Dauer (Minuten)", 110),
-    ("kategorie", "Kategorie", 100),
-    ("modul", "Modul", 200),
+    ("datum", "Datum", 96, "w"),
+    ("dauer", "Dauer (Minuten)", 116, "e"),
+    ("kategorie", "Kategorie", 96, "w"),
+    ("modul", "Modul", 150, "w"),
 )
+LEER_TEXT = "Für diese Woche sind noch keine Einträge vorhanden."
 
 
 class AktivitaetAnsicht:
@@ -55,20 +57,14 @@ class AktivitaetAnsicht:
         # Angezeigte Einträge, Schlüssel ist die Zeile der Liste
         # (Text der aktivitaet_id)
         self._eintraege: Dict[str, Aktivitaet] = {}
-        self._rahmen = ttk.Frame(eltern, padding=2 * ABSTAND)
+        self._rahmen = ttk.Frame(eltern)
         self._rahmen.pack(fill="both", expand=True)
-        self._rahmen.columnconfigure(0, weight=1)
-        self._rahmen.rowconfigure(2, weight=1)
         self._eingabe_aufbauen()
         self._status = ttk.Label(
             self._rahmen, name="aktivitaet_status", style="Erfolg.TLabel"
         )
-        self._status.grid(row=1, column=0, sticky="w", pady=(ABSTAND, 0))
+        self._status.pack(anchor="w", pady=ABSTAND)
         self._liste_aufbauen()
-        ttk.Label(
-            self._rahmen, style="Hinweis.TLabel",
-            text="Module legst du im Bereich „Module“ an.",
-        ).grid(row=3, column=0, sticky="w", pady=(ABSTAND, 0))
         self.module_aktualisieren()
         self._dauer_eingabe.focus_set()
 
@@ -96,96 +92,85 @@ class AktivitaetAnsicht:
         Parameter:
             eintraege: Einträge aus der Wochenuebersicht.
         """
-        self._liste.delete(*self._liste.get_children())
-        self._eintraege = {}
-        for eintrag in eintraege:
-            zeile = str(eintrag.aktivitaet_id)
-            self._eintraege[zeile] = eintrag
-            self._liste.insert(
-                "", "end", iid=zeile,
-                values=(
-                    datum_text_erzeugen(eintrag.datum),
-                    str(eintrag.dauer_minuten),
-                    eintrag.kategorie,
-                    eintrag.modulname or "",
-                ),
-            )
+        self._eintraege = {
+            str(eintrag.aktivitaet_id): eintrag for eintrag in eintraege
+        }
+        self._tabelle.zeilen_setzen([
+            (zeile, (
+                datum_text_erzeugen(eintrag.datum),
+                str(eintrag.dauer_minuten),
+                eintrag.kategorie,
+                eintrag.modulname or "",
+            ))
+            for zeile, eintrag in self._eintraege.items()
+        ])
 
     def _eingabe_aufbauen(self) -> None:
-        bereich = ttk.Labelframe(
-            self._rahmen, text="Neue Aktivität", padding=ABSTAND
-        )
-        bereich.grid(row=0, column=0, sticky="ew")
-        self._datum_eingabe = ttk.Entry(
-            bereich, name="datum_eingabe", width=12
-        )
+        """Karte mit den vier Feldern und der Schaltfläche Speichern."""
+        karte, bereich = karte_erzeugen(self._rahmen, "Neue Aktivität")
+        karte.pack(fill="x")
+        bereich.columnconfigure((0, 1), weight=1, uniform="feld")
+        self._datum_eingabe = ttk.Entry(bereich, name="datum_eingabe")
         # Vorbelegt mit heute; die meisten Einträge betreffen den
         # aktuellen Tag (NFR-01).
         self._datum_eingabe.insert(
             0, datum_text_erzeugen(self._heute_liefern())
         )
-        self._dauer_eingabe = ttk.Entry(
-            bereich, name="dauer_eingabe", width=12
-        )
+        self._dauer_eingabe = ttk.Entry(bereich, name="dauer_eingabe")
         self._kategorie = StringVar(bereich, value=KATEGORIE_LERNEN)
         kategorie_auswahl = ttk.Combobox(
             bereich, name="kategorie_auswahl", values=KATEGORIEN,
-            textvariable=self._kategorie, state="readonly", width=12,
+            textvariable=self._kategorie, state="readonly",
         )
         self._modul_auswahl = ttk.Combobox(
-            bereich, name="modul_auswahl", state="readonly", width=30
+            bereich, name="modul_auswahl", state="readonly"
         )
-        # Zwei Felder je Zeile, damit unter der Eingabe Platz für die
-        # Liste der Einträge bleibt
+        # Zwei Felder je Zeile, Beschriftung über dem Feld; die Felder
+        # entstehen in der Reihenfolge der Tab-Taste.
         felder = (
-            ("Datum (TT.MM.JJJJ):", self._datum_eingabe, 0, 0),
-            ("Dauer in Minuten:", self._dauer_eingabe, 0, 2),
-            ("Kategorie:", kategorie_auswahl, 1, 0),
-            ("Modul (nur bei Lernen):", self._modul_auswahl, 1, 2),
+            ("Datum (TT.MM.JJJJ)", self._datum_eingabe, 0, 0),
+            ("Dauer in Minuten", self._dauer_eingabe, 0, 1),
+            ("Kategorie", kategorie_auswahl, 2, 0),
+            ("Modul (nur bei Lernen)", self._modul_auswahl, 2, 1),
         )
         for text, eingabe, zeile, spalte in felder:
-            ttk.Label(bereich, text=text).grid(
-                row=zeile, column=spalte, sticky="w",
-                padx=(ABSTAND * 2 if spalte else 0, ABSTAND),
-                pady=ABSTAND // 2,
+            abstand = (0, ABSTAND_KARTEN) if spalte == 0 else (0, 0)
+            ttk.Label(bereich, text=text, style="Feld.TLabel").grid(
+                row=zeile, column=spalte, sticky="w", padx=abstand,
+                pady=(ABSTAND if zeile else 0, ABSTAND_KLEIN),
             )
             eingabe.grid(
-                row=zeile, column=spalte + 1, sticky="w", pady=ABSTAND // 2
+                row=zeile + 1, column=spalte, sticky="ew", padx=abstand
             )
             eingabe.bind("<Return>", self._speichern_klicken)
+        ttk.Label(
+            bereich, style="KarteHinweis.TLabel",
+            text="Module legst du im Bereich „Module“ an.",
+        ).grid(row=4, column=0, sticky="w", pady=(ABSTAND_KARTEN, 0))
         ttk.Button(
             bereich, name="speichern_knopf", text="Speichern",
-            command=self._speichern_klicken,
-        ).grid(row=2, column=1, sticky="w", pady=(ABSTAND, 0))
+            style="Primaer.TButton", command=self._speichern_klicken,
+        ).grid(row=4, column=1, sticky="e", pady=(ABSTAND_KARTEN, 0))
         self._kategorie.trace_add("write", self._kategorie_geaendert)
 
     def _liste_aufbauen(self) -> None:
-        bereich = ttk.Labelframe(
-            self._rahmen, text="Einträge der angezeigten Woche",
-            padding=ABSTAND,
+        """Karte mit der Tabelle der Einträge und dem Löschknopf."""
+        karte, bereich = karte_erzeugen(
+            self._rahmen, "Einträge der angezeigten Woche"
         )
-        bereich.grid(row=2, column=0, sticky="nsew", pady=(ABSTAND, 0))
-        bereich.columnconfigure(0, weight=1)
-        bereich.rowconfigure(0, weight=1)
-        self._liste = ttk.Treeview(
-            bereich, name="eintrag_liste",
-            columns=[name for name, _, _ in SPALTEN], show="headings",
-            selectmode="browse", height=ZEILEN_EINTRAEGE,
-        )
-        for name, ueberschrift, breite in SPALTEN:
-            self._liste.heading(name, text=ueberschrift, anchor="w")
-            self._liste.column(name, width=breite, anchor="w")
-        self._liste.grid(row=0, column=0, sticky="nsew")
-        leiste = ttk.Scrollbar(
-            bereich, orient="vertical", command=self._liste.yview
-        )
-        leiste.grid(row=0, column=1, sticky="ns")
-        self._liste.configure(yscrollcommand=leiste.set)
-        ttk.Button(
-            bereich, name="loeschen_knopf",
-            text="Ausgewählten Eintrag löschen",
+        karte.pack(fill="both", expand=True)
+        # Der Knopf steht in der Titelzeile; die Tabelle behält auch im
+        # kleinen Fenster mehrere Zeilen (TC-I-OBF-79).
+        kopf_ergaenzen(karte, ttk.Button(
+            karte, name="loeschen_knopf",
+            text="Ausgewählten Eintrag löschen", style="Gefahr.TButton",
             command=self._loeschen_klicken,
-        ).grid(row=1, column=0, sticky="w", pady=(ABSTAND, 0))
+        ))
+        self._tabelle = Tabelle(
+            bereich, "eintrag_liste", SPALTEN, ZEILEN_EINTRAEGE, LEER_TEXT,
+            namensspalte="modul",
+        )
+        self._liste = self._tabelle.liste()
 
     def _kategorie_geaendert(self, *_argumente: object) -> None:
         """Sperrt die Modulauswahl außer bei Lernen (AC-03.4, E4)."""
