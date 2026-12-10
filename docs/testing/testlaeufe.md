@@ -5590,6 +5590,240 @@ Arbeitsstand von Lauf 24, also **vor** der Korrektur des Fortschrittsbalkens (21
 - System- und Abnahmetests (#28) und die formale Messung der nichtfunktionalen
   Anforderungen (#29) stehen weiter aus. Die automatisierten Tests und diese
   Bedienprüfung ersetzen sie nicht.
+- *Seit 10.12.2026 (nachgetragen mit #27):* Den korrigierten Balken und meine
+  Kontrollläufe mit 213 Tests siehe den folgenden Abschnitt.
+
+### Eigene Kontrollläufe und abschließende persönliche Prüfung zu #74 (10.12.2026, nach meinen Angaben)
+
+*Nachgetragen am 10.12.2026 mit #27.* Die Angaben stammen von mir; Claude Code hat sie nur
+eingetragen. Die Konsolenausgaben sind hier nicht abgelegt. Diese Prüfungen betreffen den
+Stand **nach** der Korrektur des Fortschrittsbalkens (213 Tests), die Prüfungen B1 bis B6
+oben den Stand **davor**.
+
+**Eigener Kontrolllauf vor dem Commit** (Arbeitsstand von Lauf 25 auf dem Branch
+`professionelles-ui-design-74`):
+
+- 213 von 213 automatisierten Tests bestanden in 69,061 Sekunden;
+- Ruff mit `py -3.9 -m ruff check src tests werkzeuge` ohne Befunde (zum Geltungsbereich
+  bei `werkzeuge/` siehe die Berichtigung bei
+  [Ruff-Lauf 23](#ruff-lauf-23--professionelles-und-modernes-ui-design-issue-74));
+- `git diff --check` ohne Befunde;
+- `lernzeit.db` ist über `.gitignore` von der Versionierung ausgeschlossen.
+
+**Eigener Kontrolllauf nach dem Commit** auf dem Implementierungscommit `47a2725`, vor dem
+Merge: 213 von 213 Tests in 46,224 Sekunden; Ruff: `All checks passed!`.
+
+**Abschließende persönliche Prüfung** in einer separaten Testkopie; alle fünf Punkte
+erfolgreich:
+
+| Nr. | Prüfpunkt | AK von #74 |
+|---|---|---|
+| P1 | Fortschritt bei 53 % (Balken anteilig gefüllt) | 4 |
+| P2 | Fortschritt bei 100 % (Balken ganz gefüllt) | 4 |
+| P3 | Fortschritt bei 114 % (tatsächlicher Wert, Balken ganz gefüllt) | 4 |
+| P4 | Balken nach einer Änderung der Fenstergröße | 4 |
+| P5 | Gestaltungskonzept persönlich bestätigt | – (Grundlage für AK 1, 5 und 6; keine Prüfung der Umsetzung dieser AK) |
+
+**Merge:** Pull Request #75 ist als `b831eee` in `main` gemergt; mein lokales `main` ist
+auf diesem Stand, das Arbeitsverzeichnis war danach sauber.
+
+**Abgrenzung:**
+
+- Persönlich geprüft sind damit AK 4 (P1 bis P4), AK 7 (B6), AK 10 (B5) und AK 11
+  teilweise (B1 bis B4). Für AK 1 bis 3, 5, 6, 8 und 9 ist keine persönliche Prüfung
+  eingetragen; die Bestätigung des Konzepts (P5) ersetzt sie nicht.
+- Nicht eingetragen sind eine Sichtprüfung aller 15 neuen Bildschirmfotos, die
+  Bestätigung der Testfälle TC-U-FMT-05, 06 und TC-I-OBF-54 bis 82, eine eigene
+  Überdeckungsmessung, ein vollständiges persönliches Code-Review und eine direkte
+  Prüfung des Datenbankinhalts.
+- System- und Abnahmetests (#28) und die Messung der nichtfunktionalen Anforderungen
+  (#29) stehen weiter aus.
+
+## Lauf 26 – README-Prüfung (Issue #27)
+
+| Merkmal | Wert |
+|---|---|
+| Datum | 10.12.2026, 17:21 bis 17:24 Uhr (frische Kopie), 17:29 bis 17:30 Uhr (Projekt) |
+| Branch | `readme-installation-bedienung-27` (von `main` auf `b831eee`) |
+| Geprüfter Stand | frische Kopie von `b831eee` aus GitHub; im Projekt `b831eee` plus die noch nicht committeten Änderungen an README und Dokumentation zu #27; `src/` und `tests/` unverändert |
+| Art des Laufs | von Claude Code auf meinem Windows-PC ausgeführt und gesteuert; **keine** Prüfung durch einen Menschen |
+| Umgebung | Windows 11, Python 3.9.1, Tk 8.6, SQLite 3.33.0, Ruff 0.17.6 |
+| Bezug | Issue #27, AK 1 bis 8 |
+| Gesamtergebnis | alle geprüften Schritte des README wie beschrieben; 213 von 213 Tests in der Kopie, in einer frischen virtuellen Umgebung und im Projekt; Ruff ohne Befunde |
+| Laufzeit | Tests: Kopie 21,880 Sekunden, virtuelle Umgebung 22,137 Sekunden, Projekt 23,452 Sekunden |
+
+### Vorgehen
+
+Claude Code hat das Repository mit `git clone` in einen leeren Ordner außerhalb des
+Projekts kopiert (Stand `b831eee`, ohne `lernzeit.db`) und dort die Befehle und Abläufe
+des **neuen** README ausgeführt. Die Kopie enthält noch das alte README; geprüft wurden
+die neu beschriebenen Schritte. Die echte `lernzeit.db` im Projekt wurde nicht benutzt
+und nicht verändert. Die Anwendung in der Kopie hat ein Skript über Tkinter-Ereignisse
+bedient; das ist keine Bedienung durch einen Menschen.
+
+### Ergebnisse
+
+| Schritt (README) | Befehl oder Handlung | Tatsächliches Ergebnis |
+|---|---|---|
+| Python prüfen | `py -3.9 --version` | `Python 3.9.1` |
+| Tkinter und SQLite prüfen | Prüfbefehl aus dem README | `Tkinter 8.6 - SQLite 3.33.0` |
+| Kopie holen | `git clone https://github.com/Aboode24/lernzeit-tracker.git` | erfolgreich, Stand `b831eee`, keine `lernzeit.db` |
+| Starten | `py -3.9 -m src.main` im Projektordner der Kopie | Fenster „Lernzeit-Tracker“ nach 2 Sekunden; `lernzeit.db` im Projektordner angelegt |
+| Beenden | Fenster schließen | Prozess beendet mit Exit-Code 0; `git status` sauber (Datenbank ignoriert) |
+| Beispiel (siehe unten) | per Skript in der echten Anwendung (`main()` der Kopie) | alle Werte wie im README |
+| Neustart | erneut starten | alle Werte des Beispiels unverändert |
+| Tests | `py -3.9 -m unittest discover -s tests -t . -v` | `Ran 213 tests in 21.880s`, `OK`, 0 übersprungen |
+| Tests ohne Zusatzpakete | dieselben Tests in einer frischen virtuellen Umgebung (nur pip 20.2.3 und setuptools 49.2.1) | `Ran 213 tests in 22.137s`, `OK`; die Anwendung braucht nur die Standardbibliothek |
+| Ruff fehlt | `python -m ruff` in der frischen Umgebung | `No module named ruff` (Hinweis im README bestätigt) |
+| Ruff | `py -3.9 -m ruff check src tests werkzeuge` und `py -3.9 -m ruff check werkzeuge/bilder_erzeugen.py` | jeweils `All checks passed!` |
+| falscher Ordner | `py -3.9 -m src.main` außerhalb des Projektordners | `No module named 'src'` (Eintrag in „Häufige Probleme“ bestätigt) |
+| fehlende Python-Version | `py -3.8` | `Requested Python version (3.8) not installed, use -0 for available pythons`; das README nennt dieselbe Meldung für 3.9 |
+
+**Beispiel aus dem README:** Start im Bereich „Aktivität eintragen“, Datum mit dem
+heutigen Tag 10.12.2026 vorbelegt. Modul „Mathematik“ angelegt („1 Modul“); 45 Minuten
+Lernen für Mathematik gespeichert; bei Arbeit ist die Modulauswahl gesperrt, 120 Minuten
+Arbeit gespeichert; Wochenziel 3 Stunden („Wochenziel dieser Woche: 3 Stunden“). Die
+Wochenübersicht zeigt KW 50 (07.12.2026 – 13.12.2026), Gelernt `0:45 h`, Wochenziel
+`3:00 h`, Noch offen `2:15 h`, `25 %` und den Satz „Gelernt 0:45 Stunden von 3:00 Stunden,
+noch offen 2:15 Stunden.“; Balken 744 Pixel breit, Füllung 186 Pixel. Lernzeit je Modul:
+Mathematik 45 Minuten; Zeit je Kategorie: Lernen 45, Arbeit 120, Freizeit 0, Sonstiges 0.
+In der Datenbank der Kopie: ein Modul, zwei Aktivitäten, ein Wochenziel (180 Minuten für
+die Woche ab 07.12.2026).
+
+### Endlauf im Projekt
+
+```text
+$ py -3.9 -m unittest discover -s tests -t . -v
+...
+----------------------------------------------------------------------
+Ran 213 tests in 23.452s
+
+OK
+```
+
+0 übersprungen. Ruff siehe
+[Ruff-Lauf 25](#ruff-lauf-25--readme-prüfung-issue-27). `git diff --check` ohne Befunde;
+`git diff --stat -- src tests` leer.
+
+### Nicht geprüft
+
+- die Installation von Python selbst und die Optionen des Installationsprogramms;
+- die Abhilfe bei fehlendem Tkinter;
+- der Weg über ein ZIP-Archiv von GitHub (*seit 10.12.2026:* mit einer selbst erzeugten
+  ZIP-Datei des Arbeitsstands geprüft, siehe Nachprüfung unten; ein ZIP-Download von
+  GitHub selbst bleibt ungeprüft);
+- ein anderer Rechner oder eine frische Windows-Installation;
+- die Prüfung durch eine fremde Person (AK 8 von #27). Eine durch Claude Code gesteuerte
+  technische Prüfung ist keine Prüfung durch eine fremde menschliche Person.
+
+### Nachprüfung nach dem Review durch ChatGPT (R27-01 bis R27-06)
+
+ChatGPT hat das README, die Ruff-Konfiguration und die Dokumentation zu #27 anhand von
+`review-27.txt` geprüft (siehe [KI-Nutzung](../ki-nutzung.md)). Die folgenden Prüfungen
+hat Claude Code am 10.12.2026 zwischen 17:49 und 17:52 Uhr auf meinem Windows-PC
+ausgeführt. `src/`, `tests/` und `ruff.toml` sind unverändert; die drei Testläufe oben
+wurden deshalb nicht wiederholt.
+
+**R27-01 – Geltungsbereich von Ruff.** Mit `--show-files` geprüft:
+
+| Befehl | Geprüfte Dateien | Ergebnis |
+|---|---|---|
+| `py -3.9 -m ruff check src tests` | 45 (25 in `src/`, 20 in `tests/`) | `All checks passed!` |
+| `py -3.9 -m ruff check werkzeuge/bilder_erzeugen.py` | 1 (`werkzeuge\bilder_erzeugen.py`) | `All checks passed!` |
+| `py -3.9 -m ruff check src tests werkzeuge` | 45, also ohne `werkzeuge/` | (zum Vergleich) |
+
+Das README nennt seitdem die ersten beiden Befehle.
+
+**R27-02 – Installation von Ruff.** Frische virtuelle Umgebung mit `py -3.9 -m venv`
+außerhalb des Projekts (nur pip 20.2.3 und setuptools 49.2.1); alle Befehle mit dem
+Interpreter dieser Umgebung (`venv_ruff\Scripts\python.exe`), die vorhandene
+Python-Installation blieb unverändert.
+
+| Befehl | Tatsächliches Ergebnis |
+|---|---|
+| `python -m pip install ruff==0.17.6` | `Using cached ruff-0.17.6-py3-none-win_amd64.whl (10.4 MB)`, `Successfully installed ruff-0.17.6` |
+| `python -m ruff --version` | `ruff 0.17.6` |
+| `python -m ruff check src tests` (im Projektordner) | `All checks passed!` (45 Dateien) |
+| `python -m ruff check werkzeuge/bilder_erzeugen.py` | `All checks passed!` |
+
+Grenze: pip hat die Datei aus seinem lokalen Zwischenspeicher genommen; ein Herunterladen
+aus dem Internet auf einem anderen Rechner ist damit nicht geprüft. pip meldete
+zusätzlich nur einen Hinweis auf eine neuere pip-Version.
+
+**R27-04 – Installation über eine ZIP-Datei (Variante B).** Claude Code hat aus den
+130 versionierten Dateien des Arbeitsstands (einschließlich des neuen README) außerhalb
+des Repositorys die Datei `lernzeit-tracker.zip` erzeugt und in einen leeren Ordner
+entpackt. Die Kopie enthält keine `lernzeit.db`, keinen Ordner `.git`, keine
+`__pycache__`-Ordner, keine virtuelle Umgebung und keine Zugangsdaten; das entpackte
+README ist bytegleich mit dem neuen README. Ergebnisse in der entpackten Kopie
+(17:50 bis 17:51 Uhr), nach den Schritten 3 und 4 und „Anwendung starten und beenden“:
+
+| Schritt | Tatsächliches Ergebnis |
+|---|---|
+| vor dem Start | kein Ordner `.git`, keine `lernzeit.db` |
+| `py -3.9 --version` | `Python 3.9.1` |
+| Prüfbefehl aus Schritt 4 | `Tkinter 8.6 - SQLite 3.33.0` |
+| `py -3.9 -m src.main` | Fenster „Lernzeit-Tracker“ nach etwa 2 Sekunden |
+| eigene Datenbank | `lernzeit.db` im entpackten Projektordner angelegt; Tabellen `modul`, `aktivitaet`, `wochenziel` mit je 0 Zeilen |
+| Beenden (Fenster schließen) | Prozess beendet, Launcher mit Exit-Code 0 |
+
+Die echte `lernzeit.db` im Projekt blieb unverändert (10.12.2026, 17:13:17 Uhr). Die
+Anwendung hat ein Skript gestartet und geschlossen; die ZIP-Prüfung durch Claude Code
+ersetzt nicht die Prüfung durch eine fremde Person (AK 8 bleibt offen).
+
+**R27-05 – Zeichencodierung.** Alle sechs geänderten Dateien sind gültiges UTF-8 ohne
+BOM, mit CRLF-Zeilenenden und ohne fehlerhafte Zeichenfolgen wie `Ã¼`. Die falschen
+Umlaute entstehen nur beim Lesen in Windows PowerShell 5.1 ohne `-Encoding UTF8`: Mit
+`Get-Content README.md -Encoding Default` wird aus „Prüfung“ „PrÃ¼fung“. Die Dateien
+sind deshalb nicht geändert.
+
+**R27-03 und R27-06** betreffen nur Text (Traceability und README); keine eigene Prüfung
+außer der Link- und Dateiprüfung.
+
+### Persönliche README-Prüfung und eigener Kontrolllauf zu #27 (10.12.2026, nach meinen Angaben)
+
+Die Angaben stammen von mir; Claude Code hat sie nur eingetragen. Die Konsolenausgabe ist
+hier nicht abgelegt.
+
+**Vorgehen:** Ich habe selbst eine separate temporäre Projektkopie aus den versionierten
+Dateien einschließlich des aktuellen README erstellt und darin nach dem README gearbeitet.
+Danach bin ich mit `Pop-Location` in das eigentliche Repository zurückgekehrt.
+Systemvoraussetzungen: Python 3.9.1, Tkinter 8.6, SQLite 3.33.0.
+
+**Persönliche Prüfpunkte** (alle erfolgreich):
+
+| Nr. | Prüfpunkt | AK von #27 |
+|---|---|---|
+| R1 | Python-Version und Voraussetzungen geprüft | 1, 2 |
+| R2 | Anwendung nach dem README gestartet | 3 |
+| R3 | Modul „Mathematik“ angelegt | 4 |
+| R4 | 45 Minuten Lernen für Mathematik gespeichert | 4 |
+| R5 | 120 Minuten Arbeit gespeichert | 4 |
+| R6 | Wochenziel auf 3 Stunden festgelegt | 4 |
+| R7 | Wochenübersicht: Gelernt 0:45 h, Wochenziel 3:00 h, Noch offen 2:15 h, Fortschritt 25 % | 4 |
+| R8 | Daten nach dem Neustart erhalten | 3, 4 |
+| R9 | README verständlich und nachvollziehbar (meine eigene Einschätzung) | 7 |
+
+**Eigener automatisierter Kontrolllauf** in dieser Kopie mit
+`py -3.9 -m unittest discover -s tests -t . -v`: 213 von 213 Tests bestanden in
+20,299 Sekunden, keine fehlgeschlagenen und keine übersprungenen Tests (AK 5).
+
+**Eigene statische Prüfung** (AK 6): `py -3.9 -m ruff check src tests` und
+`py -3.9 -m ruff check werkzeuge/bilder_erzeugen.py`, jeweils `All checks passed!`.
+
+ChatGPT hat die vollständige Konsolenausgabe kontrolliert und die neun Prüfpunkte
+ausgewertet; ChatGPT hat die Anwendung nicht selbst ausgeführt (siehe
+[KI-Nutzung](../ki-nutzung.md)).
+
+**Abgrenzung:**
+
+- Meine Prüfung lief auf meinem eigenen Rechner mit der vorhandenen Python-Installation.
+  Nicht geprüft sind weiterhin eine Neuinstallation von Python, die Abhilfe bei fehlendem
+  Tkinter, ein ZIP-Download von GitHub und ein fremder Rechner.
+- Als Projektinhaber bin ich keine fremde Person. **AK 8 bleibt offen**, bis eine fremde
+  Person die Anwendung nur mit dem README installiert und gestartet hat.
+- System- und Abnahmetests (#28) und die Messung der nichtfunktionalen Anforderungen
+  (#29) ersetzt diese Prüfung nicht.
 
 ## Statische Prüfung mit Ruff
 
@@ -6144,6 +6378,16 @@ Zeilenumbrüche. Zusätzlich im Review gefunden: Eine vorhandene Zeile mit 80 Ze
 72 Zeichen wurden gekürzt. `werkzeuge/` liegt außerhalb des Geltungsbereichs des
 Coding-Standards (wie `docs/design/diagramme_erzeugen.py`), wurde aber mitgeprüft.
 
+*Berichtigt am 10.12.2026 (#27):* Der letzte Satz stimmt nicht. `ruff.toml` begrenzt die
+Prüfung mit `include = ["src/**/*.py", "tests/**/*.py"]`. Ruff überspringt `werkzeuge/`
+deshalb auch dann, wenn der Ordner im Befehl steht: `py -3.9 -m ruff check werkzeuge`
+meldet `warning: No Python files found under the given path(s)`. Erst die ausdrückliche
+Angabe der Datei prüft sie; `py -3.9 -m ruff check werkzeuge/bilder_erzeugen.py` ergab am
+10.12.2026 `All checks passed!` ([Ruff-Lauf 25](#ruff-lauf-25--readme-prüfung-issue-27)).
+Dasselbe gilt für Ruff-Lauf 24 und für die Angabe „Ruff auf `src`, `tests` und
+`werkzeuge`“ in meinen Kontrollläufen zu #74: Geprüft wurden dabei `src` und `tests`.
+`ruff.toml` bleibt unverändert.
+
 ### Ruff-Lauf 24 – Korrektur des Fortschrittsbalkens (Issue #74)
 
 | Merkmal | Wert |
@@ -6156,6 +6400,32 @@ Coding-Standards (wie `docs/design/diagramme_erzeugen.py`), wurde aber mitgeprü
 
 Ohne Befunde. *Nach meinen Angaben* meldete Ruff auch in meinem eigenen Kontrolllauf auf
 dem Stand von Lauf 24 `All checks passed!` (siehe Lauf 25).
+
+### Ruff-Lauf 25 – README-Prüfung (Issue #27)
+
+| Merkmal | Wert |
+|---|---|
+| Datum | 10.12.2026, 17:29 Uhr (Projekt); 17:23 Uhr (frische Kopie, Lauf 26) |
+| Geprüfter Stand | derselbe Arbeitsstand wie in [Lauf 26](#lauf-26--readme-prüfung-issue-27) |
+| Art des Laufs | von Claude Code auf meinem Windows-PC ausgeführt |
+| Befehle | `py -3.9 -m ruff check src tests werkzeuge` und `py -3.9 -m ruff check werkzeuge/bilder_erzeugen.py` |
+| Tatsächliche Ausgabe | jeweils `All checks passed!`, im Projekt und in der Kopie |
+
+Ohne Befunde. Wegen `include` in `ruff.toml` prüft nur der zweite Befehl
+`werkzeuge/bilder_erzeugen.py` (siehe die Berichtigung bei Ruff-Lauf 23).
+
+### Ruff-Lauf 26 – Getrennte Befehle nach dem Review (Issue #27)
+
+| Merkmal | Wert |
+|---|---|
+| Datum | 10.12.2026, 17:49 Uhr; in der frischen virtuellen Umgebung 17:50 Uhr |
+| Geprüfter Stand | Arbeitsstand von [Lauf 26](#lauf-26--readme-prüfung-issue-27) nach der Nachprüfung; `src/`, `tests/`, `werkzeuge/` und `ruff.toml` unverändert |
+| Art des Laufs | von Claude Code auf meinem Windows-PC ausgeführt |
+| Befehle | `py -3.9 -m ruff check src tests` und `py -3.9 -m ruff check werkzeuge/bilder_erzeugen.py`; Geltungsbereich mit `--show-files` |
+| Tatsächliche Ausgabe | jeweils `All checks passed!`; 45 Dateien (25 in `src/`, 20 in `tests/`) und 1 Datei |
+
+Ohne Befunde, auch mit dem frisch installierten Ruff 0.17.6 (siehe Nachprüfung in
+Lauf 26). Die Befehle in Ruff-Lauf 23 bis 25 bleiben als Verlauf stehen.
 
 ## Schemaprüfung des Datenbankentwurfs
 

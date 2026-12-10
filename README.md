@@ -2,60 +2,458 @@
 
 Einzelprojekt im Modul Software Engineering (HS Flensburg, WS 2026/27).
 
-Der Lernzeit-Tracker hilft Studierenden, ihre Lernzeiten pro Modul zu erfassen
-und ihren Fortschritt beim Wochenlernziel zu sehen.
+Der Lernzeit-Tracker hilft Studierenden, ihre Lernzeiten pro Modul zu erfassen und ihren
+Fortschritt beim Wochenlernziel zu sehen. Neben dem Lernen lassen sich auch Arbeit,
+Freizeit und Sonstiges eintragen. Die Wochenübersicht zeigt, wie sich die Zeit einer
+Kalenderwoche verteilt und wie viel bis zum selbst gesetzten Wochenziel noch fehlt.
 
-## Stand
+- **Zielgruppe:** Studierende, die ihr Lernen für mehrere Module selbst organisieren
+  ([Produktvision](docs/requirements/vision.md)).
+- **Art der Anwendung:** lokale Desktop-Anwendung für Windows für eine Person, ohne
+  Internetverbindung und ohne Benutzerkonto. Die Daten bleiben in einer Datei auf dem
+  eigenen Rechner.
+- **Technik:** Python 3.9, Tkinter für die Oberfläche, SQLite für die Speicherung,
+  aufgebaut in drei Schichten (Oberfläche, Anwendungslogik, Datenspeicherung).
 
-**12.11.2026 – Projektstart.** Es gibt noch keinen Programmcode.
-Vorhanden sind die Produktvision und der Mindestumfang als Entwurf.
+**Entwicklungsstand (10.12.2026):** Alle sieben funktionalen Anforderungen REQ-01 bis
+REQ-07 sind umgesetzt und automatisiert getestet, die Oberfläche ist gestalterisch
+überarbeitet (#74). Veröffentlichte Releases sind bisher `v0.1`, `v0.2` und `v0.3`
+(Dokumentationsstände); die Releases `v0.9` und `v1.0` sind geplant, aber noch nicht
+erstellt. System- und Abnahmetests (#28) und die Messung der Qualitätsanforderungen (#29)
+stehen noch aus.
 
-**18.11.2026 – Anforderungen in Arbeit.** Die funktionalen Anforderungen
-und der Entwurf zu den Stakeholdern liegen vor. Zwei Nutzergespräche
-sind geplant. Interviewleitfaden und Protokollvorlage sind vorbereitet.
+## Inhalt
 
-**24.11.2026 – Technischer Entwurf dokumentiert.** Die beiden Nutzergespräche
-vom 20.11.2026 sind ausgewertet. Die Architekturentscheidungen, das Datenmodell
-und die Abläufe für das Eintragen einer Aktivität und die Wochenübersicht sind
-dokumentiert.
+- [Funktionen auf einen Blick](#funktionen-auf-einen-blick)
+- [Systemvoraussetzungen](#systemvoraussetzungen)
+- [Installation unter Windows](#installation-unter-windows)
+- [Anwendung starten und beenden](#anwendung-starten-und-beenden)
+- [Bedienung](#bedienung)
+- [Beispiel: die erste Woche in fünf Schritten](#beispiel-die-erste-woche-in-fünf-schritten)
+- [Datenhaltung und Datensicherung](#datenhaltung-und-datensicherung)
+- [Automatisierte Tests](#automatisierte-tests)
+- [Codeprüfung mit Ruff](#codeprüfung-mit-ruff)
+- [Projektstruktur](#projektstruktur)
+- [Projektdokumentation](#projektdokumentation)
+- [Häufige Probleme beim Start](#häufige-probleme-beim-start)
+- [Projektverlauf](#projektverlauf)
+- [Änderungen an diesem README](#änderungen-an-diesem-readme)
 
-**03.12.2026 – Anforderungen überarbeitet, Modulverwaltung teilweise umgesetzt.**
+## Funktionen auf einen Blick
 
-- Die Anforderungen REQ-01 bis REQ-07 mit 56 Akzeptanzkriterien sind nach den
-  Nutzergesprächen überarbeitet. Die früheren Annahmen sind entschieden (E10 bis E17).
-  Für jede Kalenderwoche kann optional ein eigenes Wochenziel festgelegt werden (E9).
-  Priorisierung, Vergleich der beiden Gespräche, Grenzen der Erhebung und ein Glossar
-  sind dokumentiert
-  ([anforderungen.md](docs/requirements/anforderungen.md),
-  [stakeholder.md](docs/requirements/stakeholder.md)).
-- Programmcode gibt es bisher nur für einen Teil der Modulverwaltung (REQ-01) in `src/`:
-  Modulnamen prüfen, Module anlegen, umbenennen und laden sowie doppelte Namen ablehnen,
-  mit Speicherung in SQLite. Eine Oberfläche gibt es noch nicht, und die Längengrenze für
-  Modulnamen (E14) ist noch nicht umgesetzt. REQ-02 bis REQ-07 sind noch nicht
-  implementiert.
-- In `tests/` gibt es acht automatisierte Tests (drei Unit- und fünf Integrationstests).
-  Sie bestanden zuletzt am 03.12.2026 unter Python 3.9 auf dem Stand `c3de902`
-  ([Testläufe, Lauf 4](docs/testing/testlaeufe.md#lauf-4--kontrolllauf-auf-dem-stand-von-main-nach-pr-46)).
-  REQ-01 ist damit noch nicht vollständig nachgewiesen.
-- Der Detailentwurf ist vervollständigt: Datenmodell mit SQLite-Tabellen und
-  ER-Diagramm, Sequenzdiagramme zu UC-01 und UC-02 mit den geplanten Funktionen,
-  Entwurfsprinzipien, Zuordnung zu den 4+1-Sichten und ein Coding-Standard.
-- Der Code wird mit dem Linter Ruff geprüft (Einstellungen in `ruff.toml`). Der erste
-  Ruff-Lauf meldete fünf Formatierungsbefunde. Danach wurde der vorhandene Code nach dem
-  Coding-Standard überarbeitet (Kopfkommentare, Docstrings, Typangaben). Seitdem meldet
-  Ruff keine Befunde mehr, und alle acht Tests bestehen weiterhin. Beides wurde auf meinem
-  PC zuerst vor dem Commit und danach erneut auf `c3de902` geprüft (siehe
-  [Testläufe](docs/testing/testlaeufe.md#statische-prüfung-mit-ruff)).
+| Bereich | Was man dort tun kann |
+|---|---|
+| **Aktivität eintragen** | Aktivität mit Datum, Dauer in Minuten und Kategorie speichern (bei „Lernen“ mit Modul); Einträge der angezeigten Woche ansehen und einzelne Einträge nach einer Sicherheitsabfrage löschen |
+| **Wochenübersicht** | Kennzahlen Gelernt, Wochenziel und Noch offen; Fortschrittsbalken mit Prozentangabe; Wochenziel festlegen, ändern und löschen; Lernzeit je Modul und Zeit je Kategorie |
+| **Module** | Module anlegen und umbenennen; Liste aller Module mit Anzahl |
+| **Wochenleiste** (oben, in allen Bereichen) | angezeigte Kalenderwoche mit Datumsbereich; zur vorherigen oder nächsten Woche wechseln |
 
-## Technischer Entwurf
+Module können nicht gelöscht und Einträge nicht bearbeitet werden (Entscheidungen E6 und
+E7). Ein falscher Eintrag wird gelöscht und neu eingetragen.
 
-Der Lernzeit-Tracker ist als lokale Windows-App für Studierende geplant.
-Für die Oberfläche ist Python mit Tkinter vorgesehen. Module, Aktivitäten
-und die Wochenziele werden lokal in SQLite gespeichert. Die Anwendung ist in drei
-Schichten aufgebaut: Oberfläche, Anwendungslogik und Datenspeicherung (ADR-002). Alle
-Entwurfsdokumente stehen unter „Dokumente“.
+**Aktivität eintragen**
 
-## Dokumente
+![Bereich „Aktivität eintragen“ mit Formular und Einträgen der Woche](docs/testing/bilder-74/06_aktivitaeten.png)
+
+**Wochenübersicht mit Dashboard**
+
+![Wochenübersicht mit Kennzahlen, Fortschritt zum Wochenziel bei 53 % und Summen](docs/testing/bilder-74/02_dashboard_ziel_teilweise.png)
+
+**Module**
+
+![Bereich „Module“ mit Anlegen, Modulliste und Umbenennen](docs/testing/bilder-74/07_module.png)
+
+Die Bilder sind echte Aufnahmen der Anwendung mit Beispieldaten. Weitere Zustände
+(Ziel erreicht, Woche ohne Ziel, lange Listen, kleinste Fenstergröße, Meldungen) zeigt
+[`docs/testing/bilder-74/`](docs/testing/bilder-74/).
+
+## Systemvoraussetzungen
+
+**Für die Benutzung:**
+
+| Voraussetzung | Angabe |
+|---|---|
+| Betriebssystem | Windows. Entwickelt und geprüft unter Windows 11; andere Betriebssysteme sind nicht geprüft. |
+| Python | **Python 3.9** (geprüft mit Python 3.9.1, 64 Bit). Andere Python-Versionen sind nicht geprüft. |
+| Tkinter | gehört zur Standardbibliothek; im Python-Installer für Windows enthalten (Tk 8.6) |
+| SQLite | gehört zur Standardbibliothek (Modul `sqlite3`, geprüft mit SQLite 3.33.0); keine eigene Installation nötig |
+| Weitere Bibliotheken | **keine.** Die Anwendung nutzt nur die Python-Standardbibliothek. Es gibt keine `requirements.txt`, keinen Installer und keine EXE-Datei. |
+| Bildschirm | Das Fenster ist mindestens 720 × 560 Pixel groß (Startgröße 980 × 680). |
+
+**Zusätzlich für die Entwicklung:**
+
+| Werkzeug | Zweck | Installation |
+|---|---|---|
+| Git | Repository klonen | nur für Variante A der Installation |
+| Ruff 0.17.6 | statische Codeprüfung (Linter) | `py -3.9 -m pip install ruff==0.17.6` |
+| coverage.py | Überdeckungsmessung (optional, siehe [Testkonzept, Abschnitt 9](docs/testing/testkonzept.md#9-white-box-tests-und-überdeckung)) | `py -3.9 -m pip install coverage` |
+
+Ruff und coverage.py sind nur Entwicklungswerkzeuge; zum Starten und Testen der Anwendung
+werden sie nicht gebraucht. Die automatisierten Tests nutzen `unittest` aus der
+Standardbibliothek.
+
+## Installation unter Windows
+
+Die Befehle sind für die **Windows PowerShell** geschrieben.
+
+### Schritt 1: Python 3.9 prüfen oder installieren
+
+```powershell
+py -3.9 --version
+```
+
+Erwartete Ausgabe: `Python 3.9.1` oder eine andere Version 3.9.x. Erscheint stattdessen
+`Requested Python version (3.9) not installed`, Python 3.9 installieren:
+
+1. Auf [python.org/downloads/windows](https://www.python.org/downloads/windows/) einen
+   Windows-Installer für Python 3.9 herunterladen.
+2. Im Installer den Python-Launcher (`py`) mitinstallieren. Unter „Optional Features“
+   muss „tcl/tk and IDLE“ ausgewählt sein; das ist Tkinter.
+3. Die PowerShell neu öffnen und `py -3.9 --version` wiederholen.
+
+`py -0` zeigt alle installierten Python-Versionen.
+
+### Schritt 2: Projekt beziehen
+
+Das Repository [`Aboode24/lernzeit-tracker`](https://github.com/Aboode24/lernzeit-tracker)
+ist **privat**. Zugriff haben nur Personen, die der Inhaber auf GitHub eingeladen hat.
+Ohne Einladung erhält man das Projekt als Kopie (z. B. ZIP-Datei) vom Projektinhaber.
+
+**Variante A – mit Git und Zugriff auf das Repository:**
+
+```powershell
+git clone https://github.com/Aboode24/lernzeit-tracker.git
+```
+
+Git fragt beim ersten Mal nach der Anmeldung bei GitHub. Zugangsdaten gehören nie in das
+Repository oder in Dateien des Projekts.
+
+**Variante B – mit einer bereitgestellten Kopie:** Die ZIP-Datei in einen beliebigen
+Ordner entpacken. Wichtig ist nur, dass im Projektordner direkt die Ordner `src`, `tests`
+und `docs` und die Datei `README.md` liegen.
+
+### Schritt 3: In den Projektordner wechseln
+
+```powershell
+cd lernzeit-tracker
+```
+
+Bei Variante B den Pfad des entpackten Ordners angeben, z. B.
+`cd C:\Projekte\lernzeit-tracker`. Alle weiteren Befehle werden in diesem Ordner
+ausgeführt.
+
+### Schritt 4: Voraussetzungen prüfen
+
+```powershell
+py -3.9 -c "import tkinter, sqlite3; print('Tkinter', tkinter.TkVersion, '- SQLite', sqlite3.sqlite_version)"
+```
+
+Erwartete Ausgabe zum Beispiel: `Tkinter 8.6 - SQLite 3.33.0`. Weitere Pakete müssen
+**nicht** installiert werden.
+
+## Anwendung starten und beenden
+
+Im Projektordner (dort, wo `README.md` liegt):
+
+```powershell
+py -3.9 -m src.main
+```
+
+- **Nach dem Start** öffnet sich das Fenster „Lernzeit-Tracker“ mit der Navigation links
+  und dem Bereich „Aktivität eintragen“. Oben steht die aktuelle Kalenderwoche, z. B.
+  „KW 50: 07.12.2026 – 13.12.2026“.
+- **Beenden:** das Fenster mit dem Schließen-Knopf (×) oben rechts schließen. Gespeichert
+  ist dann schon alles; einen eigenen Speichern-Befehl gibt es nicht.
+- **Datenbank:** Beim ersten Start legt die Anwendung die Datei `lernzeit.db` im
+  Projektordner an. Bei jedem weiteren Start lädt sie diese Datei; alle Module, Einträge
+  und Wochenziele sind wieder da.
+
+## Bedienung
+
+### Aufbau des Fensters
+
+- **Navigation (links):** „Aktivität eintragen“, „Wochenübersicht“ und „Module“. Der
+  geöffnete Bereich ist hervorgehoben.
+- **Wochenleiste (oben):** angezeigte Kalenderwoche mit Nummer und Datumsbereich, dazu
+  „◀ Vorherige Woche“ und „Nächste Woche ▶“. Eine Woche beginnt am Montag und endet am
+  Sonntag (ISO 8601). Beim Start wird die aktuelle Woche gezeigt; gewechselt werden kann
+  ohne Grenze in vergangene und künftige Wochen, auch über den Jahreswechsel. Die Liste
+  der Einträge und die Wochenübersicht zeigen immer diese Woche.
+- **Meldungen:** Ungültige Eingaben werden nicht gespeichert. Ein Meldungsfenster nennt
+  den Grund; die Eingabe bleibt zum Korrigieren stehen. Erfolgreiche Aktionen bestätigt
+  eine grüne Zeile, z. B. „Gespeichert: Lernen am 10.12.2026, Modul „Mathematik“.“.
+
+### Module verwalten
+
+1. In der Navigation **Module** wählen.
+2. **Neues Modul anlegen:** unter „Modulname“ den Namen eingeben und **Anlegen** wählen.
+   Das Modul erscheint unter „Vorhandene Module“; oben rechts steht die Anzahl.
+3. **Umbenennen:** ein Modul in der Liste anklicken. Sein Name steht dann im Feld
+   „Neuer Name“ unten. Den Namen ändern und **Umbenennen** wählen.
+
+Regeln für Modulnamen (E14):
+
+- 1 bis 50 Zeichen; Leerzeichen am Anfang und Ende werden entfernt.
+- Kein Name darf doppelt vorkommen, auch nicht mit anderer Groß- und Kleinschreibung
+  („Mathematik“ und „mathematik“). Den eigenen Namen nur anders zu schreiben ist beim
+  Umbenennen erlaubt.
+- Die Liste zeigt die Module in der Reihenfolge des Anlegens.
+- Nach dem Umbenennen gehören alle bisherigen Lernzeiten weiter zu diesem Modul.
+- Module können nicht gelöscht werden.
+
+### Aktivitäten erfassen
+
+1. In der Navigation **Aktivität eintragen** wählen.
+2. **Datum** im Format TT.MM.JJJJ eingeben, z. B. `05.11.2026` (Tag und Monat zweistellig).
+   Vorbelegt ist der heutige Tag. Erlaubt sind heute und vergangene Tage, kein Datum in
+   der Zukunft.
+3. **Dauer in Minuten** als ganze Zahl eingeben: mindestens 1, höchstens 1440 (ein Tag).
+   Dezimalzahlen, Vorzeichen und Text werden abgelehnt.
+4. **Kategorie** wählen:
+
+   | Kategorie | Bedeutung |
+   |---|---|
+   | Lernen | Lernzeit für ein Modul; nur sie zählt für das Wochenziel |
+   | Arbeit | z. B. Nebenjob |
+   | Freizeit | freie Zeit, wird nicht bewertet |
+   | Sonstiges | alles andere |
+
+5. Nur bei **Lernen**: unter „Modul (nur bei Lernen)“ das Modul wählen. Bei den anderen
+   Kategorien ist die Auswahl gesperrt. Gibt es noch kein Modul, zuerst eines im Bereich
+   „Module“ anlegen.
+6. **Speichern** wählen.
+
+Danach bestätigt eine grüne Zeile den Eintrag, das Feld „Dauer“ wird geleert und das Datum
+bleibt stehen. Der Eintrag erscheint unter „Einträge der angezeigten Woche“. Liegt er in
+einer anderen Woche als der angezeigten, wechselt die Anzeige zur Woche des Eintrags.
+
+Die Liste zeigt Datum, Dauer (Minuten), Kategorie und Modul, sortiert nach Datum; Einträge
+desselben Tages stehen in der Reihenfolge des Speicherns.
+
+Typische Meldungen bei ungültigen Eingaben:
+
+| Eingabe | Meldung (Auszug) |
+|---|---|
+| Dauer leer, `0`, `1441`, `2,5` oder Text | „Bitte gib eine Dauer in Minuten ein.“ bzw. „Die Dauer muss …“ |
+| Datum in einem anderen Format, z. B. `1.2.2026` | „Das Datum muss im Format TT.MM.JJJJ stehen, z. B. 05.11.2026.“ |
+| Datum, das es nicht gibt, z. B. `31.02.2026` | „Dieses Datum gibt es nicht. …“ |
+| Datum in der Zukunft | „Das Datum darf nicht in der Zukunft liegen. …“ |
+| Lernen ohne Modul | „Bitte wähle ein Modul für die Lernaktivität.“ |
+
+### Aktivitäten löschen
+
+1. Im Bereich **Aktivität eintragen** die Woche des Eintrags anzeigen und den Eintrag in
+   der Liste anklicken.
+2. Oben rechts an der Liste **Ausgewählten Eintrag löschen** wählen.
+3. Die Sicherheitsabfrage nennt Datum, Dauer, Kategorie und Modul des Eintrags.
+   **Ja** löscht ihn, **Nein** (vorgewählt) bricht ab, und nichts wird geändert.
+
+Nach dem Löschen sind die Liste, die Summen und der Zielvergleich sofort aktualisiert.
+Ohne ausgewählten Eintrag erscheint nur ein Hinweis; gelöscht wird nichts.
+
+### Wochenübersicht
+
+In der Navigation **Wochenübersicht** wählen. Angezeigt wird immer die Woche aus der
+Wochenleiste.
+
+![Wochenübersicht bei überschrittenem Wochenziel (114 %)](docs/testing/bilder-74/04_ziel_ueberschritten.png)
+
+- **Kennzahlen:** **Gelernt** (Lernzeit der Woche, nur Kategorie Lernen), **Wochenziel**
+  und **Noch offen**, jeweils in Stunden und Minuten, z. B. `1:35 h`.
+- **Fortschritt zum Wochenziel:** ein Satz wie „Gelernt 1:35 Stunden von 3:00 Stunden,
+  noch offen 1:25 Stunden.“, ein Balken und eine Prozentangabe (siehe
+  [Wochenziel](#wochenziel)).
+- **Lernzeit je Modul:** Minuten je Modul; es erscheinen nur Module mit Lernzeit in
+  dieser Woche.
+- **Zeit je Kategorie:** Minuten für alle vier Kategorien, jeweils mit Farbmarke, auch
+  wenn sie 0 sind.
+- **Leere Woche:** Ohne Einträge steht „Gelernt 0:00 h“, die Liste „Lernzeit je Modul“
+  zeigt einen Hinweis und alle vier Kategorien haben 0 Minuten.
+
+### Wochenziel
+
+Jede Kalenderwoche kann ein eigenes Wochenziel haben. Es gilt nur für diese Woche und wird
+nicht in andere Wochen übernommen.
+
+1. In der **Wochenübersicht** die gewünschte Woche anzeigen.
+2. In der Karte „Fortschritt zum Wochenziel“ unter „Ziel in ganzen Stunden (1 bis 168)“
+   die Stunden eingeben, z. B. `3`.
+3. **Ziel speichern** wählen. Rechts steht danach „Wochenziel dieser Woche: 3 Stunden“.
+
+- **Ändern:** eine neue Zahl eingeben und wieder **Ziel speichern** wählen.
+- **Löschen:** **Ziel löschen** wählen und die Sicherheitsabfrage mit **Ja** bestätigen;
+  **Nein** lässt das Ziel unverändert. Danach kann wieder ein neues Ziel festgelegt
+  werden.
+- **Erlaubte Werte:** ganze Stunden von 1 bis 168. `0`, `169`, Dezimalzahlen wie `2,5`,
+  Text und leere Eingaben werden mit einer Meldung abgelehnt; ein vorhandenes Ziel bleibt
+  dann unverändert.
+- **Ohne Wochenziel:** Wochenziel, Noch offen und Prozentangabe zeigen „–“, der Balken
+  bleibt leer und der Satz lautet „Für diese Woche ist kein Wochenziel festgelegt.“.
+
+**So liest man die Fortschrittsanzeige:**
+
+| Lage | Anzeige |
+|---|---|
+| Ziel noch nicht erreicht | Prozentangabe in Blau, z. B. `53 %`, Balken anteilig gefüllt; bis knapp unter dem Ziel höchstens `99 %` |
+| Ziel genau erreicht | `✓ 100 %` in Grün, Balken ganz gefüllt, „✓ Ziel erreicht“ unter „Noch offen 0:00 h“, Satz „Ziel erreicht: gelernt …“ |
+| Ziel überschritten | der tatsächliche Wert, z. B. `✓ 114 %`; der Balken bleibt ganz gefüllt (er kann nicht über 100 % hinausgehen); „Noch offen“ bleibt `0:00 h` |
+
+### Tastaturbedienung
+
+| Taste | Wirkung |
+|---|---|
+| Alt+A | Bereich „Aktivität eintragen“ |
+| Alt+W | Bereich „Wochenübersicht“ |
+| Alt+M | Bereich „Module“ |
+| Strg+Tab / Strg+Umschalt+Tab | nächster / vorheriger Bereich |
+| Tab | zum nächsten Feld (Datum → Dauer → Kategorie → Modul → Speichern) |
+| Eingabetaste in Datum, Dauer, Kategorie oder Modul | Aktivität speichern |
+| Eingabetaste in „Modulname“ | Modul anlegen |
+| Eingabetaste in „Neuer Name“ | Modul umbenennen |
+| Eingabetaste im Feld des Wochenziels | Ziel speichern |
+
+Die unterstrichenen Anfangsbuchstaben in der Navigation erinnern an Alt+A, Alt+W und
+Alt+M.
+
+## Beispiel: die erste Woche in fünf Schritten
+
+Ausgangslage: Anwendung frisch gestartet, noch keine Daten, angezeigt wird die aktuelle
+Woche.
+
+1. **Module** → Modulname `Mathematik` → **Anlegen**.
+2. **Aktivität eintragen** → Datum von heute lassen, Dauer `45`, Kategorie `Lernen`,
+   Modul `Mathematik` → **Speichern**.
+3. Dauer `120`, Kategorie `Arbeit` → **Speichern**.
+4. **Wochenübersicht** → Ziel `3` → **Ziel speichern**.
+5. Die Wochenübersicht ansehen.
+
+Erwartetes Ergebnis:
+
+| Anzeige | Wert |
+|---|---|
+| Gelernt | `0:45 h` |
+| Wochenziel | `3:00 h` |
+| Noch offen | `2:15 h` |
+| Fortschritt | `25 %`, Balken zu einem Viertel gefüllt |
+| Zielvergleich | „Gelernt 0:45 Stunden von 3:00 Stunden, noch offen 2:15 Stunden.“ |
+| Lernzeit je Modul | Mathematik 45 Minuten |
+| Zeit je Kategorie | Lernen 45, Arbeit 120, Freizeit 0, Sonstiges 0 Minuten |
+
+Die 120 Minuten Arbeit zählen nicht zum Wochenziel. Nach dem Schließen und erneuten Starten
+sind alle Werte wieder da.
+
+## Datenhaltung und Datensicherung
+
+- Alle Daten liegen in **einer** SQLite-Datei: `lernzeit.db` im Projektordner (neben
+  `README.md`). Die Anwendung bestimmt den Ort aus ihrem eigenen Speicherort, nicht aus dem
+  aktuellen Arbeitsverzeichnis.
+- Jede Änderung wird sofort gespeichert und bleibt nach dem Schließen und Neustarten
+  erhalten.
+- Die Datei ist über `*.db` in `.gitignore` von der Versionsverwaltung ausgeschlossen.
+  Persönliche Daten gelangen so nicht in das Repository.
+- **Datensicherung:** Die Anwendung schließen und dann die Datei kopieren, z. B.
+
+  ```powershell
+  Copy-Item lernzeit.db lernzeit-sicherung.db
+  ```
+
+  Während die Anwendung läuft, sollte die Datei nicht kopiert, verschoben oder geändert
+  werden.
+- Wer mit leeren Daten testen möchte, startet am besten eine **eigene Kopie** des
+  Projektordners. Dort entsteht eine eigene `lernzeit.db`; die bisherigen Daten bleiben
+  unberührt.
+
+## Automatisierte Tests
+
+Im Projektordner:
+
+```powershell
+py -3.9 -m unittest discover -s tests -t . -v
+```
+
+- Der Lauf dauert je nach Rechner etwa 20 bis 70 Sekunden.
+- **Vollständig erfolgreich** ist er nur, wenn alle drei Bedingungen erfüllt sind
+  (Stand 10.12.2026):
+  1. Am Ende steht `Ran 213 tests in …`.
+  2. Die letzte Zeile lautet genau `OK`, ohne Zusatz in Klammern.
+  3. Kein Test ist fehlgeschlagen und keiner übersprungen.
+- `FAILED (failures=…)` oder `FAILED (errors=…)` bedeutet, dass mindestens ein Test
+  fehlgeschlagen ist; die Ausgabe nennt den Test.
+- `OK (skipped=…)` heißt: Die ausgeführten Tests sind bestanden, die übersprungenen aber
+  nicht geprüft. Das ist **kein** vollständiger Nachweis aller 213 Tests.
+- Die Oberflächentests erzeugen echte Tk-Fenster; einige erscheinen kurz auf dem
+  Bildschirm. Dafür ist eine Windows-Sitzung mit Bildschirm nötig. Kann Tk kein Fenster
+  öffnen, werden diese Tests übersprungen und die Ausgabe nennt sie mit `skipped`.
+- Die Tests benutzen eine Datenbank im Arbeitsspeicher oder in einem temporären Ordner.
+  Die eigene `lernzeit.db` wird dabei nicht verändert.
+- Die automatisierten Tests prüfen Logik, Speicherung und Oberfläche. Sie ersetzen nicht
+  die System- und Abnahmetests durch Menschen (#28); die Ergebnisse der bisherigen Läufe
+  stehen in den [Testläufen](docs/testing/testlaeufe.md).
+
+## Codeprüfung mit Ruff
+
+Ruff ist ein Entwicklungswerkzeug (Linter) und wird einmal installiert:
+
+```powershell
+py -3.9 -m pip install ruff==0.17.6
+```
+
+Prüfung im Projektordner mit zwei Befehlen:
+
+```powershell
+py -3.9 -m ruff check src tests
+py -3.9 -m ruff check werkzeuge/bilder_erzeugen.py
+```
+
+- Der **erste Befehl** ist die eigentliche Codeprüfung: Er prüft alle Python-Dateien in
+  `src/` und `tests/` (Stand 10.12.2026: 45 Dateien, 25 in `src/` und 20 in `tests/`).
+- Der **zweite Befehl** ist eine zusätzliche Prüfung des Hilfsskripts, mit dem das
+  Anwendungsicon und die Navigationssymbole erzeugt wurden. Das Skript gehört nicht zur
+  Anwendung und liegt außerhalb des Geltungsbereichs des Coding-Standards.
+
+- `All checks passed!` bedeutet: Ruff hat in den geprüften Dateien keinen Verstoß gegen
+  die eingestellten Regeln gefunden. Sonst nennt Ruff Datei, Zeile und Regel.
+- Die Einstellungen stehen in [`ruff.toml`](ruff.toml) (Python 3.9, höchstens 79 Zeichen
+  je Zeile, Regelgruppen E, F, I und W); Regeln und Begründungen im
+  [Coding-Standard](docs/coding-standard.md).
+- **Hinweis:** `ruff.toml` beschränkt die Prüfung mit `include` auf `src/` und `tests/`.
+  Ein Ordnername wie `werkzeuge` im Befehl wird deshalb übergangen
+  (`warning: No Python files found under the given path(s)`); nur eine ausdrücklich
+  genannte Datei wird geprüft. Welche Dateien Ruff prüft, zeigt
+  `py -3.9 -m ruff check --show-files src tests`.
+
+## Projektstruktur
+
+```text
+lernzeit-tracker/
+├── src/                     Programmcode
+│   ├── main.py              Startmodul: öffnet die Datenbank, verbindet die Schichten
+│   ├── datenobjekte.py      Datenobjekte Modul, Aktivitaet, Wochenuebersicht
+│   ├── oberflaeche/         Oberfläche (Tkinter): hauptfenster, navigation,
+│   │   │                    aktivitaet_ansicht, wochenuebersicht_ansicht,
+│   │   │                    wochenziel_ansicht, modul_ansicht, dialoge,
+│   │   │                    formatierung, gestaltung, bausteine
+│   │   └── bilder/          Anwendungsicon und Navigationssymbole (PNG)
+│   ├── logik/               Anwendungslogik: module, aktivitaeten, kalenderwoche,
+│   │                        wochenziele, wochenauswertung
+│   └── speicherung/         SQLite: datenbank und je ein Repository für Module,
+│                            Aktivitäten und Wochenziele
+├── tests/                   automatisierte Tests (unittest), test_*.py und
+│                            oberflaeche_hilfen.py
+├── docs/                    Projektdokumentation (siehe unten)
+├── werkzeuge/               bilder_erzeugen.py: erzeugt Icon und Symbole
+│                            (Hilfsskript, gehört nicht zur Anwendung)
+├── ruff.toml                Einstellungen des Linters
+├── CHANGELOG.md             Änderungen je Release
+├── CLAUDE.md                Projektregeln für das KI-Werkzeug Claude Code
+└── README.md                diese Datei
+```
+
+Die drei Schichten importieren nur von oben nach unten: Oberfläche → Logik → Speicherung
+([ADR-002](docs/architecture/adr-002-schichtenarchitektur.md),
+[ADR-004](docs/architecture/adr-004-verfeinerung-der-schichten.md)).
+
+## Projektdokumentation
 
 Die Dokumente sind nach den Artefakten der Projektaufgabe gegliedert.
 
@@ -79,33 +477,27 @@ Die Dokumente sind nach den Artefakten der Projektaufgabe gegliedert.
 | [adr-001-technologiewahl.md](docs/architecture/adr-001-technologiewahl.md) | ADR-001: Python und Tkinter |
 | [adr-002-schichtenarchitektur.md](docs/architecture/adr-002-schichtenarchitektur.md) | ADR-002: Schichtenarchitektur |
 | [adr-003-datenspeicherung.md](docs/architecture/adr-003-datenspeicherung.md) | ADR-003: Datenspeicherung mit SQLite |
+| [adr-004-verfeinerung-der-schichten.md](docs/architecture/adr-004-verfeinerung-der-schichten.md) | ADR-004: Verfeinerung der Schichten (Ansichten, Services, Repositories) |
 | [verteilung.md](docs/architecture/verteilung.md) | Verteilungsdiagramm |
 
 ### Detailentwurf (`docs/design/`)
 
 | Datei | Inhalt |
 |---|---|
-| [schnittstellen.md](docs/design/schnittstellen.md) | Methoden der Ansichten, Services und Repositories nach ADR-004 mit Parametern, Rückgaben und Ausnahmen (geplant) |
-| [klassendiagramm.md](docs/design/klassendiagramm.md) | UML-Klassendiagramm nach ADR-004 (geplant; ersetzt am 05.12.2026 das Moduldiagramm) |
+| [schnittstellen.md](docs/design/schnittstellen.md) | Methoden der Ansichten, Services und Repositories mit Parametern, Rückgaben und Ausnahmen |
+| [klassendiagramm.md](docs/design/klassendiagramm.md) | UML-Klassendiagramm nach ADR-004 |
 | [datenmodell.md](docs/design/datenmodell.md) | Datenmodell mit SQLite-Tabellen und ER-Diagramm |
 | [ablauf-uc-01.md](docs/design/ablauf-uc-01.md) | Sequenzdiagramm „Aktivität eintragen“ |
 | [ablauf-uc-02.md](docs/design/ablauf-uc-02.md) | Sequenzdiagramme „Wochenübersicht anzeigen“ |
 | [entwurfsprinzipien.md](docs/design/entwurfsprinzipien.md) | Entwurfsprinzipien und Muster |
 | [gestaltungskonzept.md](docs/design/gestaltungskonzept.md) | Gestaltung der Oberfläche: Farben, Schrift, Abstände, Navigation, Dashboard (*seit #74*) |
 
-### Implementierung
+### Implementierung und Tests
 
 | Datei | Inhalt |
 |---|---|
-| `src/` | Programmcode (bisher Anwendungslogik und Speicherung für einen Teil von REQ-01) |
-| [coding-standard.md](docs/coding-standard.md) | Coding-Standard und Prüfung mit Ruff |
-
-### Tests
-
-| Datei | Inhalt |
-|---|---|
-| `tests/` | Automatisierte Tests |
-| [testkonzept.md](docs/testing/testkonzept.md) | Testkonzept: Teststufen, Äquivalenzklassen, Grenzwerte, Testfälle mit IDs (geplant) |
+| [coding-standard.md](docs/coding-standard.md) | Coding-Standard, Prüfung mit Ruff, Code-Review-Checkliste |
+| [testkonzept.md](docs/testing/testkonzept.md) | Testkonzept: Teststufen, Äquivalenzklassen, Grenzwerte, Testfälle mit IDs |
 | [testlaeufe.md](docs/testing/testlaeufe.md) | Protokolle der Testläufe und der Ruff-Prüfungen |
 
 ### Traceability, Versionen und KI-Nutzung
@@ -117,83 +509,31 @@ Die Dokumente sind nach den Artefakten der Projektaufgabe gegliedert.
 | [ki-nutzung.md](docs/ki-nutzung.md) | Offenlegung der KI-Unterstützung |
 | [CLAUDE.md](CLAUDE.md), `docs/agents/` | Projektregeln und Konfiguration für die KI-Werkzeuge |
 
-## Installation, Start, Bedienung
+## Häufige Probleme beim Start
 
-*Seit #25:* Die Anwendung ist startbar. Voraussetzung ist Python 3.9 mit Tkinter (unter
-Windows im Installer enthalten). Weitere Pakete werden zum Ausführen nicht gebraucht.
-Start im Projektordner:
+| Problem | Ursache und Lösung |
+|---|---|
+| `Requested Python version (3.9) not installed` | Python 3.9 fehlt. Installieren wie in [Schritt 1](#schritt-1-python-39-prüfen-oder-installieren); `py -0` zeigt die vorhandenen Versionen. |
+| `py` wird nicht erkannt | Der Python-Launcher fehlt. Den Python-Installer erneut ausführen und den Launcher mitinstallieren; danach die PowerShell neu öffnen. |
+| `Error while finding module specification for 'src.main' (ModuleNotFoundError: No module named 'src')` | Der Befehl wurde nicht im Projektordner ausgeführt. Mit `cd` in den Ordner wechseln, in dem `README.md` und der Ordner `src` liegen. |
+| `No module named ruff` | Ruff ist nicht installiert: `py -3.9 -m pip install ruff==0.17.6`. Zum Starten der Anwendung ist Ruff nicht nötig. |
+| `No module named 'tkinter'` oder `_tkinter` fehlt | Python wurde ohne Tkinter installiert. Den Python-Installer erneut ausführen („Modify“) und „tcl/tk and IDLE“ auswählen. |
+| `git clone` meldet `Repository not found` oder fragt erneut nach der Anmeldung | Das Repository ist privat. Mit dem GitHub-Konto anmelden, das der Inhaber eingeladen hat, oder eine Projektkopie (Variante B) verwenden. |
 
-```powershell
-py -3.9 -m src.main
-```
+## Projektverlauf
 
-Beim ersten Start wird die Datei `lernzeit.db` im Projektordner angelegt. Dort bleiben
-Module und Einträge auch nach dem Schließen erhalten (*seit #26* auch die Wochenziele).
+| Datum | Stand |
+|---|---|
+| 12.11.2026 | Projektstart: Produktvision und Mindestumfang |
+| 22.11.2026 | Release `v0.1` – Anforderungsstand (zwei Nutzergespräche am 20.11.2026) |
+| 24.11.2026 | Release `v0.2` – Architektur und technischer Entwurf |
+| 06.12.2026 | Release `v0.3` – Detailentwurf und Testkonzept; Modulverwaltung nach ADR-004 |
+| 06.–09.12.2026 | Anwendungslogik und Speicherung für REQ-01 bis REQ-07 (#8, #19 bis #24, #49 bis #52) |
+| 09.12.2026 | Oberfläche für Module und Aktivitäten (#25), Wochenübersicht, Wochenziel und Löschen (#26) |
+| 10.12.2026 | Gestalterische Überarbeitung der Oberfläche (#74) |
 
-Bedienung (Stand #25):
-
-- Bereich „Module“: Modulnamen eingeben und „Modul anlegen“ wählen. Zum Umbenennen ein
-  Modul in der Liste auswählen, den neuen Namen eingeben und „Umbenennen“ wählen.
-- Bereich „Aktivität eintragen“: Datum (TT.MM.JJJJ, vorausgefüllt mit heute), Dauer in
-  Minuten und Kategorie eingeben; bei „Lernen“ zusätzlich ein Modul wählen; dann
-  „Speichern“.
-- Ungültige Eingaben werden nicht gespeichert; eine Meldung nennt den Grund.
-
-Wochenübersicht, Wochenziel, Wochenwechsel und Löschen folgen mit #26.
-
-Ergänzt mit #26:
-
-- Oben im Fenster steht die angezeigte Woche (KW und Datumsbereich). Beim Start ist das
-  die aktuelle Woche. Mit „◀ Vorherige Woche“ und „Nächste Woche ▶“ wechselt man ohne
-  Grenze in vergangene und künftige Wochen. Nach dem Speichern eines Eintrags wird dessen
-  Woche angezeigt.
-- Bereich „Aktivität eintragen“: Unter der Eingabe stehen die Einträge der angezeigten
-  Woche. Zum Löschen einen Eintrag auswählen, „Ausgewählten Eintrag löschen“ wählen und
-  die Sicherheitsabfrage mit „Ja“ bestätigen; „Nein“ bricht ab.
-- Bereich „Wochenübersicht“ (Alt+W): Wochenziel in ganzen Stunden (1 bis 168) eingeben und
-  „Ziel speichern“ wählen; „Ziel löschen“ fragt vorher nach. Darunter stehen der
-  Zielvergleich (gelernt, Ziel und noch offen in Stunden und Minuten, „Ziel erreicht“), die
-  Lernzeit je Modul und die Zeit je Kategorie in Minuten.
-
-Ergänzt mit #74 (neue Gestaltung, gleiche Funktionen):
-
-- Links steht die Navigation mit den Bereichen „Aktivität eintragen“, „Wochenübersicht“
-  und „Module“; ein Klick oder Alt+A, Alt+W, Alt+M bzw. Strg+Tab wechselt den Bereich.
-  Die Reiter oben gibt es nicht mehr. Beim Start ist „Aktivität eintragen“ geöffnet.
-- Bereich „Wochenübersicht“: oben die Kennzahlen Gelernt, Ziel und Offen, darunter die
-  Karte „Fortschritt“ mit Zielvergleich, Fortschrittsbalken und Prozentangabe
-  („✓“ ab dem Ziel). In derselben Karte wird das Wochenziel gespeichert oder gelöscht.
-  Ohne Ziel stehen dort Striche und der Balken bleibt leer.
-- „Ausgewählten Eintrag löschen“ steht jetzt oben rechts an der Liste der Einträge, die
-  Anzahl der Module oben rechts an der Modulliste.
-- Startgröße 980 × 680 Pixel, Mindestgröße 720 × 560 Pixel.
-
-Die ausführliche Beschreibung von Installation, Start und Bedienung folgt mit #27.
-
-*Bis #25 stand hier:* „Die Anwendung ist noch nicht startbar: Es gibt noch keine
-Oberfläche und kein Startmodul (`src/main.py`, geplant für `v0.9`). Ausführen lassen sich
-bisher nur die automatisierten Tests (siehe unten). Installation, Start und Bedienung
-werden beschrieben, sobald die Anwendung startbar ist.“
-
-## Entwicklung: Tests und Codeprüfung
-
-Die Befehle werden im Projektordner mit Python 3.9 ausgeführt.
-
-Automatisierte Tests:
-
-```powershell
-py -3.9 -m unittest discover -s tests -t . -v
-```
-
-Codeprüfung mit dem Linter Ruff ([Coding-Standard](docs/coding-standard.md)):
-
-```powershell
-py -3.9 -m pip install ruff==0.17.6
-py -3.9 -m ruff check src tests
-```
-
-Ruff ist nur ein Werkzeug für die Entwicklung. Zum Ausführen der Anwendung wird es nicht
-gebraucht. Die Einstellungen stehen in `ruff.toml`.
+Einzelheiten stehen im [CHANGELOG](CHANGELOG.md). Geplant sind die Releases `v0.9` und
+`v1.0`; die Abgabe ist am 18.12.2026.
 
 ## Änderungen an diesem README
 
@@ -212,4 +552,23 @@ gebraucht. Die Einstellungen stehen in `ruff.toml`.
 - **10.12.2026 (#74):** Bedienung um die Navigation, das Dashboard und die neue Lage des
   Wochenziels ergänzt; Gestaltungskonzept in der Dokumentenübersicht. Die Abschnitte
   „Stand“ und „Implementierung“ sind weiterhin unverändert.
-
+- **10.12.2026 (#27):** README zur vollständigen Projekt- und Benutzerdokumentation
+  ausgebaut: Kurzbeschreibung mit Entwicklungsstand, Funktionsübersicht mit
+  Bildschirmfotos aus #74, Systemvoraussetzungen, Installation unter Windows, Start und
+  Beenden, Bedienung aller Bereiche, Beispiel, Datenhaltung, Tests, Ruff,
+  Projektstruktur, häufige Probleme. ADR-004 in der Dokumentenübersicht ergänzt.
+  **Ersetzt** sind die überholten Abschnitte „Stand“ (Verlauf vom 12.11. bis 03.12.2026,
+  der noch „Es gibt noch keinen Programmcode“ bzw. nur Teile von REQ-01 beschrieb),
+  „Technischer Entwurf“, „Implementierung“ (`src/` „bisher Anwendungslogik und
+  Speicherung für einen Teil von REQ-01“) und die nach Issues gegliederte Kurzbedienung
+  aus #25, #26 und #74 einschließlich der früheren Stände „noch nicht startbar“ und
+  „folgen mit #26“. Ihr Inhalt ist in den Abschnitten „Projektverlauf“, „Bedienung“ und
+  „Projektstruktur“ aufgegangen; der frühere Wortlaut steht in der Git-Historie
+  (`README.md` auf `b831eee`). Die Angaben zu „Geplant“ in den Tabellen des
+  Detailentwurfs sind entfernt, weil die Entwürfe umgesetzt sind.
+- **10.12.2026 (#27, nach dem Review durch ChatGPT):** Ruff-Prüfung in zwei eindeutige
+  Befehle getrennt (`src tests` und zusätzlich das Hilfsskript); *bis dahin* stand dort
+  `py -3.9 -m ruff check src tests werkzeuge` mit einem Hinweis, dass `werkzeuge/`
+  übergangen wird. Im Abschnitt „Automatisierte Tests“ die Bedingungen für einen
+  vollständig erfolgreichen Lauf ergänzt (213 Tests, `OK` ohne Zusatz, nichts
+  übersprungen).
