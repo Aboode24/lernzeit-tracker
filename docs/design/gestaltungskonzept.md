@@ -229,3 +229,7 @@ Bilder werden über den Pfad der Quelldatei gefunden, unabhängig vom Arbeitsver
   (Vorschlag von ChatGPT im Auftrag) im Kopf ergänzt. Der Fortschrittsbalken nutzt jetzt
   auch nach einer Aktualisierung in einem anderen Bereich die ganze Breite (Korrektur in
   `bausteine.Fortschrittsbalken`, TC-I-OBF-82); die Gestaltung selbst ist unverändert.
+- **10.12.2026 (Nachtrag mit #27):** Ich habe das Gestaltungskonzept nach meiner
+  abschließenden Prüfung persönlich bestätigt (P5 in
+  [Testläufe, Lauf 25](../testing/testlaeufe.md#eigene-kontrollläufe-und-abschließende-persönliche-prüfung-zu-74-10122026-nach-meinen-angaben)). Das Konzept selbst ist
+  unverändert.

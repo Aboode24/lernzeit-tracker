@@ -202,6 +202,18 @@ Vorgesehen für `v0.9`.
   Testläufe (Lauf 24, Ruff-Lauf 23), Traceability, README und KI-Nutzung. In den
   Testläufen und der Traceability ist mein eigener Kontrolllauf nach dem Commit von #26
   (`1f72beb`, vor dem Merge von PR #73) nach meinen Angaben nachgetragen (#74, #26).
+- README neu gegliedert: Systemvoraussetzungen, Installation unter Windows (auch Zugang
+  zum privaten Repository), Start und Beenden, Bedienung aller drei Bereiche mit Bildern
+  aus `bilder-74`, Beispiel einer Woche, Datensicherung, Tests, Ruff, Projektstruktur,
+  Dokumentation und häufige Probleme; in einer frischen Kopie geprüft (Lauf 26) (#27).
+- Testläufe: Berichtigung zu Ruff-Lauf 23 (Ruff prüft `werkzeuge/` wegen `include` in
+  `ruff.toml` nicht mit) und Nachtrag meiner Kontrollläufe und abschließenden Prüfung zu
+  #74 nach meinen Angaben; Traceability und KI-Nutzung entsprechend ergänzt (#27, #74).
+- Nach dem Review durch ChatGPT: README mit zwei getrennten Ruff-Befehlen (`src tests`
+  und zusätzlich `werkzeuge/bilder_erzeugen.py`) und klaren Bedingungen für einen
+  vollständig erfolgreichen Testlauf; Nachprüfung mit ZIP-Kopie und frischer
+  Ruff-Installation (Lauf 26, Ruff-Lauf 26); ältere Vermerke in der Traceability datiert
+  ergänzt (#27).
 
 - Quellenabgleich der Anforderungen dokumentiert: neuer Abschnitt „Quellenabgleich“ in
   `anforderungen.md` mit den zugänglichen und fehlenden Quellen und der Herkunft der
