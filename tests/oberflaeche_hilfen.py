@@ -48,6 +48,19 @@ def wurzel_erzeugen(testfall):
     return wurzel
 
 
+def fenster_darstellen(wurzel, groesse="720x560"):
+    """Stellt das Fenster durchsichtig, aber wirklich dargestellt dar.
+
+    Seit #74: Scrollleisten, Fokus (Strg+Tab) und Positionen der
+    Bedienelemente berechnet Tk erst für ein dargestelltes Fenster.
+    Mit Deckkraft 0 erscheint dabei nichts auf dem Bildschirm.
+    """
+    wurzel.attributes("-alpha", 0.0)
+    wurzel.geometry(groesse)
+    wurzel.deiconify()
+    wurzel.update()
+
+
 def _schliessen(wurzel):
     # Zuerst die wartenden Leerlauf-Aufgaben von Tk ausführen (z. B.
     # ttk::ThemeChanged nach einer Stiländerung). Sonst laufen sie

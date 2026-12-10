@@ -16,6 +16,12 @@ zeigt schon der Konstruktor des `Hauptfensters` mit `woche_anzeigen(heute_liefer
 `WochenuebersichtAnsicht`; und die Summen stehen wie in AC-05.1 in Minuten, nur der
 Zielvergleich nutzt `stunden_text_erzeugen` (Diagramm 2). Die Diagramme selbst sind
 unverändert.
+*Seit #74 (10.12.2026)* zeigt die `WochenuebersichtAnsicht` dieselbe `Wochenuebersicht`
+zusätzlich als Kennzahlen und Fortschrittsbalken; den Prozentwert bildet sie mit
+`formatierung.fortschritt_prozent_berechnen` nur für die Anzeige. Die Aufrufe der Diagramme
+sind gleich geblieben: Das `Hauptfenster` erzeugt außerdem die `Navigation` und setzt die
+`WochenzielAnsicht` in den Bereich `zielbereich()` der `WochenuebersichtAnsicht`; danach
+läuft `woche_anzeigen` wie gezeigt.
 
 **Anwendungsfall:** [UC-02 – Wochenübersicht anzeigen](../requirements/use-cases.md#uc-02--wochenübersicht-anzeigen),
 mit dem Wochenwechsel aus [UC-03](../requirements/use-cases.md#uc-03--woche-wechseln)
@@ -217,3 +223,6 @@ UC-02; dafür sind `WochenzielService.festlegen` und `WochenzielService.loeschen
 - **09.12.2026 (Issue #26):** Stand ergänzt: Alle gezeigten Klassen und Methoden sind
   implementiert; drei Abweichungen der Umsetzung im Kopf genannt. Diagramme und
   fachlicher Ablauf sind unverändert.
+- **10.12.2026 (Issue #74):** Stand ergänzt: Kennzahlen und Fortschrittsbalken als
+  Anzeige derselben `Wochenuebersicht`; Aufrufe, Diagramme und fachlicher Ablauf sind
+  unverändert.

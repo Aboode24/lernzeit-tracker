@@ -4,6 +4,7 @@ Issue #25: Eintragen; Issue #26: Liste der Einträge und Löschen.
 """
 import unittest
 from datetime import date
+from tkinter import font
 from unittest import mock
 
 from src.logik.aktivitaeten import KATEGORIEN
@@ -14,6 +15,7 @@ from tests.oberflaeche_hilfen import (
     bestaetigung_abfangen,
     dienste_aufbauen,
     eingeben,
+    fenster_darstellen,
     fenster_erzeugen,
     meldung_abfangen,
     widget_finden,
@@ -386,4 +388,81 @@ class TestEintragLoeschen(unittest.TestCase):
         self.assertEqual(zeilen_lesen(self._widget("eintrag_liste")), [])
         self.assertEqual(
             self._widget("aktivitaet_status").cget("text"), ""
+        )
+
+
+class TestAktivitaetGestaltung(unittest.TestCase):
+    """Seit #74: leere Liste, viele Einträge, Tastatur und Stile."""
+
+    def setUp(self):
+        self.wurzel = wurzel_erzeugen(self)
+        dienste_aufbauen(self)
+        self.meldung = meldung_abfangen(self)
+        self.ansicht = AktivitaetAnsicht(
+            self.wurzel, self.aktivitaet_service, self.modul_service,
+            lambda: HEUTE, mock.Mock(),
+        )
+
+    def _widget(self, name):
+        return widget_finden(self.wurzel, name)
+
+    def _eintraege_der_woche(self):
+        return self.wochenuebersicht_service.berechnen(
+            date(2026, 11, 9)
+        ).eintraege
+
+    # TC-I-OBF-76 · Issue #74 (AK 8, AK 11), E21, AC-05.4, E14: Hinweis
+    # bei leerer Woche; viele Einträge vollständig und sortiert; lange
+    # Modulnamen nicht abgeschnitten
+    def test_leere_liste_und_viele_eintraege(self):
+        hinweis = self._widget("eintrag_liste_leer")
+        leer = (hinweis.cget("text"), hinweis.winfo_manager())
+        name = "Grundlagen der Wirtschaftsinformatik und Statistik"
+        self.modul_service.anlegen(name)
+        modul_id = self.modul_service.alle_laden()[0].modul_id
+        for nummer in range(40):
+            self.aktivitaet_service.eintragen(
+                f"{13 - nummer % 5:02d}.11.2026", str(nummer + 1),
+                "Lernen", modul_id, HEUTE,
+            )
+
+        self.ansicht.eintraege_anzeigen(self._eintraege_der_woche())
+
+        self.assertEqual(
+            leer,
+            ("Für diese Woche sind noch keine Einträge vorhanden.", "place"),
+        )
+        self.assertEqual(hinweis.winfo_manager(), "")
+        zeilen = zeilen_lesen(self._widget("eintrag_liste"))
+        self.assertEqual(len(zeilen), 40)
+        daten = [zeile[0][3:5] + zeile[0][:2] for zeile in zeilen]
+        self.assertEqual(daten, sorted(daten))
+        schrift = font.Font(
+            root=self.wurzel, name="TkDefaultFont", exists=True
+        )
+        self.assertGreater(
+            int(self._widget("eintrag_liste").column("modul", "minwidth")),
+            schrift.measure(name),
+        )
+
+    # TC-I-OBF-77 · Issue #74 (AK 5, AK 10): Tab-Reihenfolge der Felder;
+    # Speichern ist die Hauptschaltfläche, Löschen deutlich als Löschen
+    # gekennzeichnet
+    def test_tab_reihenfolge_und_knoepfe(self):
+        # Die Reihenfolge berechnet Tk nur für dargestellte Felder.
+        fenster_darstellen(self.wurzel)
+        reihenfolge = (
+            "datum_eingabe", "dauer_eingabe", "kategorie_auswahl",
+            "modul_auswahl", "speichern_knopf",
+        )
+        for vorher, nachher in zip(reihenfolge, reihenfolge[1:]):
+            with self.subTest(von=vorher):
+                self.assertEqual(
+                    self._widget(vorher).tk_focusNext().winfo_name(), nachher
+                )
+        self.assertEqual(
+            self._widget("speichern_knopf").cget("style"), "Primaer.TButton"
+        )
+        self.assertEqual(
+            self._widget("loeschen_knopf").cget("style"), "Gefahr.TButton"
         )

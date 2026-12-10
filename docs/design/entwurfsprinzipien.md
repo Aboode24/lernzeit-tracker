@@ -7,7 +7,8 @@ nachgetragen; am 07.12.2026 der Stand nach den Issues #19, #24 und #21 und am 08
 nach Issue #22. Am 08.12.2026 sind alle Belege am Code geprüft und auf den Stand vom
 08.12.2026 gebracht. Am 09.12.2026 der Stand nach Issue #52 (Zielvergleich) nachgetragen,
 am selben Tag der Stand nach Issue #25 (`main`, Oberfläche für Module und Eintragen) und
-nach Issue #26 (Oberfläche für Wochenübersicht, Wochenziel und Löschen).
+nach Issue #26 (Oberfläche für Wochenübersicht, Wochenziel und Löschen). Am 10.12.2026
+der Stand nach Issue #74 (Gestaltung der Oberfläche) nachgetragen.
 Grundlage sind
 [ADR-004](../architecture/adr-004-verfeinerung-der-schichten.md), das
 [UML-Klassendiagramm](klassendiagramm.md) und der [Schnittstellenentwurf](schnittstellen.md).
@@ -53,7 +54,10 @@ nach ADR-004 implementiert; die mit *seit #…* markierten Teile sind danach hin
 - *seit #26* die übrige Oberfläche: `WochenzielAnsicht`, `WochenuebersichtAnsicht`, Liste
   und Löschen in der `AktivitaetAnsicht`, Woche und Wochenwechsel im `Hauptfenster`,
   `dialoge.loeschen_bestaetigen` und `formatierung.stunden_text_erzeugen` (dazu
-  `ziel_text_erzeugen` und `woche_text_erzeugen`).
+  `ziel_text_erzeugen` und `woche_text_erzeugen`);
+- *seit #74* die Gestaltung der Oberfläche: `gestaltung`, `bausteine` (mit `Tabelle` und
+  `Fortschrittsbalken`) und `Navigation` in `src/oberflaeche/`, dazu
+  `formatierung.kennzahl_text_erzeugen` und `formatierung.fortschritt_prozent_berechnen`.
 
 Alles andere aus dem Entwurf ist **geplant** (Stand 08.12.2026): die Oberfläche (#25, #26),
 `main` und der Zielvergleich (#52), also `wochenauswertung.fehlende_minuten_berechnen`, der
@@ -436,6 +440,14 @@ Darstellung haben (Kursbuch Kap. 4.1.6).
   statt einer zweiten 60. Texte, die an mehreren Stellen gebraucht werden, stehen einmal
   in `formatierung` (`stunden_text_erzeugen`, `ziel_text_erzeugen`,
   `woche_text_erzeugen`).
+- *Seit #74:* Die Wiederholung von `ABSTAND = 6` in vier Ansichten ist aufgelöst. Farben,
+  Schriften, Abstände und ttk-Stile stehen nur in `gestaltung`; die Ansichten verwenden
+  benannte Stile wie `Primaer.TButton` statt eigener Farbwerte. Karten, Kennzahlen,
+  Tabellen und der Fortschrittsbalken stehen einmal in `bausteine` und werden in allen drei
+  Bereichen genutzt: `Tabelle` für vier Listen (Einträge, Module, Lernzeit je Modul, Zeit je
+  Kategorie), `karte_erzeugen` für alle Karten. Die Farbmarke einer Kategorie liefert nur
+  `gestaltung.kategorie_farbe`. Ein eigenes Modul hat hier eine echte Aufgabe (ein System
+  für die Gestaltung), anders als die einzelne Konstante vor #74.
 
 **Stand vor #49 (historisch):** Dieselben zwei Regeln standen einmal in `modulname_pruefen`
 und `_modulname_verfuegbar_pruefen`.
@@ -554,6 +566,17 @@ Prüfung, Abhängigkeiten über den Konstruktor, Verbindung der Ansichten über 
 Prinzipien sind in allen Schichten am Code nachvollziehbar. Der Architekturtest
 TC-I-ARC-01 zeigt weiterhin 0 Verstöße.
 
+*Stand nach #74 (10.12.2026):* Die Gestaltung hält die Prinzipien ein: `gestaltung` hat
+nur die Aufgabe „Aussehen“ (SRP, Kohäsion), `bausteine` zeigt nur übergebene Werte an und
+kennt weder Services noch Regeln (Separation of Concerns, lose Kopplung), und der
+Prozentwert für den Balken ist ein Anzeigewert in `formatierung`; ob das Ziel erreicht ist,
+entscheidet weiter der `WochenuebersichtService` (E20). Es gibt keine neue Abhängigkeit
+außerhalb der Standardbibliothek (KISS) und keine Vererbung eigener Klassen. Grenzen:
+`Tabelle.liste()` gibt die innere `ttk.Treeview` heraus, weil die Ansichten Auswahl und
+Ereignisse brauchen (Information Hiding nur teilweise); `WochenuebersichtAnsicht` stellt
+mit `zielbereich()` einen Bereich für die `WochenzielAnsicht` bereit, das `Hauptfenster`
+verbindet beide wie bisher. Der Architekturtest TC-I-ARC-01 zeigt weiterhin 0 Verstöße.
+
 *Stand vor #49 (historisch):* Lose Kopplung war nur eingeschränkt nachvollziehbar, weil die
 Verbindung noch als Parameter gereicht wurde.
 
@@ -624,3 +647,7 @@ Verbindung noch als Parameter gereicht wurde.
   `MINUTEN_JE_STUNDE`, Texte in `formatierung`), KISS (alle 18 Dateien) und
   Zusammenfassung. Der bisherige Wortlaut bleibt stehen. Prinzipien und ADR-Begründungen
   sind unverändert.
+- **10.12.2026 (Issue #74):** Stand nach #74 nachgetragen: Kopf, Implementierungsübersicht,
+  DRY (Auflösung der Wiederholung von `ABSTAND`, zentrale Gestaltung und Bausteine) und
+  Zusammenfassung mit den Grenzen (`Tabelle.liste()`, `zielbereich()`). Der bisherige
+  Wortlaut bleibt stehen; Prinzipien und ADR-Begründungen sind unverändert.

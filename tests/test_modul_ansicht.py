@@ -1,11 +1,13 @@
 """Oberflächentests zu ModulAnsicht (REQ-01, Issue #25)."""
 import unittest
+from tkinter import font
 from unittest import mock
 
 from src.oberflaeche.modul_ansicht import ModulAnsicht
 from tests.oberflaeche_hilfen import (
     dienste_aufbauen,
     eingeben,
+    fenster_darstellen,
     meldung_abfangen,
     widget_finden,
     wurzel_erzeugen,
@@ -180,3 +182,48 @@ class TestModulAnsicht(unittest.TestCase):
         self._auswaehlen("BWL")
 
         self.assertEqual(self._widget("neuer_name_eingabe").get(), "BWL")
+
+    # TC-I-OBF-78 · Issue #74 (AK 8), E22, E14: Anzahl der Module,
+    # Hinweis ohne Module; viele Module mit 50 Zeichen vollständig, in
+    # der Reihenfolge des Anlegens, das neue Modul sichtbar
+    def test_anzahl_hinweis_und_viele_lange_module(self):
+        fenster_darstellen(self.wurzel, "720x400")
+        self._ansicht_erzeugen()
+        self.wurzel.update()
+        hinweis = self._widget("modul_liste_leer")
+        anfang = (
+            self._widget("modul_anzahl").cget("text"),
+            hinweis.cget("text"), hinweis.winfo_manager(),
+        )
+        namen = [f"{NAME_50[:47]} {nummer:02d}" for nummer in range(60)]
+
+        self._anlegen(namen[0])
+        eins = self._widget("modul_anzahl").cget("text")
+        for name in namen[1:]:
+            self._anlegen(name)
+        self.wurzel.update()
+
+        self.assertEqual(
+            anfang, ("Noch keine Module", "Noch keine Module angelegt.",
+                     "place"),
+        )
+        self.assertEqual(eins, "1 Modul")
+        self.assertEqual(
+            self._widget("modul_anzahl").cget("text"), "60 Module"
+        )
+        self.assertEqual(hinweis.winfo_manager(), "")
+        self.assertEqual(self._listennamen(), namen)
+        liste = self._widget("modul_liste")
+        schrift = font.Font(
+            root=self.wurzel, name="TkDefaultFont", exists=True
+        )
+        self.assertGreater(
+            int(liste.column("name", "minwidth")), schrift.measure(namen[0])
+        )
+        self.assertIsNotNone(liste.bbox(liste.get_children()[-1]))
+        self.assertEqual(
+            self._widget("modul_liste_senkrecht").winfo_manager(), "grid"
+        )
+        self.assertEqual(
+            self._widget("anlegen_knopf").cget("style"), "Primaer.TButton"
+        )

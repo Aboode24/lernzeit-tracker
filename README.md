@@ -91,6 +91,7 @@ Die Dokumente sind nach den Artefakten der Projektaufgabe gegliedert.
 | [ablauf-uc-01.md](docs/design/ablauf-uc-01.md) | Sequenzdiagramm „Aktivität eintragen“ |
 | [ablauf-uc-02.md](docs/design/ablauf-uc-02.md) | Sequenzdiagramme „Wochenübersicht anzeigen“ |
 | [entwurfsprinzipien.md](docs/design/entwurfsprinzipien.md) | Entwurfsprinzipien und Muster |
+| [gestaltungskonzept.md](docs/design/gestaltungskonzept.md) | Gestaltung der Oberfläche: Farben, Schrift, Abstände, Navigation, Dashboard (*seit #74*) |
 
 ### Implementierung
 
@@ -154,6 +155,19 @@ Ergänzt mit #26:
   Zielvergleich (gelernt, Ziel und noch offen in Stunden und Minuten, „Ziel erreicht“), die
   Lernzeit je Modul und die Zeit je Kategorie in Minuten.
 
+Ergänzt mit #74 (neue Gestaltung, gleiche Funktionen):
+
+- Links steht die Navigation mit den Bereichen „Aktivität eintragen“, „Wochenübersicht“
+  und „Module“; ein Klick oder Alt+A, Alt+W, Alt+M bzw. Strg+Tab wechselt den Bereich.
+  Die Reiter oben gibt es nicht mehr. Beim Start ist „Aktivität eintragen“ geöffnet.
+- Bereich „Wochenübersicht“: oben die Kennzahlen Gelernt, Ziel und Offen, darunter die
+  Karte „Fortschritt“ mit Zielvergleich, Fortschrittsbalken und Prozentangabe
+  („✓“ ab dem Ziel). In derselben Karte wird das Wochenziel gespeichert oder gelöscht.
+  Ohne Ziel stehen dort Striche und der Balken bleibt leer.
+- „Ausgewählten Eintrag löschen“ steht jetzt oben rechts an der Liste der Einträge, die
+  Anzahl der Module oben rechts an der Modulliste.
+- Startgröße 980 × 680 Pixel, Mindestgröße 720 × 560 Pixel.
+
 Die ausführliche Beschreibung von Installation, Start und Bedienung folgt mit #27.
 
 *Bis #25 stand hier:* „Die Anwendung ist noch nicht startbar: Es gibt noch keine
@@ -195,4 +209,7 @@ gebraucht. Die Einstellungen stehen in `ruff.toml`.
 - **09.12.2026 (#26):** Bedienung um Wochenwechsel, Liste und Löschen von Einträgen und
   den Bereich „Wochenübersicht“ ergänzt; der Satz „folgen mit #26“ bleibt als früherer
   Stand erhalten. Der Abschnitt „Stand“ ist weiterhin unverändert.
+- **10.12.2026 (#74):** Bedienung um die Navigation, das Dashboard und die neue Lage des
+  Wochenziels ergänzt; Gestaltungskonzept in der Dokumentenübersicht. Die Abschnitte
+  „Stand“ und „Implementierung“ sind weiterhin unverändert.
 

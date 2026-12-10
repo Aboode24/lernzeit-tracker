@@ -113,6 +113,7 @@ ELEMENTE = {
                       "-_aktivitaet_ansicht: AktivitaetAnsicht",
                       "-_wochenziel_ansicht: WochenzielAnsicht",
                       "-_uebersicht_ansicht: WochenuebersichtAnsicht",
+                      "-_navigation: Navigation",
                       "-_wochenuebersicht_service: WochenuebersichtService",
                       "-_angezeigter_montag: date"],
                      ["+__init__(wurzel: Tk, modul_service: ModulService, "
@@ -156,6 +157,7 @@ ELEMENTE = {
     "WochenuebersichtAnsicht": ("", "WochenuebersichtAnsicht",
                                 ["-_rahmen: Frame"],
                                 ["+__init__(eltern: Widget)",
+                                 "+zielbereich(): Frame",
                                  "+anzeigen(uebersicht: Wochenuebersicht): None"]),
     "dialoge": ("«utility»", "dialoge", [],
                 ["+meldung_zeigen(text: str): None",
@@ -165,7 +167,47 @@ ELEMENTE = {
                       "+datum_text_erzeugen(datum: date): str",
                       "+ziel_text_erzeugen(stunden: int): str",
                       "+woche_text_erzeugen(kw_nummer: int, montag: date, "
-                      "sonntag: date): str"]),
+                      "sonntag: date): str",
+                      "+kennzahl_text_erzeugen(minuten: Optional[int]): str",
+                      "+fortschritt_prozent_berechnen(lernzeit_minuten: int, "
+                      "ziel_minuten: int): int"]),
+    "Navigation": ("", "Navigation",
+                   ["-_bereiche: Notebook",
+                    "-_bilder: List[PhotoImage]",
+                    "-_knoepfe: List[Button]",
+                    "-_markierungen: List[Frame]"],
+                   ["+__init__(eltern: Widget, bereiche: Notebook, "
+                    "knoepfe: Sequence[Sequence[str]])",
+                    "-_markieren(): None"]),
+    "gestaltung": ("«utility»", "gestaltung",
+                   ["+FARBE_…, SCHRIFT_…, ABSTAND_…: Konstanten"],
+                   ["+stile_einrichten(wurzel: Tk): None",
+                    "+schriftfamilie_waehlen(wurzel: Tk): str",
+                    "+kategorie_farbe(kategorie: str): str",
+                    "+bild_laden(eltern: Widget, name: str): PhotoImage",
+                    "+anwendungsicon_setzen(wurzel: Tk): None"]),
+    "bausteine": ("«utility»", "bausteine", [],
+                  ["+karte_erzeugen(eltern: Widget, titel: Optional[str]): "
+                   "Tuple[Frame, Frame]",
+                   "+kopf_ergaenzen(karte: Frame, element: Widget): None",
+                   "+kennzahl_erzeugen(eltern: Widget, titel: str, name: str, "
+                   "farbe: str): Tuple[Frame, Label, Label]",
+                   "+umbrechen(beschriftung: Label): None"]),
+    "Tabelle": ("", "Tabelle",
+                ["-_liste: Treeview",
+                 "-_namensspalte: str"],
+                ["+__init__(eltern: Widget, name: str, spalten: Sequence[Spalte], "
+                 "zeilen: int, leer_text: str, namensspalte: str, "
+                 "mit_symbol: bool = False, auswahl: str = \"browse\")",
+                 "+liste(): Treeview",
+                 "+zeilen_setzen(zeilen: Sequence[Zeile], "
+                 "symbole: Sequence[PhotoImage] = ()): None"]),
+    "Fortschrittsbalken": ("", "Fortschrittsbalken",
+                           ["-_leinwand: Canvas",
+                            "-_prozent: Optional[int]",
+                            "-_erreicht: bool"],
+                           ["+__init__(eltern: Widget, name: str)",
+                            "+anzeigen(prozent: Optional[int], erreicht: bool): None"]),
     # --- logik ---
     "WochenuebersichtService": ("", "WochenuebersichtService",
                                 ["-_aktivitaet_repository: AktivitaetRepository",
@@ -353,6 +395,12 @@ KLASSEN_ZEILEN = [
     ("WochenuebersichtAnsicht", [], "datenbank"),
     ("dialoge", [], None),
     ("formatierung", [], None),
+    # seit #74: Gestaltung und Navigation
+    ("Navigation", [], None),
+    ("gestaltung", [], None),
+    ("bausteine", [], None),
+    ("Tabelle", [], None),
+    ("Fortschrittsbalken", [], None),
 ]
 
 
@@ -423,7 +471,7 @@ def klassendiagramm() -> str:
     raute_y = hf_y + 40
     teile.append(komposition_raute(hf_x, raute_y))
     ansichten = ["ModulAnsicht", "AktivitaetAnsicht", "WochenzielAnsicht",
-                 "WochenuebersichtAnsicht"]
+                 "WochenuebersichtAnsicht", "Navigation"]
     letzte_y = lage[ansichten[-1]][1] + 30
     teile.append(f'<polyline points="{hf_x - 18:.1f},{raute_y:.1f} {rumpf_x:.1f},{raute_y:.1f} '
                  f'{rumpf_x:.1f},{letzte_y:.1f}" fill="none" stroke="#000" stroke-width="1.2"/>')
@@ -554,21 +602,24 @@ def klassendiagramm() -> str:
     gesamt_b = x_paket_d + 15 + b_paket_d + 30
     y_legende = y_daten - 25 + h_daten + 40
     teile.append(text(30, 30, "UML-Klassendiagramm – Lernzeit-Tracker (nach ADR-004; "
-                              "implementiert, Stand #26)", fett=True))
+                              "implementiert, Stand #74)", fett=True))
     teile.append(text(30, 50, "Pakete = Schichten; je Zeile eine fachliche Aufgabe: "
                               "Ansicht -> Service -> Repository"))
     legende = [
         "+ öffentlich, - intern (_name). Durchgezogener Pfeil = gerichtete Assoziation "
         "(Attribut der Klasse),",
-        "gefüllte Raute = Komposition (Hauptfenster erzeugt und besitzt die Ansichten), "
+        "gefüllte Raute = Komposition (Hauptfenster erzeugt und besitzt Ansichten und Navigation), "
         "gestrichelter Pfeil «use» = Abhängigkeit.",
         "«utility» = Python-Modul mit Funktionen, keine Klasse. "
         "«dataclass» = @dataclass(frozen=True) ohne Verhalten.",
         "Nicht gezeichnet: Ansichten -> dialoge und formatierung; formatierung und "
         "WochenzielAnsicht -> wochenziele (MINUTEN_JE_STUNDE);",
-        "Hauptfenster -> Services nur im Konstruktor (siehe klassendiagramm.md).",
+        "Hauptfenster -> Services nur im Konstruktor (siehe klassendiagramm.md);",
+        "seit #74: Ansichten, Hauptfenster und Navigation -> gestaltung und bausteine; "
+        "Ansichten -> Tabelle, Fortschrittsbalken.",
+        "Tabelle und Fortschrittsbalken sind Klassen im Modul bausteine.",
         "Typen: date = datetime.date, Connection = sqlite3.Connection, "
-        "Tk/Widget/Frame = tkinter.",
+        "Tk/Widget/Frame/PhotoImage/Canvas = tkinter, Notebook/Button/Label/Treeview = tkinter.ttk.",
     ]
     for i, zeile in enumerate(legende):
         teile.append(text(30, y_legende + i * ZEILE, zeile))
@@ -792,7 +843,8 @@ def artefakt(x: float, y: float, b: float, name: str) -> List[str]:
 PAKET_DATEIEN = [
     ("oberflaeche/", ["hauptfenster.py", "modul_ansicht.py", "aktivitaet_ansicht.py",
                       "wochenziel_ansicht.py", "wochenuebersicht_ansicht.py",
-                      "dialoge.py", "formatierung.py"]),
+                      "dialoge.py", "formatierung.py", "gestaltung.py",
+                      "bausteine.py", "navigation.py"]),
     ("logik/", ["module.py", "aktivitaeten.py", "wochenziele.py",
                 "wochenauswertung.py", "kalenderwoche.py"]),
     ("speicherung/", ["datenbank.py", "modul_repository.py",

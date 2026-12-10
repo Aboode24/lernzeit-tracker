@@ -35,7 +35,13 @@ Kommunikationspfade zwischen Knoten gibt es nicht, weil nur ein Rechner beteilig
   [Schnittstellenentwurf](../design/schnittstellen.md)). Wie das Programm gestartet wird,
   beschreibt später das README (Paket 13).
 - Die Tests in `tests/` und das Hilfsskript für die Diagramme gehören nicht zur
-  ausgelieferten Anwendung und sind deshalb nicht dargestellt.
+  ausgelieferten Anwendung und sind deshalb nicht dargestellt. *Seit #74* gilt das auch
+  für `werkzeuge/bilder_erzeugen.py`, das die Bilder der Oberfläche erzeugt.
+- *Seit #74 (10.12.2026):* Das Paket `oberflaeche/` enthält zusätzlich `gestaltung.py`,
+  `bausteine.py`, `navigation.py` und den Ordner `bilder/` mit dem Anwendungsicon und den
+  Navigationssymbolen (PNG). Der Bildordner wird über den Pfad von `gestaltung.py`
+  gefunden, unabhängig vom Arbeitsverzeichnis; er ist im Diagramm nicht einzeln
+  dargestellt. Es kommen keine weiteren Pakete hinzu.
 
 ## Quelle
 
@@ -49,3 +55,7 @@ bearbeitbare Quelle.
   [ADR-004](adr-004-verfeinerung-der-schichten.md). Bis dahin zeigte das Diagramm die vier
   Dateien `main.py`, `oberflaeche.py`, `anwendungslogik.py` und `speicherung.py`. Knoten,
   Datenbankdatei und Speicherort sind unverändert.
+- **10.12.2026 (Issue #74):** Dateiliste des Artefakts `oberflaeche/` um `gestaltung.py`,
+  `bausteine.py` und `navigation.py` ergänzt (Diagramm neu erzeugt); Hinweis zum Ordner
+  `bilder/` und zu `werkzeuge/` ergänzt. Knoten, Datenbankdatei und Speicherort sind
+  unverändert.

@@ -1,13 +1,14 @@
 """Hauptfenster der Anwendung (Schicht Benutzeroberfläche).
 
-Das Hauptfenster erzeugt und besitzt die vier Ansichten (Komposition,
-ADR-004), merkt sich die angezeigte Woche und verbindet die Ansichten:
-Nach jeder Änderung lässt es die Wochenübersicht neu berechnen und
-gibt sie an alle Ansichten weiter (woche_anzeigen). Die Services
-erhält es von main und gibt sie an die Ansichten weiter.
+Das Hauptfenster erzeugt und besitzt die vier Ansichten und seit #74
+die Navigation (Komposition, ADR-004), merkt sich die angezeigte Woche
+und verbindet die Ansichten: Nach jeder Änderung lässt es die
+Wochenübersicht neu berechnen und gibt sie an alle Ansichten weiter
+(woche_anzeigen). Die Services erhält es von main und gibt sie an die
+Ansichten weiter.
 """
 from datetime import date
-from tkinter import Tk, font, ttk
+from tkinter import Frame, Tk, ttk
 from typing import Callable
 
 from ..logik.aktivitaeten import AktivitaetService
@@ -15,39 +16,34 @@ from ..logik.kalenderwoche import woche_wechseln, wochenbeginn_bestimmen
 from ..logik.module import ModulService
 from ..logik.wochenauswertung import WochenuebersichtService
 from ..logik.wochenziele import WochenzielService
+from . import gestaltung
 from .aktivitaet_ansicht import AktivitaetAnsicht
 from .dialoge import FENSTERTITEL
 from .formatierung import woche_text_erzeugen
 from .modul_ansicht import ModulAnsicht
+from .navigation import Navigation
 from .wochenuebersicht_ansicht import WochenuebersichtAnsicht
 from .wochenziel_ansicht import WochenzielAnsicht
 
 # Fenstergröße in Pixeln: Start und kleinste Größe, bei der alle
-# Bedienelemente vollständig sichtbar bleiben
-STARTGROESSE = "820x620"
+# Bedienelemente vollständig sichtbar bleiben (#26, #74)
+STARTGROESSE = "980x680"
 MINDESTBREITE = 720
 MINDESTHOEHE = 560
-
-# Farben: dunkles Blau für die Kopfzeile, Grün für Erfolgsmeldungen,
-# Grau für Hinweise
-FARBE_KOPF = "#1f4e79"
-FARBE_KOPF_TEXT = "#ffffff"
-FARBE_KOPF_UNTERTITEL = "#d6e4f0"
-FARBE_ERFOLG = "#1e7b34"
-FARBE_HINWEIS = "#555555"
-
-# Schriftgrößen in Punkt und Innenabstände in Pixeln
-SCHRIFT_TITEL = 16
-SCHRIFT_WOCHE = 12
-SCHRIFT_UEBERSCHRIFT = 10
-SCHRIFT_SPALTENKOPF = 9
-RAND_KOPF = 12
-RAND_BEREICHE = 6
-RAND_REITER = (12, 4)
 
 # Wochenwechsel: eine Woche zurück oder vor (UC-03)
 VORHERIGE_WOCHE = -1
 NAECHSTE_WOCHE = 1
+
+# Bereiche in der Reihenfolge der Navigation: Text des Reiters mit
+# unterstrichenem Anfangsbuchstaben (Alt+A, Alt+W, Alt+M), Tk-Name des
+# Knopfs und Bildname des Symbols (#74)
+BEREICHE = (
+    ("Aktivität eintragen", "nav_aktivitaet", "navigation_aktivitaet"),
+    ("Wochenübersicht", "nav_wochenuebersicht",
+     "navigation_wochenuebersicht"),
+    ("Module", "nav_module", "navigation_module"),
+)
 
 
 class Hauptfenster:
@@ -67,35 +63,46 @@ class Hauptfenster:
         wurzel.title(FENSTERTITEL)
         wurzel.geometry(STARTGROESSE)
         wurzel.minsize(MINDESTBREITE, MINDESTHOEHE)
-        self._stile_einrichten()
-        self._kopf_aufbauen()
-        self._wochenleiste_aufbauen()
+        wurzel.configure(background=gestaltung.FARBE_HINTERGRUND)
+        gestaltung.stile_einrichten(wurzel)
+        gestaltung.anwendungsicon_setzen(wurzel)
+        # Rechts: Wochenleiste über den Bereichen. Erst nach der
+        # Navigation mit pack platziert, damit die Navigation links
+        # die ganze Höhe erhält.
+        rechts = ttk.Frame(wurzel)
+        self._wochenleiste_aufbauen(rechts)
         bereiche = ttk.Notebook(
-            wurzel, name="bereiche", padding=RAND_BEREICHE
+            rechts, name="bereiche", style="Seiten.TNotebook"
         )
         bereiche.pack(fill="both", expand=True)
-        aktivitaet_seite = ttk.Frame(bereiche)
-        uebersicht_seite = ttk.Frame(bereiche, padding=2 * RAND_BEREICHE)
-        modul_seite = ttk.Frame(bereiche)
-        # underline: Alt+A, Alt+W und Alt+M wechseln den Bereich;
-        # Strg+Tab wechselt ebenfalls (enable_traversal).
-        bereiche.add(
-            aktivitaet_seite, text="Aktivität eintragen", underline=0
-        )
-        bereiche.add(uebersicht_seite, text="Wochenübersicht", underline=0)
-        bereiche.add(modul_seite, text="Module", underline=0)
+        seiten = []
+        for text, _, _ in BEREICHE:
+            seite = ttk.Frame(bereiche, padding=gestaltung.ABSTAND_KARTEN)
+            # underline: Alt+A, Alt+W und Alt+M wechseln den Bereich;
+            # Strg+Tab wechselt ebenfalls (enable_traversal).
+            bereiche.add(seite, text=text, underline=0)
+            seiten.append(seite)
         bereiche.enable_traversal()
+        aktivitaet_seite, uebersicht_seite, modul_seite = seiten
         self._aktivitaet_ansicht = AktivitaetAnsicht(
             aktivitaet_seite, aktivitaet_service, modul_service,
             heute_liefern, self.woche_anzeigen,
         )
-        self._wochenziel_ansicht = WochenzielAnsicht(
-            uebersicht_seite, wochenziel_service, self.woche_anzeigen
-        )
         self._uebersicht_ansicht = WochenuebersichtAnsicht(uebersicht_seite)
+        # Das Wochenziel steht in der Karte „Fortschritt zum Wochenziel“
+        self._wochenziel_ansicht = WochenzielAnsicht(
+            self._uebersicht_ansicht.zielbereich(), wochenziel_service,
+            self.woche_anzeigen,
+        )
         self._modul_ansicht = ModulAnsicht(
             modul_seite, modul_service, self.module_geaendert
         )
+        # Aufbewahren: die Navigation hält ihre Bilder (Ressourcen)
+        self._navigation = Navigation(
+            wurzel, bereiche,
+            [(knopf, bild) for _, knopf, bild in BEREICHE],
+        )
+        rechts.pack(side="left", fill="both", expand=True)
         # Beim Start die aktuelle Woche (E11, AC-04.9). Schon hier und
         # nicht erst in starten(), damit das Fenster nie ohne Woche ist.
         self.woche_anzeigen(heute_liefern())
@@ -142,67 +149,32 @@ class Hauptfenster:
             woche_wechseln(self._angezeigter_montag, anzahl_wochen)
         )
 
-    def _stile_einrichten(self) -> None:
-        """Legt Schrift und Farben aller Bereiche einheitlich fest."""
-        stil = ttk.Style(self._wurzel)
-        familie = font.nametofont("TkDefaultFont").actual("family")
-        stil.configure("Kopf.TFrame", background=FARBE_KOPF)
-        stil.configure(
-            "Kopftitel.TLabel", background=FARBE_KOPF,
-            foreground=FARBE_KOPF_TEXT,
-            font=(familie, SCHRIFT_TITEL, "bold"),
-        )
-        stil.configure(
-            "Kopfuntertitel.TLabel", background=FARBE_KOPF,
-            foreground=FARBE_KOPF_UNTERTITEL,
-            font=(familie, SCHRIFT_UEBERSCHRIFT),
-        )
-        stil.configure("Erfolg.TLabel", foreground=FARBE_ERFOLG)
-        stil.configure("Hinweis.TLabel", foreground=FARBE_HINWEIS)
-        stil.configure(
-            "Woche.TLabel", foreground=FARBE_KOPF,
-            font=(familie, SCHRIFT_WOCHE, "bold"),
-        )
-        stil.configure(
-            "Zielvergleich.TLabel",
-            font=(familie, SCHRIFT_UEBERSCHRIFT, "bold"),
-        )
-        stil.configure(
-            "TLabelframe.Label", font=(familie, SCHRIFT_UEBERSCHRIFT, "bold")
-        )
-        stil.configure(
-            "Treeview.Heading", font=(familie, SCHRIFT_SPALTENKOPF, "bold")
-        )
-        stil.configure("TNotebook.Tab", padding=RAND_REITER)
-
-    def _kopf_aufbauen(self) -> None:
-        kopf = ttk.Frame(
-            self._wurzel, style="Kopf.TFrame", padding=RAND_KOPF
-        )
-        kopf.pack(fill="x")
-        ttk.Label(
-            kopf, text=FENSTERTITEL, style="Kopftitel.TLabel"
-        ).pack(anchor="w")
-        ttk.Label(
-            kopf, style="Kopfuntertitel.TLabel",
-            text="Lernzeiten und andere Aktivitäten erfassen",
-        ).pack(anchor="w")
-
-    def _wochenleiste_aufbauen(self) -> None:
+    def _wochenleiste_aufbauen(self, eltern: ttk.Frame) -> None:
         """Leiste mit angezeigter Woche und Wochenwechsel (UC-03)."""
-        leiste = ttk.Frame(self._wurzel, padding=(RAND_KOPF, RAND_BEREICHE))
+        leiste = ttk.Frame(
+            eltern, style="Leiste.TFrame",
+            padding=(gestaltung.ABSTAND_KARTEN, gestaltung.ABSTAND),
+        )
         leiste.pack(fill="x")
+        # Dünne Linie als Abgrenzung zu den Bereichen
+        Frame(eltern, background=gestaltung.FARBE_RAHMEN, height=1).pack(
+            fill="x"
+        )
         leiste.columnconfigure(1, weight=1)
         ttk.Button(
             leiste, name="woche_zurueck_knopf", text="◀ Vorherige Woche",
             command=lambda: self._woche_wechseln_klicken(VORHERIGE_WOCHE),
-        ).grid(row=0, column=0)
+        ).grid(row=0, column=0, rowspan=2)
+        ttk.Label(
+            leiste, text="Angezeigte Woche", style="KarteHinweis.TLabel",
+            anchor="center",
+        ).grid(row=0, column=1, sticky="ew")
         self._woche_anzeige = ttk.Label(
             leiste, name="woche_anzeige", style="Woche.TLabel",
             anchor="center",
         )
-        self._woche_anzeige.grid(row=0, column=1, sticky="ew")
+        self._woche_anzeige.grid(row=1, column=1, sticky="ew")
         ttk.Button(
             leiste, name="woche_vor_knopf", text="Nächste Woche ▶",
             command=lambda: self._woche_wechseln_klicken(NAECHSTE_WOCHE),
-        ).grid(row=0, column=2)
+        ).grid(row=0, column=2, rowspan=2)

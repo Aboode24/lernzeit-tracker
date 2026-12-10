@@ -140,6 +140,26 @@ Vorgesehen für `v0.9`.
 - Tests TC-U-FMT-01, 03, 04 und TC-I-OBF-25 bis 52 für Wochenübersicht, Wochenwechsel,
   Wochenziel, Löschen und Neustart mit einer Datei-Datenbank (#26).
 - Screenshots der grafischen Prüfung in `docs/testing/bilder-26/` (#26).
+- Einheitliche Gestaltung der Oberfläche nach dem neuen
+  [Gestaltungskonzept](docs/design/gestaltungskonzept.md): Navigation links mit Logo und
+  drei Bereichen (Klasse `Navigation`), Dashboard der Wochenübersicht mit den Kennzahlen
+  Gelernt, Ziel und Offen, Fortschrittsbalken mit Prozentangabe und „✓ Ziel erreicht“,
+  Karten, einheitliche Tabellen mit Hinweis bei leerer Liste und Scrollleisten nur bei
+  Bedarf, Farbmarken für die vier Kategorien, Anzahl der Module, eigenes Anwendungsicon
+  und Navigationssymbole. Neue Dateien `src/oberflaeche/gestaltung.py` (Farben, Schriften,
+  Abstände, ttk-Stile, Bilder), `src/oberflaeche/bausteine.py` (Karte, Kennzahl, Tabelle,
+  Fortschrittsbalken), `src/oberflaeche/navigation.py`, `src/oberflaeche/bilder/` und das
+  Hilfsskript `werkzeuge/bilder_erzeugen.py`; in `formatierung` neu
+  `kennzahl_text_erzeugen` und `fortschritt_prozent_berechnen`. Keine neue Abhängigkeit
+  (#74).
+- Tests TC-U-FMT-05, 06 und TC-I-OBF-54 bis 81 für Stile, Kontrast, Icon, Navigation,
+  Tastatur, Dashboard, Fortschritt, Tabellen, lange Listen und Namen und die Mindestgröße;
+  Testhilfe `fenster_darstellen` (#74).
+- Test TC-I-OBF-82: Der Fortschrittsbalken nutzt die ganze Breite, auch wenn die
+  Wochenübersicht aktualisiert wird, während ein anderer Bereich sichtbar ist. Vorher war
+  er dann nur 240 Pixel lang, sichtbar auf den ersten Screenshots mit 100 % und 114 %;
+  korrigiert in `Fortschrittsbalken._zeichnen`, Screenshots neu aufgenommen (#74).
+- Bildschirmfotos der grafischen Prüfung in `docs/testing/bilder-74/` (#74).
 
 ### Geändert
 
@@ -170,6 +190,18 @@ Vorgesehen für `v0.9`.
 - Test TC-I-OBF-53 für AC-04.9 ergänzt: Ein am 02.12.2026 für KW 50 festgelegtes Ziel wird
   beim Start am 07.12.2026 angezeigt, das Ziel von KW 49 bleibt (Datei-Datenbank, nach der
   Implementierung geschrieben) (#26).
+- Oberfläche überarbeitet, ohne fachliches Verhalten, Meldungstexte oder Zeitdarstellung
+  zu ändern: Die Reiterleiste ist durch die Navigation ersetzt (Alt+A, Alt+W, Alt+M und
+  Strg+Tab wirken weiter); die Wochenzielverwaltung steht in der Karte „Fortschritt“ der
+  Wochenübersicht (`WochenuebersichtAnsicht.zielbereich`); Eingaben mit Beschriftung
+  über dem Feld; Startgröße 980 × 680 Pixel (bisher 820 × 620), Mindestgröße unverändert
+  720 × 560. Logik, Speicherung, `datenobjekte.py` und `main.py` sind unverändert (#74).
+- Dokumentation zu #74: Gestaltungskonzept (neu), Architekturübersicht, Verteilung,
+  Schnittstellenentwurf („Stand seit #74“), Klassendiagramm mit Quelle und SVG (auch
+  Verteilungsdiagramm neu erzeugt), Entwurfsprinzipien, Ablauf UC-02, Testkonzept,
+  Testläufe (Lauf 24, Ruff-Lauf 23), Traceability, README und KI-Nutzung. In den
+  Testläufen und der Traceability ist mein eigener Kontrolllauf nach dem Commit von #26
+  (`1f72beb`, vor dem Merge von PR #73) nach meinen Angaben nachgetragen (#74, #26).
 
 - Quellenabgleich der Anforderungen dokumentiert: neuer Abschnitt „Quellenabgleich“ in
   `anforderungen.md` mit den zugänglichen und fehlenden Quellen und der Herkunft der
