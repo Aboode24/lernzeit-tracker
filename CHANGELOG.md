@@ -214,6 +214,33 @@ Vorgesehen für `v0.9`.
   vollständig erfolgreichen Testlauf; Nachprüfung mit ZIP-Kopie und frischer
   Ruff-Installation (Lauf 26, Ruff-Lauf 26); ältere Vermerke in der Traceability datiert
   ergänzt (#27).
+- KI-Nutzung: Eintrag zum lesenden Gesamt-Audit aller GitHub-Issues vom 10.12.2026
+  (Claude Code; Ergebnisdateien außerhalb des Repositorys, keine Änderungen an Code,
+  Tests, Datenbank oder GitHub), Stand im Kopf aktualisiert und eine offene eigene
+  Prüfung ergänzt; fehlende Einträge zu PR #55 (#47) und PR #56 (#15) als offene
+  Klärung vermerkt; datierte Nachträge zu den Merges von PR #67 (#24), PR #68 (#21) und
+  PR #76 (#27); die Angabe „acht Tests“ als historischer Stand gekennzeichnet und der
+  Stand vom 10.12.2026 (213 von 213) ergänzt; im Abschnitt „KI-Werkzeuge“ die
+  angekündigte separate Dokumentation der Skill-Nutzung durch meine Klarstellung ersetzt
+  (keine bewusst ausgewählten Skills, normale Prompts, Claude Code im Auto-Modus); offene
+  eigene Prüfungen chronologisch sortiert, ohne inhaltliche Änderung; ChatGPT-Nutzung am
+  04.12.2026 (#10, #13) und 05.12.2026 (#47, PR #55) nach meinen früheren Unterhaltungen
+  nachgetragen, #12 und #15 (PR #56) bleiben als offene Klärung vermerkt; danach auch die
+  KI-Nutzung am 05.12.2026 zu #12 (ChatGPT: Entwurf von `use-cases.md`, GitHub-Schritte
+  und Commit-Nachrichten; Claude: Use-Case-Diagramm) und zu #15 (Claude Code: Dateien;
+  ChatGPT: Prüfung mit drei Korrekturvorschlägen, Prüfkommandos, Commit- und
+  PR-Anweisungen) nachgetragen und beide offenen Klärungen als erledigt vermerkt;
+  Arbeitsweise mit Claude Code präzisiert (normale Prompts, Auto-Modus, keine Freigabe
+  jedes einzelnen Implementierungsschritts) und im Eintrag vom 06.12.2026 auf die späteren
+  Nachträge zu #10, #12 und #13 verwiesen; Beteiligung von ChatGPT am Gesamt-Audit
+  (Prompt-Formulierung, gemeinsame Auswertung) als eigener Eintrag ergänzt; allgemeine
+  Aufgabenteilung der frühen Projektphase nach meiner Angabe ergänzt, einzelne Anteile
+  ausdrücklich als nicht rekonstruierbar gekennzeichnet; meine persönliche Gesamtprüfung
+  vom 11.12.2026 mit Ergebnis eingetragen, die Punkte zur Gesamtprüfung und zu den
+  Einträgen vom 02./03.12.2026 als erledigt vermerkt; meine Entscheidungen zu den
+  Kriterien „Prompts“ (sinngemäß, Lücken offengelegt) und „eigene Überprüfungen“
+  dokumentiert; offene Arbeiten aus #27, #28, #29 und #74 ausdrücklich als offen
+  vermerkt. Bisherige Vermerke bleiben erhalten (#33).
 
 - Quellenabgleich der Anforderungen dokumentiert: neuer Abschnitt „Quellenabgleich“ in
   `anforderungen.md` mit den zugänglichen und fehlenden Quellen und der Herkunft der
