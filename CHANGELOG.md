@@ -160,6 +160,14 @@ Vorgesehen für `v0.9`.
   er dann nur 240 Pixel lang, sichtbar auf den ersten Screenshots mit 100 % und 114 %;
   korrigiert in `Fortschrittsbalken._zeichnen`, Screenshots neu aufgenommen (#74).
 - Bildschirmfotos der grafischen Prüfung in `docs/testing/bilder-74/` (#74).
+- Abnahmeprotokoll `docs/testing/akzeptanztests.md` mit einem Abnahmetest je
+  Akzeptanzkriterium (AT-AC-01.1 bis AT-AC-07.2, 65 Tests): Vorbedingung, Durchführung,
+  erwartetes und tatsächliches Ergebnis, Testdatum, Status, Programmstand und Issue bei
+  Fehler. Vom Entwickler persönlich in einer Testkopie auf `cf575d9` durchgeführt
+  (11. bis 14.12.2026): alle 65 bestanden, 0 nicht bestanden. AC-04.3 war zunächst aus
+  der persönlichen Bedienprüfung #26 P3 vom 09.12.2026 übernommen und wurde am
+  14.12.2026 nachgetestet. Geprüft wurden auch AC-06.5 (Offline-Start) und AC-04.9
+  (Start in der Folgewoche). Keine Bug-Issues nötig (#28).
 
 ### Geändert
 
@@ -241,6 +249,13 @@ Vorgesehen für `v0.9`.
   Kriterien „Prompts“ (sinngemäß, Lücken offengelegt) und „eigene Überprüfungen“
   dokumentiert; offene Arbeiten aus #27, #28, #29 und #74 ausdrücklich als offen
   vermerkt. Bisherige Vermerke bleiben erhalten (#33).
+- Traceability-Matrix: Abschnitt „Abnahmetests (#28)“ mit den Ergebnissen je Anforderung,
+  Stand, Bezug und Testnachweis ergänzt; die bisherigen Status-Spalten bleiben als Verlauf
+  stehen (#28).
+- KI-Nutzung: Einträge vom 11., 12. und 14.12.2026 zur Vorbereitung und Dokumentation der
+  Abnahmetests (#28), zum aktualisierten Issue-Audit und zur freigegebenen Nachpflege der
+  Issue-Checkboxen ergänzt, dazu die Auswertung des Screenshots zu AT-AC-04.3 mit
+  ChatGPT; der Punkt „Akzeptanztests (#28)“ als erledigt vermerkt (#28).
 
 - Quellenabgleich der Anforderungen dokumentiert: neuer Abschnitt „Quellenabgleich“ in
   `anforderungen.md` mit den zugänglichen und fehlenden Quellen und der Herkunft der
