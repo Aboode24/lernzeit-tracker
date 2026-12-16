@@ -15,12 +15,15 @@ Kalenderwoche verteilt und wie viel bis zum selbst gesetzten Wochenziel noch feh
 - **Technik:** Python 3.9, Tkinter für die Oberfläche, SQLite für die Speicherung,
   aufgebaut in drei Schichten (Oberfläche, Anwendungslogik, Datenspeicherung).
 
-**Entwicklungsstand (10.12.2026):** Alle sieben funktionalen Anforderungen REQ-01 bis
-REQ-07 sind umgesetzt und automatisiert getestet, die Oberfläche ist gestalterisch
-überarbeitet (#74). Veröffentlichte Releases sind bisher `v0.1`, `v0.2` und `v0.3`
-(Dokumentationsstände); die Releases `v0.9` und `v1.0` sind geplant, aber noch nicht
-erstellt. System- und Abnahmetests (#28) und die Messung der Qualitätsanforderungen (#29)
-stehen noch aus.
+**Entwicklungsstand (16.12.2026):** Alle sieben funktionalen Anforderungen REQ-01 bis
+REQ-07 sind umgesetzt und automatisiert getestet (213 von 213 Tests bestanden), die
+Oberfläche ist gestalterisch überarbeitet (#74). Alle 65 Akzeptanzkriterien sind in
+persönlichen Abnahmetests bestanden (#28). Die Qualitätsanforderungen NFR-01, NFR-02,
+NFR-04 und NFR-05 sind gemessen und erfüllt (#29). Die Ergebnisse fasst der
+[Testbericht](docs/testing/testbericht.md) zusammen (#30), die Rückverfolgbarkeit die
+[Traceability-Matrix](docs/traceability.md) (#31). Veröffentlichte Releases sind bisher
+`v0.1`, `v0.2` und `v0.3` (Dokumentationsstände); die Releases `v0.9` und `v1.0` sind
+geplant, aber noch nicht erstellt.
 
 ## Inhalt
 
@@ -387,8 +390,11 @@ py -3.9 -m unittest discover -s tests -t . -v
 - Die Tests benutzen eine Datenbank im Arbeitsspeicher oder in einem temporären Ordner.
   Die eigene `lernzeit.db` wird dabei nicht verändert.
 - Die automatisierten Tests prüfen Logik, Speicherung und Oberfläche. Sie ersetzen nicht
-  die System- und Abnahmetests durch Menschen (#28); die Ergebnisse der bisherigen Läufe
-  stehen in den [Testläufen](docs/testing/testlaeufe.md).
+  die Abnahmetests durch Menschen (#28); die Ergebnisse der bisherigen Läufe
+  stehen in den [Testläufen](docs/testing/testlaeufe.md). *Seit 16.12.2026:* Die
+  Abnahmetests (65 von 65 bestanden) stehen in den
+  [Akzeptanztests](docs/testing/akzeptanztests.md), die Zusammenfassung aller Prüfungen
+  im [Testbericht](docs/testing/testbericht.md).
 
 ## Codeprüfung mit Ruff
 
@@ -402,14 +408,17 @@ Prüfung im Projektordner mit zwei Befehlen:
 
 ```powershell
 py -3.9 -m ruff check src tests
-py -3.9 -m ruff check werkzeuge/bilder_erzeugen.py
+py -3.9 -m ruff check werkzeuge/bilder_erzeugen.py werkzeuge/nfr02_testdaten.py werkzeuge/nfr02_messung.py
 ```
 
 - Der **erste Befehl** ist die eigentliche Codeprüfung: Er prüft alle Python-Dateien in
   `src/` und `tests/` (Stand 10.12.2026: 45 Dateien, 25 in `src/` und 20 in `tests/`).
-- Der **zweite Befehl** ist eine zusätzliche Prüfung des Hilfsskripts, mit dem das
-  Anwendungsicon und die Navigationssymbole erzeugt wurden. Das Skript gehört nicht zur
-  Anwendung und liegt außerhalb des Geltungsbereichs des Coding-Standards.
+- Der **zweite Befehl** ist eine zusätzliche Prüfung der drei Hilfsskripte in
+  `werkzeuge/`: `bilder_erzeugen.py` hat das Anwendungsicon und die Navigationssymbole
+  erzeugt, `nfr02_testdaten.py` und `nfr02_messung.py` dienten der Messung von NFR-02
+  (*seit #29*; *bis 16.12.2026* nannte der Befehl nur `bilder_erzeugen.py`). Die Skripte
+  gehören nicht zur Anwendung und liegen außerhalb des Geltungsbereichs des
+  Coding-Standards.
 
 - `All checks passed!` bedeutet: Ruff hat in den geprüften Dateien keinen Verstoß gegen
   die eingestellten Regeln gefunden. Sonst nennt Ruff Datei, Zeile und Regel.
@@ -441,8 +450,10 @@ lernzeit-tracker/
 ├── tests/                   automatisierte Tests (unittest), test_*.py und
 │                            oberflaeche_hilfen.py
 ├── docs/                    Projektdokumentation (siehe unten)
-├── werkzeuge/               bilder_erzeugen.py: erzeugt Icon und Symbole
-│                            (Hilfsskript, gehört nicht zur Anwendung)
+├── werkzeuge/               Hilfsskripte, gehören nicht zur Anwendung:
+│                            bilder_erzeugen.py (Icon und Symbole),
+│                            nfr02_testdaten.py und nfr02_messung.py (Messung
+│                            von NFR-02 in einer Testkopie, #29)
 ├── ruff.toml                Einstellungen des Linters
 ├── CHANGELOG.md             Änderungen je Release
 ├── CLAUDE.md                Projektregeln für das KI-Werkzeug Claude Code
@@ -498,13 +509,15 @@ Die Dokumente sind nach den Artefakten der Projektaufgabe gegliedert.
 |---|---|
 | [coding-standard.md](docs/coding-standard.md) | Coding-Standard, Prüfung mit Ruff, Code-Review-Checkliste |
 | [testkonzept.md](docs/testing/testkonzept.md) | Testkonzept: Teststufen, Äquivalenzklassen, Grenzwerte, Testfälle mit IDs |
-| [testlaeufe.md](docs/testing/testlaeufe.md) | Protokolle der Testläufe und der Ruff-Prüfungen |
+| [testlaeufe.md](docs/testing/testlaeufe.md) | Protokolle der Testläufe, der Ruff-Prüfungen und der Messung der Qualitätsanforderungen (#29) |
+| [akzeptanztests.md](docs/testing/akzeptanztests.md) | Abnahmeprotokoll: 65 Abnahmetests, einer je Akzeptanzkriterium (#28) |
+| [testbericht.md](docs/testing/testbericht.md) | Testbericht: Ergebnisse aller Prüfungen, Überdeckung, Befunde, Einschränkungen, Bewertung (#30) |
 
 ### Traceability, Versionen und KI-Nutzung
 
 | Datei | Inhalt |
 |---|---|
-| [traceability.md](docs/traceability.md) | Traceability-Matrix |
+| [traceability.md](docs/traceability.md) | Traceability-Matrix: Anforderungen, Akzeptanzkriterien, Use Cases, Architektur, Entwurf, Code, Tests, Abnahme und Issues; Endstand im Abschnitt [Endstand](docs/traceability.md#endstand-16122026-31) |
 | [CHANGELOG.md](CHANGELOG.md) | Änderungen je Release |
 | [ki-nutzung.md](docs/ki-nutzung.md) | Offenlegung der KI-Unterstützung |
 | [CLAUDE.md](CLAUDE.md), `docs/agents/` | Projektregeln und Konfiguration für die KI-Werkzeuge |
@@ -530,7 +543,10 @@ Die Dokumente sind nach den Artefakten der Projektaufgabe gegliedert.
 | 06.12.2026 | Release `v0.3` – Detailentwurf und Testkonzept; Modulverwaltung nach ADR-004 |
 | 06.–09.12.2026 | Anwendungslogik und Speicherung für REQ-01 bis REQ-07 (#8, #19 bis #24, #49 bis #52) |
 | 09.12.2026 | Oberfläche für Module und Aktivitäten (#25), Wochenübersicht, Wochenziel und Löschen (#26) |
-| 10.12.2026 | Gestalterische Überarbeitung der Oberfläche (#74) |
+| 10.12.2026 | Gestalterische Überarbeitung der Oberfläche (#74); README mit Installation, Start und Bedienung (#27) |
+| 11.–14.12.2026 | Abnahmetests: 65 von 65 Akzeptanzkriterien bestanden (#28) |
+| 15.–16.12.2026 | Messung der Qualitätsanforderungen NFR-01, NFR-02, NFR-04, NFR-05: alle erfüllt (#29) |
+| 16.12.2026 | Testbericht (#30) und Endstand der Traceability-Matrix (#31) |
 
 Einzelheiten stehen im [CHANGELOG](CHANGELOG.md). Geplant sind die Releases `v0.9` und
 `v1.0`; die Abgabe ist am 18.12.2026.
@@ -572,3 +588,12 @@ Einzelheiten stehen im [CHANGELOG](CHANGELOG.md). Geplant sind die Releases `v0.
   übergangen wird. Im Abschnitt „Automatisierte Tests“ die Bedingungen für einen
   vollständig erfolgreichen Lauf ergänzt (213 Tests, `OK` ohne Zusatz, nichts
   übersprungen).
+- **16.12.2026 (#31):** Entwicklungsstand auf den 16.12.2026 aktualisiert; *bis dahin*
+  endete er mit „System- und Abnahmetests (#28) und die Messung der
+  Qualitätsanforderungen (#29) stehen noch aus.“ Hinweise auf Abnahmetests und
+  Testbericht im Abschnitt „Automatisierte Tests“; zweiter Ruff-Befehl um die beiden
+  Messskripte aus #29 ergänzt (am 16.12.2026 mit `All checks passed!` geprüft);
+  Projektstruktur um die Messskripte in `werkzeuge/` ergänzt; Abnahmeprotokoll und
+  Testbericht in der Dokumentenübersicht; Projektverlauf bis zum 16.12.2026. Kein
+  Release als veröffentlicht angegeben, das es noch nicht gibt. Am selben Tag von mir
+  persönlich geprüft und bestätigt.

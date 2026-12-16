@@ -287,6 +287,18 @@ Vorgesehen für `v0.9`.
   Index für `aktivitaet.datum`); Tabellen und SQL unverändert (#30).
 - KI-Nutzung: Einträge zu #30 (Claude Code und ChatGPT) und zum Abschluss der
   GitHub-Schritte von #29 ergänzt (#30).
+- Traceability-Matrix: Abschnitt „Endstand“ mit der Gesamtmatrix REQ-01 bis REQ-07
+  (Teilanforderungen, AC, Use Cases, ADR, Entwurf, Code, Testfälle, Abnahme, Issues), allen
+  65 Akzeptanzkriterien mit Testfällen und Abnahmeergebnis, dem Endstand der
+  Qualitätsanforderungen (NFR-03 entfallen, ersetzt durch REQ-06.3), der entfallenen
+  Änderungsanforderung (#9) und dem Ergebnis der Vollständigkeitsprüfung; bisherige
+  Abschnitte bleiben als Verlauf (#31).
+- README: Entwicklungsstand vom 16.12.2026 mit Abnahme, Qualitätsmessung, Testbericht und
+  Traceability; Ruff-Befehl und Projektstruktur um die Messskripte in `werkzeuge/`;
+  Abnahmeprotokoll und Testbericht in der Dokumentenübersicht; Projektverlauf ergänzt
+  (#31).
+- KI-Nutzung: Einträge zu #31 (Claude Code und ChatGPT) ergänzt; Matrix und README am
+  16.12.2026 von mir persönlich geprüft und bestätigt (#31).
 
 - Quellenabgleich der Anforderungen dokumentiert: neuer Abschnitt „Quellenabgleich“ in
   `anforderungen.md` mit den zugänglichen und fehlenden Quellen und der Herkunft der
