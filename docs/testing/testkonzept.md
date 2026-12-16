@@ -1,6 +1,6 @@
 # Testkonzept – Lernzeit-Tracker
 
-**Stand:** 10.12.2026 (Issue #74; erste Fassung 06.12.2026, Issue #18). **Die
+**Stand:** 16.12.2026 (Issue #30; erste Fassung 06.12.2026, Issue #18). **Die
 Testfälle in diesem Dokument sind geplant.** Welche davon bisher ausgeführt sind, zeigt
 Abschnitt 12; die Läufe stehen in [testlaeufe.md](testlaeufe.md). Ergebnisse stehen nie hier,
 sondern nur in `testlaeufe.md` und später im Testbericht (Abschnitt 11).
@@ -11,6 +11,7 @@ aus den Issues #49 und #8, die Datenbanktests aus #23 und die Architekturtests.�
 *Bis #25* begann er mit „Stand: 09.12.2026 (Issue #52; …)“.
 *Bis #26* begann er mit „Stand: 09.12.2026 (Issue #25; …)“.
 *Bis #74* begann er mit „Stand: 09.12.2026 (Issue #26; …)“.
+*Bis #30* begann er mit „Stand: 10.12.2026 (Issue #74; …)“.
 
 Grundlagen:
 
@@ -603,16 +604,18 @@ Ruff vor jedem Pull Request; jeder Befund wird einzeln bewertet
 - **Traceability** ([traceability.md](../traceability.md), #31): je REQ die AC, die
   Klassen und Methoden, die TC-IDs aus diesem Dokument, ST/AT und das Ergebnis mit Lauf.
   Testfälle werden nur hier definiert, Ergebnisse nur im Testbericht; die Matrix verweist.
+- *Seit 16.12.2026 (#30):* Der Testbericht liegt vor:
+  [testbericht.md](testbericht.md).
 
 ## 12. Umfang und Stand
 
-| Stufe | geplant | ausgeführt (Stand 10.12.2026; *bis #74:* 09.12.2026) |
+| Stufe | geplant | ausgeführt (Stand 10.12.2026; *bis #74:* 09.12.2026; Zeilen System, Abnahme und Qualität am 16.12.2026 ergänzt, #30) |
 |---|---|---|
 | Unit (TC-U) | 52 Testfälle, viele mit mehreren Werten (47 in der ersten Fassung; TC-U-KW-06 bis 08 mit #51, TC-U-KAT-01 mit #19, TC-U-ZIE-09 mit #21 ergänzt) | 51 (TC-U-NAM-01 bis 06, TC-U-DAU-01 bis 13, TC-U-DAT-01 bis 10, TC-U-KW-01 bis 08, TC-U-KAT-01, TC-U-ZIE-01 bis 09, TC-U-VGL-01 bis 03, TC-U-FMT-02); *bis #52:* 47; *bis #25:* 50. *Seit #26:* TC-U-FMT-03 und 04 ergänzt, also 54 geplant; TC-U-FMT-01, 03 und 04 ausgeführt, also 54 ausgeführt. *Seit #74:* TC-U-FMT-05 und 06 ergänzt und ausgeführt, also 56 geplant und 56 ausgeführt |
 | Integration (TC-I) | 75 Testfälle (60 in der ersten Fassung; TC-I-MOD-10 und 11 mit #8, TC-I-DB-07, TC-I-DB-08 und TC-I-ARC-02 mit #23, TC-I-DB-09 mit #19, TC-I-AKT-19 mit #24, TC-I-ZIE-14, 15, TC-I-DB-10 und 11 mit #21, TC-I-UEB-14 bis 17 mit #22 ergänzt; *vor TC-I-UEB-16:* 73; *vor TC-I-UEB-17:* 74) | 75 (TC-I-MOD-01 bis 11, TC-I-AKT-01 bis 19, TC-I-ZIE-01 bis 15, TC-I-UEB-01 bis 17, TC-I-DB-01 bis 11, TC-I-ARC-01 und 02); *bis #22:* 57; *vor TC-I-UEB-16:* 68; *vor TC-I-UEB-17:* 69; *bis #52:* 70. *Seit #25:* zusätzlich TC-I-OBF-01 bis 24 geplant und ausgeführt (Oberfläche, `main`), also 99 geplant und 99 ausgeführt. *Seit #26:* zusätzlich TC-I-OBF-25 bis 52, also 127 geplant und 127 ausgeführt; nach der Prüfung von #26 zusätzlich TC-I-OBF-53, also 128 geplant und 128 ausgeführt. *Seit #74:* zusätzlich TC-I-OBF-54 bis 81, also 156 geplant und 156 ausgeführt; nach dem Befund zum Fortschrittsbalken zusätzlich TC-I-OBF-82, also 157 geplant und 157 ausgeführt |
-| System (ST) | 10 | 0 |
-| Abnahme (AT) | 65 | 0 |
-| Qualität (NT) | 4 | 0 |
+| System (ST) | 10 | 0. *Stand 16.12.2026 (#30):* nicht als eigene Abläufe protokolliert; alle enthaltenen AC sind in den Abnahmetests geprüft ([akzeptanztests.md](akzeptanztests.md), Abschnitt 2.3; [Testbericht, Abschnitt 10](testbericht.md#10-bekannte-einschränkungen-und-offene-nachweise)) |
+| Abnahme (AT) | 65 | 0. *Seit #28 (14.12.2026):* 65 durchgeführt, alle bestanden ([akzeptanztests.md](akzeptanztests.md)) |
+| Qualität (NT) | 4 | 0. *Seit #29 (16.12.2026):* 4 durchgeführt (NT-01, 02, 04, 05), alle erfüllt ([Testläufe](testlaeufe.md#messung-der-qualitätsanforderungen-issue-29)) |
 
 *Bis 06.12.2026 (vor #49):* ausgeführt waren nur die acht bestehenden Tests (TC-U-NAM-01
 bis 03, TC-I-MOD-01 bis 05).
@@ -838,3 +841,8 @@ Systemtests (#26). Ergebnisse und Gegenproben stehen in
   (siehe Testläufe, Lauf 25). Issue-Zuordnung (#74) und Abschnitt 12 aktualisiert
   (Integration 157 geplant, 157 ausgeführt). Vorschlag von Claude Code; die Bestätigung
   durch mich ist offen.
+- **16.12.2026 (Issue #30):** Ausführungsstand in Abschnitt 12 nachgetragen: Abnahme 65
+  von 65 (#28), Qualität 4 von 4 (#29); Systemtests nicht als eigene Abläufe
+  protokolliert, ihre AC in den Abnahmetests geprüft. Die bisherigen Werte „0“ bleiben als
+  Verlauf stehen. Verweis auf den Testbericht in Abschnitt 11; Kopf aktualisiert
+  (bisheriger Wortlaut als Verlauf erhalten). Testfälle unverändert.

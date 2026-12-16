@@ -3,7 +3,8 @@
 **Stand:** 03.12.2026 (Paket 6; Entscheidungen T-1 bis T-4, robustere Datumsprüfung und
 Schemaprüfung mit SQLite 3.33.0 am selben Tag ergänzt; Funktions- und Methodennamen am
 05.12.2026 an das [Klassendiagramm](klassendiagramm.md) angepasst, Issue #16; Stand der
-Umsetzung am 06.12.2026 nach Issue #23 und #50 und am 07.12.2026 nach Issue #19, #24 und #21 sowie am 08.12.2026 nach Issue #22 und am 09.12.2026 nach Issue #52 ergänzt). Grundlage sind die Entscheidungen E1 bis E17 in den
+Umsetzung am 06.12.2026 nach Issue #23 und #50 und am 07.12.2026 nach Issue #19, #24 und #21 sowie am 08.12.2026 nach Issue #22 und am 09.12.2026 nach Issue #52 ergänzt; Entscheidung T-3
+nach der Messung von NFR-02 am 16.12.2026 nachgetragen, Issue #30). Grundlage sind die Entscheidungen E1 bis E17 in den
 [Anforderungen](../requirements/anforderungen.md), die Datenspeicherung aus
 [ADR-003](../architecture/adr-003-datenspeicherung.md) und der
 [Schnittstellenentwurf](schnittstellen.md).
@@ -27,7 +28,9 @@ Funktion `modultabelle_anlegen` ([Schnittstellenentwurf](schnittstellen.md)).
 *Seit #23* legt `datenbank.tabellen_anlegen` in `src/speicherung/datenbank.py` alle drei
 Tabellen mit dem SQL aus [Tabellendefinition](#tabellendefinition-entwurf) an, und
 `datenbank.verbindung_oeffnen` schaltet für jede Verbindung die Fremdschlüsselprüfung ein.
-Der Index aus T-3 ist weiterhin nicht angelegt.
+Der Index aus T-3 ist weiterhin nicht angelegt. *Seit #29 (Entscheidung vom 15.12.2026):*
+Er wird vorerst nicht angelegt, weil die Messung von NFR-02 keinen Bedarf gezeigt hat
+(siehe [Technische Entscheidungen](#technische-entscheidungen)).
 
 ## ER-Diagramm
 
@@ -160,7 +163,8 @@ CREATE TABLE IF NOT EXISTS wochenziel (
 ```
 
 Bewusst verschoben (Entscheidung T-3): Dieser Index wird nur ergänzt, wenn die spätere
-Messung von NFR-02 den Bedarf zeigt.
+Messung von NFR-02 den Bedarf zeigt. *Seit #29 (15.12.2026):* Die Messung hat keinen
+Bedarf gezeigt; der Index wird vorerst nicht angelegt.
 
 ```sql
 CREATE INDEX IF NOT EXISTS aktivitaet_datum_idx ON aktivitaet (datum);
@@ -426,7 +430,7 @@ Die Fragen T-1 bis T-4 habe ich als Vorschläge dieses Entwurfs gestellt. Ich ha
 |---|---|---|---|
 | T-1 | Soll die implementierte Tabelle `modul` die CHECK-Bedingung `length(name) BETWEEN 1 AND 50` erhalten? | **Ja.** Umgesetzt wird sie später zusammen mit der Längengrenze in `modulname_pruefen` (E14). | Änderung an der Tabellendefinition von `modul` bei der Umsetzung (heute `modultabelle_anlegen` in `src/speicherung.py`, nach ADR-004 `datenbank.tabellen_anlegen`). `CREATE TABLE IF NOT EXISTS` verändert eine schon vorhandene Tabelle nicht: Eine bereits angelegte Datenbankdatei behielte die Tabelle `modul` ohne die neue Bedingung. Vorhandene Datenbankdateien werden nicht ungeprüft gelöscht; wie mit ihnen umgegangen wird, lege ich bei der Umsetzung fest. *Stand nach #23 (06.12.2026):* Umgesetzt mit `CREATE TABLE IF NOT EXISTS`, ohne Migration. Eine untersuchte Datei mit alter Tabelle `modul` behielt ihre Daten, erhielt die fehlenden Tabellen, aber nicht die CHECK-Bedingung ([Lauf 7](../testing/testlaeufe.md#lauf-7--datenbank-schema-und-persistenz-issue-23)). Bisher gibt es keine solche Datei: Die Anwendung war noch nie startbar, und `lernzeit.db` existiert nicht. **Entschieden am 06.12.2026:** Eine Migration alter Schemata und eine zusätzliche Schemaerkennung gehören nicht zum MVP. Die Einschränkung bleibt als bekannt dokumentiert; bestehende Daten werden nicht gelöscht. |
 | T-2 | Soll SQLite die Eindeutigkeit der Modulnamen zusätzlich absichern (`UNIQUE COLLATE NOCASE`)? | **Nein.** Die Prüfung mit `casefold()` und die Transaktion `BEGIN IMMEDIATE` bleiben maßgeblich. | Keine Codeänderung |
-| T-3 | Wird ein Index auf `aktivitaet.datum` angelegt? | **Bewusst verschoben.** Der Index wird nur ergänzt, wenn die spätere Messung von NFR-02 mit 1.000 Einträgen den Bedarf zeigt. | Gegebenenfalls eine zusätzliche Zeile in `datenbank.tabellen_anlegen` |
+| T-3 | Wird ein Index auf `aktivitaet.datum` angelegt? | **Bewusst verschoben.** Der Index wird nur ergänzt, wenn die spätere Messung von NFR-02 mit 1.000 Einträgen den Bedarf zeigt. | Gegebenenfalls eine zusätzliche Zeile in `datenbank.tabellen_anlegen`. *Entschieden am 15.12.2026 nach der Messung (#29):* Auf den Index wird vorerst verzichtet. Mit 1.000 Einträgen dauerte der Wochenwechsel in der Wochenübersicht höchstens 0,239 s, wenn alle Einträge in der angezeigten Woche liegen, und höchstens 0,029 s bei Verteilung über 52 Wochen (Grenze 2 s; [Testläufe](../testing/testlaeufe.md#messung-der-qualitätsanforderungen-issue-29)). Keine Codeänderung. |
 | T-4 | Wie werden Verletzungen von Datenbankbedingungen behandelt? | **Gezielt übersetzen.** Erwartete, fachlich erklärbare Verletzungen, z. B. ein nicht vorhandenes Modul, übersetzt das zuständige Repository in einen `ValueError` mit verständlicher Meldung. Unerwartete Datenbankfehler werden weder als Eingabefehler behandelt noch verschluckt. | Betrifft die Umsetzung von `AktivitaetRepository.speichern`; die Signaturen bleiben gleich |
 
 **Umsetzung von T-4 (bestätigt am 07.12.2026, #19):** `AktivitaetRepository.speichern`
@@ -502,3 +506,8 @@ gilt unverändert.
 - **09.12.2026 (Issue #52):** Stand der Umsetzung ergänzt: Die Wochenübersicht lädt das
   Wochenziel seit #52 mit `WochenzielRepository.laden`. Tabellen, SQL-Definitionen und
   Entscheidungen sind unverändert.
+- **16.12.2026 (Issue #30, Nachtrag zu #29):** Ergebnis der Entscheidung T-3 nach der
+  Messung von NFR-02 nachgetragen (kein Index, Entscheidung vom 15.12.2026): im Stand der
+  Umsetzung, beim SQL des Index und in der Tabelle der technischen Entscheidungen; Kopf
+  ergänzt. Bisherige Aussagen bleiben als Verlauf stehen. Tabellen und SQL-Definitionen
+  sind unverändert.
