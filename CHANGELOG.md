@@ -297,7 +297,8 @@ Vorgesehen für `v0.9`.
   Traceability; Ruff-Befehl und Projektstruktur um die Messskripte in `werkzeuge/`;
   Abnahmeprotokoll und Testbericht in der Dokumentenübersicht; Projektverlauf ergänzt
   (#31).
-- KI-Nutzung: Eintrag zu #31 ergänzt (#31).
+- KI-Nutzung: Einträge zu #31 (Claude Code und ChatGPT) ergänzt; Matrix und README am
+  16.12.2026 von mir persönlich geprüft und bestätigt (#31).
 
 - Quellenabgleich der Anforderungen dokumentiert: neuer Abschnitt „Quellenabgleich“ in
   `anforderungen.md` mit den zugänglichen und fehlenden Quellen und der Herkunft der

@@ -595,4 +595,5 @@ Einzelheiten stehen im [CHANGELOG](CHANGELOG.md). Geplant sind die Releases `v0.
   Messskripte aus #29 ergänzt (am 16.12.2026 mit `All checks passed!` geprüft);
   Projektstruktur um die Messskripte in `werkzeuge/` ergänzt; Abnahmeprotokoll und
   Testbericht in der Dokumentenübersicht; Projektverlauf bis zum 16.12.2026. Kein
-  Release als veröffentlicht angegeben, das es noch nicht gibt.
+  Release als veröffentlicht angegeben, das es noch nicht gibt. Am selben Tag von mir
+  persönlich geprüft und bestätigt.
