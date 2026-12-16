@@ -2,9 +2,7 @@
 
 Stand: 16.12.2026
 
-*Hinweis zur Entstehung:* Die persönlichen Erfahrungen, Bewertungen und Erkenntnisse in dieser Reflexion stammen von mir. ChatGPT hat mich bei der sprachlichen Formulierung und Strukturierung unterstützt. Claude Code hat den Text inhaltlich unverändert übernommen, die Verweise auf die Projektdokumente ergänzt und die sachlichen Angaben mit der Dokumentation und der Git-Historie abgeglichen (#32, siehe [KI-Nutzung](ki-nutzung.md)).
-
-Belege zum Projektverlauf: [CHANGELOG](../CHANGELOG.md), [Testläufe](testing/testlaeufe.md), [Testbericht](testing/testbericht.md), [Traceability-Matrix](traceability.md).
+*Entstehung:* Persönliche Erfahrungen und Bewertungen von mir; sprachliche Formulierung und Strukturierung mit Unterstützung von ChatGPT; Dokumentenverweise von Claude Code ([KI-Nutzung](ki-nutzung.md)). Am 16.12.2026 von mir persönlich geprüft und bestätigt.
 
 ## 1. Projektverlauf
 
@@ -54,7 +52,7 @@ ChatGPT unterstützte mich hauptsächlich bei der Projektplanung, der Formulieru
 
 Trotz dieser Unterstützung waren eigene Prüfungen unverzichtbar. Die Nutzergespräche, die 65 persönlichen Abnahmetests und meine persönlichen Prüfungen im Rahmen der Qualitätsmessungen führte ich selbst durch.
 
-Bei der Überarbeitung der Benutzeroberfläche entdeckte ich beispielsweise einen [Fehler im Fortschrittsbalken](testing/testbericht.md#9-gefundene-fehler-und-befunde), den Claude Code zunächst übersehen hatte. Außerdem musste ich eine verfrühte Fertigmeldung im CHANGELOG korrigieren und darauf achten, dass keine unbelegten Aussagen in die Dokumentation aufgenommen wurden.
+Bei der Überarbeitung der Benutzeroberfläche entdeckte ich beispielsweise einen [Fehler im Fortschrittsbalken](testing/testbericht.md#9-gefundene-fehler-und-befunde), den Claude Code zunächst übersehen hatte. Außerdem erkannte ich eine verfrühte Fertigmeldung im CHANGELOG und beauftragte Claude mit der Korrektur. Zudem musste ich darauf achten, dass keine unbelegten Aussagen in die Dokumentation aufgenommen wurden.
 
 Diese Erfahrungen haben mir gezeigt, dass KI die Umsetzung erheblich beschleunigen kann, aber keine eigenständige fachliche Kontrolle ersetzt. Ein vollständiges persönliches Code-Review ist im Projekt nicht dokumentiert. Die KI-Nutzung und ihre Grenzen sind in [docs/ki-nutzung.md](ki-nutzung.md) ausführlicher festgehalten.
 

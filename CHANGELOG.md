@@ -185,12 +185,13 @@ Vorgesehen für `v0.9`.
   Nachweise und abschließende Bewertung. Grundlage ist zusätzlich ein neuer
   Kontrolllauf mit Überdeckungsmessung und Ruff auf `63eb065` am 16.12.2026. Den Bericht
   habe ich am 16.12.2026 persönlich geprüft und die Bewertung bestätigt (#30).
-- Projektreflexion `docs/reflexion.md` (949 Wörter): Projektverlauf, was gut lief,
+- Projektreflexion `docs/reflexion.md` (956 Wörter): Projektverlauf, was gut lief,
   Herausforderungen und eigene Fehler einschließlich der anfangs fehlenden GitHub-Issues,
   was ich anders machen würde, hilfreichste Artefakte, Einsatz von KI und Erkenntnisse für
   künftige Projekte. Die persönlichen Erfahrungen stammen von mir; ChatGPT hat mich bei der
   sprachlichen Formulierung und Strukturierung unterstützt; Claude Code hat Verweise auf die
-  Projektdokumente ergänzt (#32).
+  Projektdokumente ergänzt. Die Reflexion habe ich am 16.12.2026 persönlich geprüft und
+  bestätigt (#32).
 
 ### Geändert
 
@@ -307,7 +308,8 @@ Vorgesehen für `v0.9`.
   16.12.2026 von mir persönlich geprüft und bestätigt (#31).
 - README: Projektreflexion im Entwicklungsstand, in der Dokumentenübersicht und im
   Projektverlauf (#32).
-- KI-Nutzung: Einträge zu #32 (Claude Code und ChatGPT) ergänzt (#32).
+- KI-Nutzung: Einträge zu #32 (Claude Code und ChatGPT) ergänzt; Reflexion am 16.12.2026
+  von mir persönlich geprüft und bestätigt (#32).
 
 - Quellenabgleich der Anforderungen dokumentiert: neuer Abschnitt „Quellenabgleich“ in
   `anforderungen.md` mit den zugänglichen und fehlenden Quellen und der Herkunft der

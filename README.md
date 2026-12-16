@@ -603,3 +603,4 @@ Einzelheiten stehen im [CHANGELOG](CHANGELOG.md). Geplant sind die Releases `v0.
 - **16.12.2026 (#32):** Projektreflexion im Entwicklungsstand, in der Dokumentenübersicht
   und im Projektverlauf ergänzt. Die persönlichen Erfahrungen in der Reflexion stammen von
   mir; ChatGPT hat mich bei der sprachlichen Formulierung und Strukturierung unterstützt.
+  Die Reflexion habe ich am selben Tag persönlich geprüft und bestätigt.
