@@ -87,8 +87,10 @@ py -3.9 -m unittest discover -s tests -t . -v
 
 ### Tatsächliche Konsolenausgabe
 
+*Anonymisiert am 16.12.2026:* In der folgenden Ausgabe ist der Windows-Benutzername im Pfad durch `<Benutzer>` ersetzt. Sonst ist die Ausgabe unverändert; das Testergebnis ist davon nicht berührt.
+
 ```text
-PS C:\Users\apode\lernzeit-tracker-projekt> py -3.9 -m unittest discover -s tests -t . -v
+PS C:\Users\<Benutzer>\lernzeit-tracker-projekt> py -3.9 -m unittest discover -s tests -t . -v
 test_doppelter_modulname (tests.test_anwendungslogik.TestModulAnlegen) ... ok
 test_modul_umbenennen (tests.test_anwendungslogik.TestModulUmbenennen) ... ok
 test_umbenennen_doppelter_name (tests.test_anwendungslogik.TestModulUmbenennen) ... ok
@@ -5265,11 +5267,13 @@ Größenänderung auf 1100 × 700 und nach einer Zieländerung (50 %).
 
 Red (08:31 Uhr), vor der Korrektur:
 
+*Anonymisiert am 16.12.2026:* In der folgenden Ausgabe ist der Windows-Benutzername im Pfad durch `<Benutzer>` ersetzt. Sonst ist die Ausgabe unverändert; das Testergebnis ist davon nicht berührt.
+
 ```text
 FAIL: test_balken_fuellt_die_ganze_breite (tests.test_wochenuebersicht_ansicht.TestDashboard)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "C:\Users\apode\lernzeit-tracker-projekt\tests\test_wochenuebersicht_ansicht.py", line 408, in test_balken_fuellt_die_ganze_breite
+  File "C:\Users\<Benutzer>\lernzeit-tracker-projekt\tests\test_wochenuebersicht_ansicht.py", line 408, in test_balken_fuellt_die_ganze_breite
     self.assertEqual((spur, fuellung), (breite, None))
 AssertionError: Tuples differ: (240, None) != (744, None)
 
@@ -5642,6 +5646,56 @@ auf diesem Stand, das Arbeitsverzeichnis war danach sauber.
   Prüfung des Datenbankinhalts.
 - System- und Abnahmetests (#28) und die Messung der nichtfunktionalen Anforderungen
   (#29) stehen weiter aus.
+- *Seit 16.12.2026:* Sichtprüfung, Bedienprüfung zu AK 8 und 9 und Bestätigung der
+  Testfälle und des Schnittstellenentwurfs siehe den folgenden Abschnitt.
+
+### Persönliche Sicht- und Bedienprüfung und Bestätigungen zu #74 (16.12.2026, nach meinen Angaben)
+
+Die Angaben stammen von mir; Claude Code hat sie nur eingetragen. Einzelheiten, die ich
+nicht erfasst habe, sind als „nicht erfasst“ gekennzeichnet und nicht ergänzt.
+
+**Sichtprüfung:** Ich habe die Bildschirmfotos 01 bis 07 in [`bilder-74/`](bilder-74/)
+geprüft und AK 1, 2, 3, 5 und 6 von #74 persönlich bestätigt. Eine Sichtprüfung aller 15
+Bilder wird nicht behauptet; die Bilder 08 bis 12 habe ich dabei nicht eigens geprüft.
+
+**Bedienprüfung in einer frischen Testkopie** (nicht mit der echten `lernzeit.db`):
+
+| Nr. | Prüfpunkt | Ergebnis | AK von #74 |
+|---|---|---|---|
+| S1 | Modul `Software-Engineering-Vertiefungsmodul-Semester-26A` (50 Zeichen) und weitere Module angelegt | langer Name vollständig lesbar; letzte Zeile durch Scrollen erreichbar | 8 |
+| S2 | Fenster in der Mindestgröße 720 × 560 Pixel; alle drei Bereiche geöffnet | Eingabefelder, Tabellen und Knöpfe sichtbar und erreichbar | 9 |
+
+Nicht erfasst: die Gesamtzahl der angelegten Module, die Uhrzeit und der Programmstand
+(Commit) der Testkopie. `src/` ist seit `cf575d9` (14.12.2026) unverändert.
+
+**Mindestgröße und Windows-Snap:** Unterstützt sind Fenstergrößen ab der Mindestgröße
+720 × 560 Pixel (Startgröße 980 × 680; TC-I-OBF-69). Ordnet Windows-Snap das Fenster
+schmaler als die Mindestbreite an, liegt das außerhalb der Spezifikation; für diesen Fall
+ist keine vollständige Darstellung zugesagt. Einzelne Snap-Anordnungen sind nicht
+protokolliert.
+
+**Fachliche Bestätigungen:** Ich habe alle 31 Testfälle TC-U-FMT-05, 06 und TC-I-OBF-54
+bis 82 ([Testkonzept](testkonzept.md)) und alle sieben Zeilen der Tabelle „Stand seit #74“
+im [Schnittstellenentwurf](../design/schnittstellen.md) persönlich geprüft und fachlich
+bestätigt. Änderungswünsche habe ich nicht.
+
+**Weitere Bedienprüfungen** sind in diesem Durchlauf nicht gemeldet. Gültig bleiben meine
+Prüfungen B1 bis B6 und P1 bis P5 vom 10.12.2026 (oben) und die Abnahme mit 65 von 65
+bestandenen Abnahmetests vom 11. bis 14.12.2026 auf `cf575d9`, also nach dem Merge von #74
+([akzeptanztests.md](akzeptanztests.md)). Ein eigener automatisierter Testlauf ist für
+diesen Durchlauf nicht gemeldet.
+
+**Damit persönlich geprüft:** alle elf AK von #74, nämlich AK 1, 2, 3, 5 und 6
+(Sichtprüfung der Bilder 01 bis 07), AK 4 (P1 bis P4), AK 7 (B6), AK 8 (S1), AK 9 (S2),
+AK 10 (B5) und AK 11 (B1 bis B4 und die Abnahme).
+
+**Abgrenzung, weiterhin gültig:**
+
+- Ein vollständiges persönliches Code-Review ist nicht dokumentiert. Dokumentiert sind nur
+  KI-gestützte Reviews (siehe [KI-Nutzung](../ki-nutzung.md)).
+- Nicht alle Testfälle sind vor der Umsetzung abgeleitet: TC-I-OBF-79 und 81 sind nach der
+  ersten grünen Fassung entstanden, TC-I-OBF-82 nach dem Befund zum Fortschrittsbalken
+  (siehe Lauf 24 und Lauf 25).
 
 ## Lauf 26 – README-Prüfung (Issue #27)
 
@@ -5828,6 +5882,137 @@ ausgewertet; ChatGPT hat die Anwendung nicht selbst ausgeführt (siehe
   Person die Anwendung nur mit dem README installiert und gestartet hat.
 - System- und Abnahmetests (#28) und die Messung der nichtfunktionalen Anforderungen
   (#29) ersetzt diese Prüfung nicht.
+- *Seit 16.12.2026:* persönlicher Ruff-Lauf mit dem zweiten Ruff-Befehl und erster
+  Fremdtest (AK 8 nicht uneingeschränkt bestanden) siehe den folgenden Abschnitt;
+  zweiter Fremdtest mit T2 bestanden (AK 8 erfüllt), siehe weiter unten.
+
+### Persönlicher Ruff-Lauf und erster Fremdtest zu #27 (16.12.2026, nach meinen Angaben)
+
+Die Angaben stammen von mir; Claude Code hat sie nur eingetragen. Einzelheiten, die ich
+nicht erfasst habe, sind als „nicht dokumentiert“ gekennzeichnet und nicht ergänzt.
+
+**Persönlicher Ruff-Lauf** im Projektordner mit dem zweiten Ruff-Befehl des README (seit
+#31):
+
+| Befehl | Ergebnis |
+|---|---|
+| `py -3.9 -m ruff check werkzeuge/bilder_erzeugen.py werkzeuge/nfr02_testdaten.py werkzeuge/nfr02_messung.py` | `All checks passed!` |
+
+**Erster Fremdtest (AK 8 von #27):**
+
+| Merkmal | Angabe |
+|---|---|
+| Datum | 16.12.2026; Uhrzeit nicht dokumentiert |
+| Testperson | T1, nicht am Projekt beteiligt |
+| Rechner | Windows 11; weitere Rechnerdaten nicht dokumentiert |
+| Testkopie | ZIP-Datei vom Projektinhaber, erzeugt am 16.12.2026 aus den versionierten Dateien (ohne `.git` und ohne Datenbank), mit dem README **vor** der Verbesserung des ZIP-Wegs |
+| Python | Python 3.9 musste nachinstalliert werden; Unterversion und vorher vorhandene Python-Installation nicht dokumentiert |
+| Dauer | etwa 18 Minuten für den gesamten Installations- und Startvorgang einschließlich der Nachinstallation von Python |
+
+**Beobachteter Ablauf:**
+
+1. T1 hatte die ZIP-Datei, versuchte aber zuerst Variante A (`git clone`). Der Klon schlug
+   fehl, weil das Repository privat ist.
+2. Beobachtet wurden Schwierigkeiten bei der Wahl des Installationswegs und des richtigen
+   Projektordners.
+3. Mein kurzer Hinweis: Variante B verwenden und die PowerShell direkt im entpackten
+   Projektordner öffnen.
+4. Danach startete T1 die Anwendung erfolgreich mit `py -3.9 -m src.main`.
+5. Die Testkopie wurde anschließend gelöscht.
+
+Nicht einzeln protokolliert sind die Schritte F1 bis F8 der Vorlage, einzelne
+Konsolenausgaben, das Beenden über das × und das Anwendungsbeispiel. Eine Bewertung des
+README durch T1 ist nicht separat erfasst.
+
+**Ergebnis AK 8: nicht uneingeschränkt bestanden.** T1 konnte die Anwendung starten, aber
+erst nach meinem Hinweis. Das Kriterium verlangt einen Start „anhand der README“.
+
+**Folgerung:** Das README ist für den ZIP-Weg verbessert (siehe den folgenden Abschnitt).
+Der Wiederholungstest mit dem verbesserten README steht aus; AK 8 bleibt bis dahin offen.
+*Erledigt am 16.12.2026:* Wiederholungstest mit T2 bestanden, siehe
+[Zweiter Fremdtest](#zweiter-fremdtest-zu-27-16122026-nach-meinen-angaben).
+
+### Technische Prüfung der verbesserten ZIP-Anleitung (16.12.2026)
+
+| Merkmal | Wert |
+|---|---|
+| Art | von Claude Code auf meinem Windows-PC ausgeführt; **keine** Prüfung durch einen Menschen |
+| Geprüfter Stand | `3190a72` plus die noch nicht committeten Änderungen dieses Dokumentations-PR (README, Dokumentation); `src/`, `tests/` und `werkzeuge/` unverändert |
+| Umgebung | Windows 11, Python 3.9.1, Tk 8.6, SQLite 3.33.0, Windows PowerShell 5.1 |
+| Bezug | Issue #27, AK 2, 7 und 8 |
+
+Änderungen im README: In Schritt 2 steht jetzt ausdrücklich, dass bei einer
+bereitgestellten ZIP-Datei Variante A übersprungen wird. Variante B beschreibt das
+Entpacken mit „Alle extrahieren“ und den inneren Ordner. Schritt 3 erklärt, wie man die
+PowerShell direkt im entpackten Projektordner öffnet, und die Kontrolle mit `Test-Path`.
+Unter „Häufige Probleme“ gibt es eine Zeile für `Test-Path` mit `False`.
+
+| Schritt | Befehl oder Handlung | Tatsächliches Ergebnis |
+|---|---|---|
+| Entpacken | `Expand-Archive` in einen Ordner `lernzeit-tracker` (wie „Alle extrahieren“) | Ordner im Ordner: `lernzeit-tracker\lernzeit-tracker\` |
+| Kontrolle im äußeren Ordner | `Test-Path .\README.md, .\src` | `False`, `False` |
+| Kontrolle im inneren Ordner | `Test-Path .\README.md, .\src` | `True`, `True` |
+| Schritt 1 | `py -3.9 --version` | `Python 3.9.1` |
+| Schritt 4 | Prüfbefehl für Tkinter und SQLite | `Tkinter 8.6 - SQLite 3.33.0` |
+| Start | `py -3.9 -m src.main` im inneren Ordner | Fenster „Lernzeit-Tracker“ erscheint; `lernzeit.db` in der Kopie angelegt; Prozesse danach beendet |
+
+Nicht geprüft: das Öffnen der PowerShell über die Adressleiste des Explorers (nicht
+automatisierbar), ein anderer Rechner und die Bedienung durch einen Menschen. Diese
+technische Prüfung ersetzt den Wiederholungstest mit einer fremden Person nicht.
+
+Die ZIP-Datei für den Wiederholungstest liegt außerhalb des Repositorys. Sie enthält die
+versionierten Dateien ohne `.git` und ohne Datenbank. Vorher habe ich sie auf
+E-Mail-Adressen, Benutzerpfade, Zugangsdaten, Token, SQLite-Dateien und Bild-Metadaten
+durchsucht: keine Treffer. Programmstand und Prüfsumme stehen in der Anleitung neben
+der ZIP-Datei. Den Windows-Benutzernamen in zwei Konsolenausgaben dieses Dokuments
+(Lauf 1 und Lauf 25) habe ich dafür am 16.12.2026 durch `<Benutzer>` ersetzt und an
+beiden Stellen als anonymisiert gekennzeichnet; die Testergebnisse sind unverändert.
+
+### Zweiter Fremdtest zu #27 (16.12.2026, nach meinen Angaben)
+
+Die Angaben stammen von mir; Claude Code hat sie nur eingetragen. Einzelheiten, die nicht
+erfasst wurden, sind als „nicht dokumentiert“ gekennzeichnet und nicht ergänzt.
+
+| Merkmal | Angabe |
+|---|---|
+| Datum | 16.12.2026; Uhrzeit nicht dokumentiert |
+| Testperson | T2, nicht am Projekt beteiligt, eine andere Person als T1 |
+| Rechner | eigener Rechner von T2, Windows 11; weitere Rechnerdaten nicht dokumentiert |
+| Testkopie | 5. Fassung von `lernzeit-tracker.zip`, erzeugt mit `git archive` aus Commit `9084b2e` (PR #83), also mit dem verbesserten README für den ZIP-Weg |
+| Python | ob Python 3.9 schon vorhanden war oder nachinstalliert wurde, ist nicht dokumentiert |
+| Hilfe | **keine**; T2 hat nur das README benutzt |
+| Dauer | etwa 7 Minuten einschließlich Entpacken, Lesen der Anleitung und Start |
+
+**Ablauf und Ergebnis:** T2 hat die Anwendung vollständig selbstständig anhand des
+überarbeiteten README gestartet. Nach `py -3.9 -m src.main` erschien das Fenster
+„Lernzeit-Tracker“. Auffälligkeiten gab es keine. Die Testkopie wurde anschließend gelöscht.
+
+Nicht dokumentiert sind die genaue Vorgehensweise beim Öffnen der PowerShell, die Ausgabe
+von `Test-Path` und eine zusätzliche Bewertung des README durch T2.
+
+**Ergebnis AK 8: bestanden.** Eine fremde Person hat die Anwendung ohne Hilfe nur anhand
+des README gestartet. Der erste Fremdtest mit T1 (oben) bleibt als Verlauf erhalten; aus
+ihm stammen die Verbesserungen des ZIP-Wegs, mit denen T2 getestet hat.
+
+**Bewertung von AK 7 („Alle beschriebenen Schritte wurden überprüft“)** nach allen
+vorhandenen Nachweisen:
+
+| Teil des README | Nachweis |
+|---|---|
+| Python prüfen, Voraussetzungen prüfen, Start, Beenden, Neustart | Lauf 26 (technisch); meine Prüfung R1, R2, R8 (10.12.2026) |
+| Python 3.9 nachinstallieren | im ersten Fremdtest von T1 durchgeführt (Einzelheiten nicht dokumentiert) |
+| Variante A (`git clone`) | Lauf 26 (technisch, mit Zugriff); bei T1 ohne Zugriff mit dem im README beschriebenen Fehler `Repository not found` |
+| Variante B (ZIP) mit dem verbesserten README | technische Prüfung oben; zweiter Fremdtest mit T2 ohne Hilfe |
+| Bedienung und Beispiel | Lauf 26 (per Skript); meine Prüfung R3 bis R8 |
+| Tests | Lauf 26; mein Kontrolllauf 213 von 213 (10.12.2026) |
+| Ruff, beide Befehle | Ruff-Lauf 25 und 26; meine Läufe am 10.12.2026 und am 16.12.2026 (zweiter Befehl mit drei Skripten) |
+| Häufige Probleme | `No module named 'src'`, fehlende Python-Version und fehlendes Ruff in Lauf 26 nachgestellt; `Repository not found` bei T1 aufgetreten |
+
+**Ergebnis AK 7: erfüllt**, mit einer Grenze: Die Abhilfe bei fehlendem Tkinter und die
+Zeile „`py` wird nicht erkannt“ unter „Häufige Probleme“ sind Hinweise für Fehlerfälle und
+wurden nicht nachgestellt.
+
+Damit sind alle acht AK von #27 nachgewiesen.
 
 ## Statische Prüfung mit Ruff
 
