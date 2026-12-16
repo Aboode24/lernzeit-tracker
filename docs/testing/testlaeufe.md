@@ -6672,13 +6672,14 @@ Minuten, Lernen, Modul 1 „Mathematik“), keine weiteren; `PRAGMA integrity_ch
 ### NT-01 – Drei Testpersonen (NFR-01)
 
 Durchführung am 15.12.2026 durch mich in `lernzeit-nfr-01` mit drei anonymen
-Testpersonen P1 bis P3. Vorgesehen waren laut Messplan eine kurze Einführung und ein
-vorab angelegtes Modul; Stoppuhr ab dem Klick auf „Aktivität eintragen“ bis zum
-sichtbaren Eintrag in der Liste (Entscheidung vom 15.12.2026).
+Testpersonen P1 bis P3, genau nach dem vorgesehenen Ablauf: kurze Einführung; das Modul
+„Mathematik“ war vor jeder Messung über eine vorbereitete Datenbank (`vorlage.db`)
+angelegt; Stoppuhr ab dem Klick auf „Aktivität eintragen“ bis zum sichtbaren Eintrag in
+der Liste (Entscheidung vom 15.12.2026).
 
 | Person | Zeit | gelungen | Anmerkung (laut meiner Rückmeldung) |
 |---|---|---|---|
-| P1 | 5,30 s | ja | „Modul angelegt / Aktivität eingetragen, keine Probleme“ |
+| P1 | 5,30 s | ja | „Modul angelegt / Aktivität eingetragen, keine Probleme“; laut meiner Klarstellung vom 16.12.2026 war das Modul vor Beginn der Zeitmessung über `vorlage.db` angelegt |
 | P2 | 6,30 s | ja | keine Probleme |
 | P3 | 6,71 s | ja | keine Probleme |
 

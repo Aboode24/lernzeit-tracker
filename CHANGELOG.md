@@ -269,9 +269,9 @@ Vorgesehen für `v0.9`.
   ergänzt; der Wortlaut der Anforderungen ist unverändert (#29).
 - Traceability-Matrix: Ergebnisse der NFR-Messung in der Übersicht und im Abschnitt der
   Qualitätsanforderungen; die bisherigen Einträge „offen“ bleiben als Verlauf stehen (#29).
-- KI-Nutzung: Einträge vom 15. und 16.12.2026 zu #34 und #29 ergänzt; Nachtrag, dass die
-  Freigaben zu PR #78 und zu den Issues #28, #8 und #20 bis #23 am 14.12.2026 erteilt
-  wurden (#29).
+- KI-Nutzung: Einträge vom 15. und 16.12.2026 zu #34 und #29 ergänzt (Claude Code und
+  ChatGPT); Nachtrag, dass die Freigaben zu PR #78 und zu den Issues #28, #8 und #20 bis
+  #23 am 14.12.2026 erteilt wurden (#29).
 
 - Quellenabgleich der Anforderungen dokumentiert: neuer Abschnitt „Quellenabgleich“ in
   `anforderungen.md` mit den zugänglichen und fehlenden Quellen und der Herkunft der
