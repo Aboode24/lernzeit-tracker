@@ -168,6 +168,15 @@ Vorgesehen für `v0.9`.
   der persönlichen Bedienprüfung #26 P3 vom 09.12.2026 übernommen und wurde am
   14.12.2026 nachgetestet. Geprüft wurden auch AC-06.5 (Offline-Start) und AC-04.9
   (Start in der Folgewoche). Keine Bug-Issues nötig (#28).
+- Messung der Qualitätsanforderungen NFR-01, NFR-02, NFR-04 und NFR-05 auf `f9fddde`
+  (15. und 16.12.2026), protokolliert in `docs/testing/testlaeufe.md`, Abschnitt „Messung
+  der Qualitätsanforderungen“: drei Testpersonen 5,30 / 6,30 / 6,71 s (≤ 60 s);
+  Wochenübersicht mit 1.000 Einträgen höchstens 0,239 s (≤ 2 s); 5 von 5 Einträgen nach
+  dem Prozessabbruch vorhanden; 0 Verstöße gegen die Importregeln. Alle vier erfüllt;
+  kein Index für `aktivitaet.datum` nötig (T-3). Keine Bug-Issues nötig (#29).
+- Hilfsskripte `werkzeuge/nfr02_testdaten.py` (genau 1.000 Testeinträge in einer
+  Testkopie) und `werkzeuge/nfr02_messung.py` (Zeitmessung der Wochenübersicht) für die
+  Messung von NFR-02; sie gehören nicht zur Anwendung (#29).
 
 ### Geändert
 
@@ -256,6 +265,13 @@ Vorgesehen für `v0.9`.
   Abnahmetests (#28), zum aktualisierten Issue-Audit und zur freigegebenen Nachpflege der
   Issue-Checkboxen ergänzt, dazu die Auswertung des Screenshots zu AT-AC-04.3 mit
   ChatGPT; der Punkt „Akzeptanztests (#28)“ als erledigt vermerkt (#28).
+- Qualitätsanforderungen: Abschnitt „Messergebnisse (#29)“ und datierter Statusvermerk
+  ergänzt; der Wortlaut der Anforderungen ist unverändert (#29).
+- Traceability-Matrix: Ergebnisse der NFR-Messung in der Übersicht und im Abschnitt der
+  Qualitätsanforderungen; die bisherigen Einträge „offen“ bleiben als Verlauf stehen (#29).
+- KI-Nutzung: Einträge vom 15. und 16.12.2026 zu #34 und #29 ergänzt (Claude Code und
+  ChatGPT); Nachtrag, dass die Freigaben zu PR #78 und zu den Issues #28, #8 und #20 bis
+  #23 am 14.12.2026 erteilt wurden (#29).
 
 - Quellenabgleich der Anforderungen dokumentiert: neuer Abschnitt „Quellenabgleich“ in
   `anforderungen.md` mit den zugänglichen und fehlenden Quellen und der Herkunft der
