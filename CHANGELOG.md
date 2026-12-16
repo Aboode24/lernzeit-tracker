@@ -2,9 +2,25 @@
 
 Alle wichtigen Änderungen an diesem Projekt werden hier je Release festgehalten.
 
-## [Unveröffentlicht]
+## [v1.0] – 2026-12-16
 
-Vorgesehen für `v0.9`.
+Abgabestand: Abschlusskontrolle und Dokumentation des Endstands für die Abgabe am 18.12.2026 (#34). Das
+Programm ist gegenüber `v0.9` unverändert.
+
+### Geändert
+
+- Testläufe: Lauf 27 mit der Abschlusskontrolle auf `f2b54e7` (213 von 213 Tests, Ruff
+  ohne Befunde, Links und Kodierung aller Dokumente geprüft); Testbericht, Abschnitt 4.4 (#34).
+- README, Traceability-Matrix und Testbericht: Release `v0.9` und vorgesehener
+  Abgabestand `v1.0` vermerkt (#34).
+- KI-Nutzung: Eintrag zur Abschlusskontrolle und zu den Releases (#34).
+
+## [v0.9] – 2026-12-16
+
+*Bis zur Veröffentlichung am 16.12.2026 stand dieser Abschnitt unter „[Unveröffentlicht] –
+Vorgesehen für `v0.9`“.* Implementierung von REQ-01 bis REQ-07 mit Tests, gestalterisch
+überarbeitete Oberfläche, README, Abnahme, Qualitätsmessung, Testbericht, Traceability,
+Reflexion und KI-Nutzung. Tag `v0.9` auf `f2b54e7`.
 
 ### Hinzugefügt
 
