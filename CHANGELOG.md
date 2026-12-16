@@ -182,8 +182,9 @@ Vorgesehen für `v0.9`.
   Integrationstestfälle (213 von 213 Tests bestanden), Überdeckung C0/C1 mit Begründung der
   einzigen Lücke, Ruff, Abnahme 65 von 65, Messwerte der Qualitätsanforderungen mit
   Einzelwerten und verworfenen Läufen, Befunde mit Issues, bekannte Einschränkungen, offene
-  Nachweise und abschließende Bewertung (Entwurf). Grundlage ist zusätzlich ein neuer
-  Kontrolllauf mit Überdeckungsmessung und Ruff auf `63eb065` am 16.12.2026 (#30).
+  Nachweise und abschließende Bewertung. Grundlage ist zusätzlich ein neuer
+  Kontrolllauf mit Überdeckungsmessung und Ruff auf `63eb065` am 16.12.2026. Den Bericht
+  habe ich am 16.12.2026 persönlich geprüft und die Bewertung bestätigt (#30).
 
 ### Geändert
 
@@ -284,7 +285,8 @@ Vorgesehen für `v0.9`.
   Testbericht (#30).
 - Datenmodell: Entscheidung T-3 nach der Messung von NFR-02 nachgetragen (vorerst kein
   Index für `aktivitaet.datum`); Tabellen und SQL unverändert (#30).
-- KI-Nutzung: Eintrag zu #30 und zum Abschluss der GitHub-Schritte von #29 ergänzt (#30).
+- KI-Nutzung: Einträge zu #30 (Claude Code und ChatGPT) und zum Abschluss der
+  GitHub-Schritte von #29 ergänzt (#30).
 
 - Quellenabgleich der Anforderungen dokumentiert: neuer Abschnitt „Quellenabgleich“ in
   `anforderungen.md` mit den zugänglichen und fehlenden Quellen und der Herkunft der

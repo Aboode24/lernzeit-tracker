@@ -338,7 +338,7 @@ und sind hier nicht aufgeführt; sie stehen in den Testläufen.
 | Prüfung des README durch eine fremde Person | offen (AK 8) | [#27](https://github.com/Aboode24/lernzeit-tracker/issues/27) |
 | Bestätigung der Testfälle TC-U-FMT-05, 06 und TC-I-OBF-54 bis 82 und der Abweichungen im Schnittstellenentwurf durch mich | offen ([KI-Nutzung](../ki-nutzung.md)) | [#74](https://github.com/Aboode24/lernzeit-tracker/issues/74) |
 | Eigener Abgleich der Kontrollflussanalyse mit dem Werkzeugbericht | offen | [#19](https://github.com/Aboode24/lernzeit-tracker/issues/19) |
-| Bestätigung der abschließenden Bewertung (Abschnitt 11) durch mich | offen | [#30](https://github.com/Aboode24/lernzeit-tracker/issues/30) |
+| Bestätigung der abschließenden Bewertung (Abschnitt 11) durch mich | *erledigt am 16.12.2026* (bis dahin offen) | [#30](https://github.com/Aboode24/lernzeit-tracker/issues/30) |
 
 **Bekannte Einschränkungen:**
 
@@ -360,8 +360,11 @@ und sind hier nicht aufgeführt; sie stehen in den Testläufen.
 
 ## 11. Abschließende Bewertung der Softwarequalität
 
-*Entwurf von Claude Code auf Grundlage der Nachweise in diesem Bericht; meine Bestätigung
-ist offen.*
+*Persönlich geprüft und bestätigt am 16.12.2026:* Ich habe den vollständigen Testbericht
+gelesen und bestätige diese Bewertung einschließlich der dokumentierten Einschränkungen
+(Abschnitt 10). Formuliert hat sie Claude Code auf Grundlage der Nachweise in diesem
+Bericht. *Bis 16.12.2026* stand hier: „Entwurf von Claude Code auf Grundlage der
+Nachweise in diesem Bericht; meine Bestätigung ist offen.“
 
 - **Funktionale Eignung:** Alle 65 Akzeptanzkriterien der Anforderungen REQ-01 bis REQ-07
   sind persönlich abgenommen; kein Test ist fehlgeschlagen. Die Anwendung erfüllt damit
@@ -379,7 +382,7 @@ ist offen.*
   Testpersonen statt; die Prüfung durch eine fremde Person nach dem README und die
   Systemtests als eigene Abläufe fehlen (Abschnitt 10).
 
-**Gesamturteil (Entwurf):** Für den vereinbarten Mindestumfang ist die Software nach den
+**Gesamturteil:** Für den vereinbarten Mindestumfang ist die Software nach den
 vorliegenden Nachweisen funktional vollständig und stabil. Es sind keine offenen Fehler
 bekannt. Die offenen Nachweise in Abschnitt 10 betreffen die Breite der Prüfung, nicht
 bekannte Fehler.
@@ -390,3 +393,8 @@ bekannte Fehler.
   Abnahmeprotokoll und die Qualitätsmessungen sowie ein neuer Kontrolllauf, eine neue
   Überdeckungsmessung und ein neuer Ruff-Lauf auf `63eb065` (KI-gestützt). Entwurf von
   Claude Code; meine Prüfung des Berichts und meine Bestätigung der Bewertung sind offen.
+- **16.12.2026 (Issue #30, persönliche Prüfung):** Ich habe den vollständigen Bericht
+  gelesen und die abschließende Bewertung einschließlich der dokumentierten Einschränkungen
+  bestätigt. Abschnitt 11 ist deshalb nicht mehr als Entwurf gekennzeichnet (bisheriger
+  Wortlaut als Verlauf erhalten), der Punkt in Abschnitt 10 ist erledigt. Inhalt,
+  Messwerte und Einschränkungen sind unverändert.
