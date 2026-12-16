@@ -579,6 +579,7 @@ Die Dokumente sind nach den Artefakten der Projektaufgabe gegliedert.
 | 15.–16.12.2026 | Messung der Qualitätsanforderungen NFR-01, NFR-02, NFR-04, NFR-05: alle erfüllt (#29) |
 | 16.12.2026 | Testbericht (#30) und Endstand der Traceability-Matrix (#31) |
 | 16.12.2026 | Projektreflexion (#32) |
+| 16.12.2026 | Persönliche Prüfungen zur Gestaltung der Oberfläche (#74); README nach zwei Fremdtests verbessert und bestätigt (#27) |
 
 Einzelheiten stehen im [CHANGELOG](CHANGELOG.md). Geplant sind die Releases `v0.9` und
 `v1.0`; die Abgabe ist am 18.12.2026.
@@ -641,3 +642,6 @@ Einzelheiten stehen im [CHANGELOG](CHANGELOG.md). Geplant sind die Releases `v0.
   und eine Zeile zu `Test-Path` neu. Bisherige Texte bleiben erhalten.
 - **16.12.2026 (#74):** Bei den Systemvoraussetzungen ergänzt, dass Fenstergrößen unter
   der Mindestgröße (z. B. durch Windows-Snap) nicht unterstützt werden.
+- **16.12.2026 (#27, nach dem zweiten Fremdtest):** Eine zweite fremde Person hat die
+  Anwendung mit dem verbesserten README ohne Hilfe gestartet. Projektverlauf ergänzt;
+  Installationsschritte unverändert.

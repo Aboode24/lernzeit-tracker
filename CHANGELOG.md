@@ -326,6 +326,9 @@ Vorgesehen für `v0.9`.
   unterstützt vermerkt (#74).
 - KI-Nutzung: Einträge zu #27 und #74 (Claude Code und ChatGPT); offene Punkte aktualisiert
   (#27, #74).
+- Testläufe, Traceability-Matrix, Testbericht und README: zweiter Fremdtest mit T2 auf
+  `9084b2e` ohne Hilfe bestanden (AK 8 erfüllt); AK 7 nach allen Nachweisen erfüllt; der
+  erste Fremdtest bleibt als Verlauf (#27).
 
 - Quellenabgleich der Anforderungen dokumentiert: neuer Abschnitt „Quellenabgleich“ in
   `anforderungen.md` mit den zugänglichen und fehlenden Quellen und der Herkunft der

@@ -335,7 +335,7 @@ und sind hier nicht aufgeführt; sie stehen in den Testläufen.
 | Punkt | Stand | Issue |
 |---|---|---|
 | Systemtests ST-01 bis ST-10 als eigene Abläufe | Nicht als eigene Abläufe protokolliert. Alle Akzeptanzkriterien, die sie enthalten, sind in den Abnahmetests geprüft (Zuordnung in [akzeptanztests.md](akzeptanztests.md), Abschnitt 2.3). Das weicht von [Testkonzept, Abschnitt 7](testkonzept.md#7-system--und-abnahmetests-manuell) ab. | [#28](https://github.com/Aboode24/lernzeit-tracker/issues/28) |
-| Prüfung des README durch eine fremde Person | offen (AK 8). *Seit 16.12.2026:* erster Fremdtest mit T1 nicht uneingeschränkt bestanden (Start erst nach einem Hinweis); README für den ZIP-Weg verbessert; Wiederholungstest offen ([Testläufe](testlaeufe.md#persönlicher-ruff-lauf-und-erster-fremdtest-zu-27-16122026-nach-meinen-angaben)) | [#27](https://github.com/Aboode24/lernzeit-tracker/issues/27) |
+| Prüfung des README durch eine fremde Person | offen (AK 8). *Seit 16.12.2026:* erster Fremdtest mit T1 nicht uneingeschränkt bestanden (Start erst nach einem Hinweis); README für den ZIP-Weg verbessert; Wiederholungstest offen ([Testläufe](testlaeufe.md#persönlicher-ruff-lauf-und-erster-fremdtest-zu-27-16122026-nach-meinen-angaben)). *Erledigt am 16.12.2026:* zweiter Fremdtest mit T2 ohne Hilfe bestanden ([Testläufe](testlaeufe.md#zweiter-fremdtest-zu-27-16122026-nach-meinen-angaben)) | [#27](https://github.com/Aboode24/lernzeit-tracker/issues/27) |
 | Bestätigung der Testfälle TC-U-FMT-05, 06 und TC-I-OBF-54 bis 82 und der Abweichungen im Schnittstellenentwurf durch mich | *erledigt am 16.12.2026* (bis dahin offen; [Testläufe](testlaeufe.md#persönliche-sicht--und-bedienprüfung-und-bestätigungen-zu-74-16122026-nach-meinen-angaben)) | [#74](https://github.com/Aboode24/lernzeit-tracker/issues/74) |
 | Eigener Abgleich der Kontrollflussanalyse mit dem Werkzeugbericht | offen | [#19](https://github.com/Aboode24/lernzeit-tracker/issues/19) |
 | Bestätigung der abschließenden Bewertung (Abschnitt 11) durch mich | *erledigt am 16.12.2026* (bis dahin offen) | [#30](https://github.com/Aboode24/lernzeit-tracker/issues/30) |
@@ -380,7 +380,9 @@ Nachweise in diesem Bericht; meine Bestätigung ist offen.“
   nur KI-gestützt protokolliert.
 - **Einschränkungen der Aussage:** Die Prüfungen fanden auf einem Rechner und mit wenigen
   Testpersonen statt; die Prüfung durch eine fremde Person nach dem README und die
-  Systemtests als eigene Abläufe fehlen (Abschnitt 10).
+  Systemtests als eigene Abläufe fehlen (Abschnitt 10). *Stand 16.12.2026 (#27):* Die
+  Prüfung durch eine fremde Person ist inzwischen bestanden (T2); als eigene Abläufe
+  fehlen nur noch die Systemtests.
 
 **Gesamturteil:** Für den vereinbarten Mindestumfang ist die Software nach den
 vorliegenden Nachweisen funktional vollständig und stabil. Es sind keine offenen Fehler
@@ -402,3 +404,6 @@ bekannte Fehler.
   Schnittstellenentwurfs zu #74 als erledigt und den ersten Fremdtest zu #27 (AK 8 nicht
   uneingeschränkt bestanden) vermerkt. Abschnitt 11, Messwerte und übrige Einschränkungen
   sind unverändert.
+- **16.12.2026 (#27, zweiter Fremdtest):** In Abschnitt 10 die Prüfung durch eine fremde
+  Person als erledigt und in Abschnitt 11 einen datierten Vermerk dazu ergänzt; der
+  bisherige Wortlaut bleibt. Bewertung, Messwerte und übrige Einschränkungen unverändert.
