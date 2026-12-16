@@ -1,8 +1,8 @@
 # Traceability-Matrix – Lernzeit-Tracker
 
-- **Stand:** 16.12.2026 (Messung der Qualitätsanforderungen, #29); davor 14.12.2026 (Abnahmetests aller 65 Akzeptanzkriterien, #28); davor 10.12.2026 (Gestaltung der Oberfläche, #74, und Nachtrag zum Kontrolllauf von #26; davor 09.12.2026: Oberfläche für Wochenübersicht, Wochenziel und Löschen, #26; davor am selben Tag `main` und Oberfläche für Module und das Eintragen, #25; davor am selben Tag Zielvergleich, #52; davor 08.12.2026: Summen und Liste der Woche ohne Zielvergleich, #22; davor Wochenziel festlegen, ändern und löschen, #21; davor Eintrag löschen, #24; davor Aktivität speichern, #19; davor Kalenderwochen, #51; davor Prüfung von Dauer und Datum, #50; Use-Case-Zuordnung nach #12 nachgetragen, #10; Datenbank, Schema und Persistenz, #23; Längengrenze und vollständige Modultests, #8, und Umbau der Modulverwaltung nach ADR-004, #49; erste Fassung vom 01.12.2026)
-- **Bezug:** Issue #31 (fortlaufend), REQ-01 / Issue #8, Issue #49, REQ-06 / Issue #23, REQ-02 / Issue #50, REQ-05.1 / Issue #51, REQ-02.1, REQ-02.4, REQ-03.1 / Issue #19, REQ-07 / Issue #24, REQ-04.1, REQ-04.2 / Issue #21, REQ-05.2, REQ-05.3 / Issue #22, REQ-04.3 / Issue #52, REQ-01 bis REQ-03 (Oberfläche) und `main` / Issue #25, REQ-04, REQ-05, REQ-07 und REQ-06 (Oberfläche) / Issue #26, Gestaltung der Oberfläche ohne neue Anforderung / Issue #74, Abnahmetests REQ-01 bis REQ-07 / Issue #28, Messung von NFR-01, NFR-02, NFR-04 und NFR-05 / Issue #29
-- **Ausgangsstand:** `df0c658` (`main` nach dem Merge von PR #73, #26) mit den noch nicht committeten Änderungen zu #74; *bis #74:* `5b0f48b` (`main` nach dem Merge von PR #72, #25) mit den noch nicht committeten Änderungen zu #26; *bis #26:* `0c0bd89` (`main` nach dem Merge von PR #71, #52) mit den noch nicht committeten Änderungen zu #25; *bis #25:* `3b52029` (`main` nach dem Merge von PR #70, #22) mit den noch nicht committeten Änderungen zu #52; *bis #52:* `ababa65` (`main` nach dem Merge von PR #69, #10) mit den Änderungen zu #22; *bis #22:* `8ca9d4f` mit den Änderungen zu #21
+- **Stand:** 16.12.2026 (Endstand und Endprüfung der Matrix, #31); davor 16.12.2026 (Messung der Qualitätsanforderungen, #29); davor 14.12.2026 (Abnahmetests aller 65 Akzeptanzkriterien, #28); davor 10.12.2026 (Gestaltung der Oberfläche, #74, und Nachtrag zum Kontrolllauf von #26; davor 09.12.2026: Oberfläche für Wochenübersicht, Wochenziel und Löschen, #26; davor am selben Tag `main` und Oberfläche für Module und das Eintragen, #25; davor am selben Tag Zielvergleich, #52; davor 08.12.2026: Summen und Liste der Woche ohne Zielvergleich, #22; davor Wochenziel festlegen, ändern und löschen, #21; davor Eintrag löschen, #24; davor Aktivität speichern, #19; davor Kalenderwochen, #51; davor Prüfung von Dauer und Datum, #50; Use-Case-Zuordnung nach #12 nachgetragen, #10; Datenbank, Schema und Persistenz, #23; Längengrenze und vollständige Modultests, #8, und Umbau der Modulverwaltung nach ADR-004, #49; erste Fassung vom 01.12.2026)
+- **Bezug:** Issue #31 (fortlaufend), REQ-01 / Issue #8, Issue #49, REQ-06 / Issue #23, REQ-02 / Issue #50, REQ-05.1 / Issue #51, REQ-02.1, REQ-02.4, REQ-03.1 / Issue #19, REQ-07 / Issue #24, REQ-04.1, REQ-04.2 / Issue #21, REQ-05.2, REQ-05.3 / Issue #22, REQ-04.3 / Issue #52, REQ-01 bis REQ-03 (Oberfläche) und `main` / Issue #25, REQ-04, REQ-05, REQ-07 und REQ-06 (Oberfläche) / Issue #26, Gestaltung der Oberfläche ohne neue Anforderung / Issue #74, Abnahmetests REQ-01 bis REQ-07 / Issue #28, Messung von NFR-01, NFR-02, NFR-04 und NFR-05 / Issue #29, Testbericht / Issue #30, Endstand / Issue #31
+- **Ausgangsstand:** `0ff7908` (`main` nach dem Merge von PR #80, #30) für den Endstand (#31); *bis #31:* `df0c658` (`main` nach dem Merge von PR #73, #26) mit den noch nicht committeten Änderungen zu #74; *bis #74:* `5b0f48b` (`main` nach dem Merge von PR #72, #25) mit den noch nicht committeten Änderungen zu #26; *bis #26:* `0c0bd89` (`main` nach dem Merge von PR #71, #52) mit den noch nicht committeten Änderungen zu #25; *bis #25:* `3b52029` (`main` nach dem Merge von PR #70, #22) mit den noch nicht committeten Änderungen zu #52; *bis #52:* `ababa65` (`main` nach dem Merge von PR #69, #10) mit den Änderungen zu #22; *bis #22:* `8ca9d4f` mit den Änderungen zu #21
 
 ## Zweck und Pflege
 
@@ -16,6 +16,138 @@ Die Matrix verbindet Anforderungen und Akzeptanzkriterien mit ihrer Quelle, Abh�
 - **Oberfläche automatisiert geprüft** (*seit #25*): Ein Oberflächentest (TC-I-OBF) bedient die Ansicht in einem unsichtbaren Tk-Fenster mit echten Services und Datenbank und prüft Speichern, Liste, Auswahl und den angezeigten Meldungstext; das Meldungsfenster selbst ist dabei ersetzt. Der Abnahmetest (#28) und meine persönliche Bedienprüfung stehen aus. *Seit 09.12.2026* ist meine persönliche Bedienprüfung für #25 durchgeführt (P1 bis P11, siehe Abschnitt zu #25); der Abnahmetest (#28) steht weiter aus. *Seit #25* gibt es die Oberfläche für REQ-01 bis REQ-03; „Logik geprüft“ beschreibt dort den Stand vor #25. *Seit #26* gibt es die ganze Oberfläche; „Logik geprüft“ beschreibt in den Abschnitten zu REQ-04, REQ-05 und REQ-07 den Stand vor #26. Meine persönliche Bedienprüfung von #26 steht aus. *Seit 09.12.2026* ist sie durchgeführt (P1 bis P15, siehe Abschnitt zu #26); Systemtests und Abnahmetests (#28) stehen weiter aus.
 
 *Bis 06.12.2026:* Es gab noch keine TC-IDs; die Namen der Testmethoden dienten als Referenz. *Seit 06.12.2026:* Die TC-IDs stehen im [Testkonzept](testing/testkonzept.md) (#18); die acht bestehenden Testmethoden sind dort TC-U-NAM-01 bis 03 und TC-I-MOD-01 bis 05 zugeordnet. *Seit dem Umbau (#49):* Die Spalte „Testfall“ bei REQ-01 nennt die TC-ID und die Testmethode. Alle Testmethoden zu REQ-01 stehen in `tests/test_module.py` (vorher `tests/test_anwendungslogik.py`), der Architekturtest in `tests/test_architektur.py`. Use-Case-IDs werden nur genannt, wenn der Use Case existiert.
+
+## Endstand (16.12.2026, #31)
+
+*Ergänzt am 16.12.2026 (#31).* Dieser Abschnitt fasst den geprüften Endstand zusammen. Programmstand: `src/` und `tests/` sind seit `cf575d9` unverändert (geprüft mit `git log cf575d9..0ff7908 -- src tests`, leer). Die Abschnitte ab „Übersicht“ bleiben als Verlauf erhalten. Ihre Spalten „Status“ beschreiben den Stand **vor** den Abnahmetests (zum Beispiel „Logik geprüft … Sichtbare Meldung offen“ oder „Abnahmetests (#28) offen“). Diese offenen Punkte sind durch die Oberfläche (#25, #26) und die Abnahme (#28) erledigt; maßgeblich ist der Endstand hier.
+
+**Nachweise:** [Abnahmeprotokoll](testing/akzeptanztests.md) (65 Abnahmetests, #28), [Messung der Qualitätsanforderungen](testing/testlaeufe.md#messung-der-qualitätsanforderungen-issue-29) (#29), [Testbericht](testing/testbericht.md) (#30), [Testkonzept](testing/testkonzept.md) (Testfälle mit IDs) und [Testläufe](testing/testlaeufe.md) (Konsolenausgaben).
+
+**Begriff „erfüllt“ (Endstand):** Alle Akzeptanzkriterien der Anforderung sind umgesetzt, automatisiert getestet (AC-06.5 nur indirekt) und im Abnahmetest persönlich bestanden.
+
+### Funktionale Anforderungen
+
+Die Spalte „Testfälle“ nennt die Testfälle, die das Abnahmeprotokoll den Akzeptanzkriterien zuordnet. Weitere Testfälle zu Regeln ohne eigenes Akzeptanzkriterium, zu den Datenbankbedingungen und zur Gestaltung (#74) stehen in den Abschnitten unten. Jeder der 213 Testfälle aus `tests/` ist in dieser Matrix mindestens einmal genannt (geprüft am 16.12.2026 per Skript).
+
+| REQ | Teilanforderungen | AC | Use Case | Architektur | Entwurf | Code (Datei: Klasse/Funktion) | Testfälle | Abnahme | Issues | Endstand |
+|---|---|---|---|---|---|---|---|---|---|---|
+| [REQ-01](requirements/anforderungen.md#req-01-modul-anlegen-und-umbenennen) Modul anlegen und umbenennen | REQ-01.1, REQ-01.2 | AC-01.1 bis AC-01.12 | [UC-04](requirements/use-cases.md#uc-04--modul-anlegen), [UC-05](requirements/use-cases.md#uc-05--modul-umbenennen); Modulauswahl in [UC-01](requirements/use-cases.md#uc-01--aktivität-eintragen) | ADR-001, ADR-002, ADR-003, ADR-004 | [Schnittstellen](design/schnittstellen.md), [Klassendiagramm](design/klassendiagramm.md), [Datenmodell `modul`](design/datenmodell.md#modul) | `src/logik/module.py`: `ModulService`, `modulname_pruefen`; `src/speicherung/modul_repository.py`: `ModulRepository`; `src/oberflaeche/modul_ansicht.py`: `ModulAnsicht` | TC-U-NAM-01 bis 05; TC-I-MOD-01 bis 06, 08 bis 11; TC-I-AKT-16; TC-I-UEB-17; TC-I-OBF-01, 02, 04, 05, 18, 20, 24, 37 | 12 von 12 bestanden | #8, #49, #25, #26, #28 | erfüllt |
+| [REQ-02](requirements/anforderungen.md#req-02-aktivität-eintragen) Aktivität eintragen | REQ-02.1 bis REQ-02.4 | AC-02.1 bis AC-02.12 | [UC-01](requirements/use-cases.md#uc-01--aktivität-eintragen) | ADR-001, ADR-002, ADR-003, ADR-004 | [Schnittstellen](design/schnittstellen.md), [Klassendiagramm](design/klassendiagramm.md), [Datenmodell `aktivitaet`](design/datenmodell.md#aktivitaet), [Ablauf UC-01](design/ablauf-uc-01.md) | `src/logik/aktivitaeten.py`: `AktivitaetService.eintragen`, `dauer_pruefen`, `datum_pruefen`, `KATEGORIEN`; `src/speicherung/aktivitaet_repository.py`: `AktivitaetRepository` (`speichern`, `im_zeitraum_laden`); `src/oberflaeche/aktivitaet_ansicht.py`: `AktivitaetAnsicht`; `src/oberflaeche/hauptfenster.py`: `Hauptfenster.woche_anzeigen` | TC-U-DAU-02, 04 bis 10; TC-U-DAT-01 bis 03, 05, 06, 08; TC-U-KAT-01; TC-I-AKT-02, 14, 15; TC-I-OBF-08, 10, 11, 13 bis 15, 24, 27, 34, 46 | 12 von 12 bestanden | #50, #19, #22, #25, #26, #28 | erfüllt |
+| [REQ-03](requirements/anforderungen.md#req-03-lernaktivität-einem-modul-zuordnen) Lernaktivität einem Modul zuordnen | REQ-03.1 | AC-03.1 bis AC-03.4 | [UC-01](requirements/use-cases.md#uc-01--aktivität-eintragen) | ADR-002, ADR-003, ADR-004 | [Schnittstellen](design/schnittstellen.md), [Klassendiagramm](design/klassendiagramm.md), [Datenmodell, Fremdschlüssel](design/datenmodell.md#fremdschlüssel-nur-mit-pragma-foreign_keys--on), [Ablauf UC-01](design/ablauf-uc-01.md) | `src/logik/aktivitaeten.py`: `AktivitaetService.eintragen` (Modulpflicht); `src/speicherung/aktivitaet_repository.py`: `AktivitaetRepository.speichern`; `src/oberflaeche/aktivitaet_ansicht.py`: Modulauswahl | TC-U-DAU-01; TC-I-AKT-01, 05, 06; TC-I-OBF-10 bis 12, 16, 17 | 4 von 4 bestanden | #19, #20, #25, #28 | erfüllt |
+| [REQ-04](requirements/anforderungen.md#req-04-wochenlernziel-festlegen-und-vergleichen) Wochenlernziel festlegen und vergleichen | REQ-04.1 bis REQ-04.3 | AC-04.1 bis AC-04.22 | [UC-06](requirements/use-cases.md#uc-06--wochenziel-festlegen-oder-ändern), [UC-07](requirements/use-cases.md#uc-07--wochenziel-löschen), [UC-02](requirements/use-cases.md#uc-02--wochenübersicht-anzeigen) | ADR-002, ADR-003, ADR-004 | [Schnittstellen](design/schnittstellen.md), [Klassendiagramm](design/klassendiagramm.md), [Datenmodell `wochenziel`](design/datenmodell.md#wochenziel), [Ablauf UC-02](design/ablauf-uc-02.md) | `src/logik/wochenziele.py`: `WochenzielService`, `stunden_pruefen`; `src/logik/wochenauswertung.py`: `WochenuebersichtService.berechnen`, `fehlende_minuten_berechnen`; `src/speicherung/wochenziel_repository.py`: `WochenzielRepository`; `src/oberflaeche/wochenziel_ansicht.py`: `WochenzielAnsicht`; `src/oberflaeche/wochenuebersicht_ansicht.py`: `WochenuebersichtAnsicht`; `src/oberflaeche/dialoge.py`: `loeschen_bestaetigen` | TC-U-ZIE-01 bis 07; TC-U-VGL-01 bis 03; TC-U-FMT-01, 03, 05; TC-U-KW-06; TC-I-ZIE-01 bis 06, 09 bis 11; TC-I-UEB-05 bis 09; TC-I-OBF-25, 29 bis 32, 39 bis 45, 53, 72 bis 74 | 22 von 22 bestanden | #21, #52, #26, #28 | erfüllt |
+| [REQ-05](requirements/anforderungen.md#req-05-wochenübersicht-anzeigen) Wochenübersicht anzeigen | REQ-05.1 bis REQ-05.3 | AC-05.1 bis AC-05.8 | [UC-02](requirements/use-cases.md#uc-02--wochenübersicht-anzeigen), [UC-03](requirements/use-cases.md#uc-03--woche-wechseln) | ADR-002, ADR-003, ADR-004 | [Schnittstellen](design/schnittstellen.md), [Klassendiagramm](design/klassendiagramm.md), [Abfragen im Datenmodell](design/datenmodell.md#abfragen-für-die-wochenübersicht), [Ablauf UC-02](design/ablauf-uc-02.md) | `src/logik/kalenderwoche.py`: `wochenbeginn_bestimmen`, `woche_wechseln`, `kalenderwoche_bestimmen`; `src/logik/wochenauswertung.py`: `WochenuebersichtService.berechnen`; `src/speicherung/aktivitaet_repository.py`: `lernzeit_je_modul`, `zeit_je_kategorie`, `im_zeitraum_laden`; `src/oberflaeche/hauptfenster.py`: `Hauptfenster.woche_anzeigen`; `src/oberflaeche/wochenuebersicht_ansicht.py`: `WochenuebersichtAnsicht` | TC-U-KW-01 bis 05, 07; TC-U-FMT-04; TC-I-UEB-01 bis 04, 11, 12, 14; TC-I-OBF-25 bis 28, 33, 35, 50, 59, 74 bis 76 | 8 von 8 bestanden | #51, #22, #52, #26, #28 | erfüllt |
+| [REQ-06](requirements/anforderungen.md#req-06-daten-dauerhaft-speichern) Daten dauerhaft speichern | REQ-06.1 bis REQ-06.3 (REQ-06.3 Offline-Nutzung, bis 04.12.2026 NFR-03) | AC-06.1 bis AC-06.5 | kein Use Case (Systemeigenschaft) | ADR-002, ADR-003, ADR-004; [Verteilung](architecture/verteilung.md) | [Datenmodell](design/datenmodell.md#tabellendefinition-entwurf), [Schnittstellen, `datenbank`](design/schnittstellen.md#funktionsmodul-datenbank-speicherungdatenbankpy-utility) | `src/speicherung/datenbank.py`: `verbindung_oeffnen`, `tabellen_anlegen`; `src/main.py`: `main`; alle drei Repositories | TC-I-DB-01 bis 05, 07, 09, 10; TC-I-ARC-02; TC-I-OBF-22, 25, 38 | 5 von 5 bestanden (AC-06.5 ohne Netzwerk) | #23, #19, #21, #22, #25, #26, #28 | erfüllt; AC-06.5 automatisiert nur indirekt (TC-I-ARC-02) |
+| [REQ-07](requirements/anforderungen.md#req-07-eintrag-löschen) Eintrag löschen | REQ-07.1 | AC-07.1, AC-07.2 | [UC-08](requirements/use-cases.md#uc-08--eintrag-löschen) | ADR-002, ADR-003, ADR-004 | [Schnittstellen](design/schnittstellen.md), [Klassendiagramm](design/klassendiagramm.md) | `src/logik/aktivitaeten.py`: `AktivitaetService.loeschen`; `src/speicherung/aktivitaet_repository.py`: `AktivitaetRepository.loeschen`; `src/oberflaeche/aktivitaet_ansicht.py`: `AktivitaetAnsicht._loeschen_klicken`; `src/oberflaeche/dialoge.py`: `loeschen_bestaetigen` | TC-I-AKT-17; TC-I-UEB-16; TC-I-OBF-47, 48, 50, 74 | 2 von 2 bestanden | #24, #22, #26, #28 | erfüllt |
+
+Architekturentscheidungen: [ADR-001](architecture/adr-001-technologiewahl.md) (Python und Tkinter), [ADR-002](architecture/adr-002-schichtenarchitektur.md) (Schichtenarchitektur), [ADR-003](architecture/adr-003-datenspeicherung.md) (Datenspeicherung mit SQLite), [ADR-004](architecture/adr-004-verfeinerung-der-schichten.md) (Verfeinerung der Schichten); Überblick in der [Architekturübersicht](architecture/uebersicht.md). ADR-001 gilt für die ganze Anwendung; er ist in der Tabelle nur bei REQ-01 und REQ-02 genannt, um die Zeilen kurz zu halten. Die Gestaltung der Oberfläche ([Gestaltungskonzept](design/gestaltungskonzept.md), #74) betrifft alle Anforderungen mit Oberfläche, ohne neue Anforderung (Abschnitt zu #74 unten). Die [Entwurfsprinzipien](design/entwurfsprinzipien.md) gelten für alle Klassen.
+
+### Akzeptanzkriterien und Abnahmetests
+
+Alle 65 Akzeptanzkriterien mit den zugeordneten automatisierten Testfällen und dem Ergebnis des Abnahmetests. Die Zeilen sind am 16.12.2026 per Skript aus der Tabelle in [akzeptanztests.md, Abschnitt 1](testing/akzeptanztests.md#1-übersicht-der-65-akzeptanzkriterien) übernommen; Programmstand der Abnahme `cf575d9`. Kein Abnahmetest ist fehlgeschlagen.
+
+| AC | Teilanforderung | Automatisierte Testfälle | Abnahmetest | Ergebnis der Abnahme |
+|---|---|---|---|---|
+| AC-01.1 | REQ-01.1 | TC-I-MOD-05, TC-I-OBF-01, TC-I-OBF-18, TC-I-OBF-20 | AT-AC-01.1 | bestanden (11.12.2026) |
+| AC-01.2 | REQ-01.1 | TC-I-MOD-11, TC-I-OBF-02, TC-I-OBF-24, TC-U-NAM-01, TC-U-NAM-02 | AT-AC-01.2 | bestanden (11.12.2026) |
+| AC-01.3 | REQ-01.1 | TC-I-MOD-01, TC-I-OBF-02 | AT-AC-01.3 | bestanden (11.12.2026) |
+| AC-01.4 | REQ-01.2 | TC-I-AKT-16, TC-I-MOD-02, TC-I-OBF-04, TC-I-OBF-18, TC-I-OBF-37, TC-I-UEB-17 | AT-AC-01.4 | bestanden (11.12.2026) |
+| AC-01.5 | REQ-01.2 | TC-I-MOD-03, TC-I-OBF-05 | AT-AC-01.5 | bestanden (11.12.2026) |
+| AC-01.6 | REQ-01.1 | TC-I-MOD-08, TC-I-OBF-01, TC-U-NAM-04 | AT-AC-01.6 | bestanden (11.12.2026) |
+| AC-01.7 | REQ-01.1 | TC-I-MOD-09, TC-I-OBF-02, TC-U-NAM-05 | AT-AC-01.7 | bestanden (11.12.2026) |
+| AC-01.8 | REQ-01.2 | TC-I-MOD-08, TC-I-OBF-04 | AT-AC-01.8 | bestanden (11.12.2026) |
+| AC-01.9 | REQ-01.2 | TC-I-MOD-09, TC-I-OBF-05 | AT-AC-01.9 | bestanden (11.12.2026) |
+| AC-01.10 | REQ-01.1 | TC-I-MOD-10, TC-I-OBF-01, TC-U-NAM-03 | AT-AC-01.10 | bestanden (11.12.2026) |
+| AC-01.11 | REQ-01.2 | TC-I-MOD-04, TC-I-OBF-05 | AT-AC-01.11 | bestanden (11.12.2026) |
+| AC-01.12 | REQ-01.2 | TC-I-MOD-06, TC-I-OBF-04 | AT-AC-01.12 | bestanden (11.12.2026) |
+| AC-02.1 | REQ-02.1, REQ-05.3 | TC-I-AKT-02, TC-I-OBF-11, TC-I-OBF-27, TC-U-DAT-02 | AT-AC-02.1 | bestanden (11.12.2026) |
+| AC-02.2 | REQ-02.2 | TC-I-AKT-14, TC-I-OBF-13, TC-I-OBF-24, TC-U-DAU-05, TC-U-DAU-07, TC-U-DAU-08, TC-U-DAU-10 | AT-AC-02.2 | bestanden (12.12.2026) |
+| AC-02.3 | REQ-02.2 | TC-I-AKT-15, TC-I-OBF-11, TC-U-DAU-04 | AT-AC-02.3 | bestanden (11.12.2026) |
+| AC-02.4 | REQ-02.2 | TC-I-AKT-14, TC-I-OBF-13, TC-U-DAU-06 | AT-AC-02.4 | bestanden (12.12.2026) |
+| AC-02.5 | REQ-02.3 | TC-I-AKT-14, TC-I-OBF-14, TC-U-DAT-03 | AT-AC-02.5 | bestanden (12.12.2026) |
+| AC-02.6 | REQ-02.1 | TC-I-OBF-08, TC-U-KAT-01 | AT-AC-02.6 | bestanden (11.12.2026) |
+| AC-02.7 | REQ-02.2 | TC-I-AKT-15, TC-I-OBF-11, TC-U-DAU-04 | AT-AC-02.7 | bestanden (11.12.2026) |
+| AC-02.8 | REQ-02.2 | TC-I-OBF-13, TC-U-DAU-09 | AT-AC-02.8 | bestanden (12.12.2026) |
+| AC-02.9 | REQ-02.3 | TC-I-OBF-10, TC-U-DAT-01 | AT-AC-02.9 | bestanden (11.12.2026) |
+| AC-02.10 | REQ-02.3 | TC-I-AKT-14, TC-I-OBF-14, TC-I-OBF-15, TC-U-DAT-05, TC-U-DAT-06, TC-U-DAT-08 | AT-AC-02.10 | bestanden (12.12.2026) |
+| AC-02.11 | REQ-02.2 | TC-I-OBF-10, TC-U-DAU-02 | AT-AC-02.11 | bestanden (11.12.2026) |
+| AC-02.12 | REQ-02.4 | TC-I-OBF-34, TC-I-OBF-46 | AT-AC-02.12 | bestanden (12.12.2026) |
+| AC-03.1 | REQ-03.1 | TC-I-AKT-01, TC-I-OBF-10, TC-U-DAU-01 | AT-AC-03.1 | bestanden (11.12.2026) |
+| AC-03.2 | REQ-03.1 | TC-I-AKT-05, TC-I-OBF-16 | AT-AC-03.2 | bestanden (12.12.2026) |
+| AC-03.3 | REQ-03.1 | TC-I-AKT-06, TC-I-OBF-17 | AT-AC-03.3 | bestanden (11.12.2026) |
+| AC-03.4 | REQ-03.1 | TC-I-OBF-11, TC-I-OBF-12 | AT-AC-03.4 | bestanden (11.12.2026) |
+| AC-04.1 | REQ-04.1 | TC-I-OBF-39, TC-I-ZIE-01, TC-U-FMT-03, TC-U-ZIE-01 | AT-AC-04.1 | bestanden (12.12.2026) |
+| AC-04.2 | REQ-04.1 | TC-I-OBF-40, TC-I-ZIE-11, TC-U-ZIE-04, TC-U-ZIE-05, TC-U-ZIE-06, TC-U-ZIE-07 | AT-AC-04.2 | bestanden (12.12.2026) |
+| AC-04.3 | REQ-04.3 | TC-I-OBF-29, TC-I-OBF-73, TC-I-UEB-05, TC-U-FMT-01, TC-U-FMT-05, TC-U-VGL-01 | AT-AC-04.3 | bestanden (14.12.2026) |
+| AC-04.4 | REQ-04.3 | TC-I-OBF-30, TC-I-OBF-73, TC-I-UEB-06, TC-U-VGL-03 | AT-AC-04.4 | bestanden (12.12.2026) |
+| AC-04.5 | REQ-04.3 | TC-I-OBF-29, TC-I-UEB-07 | AT-AC-04.5 | bestanden (12.12.2026) |
+| AC-04.6 | REQ-04.3 | TC-I-OBF-25, TC-I-OBF-32, TC-I-OBF-42, TC-I-OBF-72, TC-I-UEB-08, TC-U-FMT-05 | AT-AC-04.6 | bestanden (12.12.2026) |
+| AC-04.7 | REQ-04.1 | TC-I-OBF-41, TC-I-ZIE-02 | AT-AC-04.7 | bestanden (12.12.2026) |
+| AC-04.8 | REQ-04.1 | TC-I-OBF-41, TC-I-ZIE-03 | AT-AC-04.8 | bestanden (12.12.2026) |
+| AC-04.9 | REQ-04.3, REQ-05.1 | TC-I-OBF-53, TC-U-KW-06 | AT-AC-04.9 | bestanden (14.12.2026) |
+| AC-04.10 | REQ-04.1 | TC-I-OBF-41, TC-I-ZIE-04 | AT-AC-04.10 | bestanden (12.12.2026) |
+| AC-04.11 | REQ-04.2 | TC-I-OBF-43, TC-I-OBF-74, TC-I-ZIE-05 | AT-AC-04.11 | bestanden (12.12.2026) |
+| AC-04.12 | REQ-04.2 | TC-I-OBF-43, TC-I-ZIE-06 | AT-AC-04.12 | bestanden (12.12.2026) |
+| AC-04.13 | REQ-04.1 | TC-I-OBF-41, TC-I-OBF-74 | AT-AC-04.13 | bestanden (12.12.2026) |
+| AC-04.14 | REQ-04.2 | TC-I-OBF-43 | AT-AC-04.14 | bestanden (12.12.2026) |
+| AC-04.15 | REQ-04.3 | TC-I-OBF-31, TC-I-UEB-09 | AT-AC-04.15 | bestanden (12.12.2026) |
+| AC-04.16 | REQ-04.1 | TC-I-OBF-39, TC-U-FMT-03, TC-U-ZIE-03 | AT-AC-04.16 | bestanden (12.12.2026) |
+| AC-04.17 | REQ-04.1 | TC-I-OBF-39, TC-U-FMT-03, TC-U-ZIE-03 | AT-AC-04.17 | bestanden (12.12.2026) |
+| AC-04.18 | REQ-04.1 | TC-I-OBF-39, TC-U-ZIE-02 | AT-AC-04.18 | bestanden (12.12.2026) |
+| AC-04.19 | REQ-04.1 | TC-I-OBF-41, TC-I-ZIE-09 | AT-AC-04.19 | bestanden (12.12.2026) |
+| AC-04.20 | REQ-04.1 | TC-I-OBF-45, TC-I-ZIE-10 | AT-AC-04.20 | bestanden (12.12.2026) |
+| AC-04.21 | REQ-04.2 | TC-I-OBF-44 | AT-AC-04.21 | bestanden (12.12.2026) |
+| AC-04.22 | REQ-04.3 | TC-I-OBF-30, TC-I-OBF-73, TC-I-UEB-06, TC-U-VGL-02 | AT-AC-04.22 | bestanden (12.12.2026) |
+| AC-05.1 | REQ-05.2 | TC-I-OBF-26, TC-I-UEB-01 | AT-AC-05.1 | bestanden (12.12.2026) |
+| AC-05.2 | REQ-05.2 | TC-I-OBF-26, TC-I-OBF-75, TC-I-UEB-02 | AT-AC-05.2 | bestanden (12.12.2026) |
+| AC-05.3 | REQ-05.2 | TC-I-OBF-28, TC-I-UEB-03, TC-U-KW-01, TC-U-KW-02 | AT-AC-05.3 | bestanden (11.12.2026) |
+| AC-05.4 | REQ-05.2 | TC-I-OBF-25, TC-I-OBF-50, TC-I-OBF-59, TC-I-OBF-75, TC-I-OBF-76, TC-I-UEB-04 | AT-AC-05.4 | bestanden (12.12.2026) |
+| AC-05.5 | REQ-02.4, REQ-05.2 | TC-I-OBF-35, TC-I-OBF-74, TC-I-UEB-14 | AT-AC-05.5 | bestanden (12.12.2026) |
+| AC-05.6 | REQ-05.1 | TC-I-OBF-33, TC-I-UEB-11, TC-U-FMT-04, TC-U-KW-03, TC-U-KW-05 | AT-AC-05.6 | bestanden (12.12.2026) |
+| AC-05.7 | REQ-05.1 | TC-I-OBF-33, TC-U-KW-04, TC-U-KW-05, TC-U-KW-07 | AT-AC-05.7 | bestanden (12.12.2026) |
+| AC-05.8 | REQ-05.3 | TC-I-OBF-27, TC-I-UEB-12 | AT-AC-05.8 | bestanden (12.12.2026) |
+| AC-06.1 | REQ-06.1 | TC-I-DB-03, TC-I-DB-07, TC-I-DB-09, TC-I-DB-10, TC-I-OBF-38 | AT-AC-06.1 | bestanden (12.12.2026) |
+| AC-06.2 | REQ-06.2 | TC-I-DB-01, TC-I-DB-02, TC-I-OBF-22, TC-I-OBF-25 | AT-AC-06.2 | bestanden (11.12.2026) |
+| AC-06.3 | REQ-06.1 | TC-I-DB-04, TC-I-OBF-38 | AT-AC-06.3 | bestanden (12.12.2026) |
+| AC-06.4 | REQ-06.1 | TC-I-DB-05, TC-I-OBF-38 | AT-AC-06.4 | bestanden (12.12.2026) |
+| AC-06.5 | REQ-06.3 | nur indirekt: TC-I-ARC-02 (Architekturtest, kein AC-Test) | AT-AC-06.5 | bestanden (12.12.2026) |
+| AC-07.1 | REQ-07.1 | TC-I-AKT-17, TC-I-OBF-47, TC-I-OBF-50, TC-I-OBF-74, TC-I-UEB-16 | AT-AC-07.1 | bestanden (12.12.2026) |
+| AC-07.2 | REQ-07.1 | TC-I-OBF-48 | AT-AC-07.2 | bestanden (12.12.2026) |
+
+**Summe:** 65 Akzeptanzkriterien, 65 Abnahmetests bestanden, 0 nicht bestanden. AC-04.3 wurde zunächst übernommen und am 14.12.2026 nachgetestet ([akzeptanztests.md, Abschnitt 2.4](testing/akzeptanztests.md#24-verkürzter-ablauf-beschlossen-am-11122026)).
+
+### Qualitätsanforderungen
+
+| NFR | Priorität | Architektur | Prüfung | Gemessen (15. und 16.12.2026, `f9fddde`) | Issue | Endstand |
+|---|---|---|---|---|---|---|
+| NFR-01 Bedienbarkeit | Must | ADR-001, ADR-002 (indirekt) | NT-01: drei Testpersonen, je ≤ 60 s | P1 5,30 s, P2 6,30 s, P3 6,71 s | #29 | erfüllt |
+| NFR-02 Antwortzeit | Should | ADR-003 (direkt), ADR-002 (indirekt) | NT-02: 1.000 Einträge, je Messung ≤ 2 s | höchstens 0,239 s (alle Einträge in einer Woche) und 0,029 s (über 52 Wochen); Stoppuhr unter 2 s | #29 | erfüllt; Entscheidung T-3: vorerst kein Index ([Datenmodell](design/datenmodell.md#technische-entscheidungen)) |
+| NFR-03 Offline-Nutzung | – | – | – | – | #13, #28 | **entfallen beziehungsweise ersetzt:** seit 04.12.2026 die funktionale Anforderung REQ-06.3 mit AC-06.5, abgenommen am 12.12.2026 (AT-AC-06.5) |
+| NFR-04 Wiederherstellbarkeit | Should | ADR-003 (direkt) | NT-04: 5 Prozessabbrüche nach dem Speichern | 5 von 5 Einträgen vorhanden | #29 | erfüllt |
+| NFR-05 Modularität | Must | ADR-002, ADR-004 (direkt) | NT-05: TC-I-ARC-01 und Konstruktor-Prüfung | 0 Verstöße; K1 bis K7 ohne Abweichung | #49, #29 | erfüllt |
+
+Quellen: [qualitaetsanforderungen.md](requirements/qualitaetsanforderungen.md), [Testläufe, Messung](testing/testlaeufe.md#messung-der-qualitätsanforderungen-issue-29), [Testbericht, Abschnitt 8](testing/testbericht.md#8-qualitätsmessungen).
+
+### Änderungsanforderung
+
+Entfällt: Laut Professorenvorgabe vom 01.12.2026 ist die Änderungsanforderung nicht Bestandteil der Bewertung (#9, Label `wontfix`). Es gibt deshalb keine Zeile für eine Änderungsanforderung.
+
+### Prüfung von Vollständigkeit und Konsistenz (16.12.2026)
+
+| Prüfung | Ergebnis |
+|---|---|
+| Alle 17 Teilanforderungen aus `anforderungen.md` (REQ-01.1 bis REQ-07.1) in der Tabelle „Funktionale Anforderungen“ | ja |
+| Alle 65 Akzeptanzkriterien mit Abnahmetest und Ergebnis | ja, 65 von 65 bestanden |
+| Jeder Testfall aus `tests/` in der Matrix genannt | ja, 213 von 213 (Bereiche wie „01 bis 07“ aufgelöst) |
+| Alle genannten Klassen und Funktionen in `src/` vorhanden | ja (per Suche im Code geprüft) |
+| NFR-01, NFR-02, NFR-04, NFR-05 mit Messwert und Urteil; NFR-03 als entfallen | ja |
+| Links und Anker dieser Datei | geprüft, siehe [Änderungen](#änderungen) |
+
+**Weiterhin offen** (keine Lücke der Rückverfolgbarkeit, aber nicht erledigt; siehe [Testbericht, Abschnitt 10](testing/testbericht.md#10-bekannte-einschränkungen-und-offene-nachweise)):
+
+- Systemtests ST-01 bis ST-10 sind nicht als eigene Abläufe protokolliert; ihre Akzeptanzkriterien sind in den Abnahmetests geprüft.
+- Prüfung des README durch eine fremde Person (#27, AK 8).
+- Meine Bestätigung der Testfälle TC-U-FMT-05, 06 und TC-I-OBF-54 bis 82 und der Abweichungen im Schnittstellenentwurf (#74).
+- Release-Tags: `v0.9` und `v1.0` sind noch nicht erstellt (#34); veröffentlicht sind `v0.1`, `v0.2` und `v0.3`.
 
 ## Übersicht
 
@@ -399,6 +531,7 @@ Die Anforderungen und ihre Prüfmethoden stehen in [qualitaetsanforderungen.md](
 
 ## Testnachweis und offene Zuordnungen
 
+- *Seit #30 (16.12.2026):* Kontrolllauf auf `63eb065`: 213 von 213 Tests, Architekturtests 4 von 4, Ruff ohne Befunde, Überdeckung unverändert; Zusammenfassung aller Prüfungen im [Testbericht](testing/testbericht.md). Endstand der Matrix siehe [Endstand](#endstand-16122026-31) (#31).
 - *Seit #29 (16.12.2026):* `src/` und `tests/` unverändert seit #27. NFR-01, NFR-02, NFR-04 und NFR-05 sind gemessen und erfüllt ([testlaeufe.md, Messung der Qualitätsanforderungen](testing/testlaeufe.md#messung-der-qualitätsanforderungen-issue-29)); die Hilfsskripte der NFR-02-Messung liegen in `werkzeuge/`.
 - *Seit #28 (14.12.2026):* `src/` und `tests/` unverändert seit #27. Alle 65 Akzeptanzkriterien sind abgenommen: alle 65 Abnahmetests persönlich durchgeführt und bestanden (AC-04.3 zunächst aus einer früheren persönlichen Prüfung übernommen, am 14.12.2026 nachgetestet), 0 nicht bestanden ([Abnahmetests (#28)](#abnahmetests-28), [akzeptanztests.md](testing/akzeptanztests.md)).
 - *Seit #27 (10.12.2026):* `src/` und `tests/` unverändert; 213 von 213 Tests in [Lauf 26](testing/testlaeufe.md#lauf-26--readme-prüfung-issue-27) (Projekt 23,452 Sekunden, dazu eine frische Kopie und eine frische virtuelle Umgebung), 0 übersprungen; Ruff ohne Befunde ([Ruff-Lauf 25](testing/testlaeufe.md#ruff-lauf-25--readme-prüfung-issue-27)). *Nach meinen Angaben:* eigene Kontrollläufe zu #74 mit 213 von 213 vor dem Commit und auf `47a2725` (siehe Abschnitt zu #74).
@@ -488,3 +621,4 @@ Kein Abnahmetest ist fehlgeschlagen; Bug-Issues waren deshalb nicht nötig. Dami
 - **10.12.2026 (#74, Abschluss):** Meinen eigenen Kontrolllauf und meine Bedienprüfung B1 bis B6 nach meinen Angaben eingetragen (nur im bestätigten Umfang); Korrektur des Fortschrittsbalkens mit TC-I-OBF-82 bei AK 4 und im Testnachweis (Lauf 25) ergänzt.
 - **14.12.2026 (#28):** Abschnitt „Abnahmetests (#28)“ mit den Ergebnissen aller 65 Abnahmetests je Anforderung ergänzt (65 durchgeführt und bestanden; AC-04.3 zunächst übernommen, am 14.12.2026 nachgetestet); Stand, Bezug und Testnachweis seit #28 ergänzt. Die Status-Spalten der übrigen Abschnitte bleiben als Verlauf unverändert (Endprüfung in #31).
 - **16.12.2026 (#29):** Ergebnisse der Messung von NFR-01, NFR-02, NFR-04 und NFR-05 in der Übersicht und im Abschnitt der Qualitätsanforderungen ergänzt (alle erfüllt); Stand, Bezug und Testnachweis seit #29 ergänzt. Die bisherigen Einträge „offen“ und „noch nicht durchgeführt“ bleiben als Verlauf stehen.
+- **16.12.2026 (#31):** Abschnitt „Endstand“ vor der Übersicht ergänzt: Gesamtmatrix der sieben Anforderungen mit Teilanforderungen, AC, Use Cases, ADR, Entwurf, Code, Testfällen, Abnahme und Issues; alle 65 Akzeptanzkriterien mit Testfällen und Ergebnis des Abnahmetests (per Skript aus `akzeptanztests.md` übernommen); Endstand der Qualitätsanforderungen mit NFR-03 als entfallen; Änderungsanforderung als entfallen (#9); Ergebnis der Vollständigkeitsprüfung und weiterhin offene Punkte. Testnachweis um #30 ergänzt; Kopf aktualisiert. Die bisherigen Abschnitte und ihre Statusangaben bleiben unverändert als Verlauf stehen. Geprüft: alle 213 Testfälle aus `tests/` in der Matrix genannt, alle genannten Klassen und Funktionen in `src/` vorhanden, Links und Anker ohne Fehler.
