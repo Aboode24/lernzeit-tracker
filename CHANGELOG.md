@@ -177,6 +177,14 @@ Vorgesehen für `v0.9`.
 - Hilfsskripte `werkzeuge/nfr02_testdaten.py` (genau 1.000 Testeinträge in einer
   Testkopie) und `werkzeuge/nfr02_messung.py` (Zeitmessung der Wochenübersicht) für die
   Messung von NFR-02; sie gehören nicht zur Anwendung (#29).
+- Testbericht `docs/testing/testbericht.md`: Testgegenstand und Umgebung, Trennung von
+  automatisierten, KI-gestützten und persönlichen Prüfungen, 56 Unit- und 157
+  Integrationstestfälle (213 von 213 Tests bestanden), Überdeckung C0/C1 mit Begründung der
+  einzigen Lücke, Ruff, Abnahme 65 von 65, Messwerte der Qualitätsanforderungen mit
+  Einzelwerten und verworfenen Läufen, Befunde mit Issues, bekannte Einschränkungen, offene
+  Nachweise und abschließende Bewertung. Grundlage ist zusätzlich ein neuer
+  Kontrolllauf mit Überdeckungsmessung und Ruff auf `63eb065` am 16.12.2026. Den Bericht
+  habe ich am 16.12.2026 persönlich geprüft und die Bewertung bestätigt (#30).
 
 ### Geändert
 
@@ -272,6 +280,13 @@ Vorgesehen für `v0.9`.
 - KI-Nutzung: Einträge vom 15. und 16.12.2026 zu #34 und #29 ergänzt (Claude Code und
   ChatGPT); Nachtrag, dass die Freigaben zu PR #78 und zu den Issues #28, #8 und #20 bis
   #23 am 14.12.2026 erteilt wurden (#29).
+- Testkonzept: Ausführungsstand in Abschnitt 12 für Abnahme (65 von 65), Qualität (4 von 4)
+  und Systemtests (nicht als eigene Abläufe protokolliert) nachgetragen; Verweis auf den
+  Testbericht (#30).
+- Datenmodell: Entscheidung T-3 nach der Messung von NFR-02 nachgetragen (vorerst kein
+  Index für `aktivitaet.datum`); Tabellen und SQL unverändert (#30).
+- KI-Nutzung: Einträge zu #30 (Claude Code und ChatGPT) und zum Abschluss der
+  GitHub-Schritte von #29 ergänzt (#30).
 
 - Quellenabgleich der Anforderungen dokumentiert: neuer Abschnitt „Quellenabgleich“ in
   `anforderungen.md` mit den zugänglichen und fehlenden Quellen und der Herkunft der
