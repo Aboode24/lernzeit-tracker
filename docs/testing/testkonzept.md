@@ -1,6 +1,6 @@
 # Testkonzept – Lernzeit-Tracker
 
-**Stand:** 16.12.2026 (Issue #30; erste Fassung 06.12.2026, Issue #18). **Die
+**Stand:** 16.12.2026 (Bestätigung der Testfälle zu #74; davor Issue #30; erste Fassung 06.12.2026, Issue #18). **Die
 Testfälle in diesem Dokument sind geplant.** Welche davon bisher ausgeführt sind, zeigt
 Abschnitt 12; die Läufe stehen in [testlaeufe.md](testlaeufe.md). Ergebnisse stehen nie hier,
 sondern nur in `testlaeufe.md` und später im Testbericht (Abschnitt 11).
@@ -12,6 +12,7 @@ aus den Issues #49 und #8, die Datenbanktests aus #23 und die Architekturtests.�
 *Bis #26* begann er mit „Stand: 09.12.2026 (Issue #25; …)“.
 *Bis #74* begann er mit „Stand: 09.12.2026 (Issue #26; …)“.
 *Bis #30* begann er mit „Stand: 10.12.2026 (Issue #74; …)“.
+*Bis zur Bestätigung der Testfälle zu #74* begann er mit „Stand: 16.12.2026 (Issue #30; …)“.
 
 Grundlagen:
 
@@ -466,6 +467,8 @@ WCAG, Texte, Füllung des Balkens, Sichtbarkeit und Größe von Elementen, Taste
 durch einen Menschen.** Die Testfälle hat Claude Code vorgeschlagen und umgesetzt; die
 Bestätigung durch mich ist offen.
 
+*Bestätigt am 16.12.2026:* Ich habe TC-U-FMT-05, 06 und TC-I-OBF-54 bis 82 persönlich geprüft und fachlich bestätigt; Änderungswünsche habe ich nicht ([Testläufe](testlaeufe.md#persönliche-sicht--und-bedienprüfung-und-bestätigungen-zu-74-16122026-nach-meinen-angaben)). TC-I-OBF-79 und 81 sind nach der ersten grünen Fassung, TC-I-OBF-82 nach dem Befund zum Fortschrittsbalken entstanden.
+
 | ID | Eingabe / Ablauf | Erwartung | Bezug |
 |---|---|---|---|
 | TC-I-OBF-54 | `gestaltung.stile_einrichten` | Design `clam`; Standardschrift = gewählte Familie in `SCHRIFT_NORMAL`; Stile `Primaer.TButton` (Akzent), `Gefahr.TButton` (Fehlerfarbe), `Karte.TFrame`, Zeilenhöhe der Tabellen; Reiterleiste `Seiten.TNotebook.Tab` ohne Layout | #74 AK 5, AK 6 |
@@ -513,7 +516,7 @@ Bestätigung durch mich ist offen.
 | #52 Zielvergleich | TC-U-VGL-01 bis 03, TC-I-UEB-05 bis 09. *Seit #52* alle ausgeführt. |
 | #22 Wochenübersicht | TC-I-UEB-01 bis 04, 10 bis 13, TC-I-DB-03; dazu TC-I-UEB-14 bis 17 (ergänzt mit #22; *vor TC-I-UEB-17:* 14 bis 16). *Seit #22* alle ausgeführt. |
 | #25, #26 Oberfläche | TC-U-FMT-01, 02; Systemtests ST-01 bis ST-10. *Seit #25:* für #25 TC-U-FMT-02 und TC-I-OBF-01 bis 24 (ergänzt mit #25), alle ausgeführt; TC-U-FMT-01 gehört zu #26; die Systemtests sind noch nicht ausgeführt. *Seit #26:* für #26 TC-U-FMT-01, dazu TC-U-FMT-03, 04 und TC-I-OBF-25 bis 52 (ergänzt mit #26) und TC-I-OBF-53 (ergänzt nach der Prüfung von #26), alle ausgeführt; TC-I-OBF-19 und 22 angepasst. Die Systemtests sind noch nicht ausgeführt (#28). |
-| #74 Gestaltung der Oberfläche | TC-U-FMT-05, 06 und TC-I-OBF-54 bis 81 (ergänzt mit #74) und TC-I-OBF-82 (ergänzt nach dem Befund zum Fortschrittsbalken), alle ausgeführt; TC-I-OBF-79 und 81 sind nach der ersten grünen Fassung entstanden, TC-I-OBF-82 nach dem Befund zum Fortschrittsbalken (siehe Testläufe). Die übrigen TC-I-OBF müssen unverändert bestehen (#74 AK 11). Sichtprüfung und Bedienprüfung durch mich sind offen. |
+| #74 Gestaltung der Oberfläche | TC-U-FMT-05, 06 und TC-I-OBF-54 bis 81 (ergänzt mit #74) und TC-I-OBF-82 (ergänzt nach dem Befund zum Fortschrittsbalken), alle ausgeführt; TC-I-OBF-79 und 81 sind nach der ersten grünen Fassung entstanden, TC-I-OBF-82 nach dem Befund zum Fortschrittsbalken (siehe Testläufe). Die übrigen TC-I-OBF müssen unverändert bestehen (#74 AK 11). Sichtprüfung und Bedienprüfung durch mich sind offen. *Seit 16.12.2026:* Sichtprüfung (Bilder 01 bis 07) und Bedienprüfung zu AK 8 und 9 durch mich erfolgt; alle 31 Testfälle von mir fachlich bestätigt, ohne Änderung ([Testläufe](testlaeufe.md#persönliche-sicht--und-bedienprüfung-und-bestätigungen-zu-74-16122026-nach-meinen-angaben)). |
 
 ## 7. System- und Abnahmetests (manuell)
 
@@ -846,3 +849,7 @@ Systemtests (#26). Ergebnisse und Gegenproben stehen in
   protokolliert, ihre AC in den Abnahmetests geprüft. Die bisherigen Werte „0“ bleiben als
   Verlauf stehen. Verweis auf den Testbericht in Abschnitt 11; Kopf aktualisiert
   (bisheriger Wortlaut als Verlauf erhalten). Testfälle unverändert.
+- **16.12.2026 (#74, Bestätigung):** Meine fachliche Bestätigung von TC-U-FMT-05, 06 und
+  TC-I-OBF-54 bis 82 (ohne Änderung) unter der Einleitung der Testfälle zu #74 und in
+  Abschnitt 12 vermerkt; Kopf aktualisiert (bisheriger Wortlaut als Verlauf erhalten).
+  Testfälle unverändert.

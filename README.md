@@ -82,7 +82,7 @@ Die Bilder sind echte Aufnahmen der Anwendung mit Beispieldaten. Weitere Zustän
 | Tkinter | gehört zur Standardbibliothek; im Python-Installer für Windows enthalten (Tk 8.6) |
 | SQLite | gehört zur Standardbibliothek (Modul `sqlite3`, geprüft mit SQLite 3.33.0); keine eigene Installation nötig |
 | Weitere Bibliotheken | **keine.** Die Anwendung nutzt nur die Python-Standardbibliothek. Es gibt keine `requirements.txt`, keinen Installer und keine EXE-Datei. |
-| Bildschirm | Das Fenster ist mindestens 720 × 560 Pixel groß (Startgröße 980 × 680). |
+| Bildschirm | Das Fenster ist mindestens 720 × 560 Pixel groß (Startgröße 980 × 680). Kleinere Fenstergrößen, zum Beispiel wenn Windows-Snap das Fenster schmaler als die Mindestbreite anordnet, werden nicht unterstützt. |
 
 **Zusätzlich für die Entwicklung:**
 
@@ -123,6 +123,11 @@ Das Repository [`Aboode24/lernzeit-tracker`](https://github.com/Aboode24/lernzei
 ist **privat**. Zugriff haben nur Personen, die der Inhaber auf GitHub eingeladen hat.
 Ohne Einladung erhält man das Projekt als Kopie (z. B. ZIP-Datei) vom Projektinhaber.
 
+> **Sie haben eine ZIP-Datei bekommen?** Dann brauchen Sie weder Git noch ein
+> GitHub-Konto. **Überspringen Sie Variante A** und machen Sie direkt mit
+> [Variante B](#schritt-2-projekt-beziehen) weiter. `git clone` würde ohne Einladung mit
+> `Repository not found` abbrechen.
+
 **Variante A – mit Git und Zugriff auf das Repository:**
 
 ```powershell
@@ -136,6 +141,14 @@ Repository oder in Dateien des Projekts.
 Ordner entpacken. Wichtig ist nur, dass im Projektordner direkt die Ordner `src`, `tests`
 und `docs` und die Datei `README.md` liegen.
 
+1. Im Explorer mit der rechten Maustaste auf die ZIP-Datei klicken, „Alle extrahieren …“
+   wählen und bestätigen.
+2. Den entpackten Ordner öffnen. Oft liegt darin noch ein Ordner `lernzeit-tracker`; dann
+   auch diesen öffnen. **Projektordner** ist der Ordner, in dem `README.md` und der Ordner
+   `src` direkt zu sehen sind.
+3. Weiter mit Schritt 3, Variante B: Die PowerShell wird **direkt in diesem Ordner**
+   geöffnet.
+
 ### Schritt 3: In den Projektordner wechseln
 
 ```powershell
@@ -145,6 +158,21 @@ cd lernzeit-tracker
 Bei Variante B den Pfad des entpackten Ordners angeben, z. B.
 `cd C:\Projekte\lernzeit-tracker`. Alle weiteren Befehle werden in diesem Ordner
 ausgeführt.
+
+**Bei Variante B (ZIP-Datei) ist es einfacher, die PowerShell direkt im entpackten
+Projektordner zu öffnen;** dann entfällt der `cd`-Befehl:
+
+1. Im Explorer den Projektordner öffnen (dort liegen `README.md` und `src`).
+2. Oben in die Adressleiste klicken, `powershell` eintippen und die Eingabetaste drücken.
+   Es öffnet sich ein PowerShell-Fenster, das schon in diesem Ordner steht.
+3. Zur Kontrolle eingeben:
+
+   ```powershell
+   Test-Path .\README.md, .\src
+   ```
+
+   Erwartete Ausgabe: zweimal `True`. Erscheint `False`, steht die PowerShell im falschen
+   Ordner (häufig eine Ebene zu hoch, siehe Variante B, Punkt 2).
 
 ### Schritt 4: Voraussetzungen prüfen
 
@@ -533,7 +561,8 @@ Die Dokumente sind nach den Artefakten der Projektaufgabe gegliedert.
 | `Error while finding module specification for 'src.main' (ModuleNotFoundError: No module named 'src')` | Der Befehl wurde nicht im Projektordner ausgeführt. Mit `cd` in den Ordner wechseln, in dem `README.md` und der Ordner `src` liegen. |
 | `No module named ruff` | Ruff ist nicht installiert: `py -3.9 -m pip install ruff==0.17.6`. Zum Starten der Anwendung ist Ruff nicht nötig. |
 | `No module named 'tkinter'` oder `_tkinter` fehlt | Python wurde ohne Tkinter installiert. Den Python-Installer erneut ausführen („Modify“) und „tcl/tk and IDLE“ auswählen. |
-| `git clone` meldet `Repository not found` oder fragt erneut nach der Anmeldung | Das Repository ist privat. Mit dem GitHub-Konto anmelden, das der Inhaber eingeladen hat, oder eine Projektkopie (Variante B) verwenden. |
+| `git clone` meldet `Repository not found` oder fragt erneut nach der Anmeldung | Das Repository ist privat. Mit dem GitHub-Konto anmelden, das der Inhaber eingeladen hat, oder eine Projektkopie (Variante B) verwenden. Wer eine ZIP-Datei bekommen hat, braucht `git clone` nicht: Variante A überspringen und mit [Variante B](#schritt-2-projekt-beziehen) weitermachen. |
+| `Test-Path .\README.md, .\src` zeigt `False` | Die PowerShell steht nicht im Projektordner, oft eine Ebene zu hoch, weil die ZIP-Datei einen Ordner im Ordner anlegt. Den inneren Ordner `lernzeit-tracker` öffnen und dort die PowerShell starten ([Schritt 3](#schritt-3-in-den-projektordner-wechseln)). |
 
 ## Projektverlauf
 
@@ -604,3 +633,11 @@ Einzelheiten stehen im [CHANGELOG](CHANGELOG.md). Geplant sind die Releases `v0.
   und im Projektverlauf ergänzt. Die persönlichen Erfahrungen in der Reflexion stammen von
   mir; ChatGPT hat mich bei der sprachlichen Formulierung und Strukturierung unterstützt.
   Die Reflexion habe ich am selben Tag persönlich geprüft und bestätigt.
+- **16.12.2026 (#27, nach dem ersten Fremdtest):** Installationsweg mit ZIP-Datei
+  verdeutlicht: In Schritt 2 steht, dass bei einer bereitgestellten ZIP-Datei Variante A
+  übersprungen wird; Variante B beschreibt das Entpacken und den inneren Ordner; Schritt 3
+  erklärt, wie man die PowerShell direkt im entpackten Projektordner öffnet, mit Kontrolle
+  über `Test-Path`. Unter „Häufige Probleme“ die Zeile zu `Repository not found` ergänzt
+  und eine Zeile zu `Test-Path` neu. Bisherige Texte bleiben erhalten.
+- **16.12.2026 (#74):** Bei den Systemvoraussetzungen ergänzt, dass Fenstergrößen unter
+  der Mindestgröße (z. B. durch Windows-Snap) nicht unterstützt werden.

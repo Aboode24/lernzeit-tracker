@@ -358,7 +358,9 @@ Repositories, Datenobjekte und `main` sind unverändert; alle Methoden der Ansic
 Tabellen unten behalten Namen, Parameter, Rückgaben und Verhalten. Neu sind drei Dateien in
 `oberflaeche` und zwei Funktionen in `formatierung` (Tabellen „Funktionsmodul
 `gestaltung`“, „Funktionsmodul `bausteine`“ und „Klasse `Navigation`“ unten). Gegenüber
-dem Stand seit #26 ändert sich (Vorschlag von Claude Code; Bestätigung durch mich offen):
+dem Stand seit #26 ändert sich (Vorschlag von Claude Code; *bis 16.12.2026:* Bestätigung durch
+mich offen; *am 16.12.2026* habe ich alle sieben Zeilen fachlich geprüft und ohne Änderung
+bestätigt, siehe [Testläufe](../testing/testlaeufe.md#persönliche-sicht--und-bedienprüfung-und-bestätigungen-zu-74-16122026-nach-meinen-angaben)):
 
 | Element | Stand seit #26 | Stand seit #74 | Grund |
 |---|---|---|---|
@@ -934,3 +936,6 @@ Eintrags ist inzwischen als Entscheidung E23 in den
   `formatierung.kennzahl_text_erzeugen`, `formatierung.fortschritt_prozent_berechnen` und
   `WochenuebersichtAnsicht.zielbereich` mit „seit #74“ ergänzt. Die drei Punkte für die
   Designüberarbeitung als umgesetzt vermerkt. Fachliche Schnittstellen unverändert.
+- **16.12.2026 (Issue #74, Bestätigung):** Im Absatz „Stand seit #74“ meine Bestätigung
+  der sieben Zeilen ohne Änderung vermerkt; der Vermerk „Bestätigung durch mich offen“
+  bleibt als Verlauf. Schnittstellen unverändert.

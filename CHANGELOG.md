@@ -310,6 +310,22 @@ Vorgesehen für `v0.9`.
   Projektverlauf (#32).
 - KI-Nutzung: Einträge zu #32 (Claude Code und ChatGPT) ergänzt; Reflexion am 16.12.2026
   von mir persönlich geprüft und bestätigt (#32).
+- README: Installationsweg mit bereitgestellter ZIP-Datei verdeutlicht (Variante A
+  überspringen, PowerShell direkt im entpackten Projektordner öffnen, Kontrolle mit
+  `Test-Path`); zwei Zeilen unter „Häufige Probleme“; nach dem ersten Fremdtest (#27).
+- Testläufe: meine persönlichen Prüfungen zu #74 vom 16.12.2026 (Sichtprüfung der Bilder
+  01 bis 07, Bedienprüfung zu langen Modulnamen und zur Mindestgröße, Bestätigung der 31
+  Testfälle und der sieben Zeilen im Schnittstellenentwurf), mein Ruff-Lauf und der erste
+  Fremdtest zu #27 (AK 8 nicht uneingeschränkt bestanden) sowie die technische Prüfung des
+  verbesserten ZIP-Wegs. Windows-Benutzername in zwei Konsolenausgaben durch `<Benutzer>`
+  ersetzt und gekennzeichnet; Testergebnisse unverändert (#27, #74).
+- Testkonzept, Schnittstellenentwurf, Traceability-Matrix und Testbericht: Bestätigungen zu
+  #74 und Stand von AK 8 zu #27 nachgetragen; bisherige Vermerke bleiben als Verlauf
+  (#27, #74).
+- README: Fenstergrößen unter der Mindestgröße (z. B. durch Windows-Snap) als nicht
+  unterstützt vermerkt (#74).
+- KI-Nutzung: Einträge zu #27 und #74 (Claude Code und ChatGPT); offene Punkte aktualisiert
+  (#27, #74).
 
 - Quellenabgleich der Anforderungen dokumentiert: neuer Abschnitt „Quellenabgleich“ in
   `anforderungen.md` mit den zugänglichen und fehlenden Quellen und der Herkunft der
