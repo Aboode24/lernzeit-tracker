@@ -25,6 +25,9 @@ NFR-04 und NFR-05 sind gemessen und erfüllt (#29). Die Ergebnisse fasst der
 [Projektreflexion](docs/reflexion.md) das Vorgehen (#32). Veröffentlichte Releases sind bisher
 `v0.1`, `v0.2` und `v0.3` (Dokumentationsstände); die Releases `v0.9` und `v1.0` sind
 geplant, aber noch nicht erstellt.
+*Seit 16.12.2026:* Das Release `v0.9` (Implementierung, Oberfläche und README) ist
+veröffentlicht. Dieser Stand ist als Release `v1.0` für die Abgabe am 18.12.2026
+vorgesehen.
 
 ## Inhalt
 
@@ -580,9 +583,11 @@ Die Dokumente sind nach den Artefakten der Projektaufgabe gegliedert.
 | 16.12.2026 | Testbericht (#30) und Endstand der Traceability-Matrix (#31) |
 | 16.12.2026 | Projektreflexion (#32) |
 | 16.12.2026 | Persönliche Prüfungen zur Gestaltung der Oberfläche (#74); README nach zwei Fremdtests verbessert und bestätigt (#27) |
+| 16.12.2026 | Release `v0.9` – Implementierung, Oberfläche und README; Abschlusskontrolle (#34) |
 
 Einzelheiten stehen im [CHANGELOG](CHANGELOG.md). Geplant sind die Releases `v0.9` und
-`v1.0`; die Abgabe ist am 18.12.2026.
+`v1.0`; die Abgabe ist am 18.12.2026. *Seit 16.12.2026* ist `v0.9` veröffentlicht;
+`v1.0` ist der Abgabestand.
 
 ## Änderungen an diesem README
 
@@ -645,3 +650,6 @@ Einzelheiten stehen im [CHANGELOG](CHANGELOG.md). Geplant sind die Releases `v0.
 - **16.12.2026 (#27, nach dem zweiten Fremdtest):** Eine zweite fremde Person hat die
   Anwendung mit dem verbesserten README ohne Hilfe gestartet. Projektverlauf ergänzt;
   Installationsschritte unverändert.
+- **16.12.2026 (#34):** Entwicklungsstand und Projektverlauf um das Release `v0.9` und den
+  vorgesehenen Abgabestand `v1.0` ergänzt; die bisherigen Sätze zu den geplanten Releases
+  bleiben als Verlauf.

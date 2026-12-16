@@ -38,7 +38,7 @@ steht das in [Abschnitt 10](#10-bekannte-einschränkungen-und-offene-nachweise).
 | Programmstand der Qualitätsmessungen | `f9fddde` (15. und 16.12.2026) |
 | Programmstand des Kontrolllaufs für diesen Bericht | `63eb065` (`main` nach PR #79, 16.12.2026) |
 | Änderungen am Programm zwischen diesen Ständen | keine: `git log cf575d9..63eb065 -- src tests` ist leer; dazwischen wurden nur Dokumentation und Hilfsskripte geändert |
-| Release-Tag | `v0.9` und `v1.0` sind noch nicht gesetzt (#34); die Stände sind deshalb mit dem Commit angegeben |
+| Release-Tag | `v0.9` und `v1.0` sind noch nicht gesetzt (#34); die Stände sind deshalb mit dem Commit angegeben. *Seit 16.12.2026:* `v0.9` ist auf `f2b54e7` gesetzt; `v1.0` ist für den Abgabestand vorgesehen (#34) |
 | Rechner | Windows 11 Home 10.0.26300; Intel Core i5-1035G4, 7,8 GB RAM, SSD (Angaben aus der Messung zu #29) |
 | Software | Python 3.9.1, Tk 8.6, SQLite 3.33.0, `unittest` (Standardbibliothek), coverage.py 7.10.7, Ruff 0.17.6 |
 | Testdaten | automatisierte Tests: SQLite im Arbeitsspeicher (`":memory:"`) oder temporäre Dateien; Abnahme und Messungen: eigene Testkopien außerhalb des Projektordners mit eigener `lernzeit.db`. Die eigene `lernzeit.db` im Projektordner wurde für keine Prüfung benutzt (Zeitstempel 10.12.2026, 17:13:17, am 16.12.2026 unverändert). |
@@ -143,6 +143,14 @@ Methoden (213) von der Zahl der Testfälle ab.
 (10.12.2026, KI-gestützt), [Lauf 26](testlaeufe.md#lauf-26--readme-prüfung-issue-27)
 (10.12.2026, KI-gestützt: frische Kopie, frische virtuelle Umgebung und Projekt) und mein
 eigener Kontrolllauf zu #27 am 10.12.2026 (persönlich, 213 von 213 in 20,299 s).
+
+### 4.4 Abschlusskontrolle vor v1.0 (16.12.2026, #34)
+
+Auf `f2b54e7` (Tag `v0.9`, `src/` und `tests/` unverändert seit `cf575d9`): 213 von 213
+Tests in 28,181 s, `OK`, nichts übersprungen; Ruff für `src tests` und die drei Skripte in
+`werkzeuge/` ohne Befunde; keine Leerzeichenfehler; 782 Links und Anker ohne Fehler. Der
+Lauf ist von Claude Code ausgeführt ([Lauf 27](testlaeufe.md#lauf-27--abschlusskontrolle-vor-v10-issue-34)). Bewertung und
+Einschränkungen in Abschnitt 10 und 11 bleiben unverändert.
 
 ## 5. Überdeckung
 
@@ -407,3 +415,5 @@ bekannte Fehler.
 - **16.12.2026 (#27, zweiter Fremdtest):** In Abschnitt 10 die Prüfung durch eine fremde
   Person als erledigt und in Abschnitt 11 einen datierten Vermerk dazu ergänzt; der
   bisherige Wortlaut bleibt. Bewertung, Messwerte und übrige Einschränkungen unverändert.
+- **16.12.2026 (#34):** Abschnitt 4.4 mit der Abschlusskontrolle vor v1.0 (Lauf 27) ergänzt;
+  beim Release-Tag vermerkt, dass `v0.9` gesetzt ist. Bewertung unverändert.

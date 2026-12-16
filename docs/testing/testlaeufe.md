@@ -6014,6 +6014,32 @@ wurden nicht nachgestellt.
 
 Damit sind alle acht AK von #27 nachgewiesen.
 
+## Lauf 27 – Abschlusskontrolle vor v1.0 (Issue #34)
+
+| Merkmal | Wert |
+|---|---|
+| Datum | 16.12.2026, 22:33 Uhr |
+| Geprüfter Stand | `f2b54e7` (`main` nach dem Merge von PR #83); Arbeitsverzeichnis sauber; derselbe Commit trägt den Tag `v0.9` |
+| Art des Laufs | von Claude Code auf meinem Windows-PC ausgeführt; **keine** Prüfung durch einen Menschen |
+| Umgebung | Windows 11, Python 3.9.1, Tk 8.6, SQLite 3.33.0, Ruff 0.17.6 |
+| Bezug | Issue #34 (Abschlusskontrolle) |
+| Gesamtergebnis | 213 von 213 Tests bestanden; Ruff ohne Befunde; keine Leerzeichenfehler; alle Links und Anker gültig |
+
+| Prüfung | Befehl | Tatsächliches Ergebnis |
+|---|---|---|
+| Automatisierte Tests | `py -3.9 -m unittest discover -s tests -t . -v` | `Ran 213 tests in 28.181s`, `OK`; 213 Zeilen `... ok`, keine mit `FAIL`, `ERROR` oder `skipped` |
+| Ruff, Programm und Tests | `py -3.9 -m ruff check src tests` | `All checks passed!` |
+| Ruff, Hilfsskripte | `py -3.9 -m ruff check werkzeuge/bilder_erzeugen.py werkzeuge/nfr02_testdaten.py werkzeuge/nfr02_messung.py` | `All checks passed!` |
+| Leerzeichenfehler im ganzen Baum | `git diff --check` gegen den leeren Baum (ohne Bilder) | keine Befunde |
+| Links und Anker | Prüfskript über alle 37 Markdown-Dateien | 782 geprüft, 0 Fehler |
+| Kodierung | alle 37 Markdown-Dateien | UTF-8 ohne BOM, Zeilenenden CRLF |
+| Persönliche Daten | Suche in allen 135 versionierten Dateien nach E-Mail-Adressen, Benutzerpfaden, Zugangsdaten, Token, SQLite-Dateien und Bild-Metadaten | keine Treffer |
+
+pytest ist nicht installiert; die Tests nutzen wie im ganzen Projekt `unittest`. Die echte
+`lernzeit.db` im Projektordner wurde nicht benutzt (Zeitstempel weiterhin 10.12.2026,
+17:13:17). Eine neue Überdeckungsmessung gehört nicht zu diesem Lauf; `src/` und `tests/`
+sind seit der Messung für den Testbericht (`63eb065`) unverändert.
+
 ## Statische Prüfung mit Ruff
 
 ### Ruff-Lauf 1 – erster Lauf auf dem vorhandenen Code
