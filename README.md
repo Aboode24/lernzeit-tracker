@@ -21,7 +21,8 @@ Oberfläche ist gestalterisch überarbeitet (#74). Alle 65 Akzeptanzkriterien si
 persönlichen Abnahmetests bestanden (#28). Die Qualitätsanforderungen NFR-01, NFR-02,
 NFR-04 und NFR-05 sind gemessen und erfüllt (#29). Die Ergebnisse fasst der
 [Testbericht](docs/testing/testbericht.md) zusammen (#30), die Rückverfolgbarkeit die
-[Traceability-Matrix](docs/traceability.md) (#31). Veröffentlichte Releases sind bisher
+[Traceability-Matrix](docs/traceability.md) (#31). Rückblickend bewertet die
+[Projektreflexion](docs/reflexion.md) das Vorgehen (#32). Veröffentlichte Releases sind bisher
 `v0.1`, `v0.2` und `v0.3` (Dokumentationsstände); die Releases `v0.9` und `v1.0` sind
 geplant, aber noch nicht erstellt.
 
@@ -520,6 +521,7 @@ Die Dokumente sind nach den Artefakten der Projektaufgabe gegliedert.
 | [traceability.md](docs/traceability.md) | Traceability-Matrix: Anforderungen, Akzeptanzkriterien, Use Cases, Architektur, Entwurf, Code, Tests, Abnahme und Issues; Endstand im Abschnitt [Endstand](docs/traceability.md#endstand-16122026-31) |
 | [CHANGELOG.md](CHANGELOG.md) | Änderungen je Release |
 | [ki-nutzung.md](docs/ki-nutzung.md) | Offenlegung der KI-Unterstützung |
+| [reflexion.md](docs/reflexion.md) | Projektreflexion: was gut lief, was ich anders machen würde, welche Artefakte am meisten geholfen haben; persönliche Erfahrungen von mir, sprachliche Formulierung und Strukturierung mit Unterstützung von ChatGPT (#32) |
 | [CLAUDE.md](CLAUDE.md), `docs/agents/` | Projektregeln und Konfiguration für die KI-Werkzeuge |
 
 ## Häufige Probleme beim Start
@@ -547,6 +549,7 @@ Die Dokumente sind nach den Artefakten der Projektaufgabe gegliedert.
 | 11.–14.12.2026 | Abnahmetests: 65 von 65 Akzeptanzkriterien bestanden (#28) |
 | 15.–16.12.2026 | Messung der Qualitätsanforderungen NFR-01, NFR-02, NFR-04, NFR-05: alle erfüllt (#29) |
 | 16.12.2026 | Testbericht (#30) und Endstand der Traceability-Matrix (#31) |
+| 16.12.2026 | Projektreflexion (#32) |
 
 Einzelheiten stehen im [CHANGELOG](CHANGELOG.md). Geplant sind die Releases `v0.9` und
 `v1.0`; die Abgabe ist am 18.12.2026.
@@ -597,3 +600,6 @@ Einzelheiten stehen im [CHANGELOG](CHANGELOG.md). Geplant sind die Releases `v0.
   Testbericht in der Dokumentenübersicht; Projektverlauf bis zum 16.12.2026. Kein
   Release als veröffentlicht angegeben, das es noch nicht gibt. Am selben Tag von mir
   persönlich geprüft und bestätigt.
+- **16.12.2026 (#32):** Projektreflexion im Entwicklungsstand, in der Dokumentenübersicht
+  und im Projektverlauf ergänzt. Die persönlichen Erfahrungen in der Reflexion stammen von
+  mir; ChatGPT hat mich bei der sprachlichen Formulierung und Strukturierung unterstützt.
