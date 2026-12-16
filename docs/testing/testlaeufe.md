@@ -11,6 +11,10 @@ Datenbankentwurfs mit SQLite (Abschnitt
 Prüffälle dieser Schemaprüfung sind **keine** automatisierten Anwendungstests und werden
 nicht zu den acht Tests in `tests/` gezählt.
 
+*Ergänzt am 16.12.2026 (#29):* Außerdem protokolliert es die Messung der
+Qualitätsanforderungen (Abschnitt
+[Messung der Qualitätsanforderungen](#messung-der-qualitätsanforderungen-issue-29)).
+
 ## Lauf 1 – Projektstruktur nach dem Merge
 
 | Merkmal | Wert |
@@ -6537,3 +6541,166 @@ Die folgenden Werte habe ich aus der Ausgabe übertragen:
 - Das Prüfskript ist ein Hilfsskript und gehört nicht zum Geltungsbereich des
   Coding-Standards und der Ruff-Prüfung (`src/` und `tests/`), ebenso wie
   `docs/design/diagramme_erzeugen.py`.
+
+## Messung der Qualitätsanforderungen (Issue #29)
+
+*Ergänzt am 16.12.2026 (#29).* Messung von NFR-01, NFR-02, NFR-04 und NFR-05 nach
+[Testkonzept, Abschnitt 8](testkonzept.md#8-messung-der-qualitätsanforderungen) (NT-01,
+NT-02, NT-04, NT-05). NFR-03 entfällt; die Offline-Nutzung ist REQ-06.3 und ist mit
+AT-AC-06.5 in [akzeptanztests.md](akzeptanztests.md) abgenommen. Die Messungen sind keine
+automatisierten Anwendungstests und zählen nicht zu den 213 Tests in `tests/`.
+
+### Messumgebung
+
+| Merkmal | Wert |
+|---|---|
+| Datum | 15.12.2026 (NT-01, NT-02 Variante A, NT-04, Architekturtest); 16.12.2026 (Stoppuhr NT-02 Variante B, Konstruktor-Prüfung NT-05) |
+| Programmstand | `f9fddde` (`main` nach PR #78); `src/` ist seit `cf575d9` unverändert |
+| Rechner | Intel Core i5-1035G4 (4 Kerne, 8 Threads), 7,8 GB RAM, SSD; Windows 11 Home 10.0.26300 |
+| Software | Python 3.9.1, SQLite 3.33.0, Tk 8.6 |
+| Testkopien | vier lokale Klone des Repositorys auf `f9fddde` außerhalb des Projektordners (`lernzeit-nfr-02a`, `lernzeit-nfr-02b`, `lernzeit-nfr-04`, `lernzeit-nfr-01`), jede mit eigener `lernzeit.db`. Die eigene `lernzeit.db` im Projektordner wurde nicht benutzt. |
+| Durchführung | NT-02 technische Messung und Architekturtest: Claude Code nach meiner Freigabe. Stoppuhr-Gegenprobe NT-02, NT-04, NT-01 und Konstruktor-Prüfung NT-05: ich selbst; die Ergebnisse stehen hier nach meinen Angaben. |
+| Rohdaten | JSON-Dateien, Testdatenbanken und die gemessenen Skriptfassungen mit SHA-256-Prüfsummen in einer Sicherung außerhalb des Repositorys (`nfr29-messdaten-2026-12-15`) |
+
+### Ergebnis
+
+| NT | NFR | erfüllt, wenn | Gemessen | Urteil |
+|---|---|---|---|---|
+| NT-01 | NFR-01 Bedienbarkeit | alle drei Personen ≤ 60 s | P1 5,30 s, P2 6,30 s, P3 6,71 s | erfüllt |
+| NT-02 | NFR-02 Antwortzeit | jede Messung ≤ 2 s | technisch höchstens 0,239 s (A) und 0,029 s (B); Stoppuhr: A alle unter 1,0 s, B alle deutlich unter 2,0 s | erfüllt |
+| NT-04 | NFR-04 Wiederherstellbarkeit | 5 von 5 Einträgen vorhanden | 5 von 5 | erfüllt |
+| NT-05 | NFR-05 Modularität | 0 Verstöße | TC-I-ARC-01: 0 Verstöße; Konstruktor-Prüfung K1 bis K7 ohne Abweichung | erfüllt |
+
+Das Urteil je NFR habe ich selbst gefällt. Abweichungen oder Fehler wurden bei keiner
+Messung festgestellt; es war kein Bug-Issue nötig.
+
+### NT-02 – Antwortzeit mit 1.000 Einträgen (NFR-02)
+
+**Testdaten** mit [`werkzeuge/nfr02_testdaten.py`](../../werkzeuge/nfr02_testdaten.py):
+Module „Mathematik“ und „BWL“, Wochenziel KW 50 = 20 Stunden, genau 1.000 Einträge über
+den echten `AktivitaetService.eintragen` (mit allen Eingabeprüfungen). Die Anzahl wurde
+mit einer schreibgeschützten Abfrage kontrolliert.
+
+| Variante | Testkopie | Verteilung | Einträge | davon KW 50 |
+|---|---|---|---|---|
+| A (ungünstigster Fall) | `lernzeit-nfr-02a` | alle in KW 50 (07.–13.12.2026); je 250 je Kategorie | 1000 | 1000 (30.460 Minuten) |
+| B | `lernzeit-nfr-02b` | 52 Wochen, 15.12.2025 bis 13.12.2026, 364 Tage; jede Woche mit gemischten Kategorien | 1000 | 19 |
+
+Variante A ist mit 30.460 Minuten in einer Woche absichtlich unrealistisch; die App
+begrenzt die Summe je Tag nicht. Sie dient als Belastungsfall.
+
+**Messpunkt** (Entscheidung vom 15.12.2026): Die Wochenübersicht wird nicht beim Klick
+auf den Reiter berechnet, sondern in `Hauptfenster.woche_anzeigen` beim Start, beim
+Wochenwechsel und nach Änderungen. Hauptmessung ist deshalb der Wechsel von KW 51 (leere,
+aktuelle Woche) nach KW 50 mit „◀ Vorherige Woche“, während die Wochenübersicht
+angezeigt wird. Start und Reiterwechsel sind Zusatzmessungen.
+
+**Technische Messung** mit [`werkzeuge/nfr02_messung.py`](../../werkzeuge/nfr02_messung.py):
+Aufbau des Fensters wie in `src/main.py`; Zeit mit `time.perf_counter()` vom Auslösen des
+echten Knopfs (`invoke`) bis `update()` zurückkehrt, also bis Tk alle anstehenden
+Zeichenaufträge erledigt hat. In jedem Durchlauf prüft das Skript, dass KW 50 mit der
+erwarteten Zahl an Zeilen angezeigt wird. Nicht erfasst ist die Wahrnehmung durch einen
+Menschen; dafür gibt es die Stoppuhr-Gegenprobe.
+
+```powershell
+py -3.9 werkzeuge\nfr02_testdaten.py <Testkopie> A
+py -3.9 werkzeuge\nfr02_messung.py <Testkopie> messung.json
+```
+
+Einzelwerte in Sekunden (gültige Läufe, 15.12.2026):
+
+| Messung | Variante | 1 | 2 | 3 | 4 | 5 | höchstens |
+|---|---|---|---|---|---|---|---|
+| **Wochenwechsel KW 51 → KW 50** | A (20:44:15) | 0,239 | 0,139 | 0,145 | 0,141 | 0,118 | **0,239** |
+| | B (20:45:12) | 0,022 | 0,022 | 0,029 | 0,025 | 0,029 | **0,029** |
+| Zusatz: Start bis gezeichnetes Fenster (zeigt KW 51) | A | 0,544 | 0,682 | 0,575 | 0,638 | 0,594 | 0,682 |
+| | B | 0,452 | 0,448 | 0,347 | 0,365 | 0,347 | 0,452 |
+| Zusatz: Reiterwechsel zur Wochenübersicht (KW 50) | A | 0,160 | 0,149 | 0,148 | 0,155 | 0,137 | 0,160 |
+| | B | 0,072 | 0,075 | 0,064 | 0,068 | 0,072 | 0,075 |
+
+Kontrolle der Anzeige: Variante A zeigte 1000 von 1000 Zeilen und „Ziel erreicht: gelernt
+121:10 Stunden von 20:00 Stunden, noch offen 0:00 Stunden.“ (eine eigene SQL-Abfrage ergab
+7.270 Minuten Lernen = 121:10); Variante B zeigte 19 von 19 Zeilen und „Gelernt 2:30 Stunden
+von 20:00 Stunden, noch offen 17:30 Stunden.“
+
+**Verworfene Läufe** (in der Sicherung als ungültig aufbewahrt):
+
+| Lauf | Grund | Folge |
+|---|---|---|
+| 15.12.2026, 20:43 (A und B) | Fehler im Messskript: gemessen wurde der Wechsel KW 52 → KW 51 zwischen zwei leeren Wochen; erkannt an der Kontrolle (KW 51, 0 Zeilen) | Wochen- und Reiterwechsel ungültig; Skript korrigiert. Die Startmessung war nicht betroffen: 2,470 / 0,630 / 0,602 / 0,536 / 0,557 s (A) und 0,533 / 0,830 / 0,679 / 0,605 / 0,533 s (B). Der erste Start nach dem Anlegen der Testkopie dauerte also 2,470 s; der Start gehört nicht zu NFR-02. |
+| 15.12.2026, 20:44:23 (B) | Fehler in den Testdaten: Jede Woche hatte nur eine Kategorie (52 ist durch 4 teilbar), KW 50 nur „Sonstiges“ | Testdatenskript für B korrigiert, B neu erzeugt und gemessen |
+
+**Stoppuhr-Gegenprobe** (ich selbst; je 5 Durchläufe „◀ Vorherige Woche“ von KW 51 nach
+KW 50 bis zur Anzeige der Summen): Variante A am 15.12.2026 alle 5 Werte unter 1,0 s,
+Variante B am 16.12.2026 alle 5 Werte deutlich unter 2,0 s. Einzelwerte mit
+Nachkommastellen habe ich nicht notiert.
+
+**Entscheidung T-3** (15.12.2026, ich selbst): Auf den Index für `aktivitaet.datum` wird
+vorerst verzichtet, weil alle gültigen Hauptmessungen deutlich unter 2 s liegen.
+
+**Hilfsskripte:** Die Fassungen in `werkzeuge/` sind am 16.12.2026 aus den gemessenen
+Fassungen übernommen. Geändert sind nur der Schutzpfad (vorher ein fester lokaler Pfad
+des Projektordners, jetzt der Ordner über `werkzeuge/`), Zeilenumbrüche für Ruff, die
+Reihenfolge der Importe und die Docstrings. Ein Vergleich der Syntaxbäume (ohne
+Docstrings, mit sortierten Importen und mit gleichgesetztem Schutzpfad) ergab für beide
+Skripte keinen Unterschied. SHA-256 der gemessenen Fassungen: `nfr02_testdaten.py`
+`193e9ff64a4adb61934b76165e6d1010852071fb46a827690360e5f5a27d3058`, `nfr02_messung.py`
+`ef074bf7eb9a438303f679e85998e5ac0d12dbff094ebad1e93760ae125e03a7`. Wie
+`bilder_erzeugen.py` gehören sie nicht zur Anwendung; Ruff prüft sie nur, wenn die Datei
+ausdrücklich genannt wird (Ergebnis am 16.12.2026: `All checks passed!`).
+
+### NT-04 – Prozessabbruch nach dem Speichern (NFR-04)
+
+Durchführung am 15.12.2026 durch mich in `lernzeit-nfr-04`: Modul „Mathematik“ angelegt;
+dann in 5 Versuchen je ein Eintrag (Datum heute, Lernen, Mathematik, Dauer 11, 12, 13, 14
+und 15 Minuten) gespeichert, sobald er in der Liste stand der Prozess über den
+Windows-Task-Manager beendet und die App neu gestartet.
+
+| Versuch | Dauer | nach dem Neustart vorhanden und unverändert |
+|---|---|---|
+| 1 | 11 | ja |
+| 2 | 12 | ja |
+| 3 | 13 | ja |
+| 4 | 14 | ja |
+| 5 | 15 | ja |
+
+Keine Auffälligkeiten. Kontrolle durch Claude Code am 16.12.2026 mit einer
+schreibgeschützten Verbindung (`mode=ro`) auf die Datenbank der Testkopie (zuletzt
+geschrieben am 15.12.2026, 21:04:08): genau diese 5 Einträge (2026-12-15, 11 bis 15
+Minuten, Lernen, Modul 1 „Mathematik“), keine weiteren; `PRAGMA integrity_check` = `ok`.
+
+### NT-01 – Drei Testpersonen (NFR-01)
+
+Durchführung am 15.12.2026 durch mich in `lernzeit-nfr-01` mit drei anonymen
+Testpersonen P1 bis P3. Vorgesehen waren laut Messplan eine kurze Einführung und ein
+vorab angelegtes Modul; Stoppuhr ab dem Klick auf „Aktivität eintragen“ bis zum
+sichtbaren Eintrag in der Liste (Entscheidung vom 15.12.2026).
+
+| Person | Zeit | gelungen | Anmerkung (laut meiner Rückmeldung) |
+|---|---|---|---|
+| P1 | 5,30 s | ja | „Modul angelegt / Aktivität eingetragen, keine Probleme“ |
+| P2 | 6,30 s | ja | keine Probleme |
+| P3 | 6,71 s | ja | keine Probleme |
+
+### NT-05 – Modularität (NFR-05)
+
+- **TC-I-ARC-01** am 15.12.2026, 20:41 Uhr in `lernzeit-nfr-02a` (Claude Code):
+  `py -3.9 -m unittest tests.test_architektur -v` – 4 Tests, `OK` (TC-I-ARC-01 mit 0
+  Verstößen, die Selbstprüfung, TC-I-ARC-02 und dessen Selbstprüfung). Eine zusätzliche
+  Auswertung der Importe aller Dateien in `src/` mit `ast` zeigte dasselbe Bild.
+- **Konstruktor-Prüfung** nach der Review-Checkliste ([Coding-Standard](../coding-standard.md),
+  Abschnitt 13) und ADR-004, Regeln 2 und 4, am 16.12.2026 durch mich: K1 Repositories
+  erhalten nur die Verbindung; K2 Services nur Repositories; K3 Ansichten nur Services,
+  Rückruffunktionen und Widgets; K4 nur das `Hauptfenster` erzeugt Ansichten; K5 nur `main`
+  öffnet die Verbindung; K6 Ansichten kennen sich nicht gegenseitig; K7 keine öffentlichen
+  Attribute, keine eigene Vererbung, kein `global`. Ergebnis: alle erfüllt, keine
+  Abweichungen.
+
+### Grenzen der Messung
+
+- Alle Messungen auf einem Rechner; andere Rechner sind nicht gemessen.
+- Die Stoppuhr ist auf etwa ±0,3 s genau; für die Grenze von 2 s reicht das.
+- NT-01 misst drei Personen; Alter, Vorwissen und Wortlaut der Einführung sind nicht
+  protokolliert.
+- NT-04 prüft nur den Abbruch über den Task-Manager, nicht Stromausfall oder Fehler des
+  Datenträgers (so in NFR-04 festgelegt).
